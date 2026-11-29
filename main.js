@@ -13,7 +13,7 @@ const RELEASE_CONFIG = {
   changelogSummary: 'Upcoming Release 1 public pre-release of SnickSound Amp Workbench for Windows x64 VST3—includes everything needed to model 3 classic mid-50s circuits or build custom topologies.',
   changelogItems: [
     '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
-    'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
+    'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
     'Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.',
     'Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).',
     'Header CAB block is a simple Impulse Response (IR) loader (no IRs bundled with the download).'
@@ -25,7 +25,7 @@ const RELEASE_CONFIG = {
 // When empty, submitting offers one-click Copy, Email (mailto), or pre-filled GitHub Issue.
 const FEEDBACK_CONFIG = {
   formEndpoint: '',
-  contactEmail: ''
+  contactEmail: 'info@snicksound.com'
 };
 
 const SUPPORT_CONFIG = {
@@ -46,8 +46,8 @@ const VIEW_EXAMPLES = {
       power: {
         tag: "50'S PUSH-PULL EXAMPLE // 2x 6V6GT + OTPP15W",
         title: 'Push-Pull Power Section, Independent OT & Load',
-        desc: 'Choose Single-Ended or Push-Pull pentode/beam tetrode stages (6V6GT, EL34, 6L6GC, EL84), select output transformer, tap, and speaker load independently—or bypass the power section for preamp-only use. Live telemetry tracks plate/screen currents, cathode voltage, and dissipation.',
-        chips: ['6V6GT / EL34 / 6L6GC / EL84', 'Independent OT, Tap & Load', 'Bypassable for Preamp-Only', 'Ip / Ig2 / Vk / Dissipation']
+        desc: 'Choose Single-Ended or Push-Pull pentode/beam tetrode stages (6V6GT, EL34, 6L6GC, EL84, KT88), select output transformer, tap, and speaker load independently—or bypass the power section for preamp-only use. Live telemetry tracks plate/screen currents, cathode voltage, and dissipation.',
+        chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Bypassable for Preamp-Only', 'Ip / Ig2 / Vk / Dissipation']
       },
       psu: {
         tag: "50'S PUSH-PULL EXAMPLE // 3–6 NODE COUPLED PSU",
@@ -76,8 +76,8 @@ const VIEW_EXAMPLES = {
       power: {
         tag: "50'S SINGLE-ENDED EXAMPLE // SE CLASS A + OTSE5W",
         title: 'Single-Ended Class A & Independent OT / Load',
-        desc: 'Audition 6V6GT, EL34, 6L6GC, or EL84 cathode-biased power stages and pair any OT, tap, and speaker load independently—trying setups you would never attempt on a real amp.',
-        chips: ['6V6GT / EL34 / 6L6GC / EL84', 'Independent OT, Tap & Load', 'Preamp-Only Bypass Option', 'Ip / Ig2 / Vk / Dissipation']
+        desc: 'Audition 6V6GT, EL34, 6L6GC, EL84, or KT88 cathode-biased power stages and pair any OT, tap, and speaker load independently—trying setups you would never attempt on a real amp.',
+        chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Preamp-Only Bypass Option', 'Ip / Ig2 / Vk / Dissipation']
       },
       psu: {
         tag: "50'S SINGLE-ENDED EXAMPLE // 3–6 NODE COUPLED PSU",
@@ -478,16 +478,38 @@ function initFeedbackForm() {
 
   function renderFallbackActions(formattedText, category) {
     statusEl.innerHTML = '';
+    const hasEmail = Boolean(FEEDBACK_CONFIG.contactEmail);
     const p = document.createElement('p');
-    p.textContent = 'Direct form endpoint is not connected yet—your message is formatted and ready to copy or submit via GitHub:';
+    p.textContent = hasEmail
+      ? `Your message is formatted and ready—send it via email (${FEEDBACK_CONFIG.contactEmail}), open a pre-filled GitHub issue, or copy it below:`
+      : 'Direct form endpoint is not connected yet—your message is formatted and ready to copy or submit via GitHub:';
     statusEl.appendChild(p);
 
     const actions = document.createElement('div');
     actions.className = 'form-fallback-actions';
 
+    const issueTitle = encodeURIComponent(`[${category}] Feedback from www.snicksound.com`);
+    const issueBody = encodeURIComponent(formattedText);
+
+    if (hasEmail) {
+      const mailLink = document.createElement('a');
+      mailLink.className = 'btn btn-primary btn-sm';
+      mailLink.href = `mailto:${FEEDBACK_CONFIG.contactEmail}?subject=${issueTitle}&body=${issueBody}`;
+      mailLink.textContent = 'Send via Email';
+      actions.appendChild(mailLink);
+    }
+
+    const ghLink = document.createElement('a');
+    ghLink.className = hasEmail ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+    ghLink.href = `${RELEASE_CONFIG.repoUrl}/issues/new?title=${issueTitle}&body=${issueBody}`;
+    ghLink.target = '_blank';
+    ghLink.rel = 'noopener';
+    ghLink.textContent = 'Open Pre-Filled GitHub Issue';
+    actions.appendChild(ghLink);
+
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'btn btn-secondary btn-sm';
+    copyBtn.className = hasEmail ? 'btn btn-ghost btn-sm' : 'btn btn-secondary btn-sm';
     copyBtn.textContent = 'Copy Formatted Message';
     copyBtn.addEventListener('click', async () => {
       try {
@@ -498,24 +520,6 @@ function initFeedbackForm() {
       }
     });
     actions.appendChild(copyBtn);
-
-    const issueTitle = encodeURIComponent(`[${category}] Feedback from www.snicksound.com`);
-    const issueBody = encodeURIComponent(formattedText);
-    const ghLink = document.createElement('a');
-    ghLink.className = 'btn btn-primary btn-sm';
-    ghLink.href = `${RELEASE_CONFIG.repoUrl}/issues/new?title=${issueTitle}&body=${issueBody}`;
-    ghLink.target = '_blank';
-    ghLink.rel = 'noopener';
-    ghLink.textContent = 'Open Pre-Filled GitHub Issue';
-    actions.appendChild(ghLink);
-
-    if (FEEDBACK_CONFIG.contactEmail) {
-      const mailLink = document.createElement('a');
-      mailLink.className = 'btn btn-ghost btn-sm';
-      mailLink.href = `mailto:${FEEDBACK_CONFIG.contactEmail}?subject=${issueTitle}&body=${issueBody}`;
-      mailLink.textContent = 'Send via Email';
-      actions.appendChild(mailLink);
-    }
 
     statusEl.appendChild(actions);
     statusEl.classList.add('visible');
