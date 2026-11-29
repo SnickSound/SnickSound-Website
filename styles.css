@@ -134,6 +134,10 @@ a:hover {
   color: var(--vellum);
 }
 
+.nav-links a[aria-current="page"] {
+  color: var(--amber);
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -289,6 +293,82 @@ section {
   align-items: flex-start;
   max-width: 820px;
   margin-bottom: 36px;
+}
+
+.about-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 36px;
+  align-items: center;
+}
+
+.about-photo-card {
+  background: rgba(19, 36, 54, 0.88);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+}
+
+.about-photo-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 2px;
+  border: 1px solid var(--steel-soft);
+}
+
+.about-photo-caption {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--vellum-muted);
+}
+
+.about-rig-panel {
+  margin-top: 24px;
+  background: rgba(19, 36, 54, 0.88);
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+  padding: 22px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.about-rig-media {
+  margin: 0;
+}
+
+.about-rig-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  border: 1px solid var(--steel);
+}
+
+.about-rig-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.about-rig-body h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.about-rig-body p {
+  color: var(--vellum-muted);
+  font-size: 15px;
 }
 
 .hero-badges {
@@ -1179,6 +1259,10 @@ section {
 
 /* ---------------- Responsive ---------------- */
 @media (max-width: 960px) {
+  .nav-links {
+    gap: 16px;
+  }
+
   .inspector-bar {
     grid-template-columns: 1fr;
   }
@@ -1203,7 +1287,8 @@ section {
   .download-grid,
   .feedback-grid,
   .mac-beta-panel,
-  .support-panel {
+  .support-panel,
+  .about-rig-panel {
     grid-template-columns: 1fr;
   }
 }
@@ -1242,8 +1327,13 @@ section {
   .card-grid-2,
   .coupling-grid,
   .download-meta-grid,
-  .form-row-2 {
+  .form-row-2,
+  .about-hero-grid {
     grid-template-columns: 1fr;
+  }
+
+  .about-photo-card {
+    max-width: 240px;
   }
 
   .hotspot-pin {
