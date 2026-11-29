@@ -14,7 +14,7 @@ const RELEASE_CONFIG = {
   changelogItems: [
     '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
     'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
-    'Negative Feedback (NFB) injection to preamp (Single-Ended power section in Release 1) and editable resistors/capacitors across blocks.',
+    'Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.',
     'Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).',
     'Header CAB block is a simple Impulse Response (IR) loader (no IRs bundled with the download).'
   ]
@@ -139,7 +139,7 @@ function boot() {
 
 function initSupportLinks() {
   if (!SUPPORT_CONFIG.kofiUrl) return;
-  ['kofiSupportBtn', 'footerKofiLink'].forEach((id) => {
+  ['kofiSupportBtn', 'footerKofiLink', 'faqKofiLink'].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = SUPPORT_CONFIG.kofiUrl;
   });

@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261129f" />
+  <link rel="stylesheet" href="styles.css?v=20261129g" />
 </head>
 <body>
   <header class="site-header">
@@ -149,7 +149,7 @@
             <span class="panel-card-code">01 // Preamp (6 Slots + PI)</span>
             <h3>12AX7 · 12AY7 · 12AT7</h3>
             <p>
-              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection (Single-Ended in R1).
+              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection (stable in Single-Ended; high-CPU caveat in Push-Pull).
             </p>
           </article>
 
@@ -190,7 +190,7 @@
             </div>
             <div class="coupling-item">
               <strong>True NFB Bias Interaction</strong>
-              <p>When Negative Feedback is injected to the preamp (Single-Ended in R1), it directly impacts the electrical operation of the receiving triode—even shifting its DC bias point, just like on a real amp.</p>
+              <p>When Negative Feedback is injected to the preamp, it directly impacts the electrical operation of the receiving triode—even shifting its DC bias point, just like on a real amp (stable in Single-Ended; high-CPU caveat in Push-Pull).</p>
             </div>
           </div>
         </div>
@@ -210,6 +210,46 @@
             <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
             <div class="chain-node"><strong>B+ Supply (3–6 Nodes)</strong>SS / 5Y3GT / GZ34 · Choke or R</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELLING ACCURACY & PHILOSOPHY -->
+    <section id="accuracy">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Accuracy &amp; Philosophy // What It Is (and Isn't)</div>
+          <h2>Real circuit mathematics — built for experimentation</h2>
+          <p>
+            Honest engineering boundaries matter. SnickSound Amp Workbench isn't offline SPICE, and it doesn't pretend to replace standing in front of a cranked combo—it's a real-time electrical sandbox.
+          </p>
+        </div>
+
+        <div class="card-grid-2">
+          <article class="panel-card">
+            <span class="panel-card-code">01 // Physical Math, Not Faked</span>
+            <h3>Real-Time Models vs. Offline SPICE</h3>
+            <p>
+              Extensive work went into building genuine mathematical models rather than rough approximations of circuit behavior. Still, it is <strong>not</strong> SPICE-level offline simulation: careful engineering compromises were made to guarantee real-time playability without sacrificing the vision.
+            </p>
+            <p>
+              Nothing in the signal path is faked—<strong>sag, PSU ripple, grid current, NFB, and speaker impedance</strong> are all genuinely simulated in real time. Even the power supply starts with an AC mains model and tracks exactly how rectifiers switch on and off.
+            </p>
+          </article>
+
+          <article class="panel-card">
+            <span class="panel-card-code">02 // Expectations &amp; Creative Focus</span>
+            <h3>Explore Cause and Effect</h3>
+            <p>
+              A digital model will never be the same experience as playing a real tube amplifier live in a room, and the <strong>Impulse Response (IR)</strong> file you load will heavily shape the final result.
+            </p>
+            <div class="vision-callout">
+              <strong>The Core Vision</strong>
+              <p>
+                Less <em>"here is exactly how this circuit will sound"</em>—and more <em>"let's start from a known reference point, then see what happens when we change this or that."</em>
+              </p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -282,7 +322,7 @@
                 <ul id="changelogList">
                   <li>6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol &amp; tone), Volume (+/- bright cap), and Tweed Volume &amp; Tone.</li>
                   <li>Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84) with independent OT, tap, and speaker load selection—plus full power-section bypass.</li>
-                  <li>Negative Feedback (NFB) injection to preamp (Single-Ended power section in Release 1) and editable resistors/capacitors across blocks.</li>
+                  <li>Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.</li>
                   <li>Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).</li>
                   <li>Header <code>CAB</code> block is a simple Impulse Response (IR) loader (no IRs bundled with the download).</li>
                 </ul>
@@ -387,6 +427,9 @@
               <p>
                 Yes—it is designed for real-time guitar tracking, though complex circuits require a <strong>powerful modern computer</strong> because of the heavy math involved in bidirectional stage coupling, Miller capacitance, and live power-supply simulation. A lower-CPU <strong>"Performance" mode</strong> with reduced accuracy is planned for a later release. For reference, our development test machine is a desktop <strong>13th Gen Core i5 (13600K)</strong>, which runs the plugin easily. Not sure if your system can handle it? Well, it's free to try.
               </p>
+              <p style="margin-top: 10px;">
+                <strong>Push-Pull NFB caveat:</strong> Negative Feedback is included for Push-Pull circuits in Release 1, but it is very CPU-demanding and may glitch in real time even at large buffer sizes (while Single-Ended NFB has proven stable on the reference 13600K benchmark). Fortunately, <strong>offline rendering</strong> in your DAW is unaffected by real-time limits—giving you a clean fallback to compare and print Push-Pull circuits with and without NFB.
+              </p>
             </div>
           </div>
 
@@ -399,17 +442,23 @@
               <p>
                 The Power Section models the electrical <strong>speaker load</strong> interaction on your output transformer, while the <code>CAB</code> block in the header is a simple <strong>Impulse Response (IR) loader</strong>. <strong>No IR files are included with the download</strong>—load any third-party cabinet IR directly into <code>CAB</code>, or switch <code>CAB</code> off to use your DAW's preferred external IR loader (or bypass the power section entirely for preamp-only use).
               </p>
+              <p style="margin-top: 10px;">
+                <strong>Choosing the right IR:</strong> Since speaker impedance is already modelled electrically, use an IR that does <strong>not</strong> already have a power-amp curve baked into it (such as an IR shot with a flat solid-state power amp). If you want to use an IR that includes a power-amp curve, switch the Power Section's Load to <strong>Resistive</strong> to avoid double-dipping the impedance curve—just note that a resistive load will also affect NFB behavior.
+              </p>
             </div>
           </div>
 
           <div class="accordion-item">
             <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq4">
-              <span>Is SnickSound Amp Workbench really free? Will it stay free?</span>
+              <span>Is SnickSound Amp Workbench really free?</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
             </button>
             <div class="accordion-body" id="faq4">
               <p>
-                Yes—right now it is distributed for free to gather real-world player feedback, test topologies, and refine the workbench. While commercial releases may happen in the future, this distribution build has no time bomb, no account login, and no DRM.
+                Yes—it is distributed for free with no time bomb, no account login, and no DRM, to gather real-world player feedback, test topologies, and share the workbench with the community.
+              </p>
+              <p style="margin-top: 10px;">
+                If you enjoy using it and would like to help cover development expenses (including future amp models and macOS hardware/code-signing), optional tips are gratefully welcome on <a id="faqKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>.
               </p>
             </div>
           </div>
@@ -423,6 +472,27 @@
               <p>
                 All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in PowerShell using:
                 <br /><code>Get-FileHash .\SnickSoundWorkbench-win64.zip -Algorithm SHA256</code>
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq6">
+              <span>Was AI used in building SnickSound Amp Workbench?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq6">
+              <p>
+                Yes—AI was leveraged as an engineering tool, and I want to be transparent about it. That said, this is not a "vibe coded" project. It is not inspired by or a clone of an existing product. The entire codebase was meticulously built from the ground up.
+              </p>
+              <p style="margin-top: 10px;">
+                It represents months of dedicated work, three complete restarts until the architecture and tone were right, and countless hours of circuit research, measurement, and testing across permutations.
+              </p>
+              <p style="margin-top: 10px;">
+                Between the nonlinear math, bidirectional loading, real-time power-supply simulation, and schematic UI—nearing 30,000 lines of code—I wouldn't have been able to do it all by myself. Frontier AI models were necessary to break through many roadblocks; that cost came out of my own pocket.
+              </p>
+              <p style="margin-top: 10px;">
+                This project cost me real time and money, but I choose to share it for free because I believe it will be useful to the DIY community.
               </p>
             </div>
           </div>
@@ -539,6 +609,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261129e"></script>
+  <script src="main.js?v=20261129f"></script>
 </body>
 </html>

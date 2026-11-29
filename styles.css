@@ -712,6 +712,31 @@ section {
   color: var(--vellum-muted);
 }
 
+.vision-callout {
+  margin-top: auto;
+  background: #0a141f;
+  border: 1px solid var(--steel-soft);
+  border-left: 3px solid var(--amber);
+  border-radius: 2px;
+  padding: 14px 16px;
+}
+
+.vision-callout strong {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 6px;
+}
+
+.vision-callout p {
+  font-size: 15px;
+  color: var(--vellum);
+  line-height: 1.5;
+}
+
 .signal-chain-diagram {
   margin-top: 28px;
   background: #0c1724;
