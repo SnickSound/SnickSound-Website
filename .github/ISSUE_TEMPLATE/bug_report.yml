@@ -1,0 +1,45 @@
+name: Bug Report
+description: Report a crash, audio artifact, UI issue, or DAW compatibility problem in SnickSound Amp Workbench
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping test **SnickSound Amp Workbench**! Please share as much environment detail as you can.
+  - type: input
+    id: version
+    attributes:
+      label: Plugin Version
+      description: Release tag or version shown on the download page
+      placeholder: e.g. v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating System & CPU
+      placeholder: e.g. Windows 11 x64 (Ryzen 7) or macOS 15 (Apple M2 - unsigned beta)
+    validations:
+      required: true
+  - type: input
+    id: daw
+    attributes:
+      label: DAW / Host & Audio Settings
+      placeholder: e.g. REAPER 7.x, 48 kHz, 128 samples buffer
+    validations:
+      required: true
+  - type: textarea
+    id: circuit
+    attributes:
+      label: Circuit / Slot Configuration
+      description: Which preamp slots, tube types, power section settings, or PSU nodes were active?
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened & how to reproduce
+      description: Describe the expected behavior vs. what actually happened.
+    validations:
+      required: true

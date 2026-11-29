@@ -1,0 +1,8 @@
+# Local planning and reference design files (kept local, not pushed or published)
+planning/
+Assets Reference/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+desktop.ini

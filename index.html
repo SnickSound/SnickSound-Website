@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnickSound Amp Workbench — Real-Time Component-Level Tube Amp VST3</title>
+  <meta name="description" content="Build virtual tube amplifier circuits and play through them in real time. Free Windows x64 VST3 distribution from SnickSound Instrumentation Labs." />
+  <meta property="og:title" content="SnickSound Amp Workbench (VST3)" />
+  <meta property="og:description" content="Component-level tube amplifier plugin for guitar. Modular preamp slots, power section, output transformer, and live coupled 6-node B+ supply." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.snicksound.com/" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261129f" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="#top" aria-label="SnickSound Amp Workbench Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">AMP WORKBENCH</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#download">Download</a>
+        <a href="#mac-beta">Mac Beta</a>
+        <a href="#faq">FAQ</a>
+        <a href="#feedback">Feedback</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" id="navDownloadBtn" href="#download">Pre-Release</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO & UI SHOWCASE -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-top">
+          <div class="hero-badges">
+            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Pre-Release</span>
+            <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · Coming Soon</span>
+          </div>
+          <h1>Build tube amp circuits. <span>Play them in real time.</span></h1>
+          <p class="hero-lead">
+            <strong>SnickSound Amp Workbench</strong> is a component-level tube amplifier plugin for guitar.
+            Design preamp stages, volume pots, power sections, and coupled B+ filter ladders directly from a
+            schematic-first interface—built for sonic accuracy and artifact-free real-time playing.
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-secondary" id="heroDownloadBtn" href="#download">Windows VST3 — Coming Soon</a>
+            <a class="btn btn-primary" href="#architecture">Explore Signal Chain</a>
+            <a class="btn btn-ghost" href="#feedback">Send Feedback</a>
+          </div>
+          <div class="specs-strip">
+            <span>Real-Time Circuit Physics</span>
+            <span>6 Preamp Slots + PI + Power</span>
+            <span>3–6 Node Coupled B+ PSU</span>
+            <span>Built-In IR Loader (CAB)</span>
+            <span>No DRM · No Account</span>
+          </div>
+        </div>
+
+        <div class="workbench-frame">
+          <div class="workbench-chrome-bar">
+            <span><strong>INTERACTIVE UI INSPECTOR</strong> // Circuit &amp; theme examples — customize anywhere inside Release 1</span>
+            <div class="workbench-controls">
+              <div class="view-switcher" role="group" aria-label="Circuit and theme example">
+                <button class="view-switch-btn" type="button" data-view="pp-dark" aria-pressed="true">50's Push-Pull (Dark / Tweed)</button>
+                <button class="view-switch-btn" type="button" data-view="se-light" aria-pressed="false">50's Single-Ended (Light / Navy Tolex)</button>
+                <button class="view-switch-btn" type="button" data-view="lead-mod" aria-pressed="false">Push-Pull "Lead Mod" (EL34 + GZ34 + Choke)</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="openLightbox" type="button">Full-Size Screenshot</button>
+            </div>
+          </div>
+          <div class="workbench-subnote">
+            <strong>Examples &amp; custom mods:</strong> Release 1 includes all building blocks to model <strong>3 classic mid-50's amps</strong>—then take them further (like the British-inspired <strong>"Lead Mod"</strong> with split cathode, EL34 power amp, GZ34 rectifier, and choke).
+          </div>
+
+          <div class="ui-stage">
+            <img id="workbenchImage" src="assets/workbench-pp-dark.jpg" alt="SnickSound Amp Workbench 50's push-pull circuit in Dark theme with Tweed cabinet showing Tweed Dual Input, Triode Stage, Cathodyne phase inverter, 2x 6V6GT power section, and 6-node B+ power supply" />
+            <button class="hotspot-pin" type="button" data-hotspot="preamp" aria-pressed="true" aria-label="Inspect Preamp and Phase Inverter" style="left: 33%; top: 34%;">1</button>
+            <button class="hotspot-pin" type="button" data-hotspot="power" aria-pressed="false" aria-label="Inspect Power Section and Output Transformer" style="left: 83%; top: 34%;">2</button>
+            <button class="hotspot-pin" type="button" data-hotspot="psu" aria-pressed="false" aria-label="Inspect 6-Node B+ Power Supply" style="left: 48%; top: 75%;">3</button>
+            <button class="hotspot-pin" type="button" data-hotspot="telemetry" aria-pressed="false" aria-label="Inspect Header Controls and Cabinet Toggle" style="left: 60%; top: 5.2%;">4</button>
+          </div>
+
+          <div class="inspector-bar">
+            <div class="inspector-tabs" role="tablist" aria-label="Workbench circuit sections">
+              <button class="inspector-tab" type="button" role="tab" data-hotspot="preamp" aria-selected="true">
+                <span class="tab-num">01</span> Modular Preamp &amp; PI
+              </button>
+              <button class="inspector-tab" type="button" role="tab" data-hotspot="power" aria-selected="false">
+                <span class="tab-num">02</span> Power Section &amp; Load
+              </button>
+              <button class="inspector-tab" type="button" role="tab" data-hotspot="psu" aria-selected="false">
+                <span class="tab-num">03</span> Coupled 6-Node B+ PSU
+              </button>
+              <button class="inspector-tab" type="button" role="tab" data-hotspot="telemetry" aria-selected="false">
+                <span class="tab-num">04</span> Global Strip &amp; Themes
+              </button>
+            </div>
+
+            <div class="inspector-detail" id="inspectorDetail" aria-live="polite">
+              <div class="inspector-detail-tag" id="inspectorTag">50'S PUSH-PULL // SLOT 0–5 + PHASE INVERTER</div>
+              <h3 id="inspectorTitle">Tweed Dual Input, Triode Stage &amp; Cathodyne PI</h3>
+              <p id="inspectorDesc">
+                Build classic multi-channel topologies across 6 preamp slots and a dedicated Phase Inverter slot—from jumped Tweed Dual Input channels to Triode Stages and Cathodyne drivers, with live bias telemetry at every stage.
+              </p>
+              <div class="telemetry-chips" id="inspectorChips">
+                <span class="telemetry-chip">Tweed Dual Input (Jump: Br -&gt; Nm)</span>
+                <span class="telemetry-chip">12AX7 Triode Stage (Cc 100nF)</span>
+                <span class="telemetry-chip">Cathodyne Phase Inv</span>
+                <span class="telemetry-chip">Live Vp / Vk / mA Readout</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ARCHITECTURE & ENGINEERING CONFIDENCE -->
+    <section id="architecture">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Architecture // Release 1 Building Blocks</div>
+          <h2>Schematic-first modularity — build classics or experiment freely</h2>
+          <p>
+            Release 1 gives you everything needed to model 3 classic mid-50's amplifiers—and take them anywhere you want. Almost every resistor, capacitor, tube, transformer, load, and power rail is yours to edit in real time.
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="panel-card">
+            <span class="panel-card-code">01 // Preamp (6 Slots + PI)</span>
+            <h3>12AX7 · 12AY7 · 12AT7</h3>
+            <p>
+              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection (Single-Ended in R1).
+            </p>
+          </article>
+
+          <article class="panel-card">
+            <span class="panel-card-code">02 // Power Section &amp; Load</span>
+            <h3>6V6GT · EL34 · 6L6GC · EL84</h3>
+            <p>
+              Run cathode-biased <strong>Single-Ended</strong> or <strong>Push-Pull</strong> pentode/beam tetrode power stages—or bypass the power section completely for preamp-only simulation. Pick the output transformer, tap, and speaker load <strong>independently</strong> to test combinations you'd never try on a real amp, with live plate/screen current, cathode voltage, and dissipation telemetry.
+            </p>
+          </article>
+
+          <article class="panel-card">
+            <span class="panel-card-code">03 // Real-Time Coupled PSU</span>
+            <h3>3–6 Node B+ Filter Ladder</h3>
+            <p>
+              The entire power section is simulated in real time with ripple and dynamic sag at each node. Choose <strong>3 to 6 nodes</strong>, select a <strong>choke or resistor</strong> and capacitor value per node, pick solid-state or tube rectification (<strong>5Y3GT</strong> or <strong>GZ34</strong>) plus mains voltage/frequency, and monitor live voltage, ripple, and current draw.
+            </p>
+          </article>
+        </div>
+
+        <div class="coupling-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Bidirectional Physics // Modelled Both Ways</span>
+            <h3>Not a chain of isolated blocks—every stage loads its neighbors</h3>
+          </div>
+          <div class="coupling-grid">
+            <div class="coupling-item">
+              <strong>Upstream &lt;-&gt; Downstream Loading</strong>
+              <p>Interactions are modelled in both directions: changing downstream tube components or turning a volume knob with a bright cap changes how the driving tube is loaded, and vice versa.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>Reactive Miller Capacitance</strong>
+              <p>Miller capacitance is actively modelled per stage and reacts dynamically as you swap capacitor values or inject Negative Feedback.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>Reflected Speaker Impedance</strong>
+              <p>Speaker load impedance is accurately reflected back through the output transformer to the power tube(s)—changing real tube load lines, not just applying an EQ curve.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>True NFB Bias Interaction</strong>
+              <p>When Negative Feedback is injected to the preamp (Single-Ended in R1), it directly impacts the electrical operation of the receiving triode—even shifting its DC bias point, just like on a real amp.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="signal-chain-diagram" aria-label="Amp Workbench bidirectional signal flow">
+          <div class="signal-chain-title">Bidirectional Signal Flow &amp; Live Power Coupling</div>
+          <div class="chain-nodes">
+            <div class="chain-node"><strong>Input</strong>IN Trim + Grid Rg</div>
+            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
+            <div class="chain-node"><strong>Preamp (6 Slots)</strong>Triode · Dual Input · Vol · Tone</div>
+            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
+            <div class="chain-node"><strong>Driver</strong>Phase Inverter</div>
+            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
+            <div class="chain-node"><strong>Power (or Bypass)</strong>SE / Push-Pull · OT · Tap · Load</div>
+            <span class="chain-arrow" aria-hidden="true">-&gt;</span>
+            <div class="chain-node"><strong>CAB</strong>Simple IR Loader (Bring Your Own IR)</div>
+            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
+            <div class="chain-node"><strong>B+ Supply (3–6 Nodes)</strong>SS / 5Y3GT / GZ34 · Choke or R</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD & INSTALLATION -->
+    <section id="download">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" id="downloadKicker">Distribution // Pre-Release</div>
+          <h2 id="downloadHeading">Windows x64 VST3 — Coming Soon</h2>
+          <p id="downloadLead">
+            SnickSound Amp Workbench is preparing for its first free public pre-release—no sign-up, no license key, and no telemetry. Download links will activate here as soon as the first Windows x64 VST3 build is published on GitHub Releases.
+          </p>
+        </div>
+
+        <div class="download-grid">
+          <div class="download-card">
+            <div class="download-header">
+              <div>
+                <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
+                <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSoundWorkbench.vst3</h3>
+              </div>
+              <span class="status-pill" id="releaseVersionLabel">Pre-Release · Coming Soon</span>
+            </div>
+
+            <div class="download-meta-grid">
+              <div class="meta-box">
+                <span>Platform</span>
+                <strong id="metaPlatform">Windows 10 / 11 (x64)</strong>
+              </div>
+              <div class="meta-box">
+                <span>Format</span>
+                <strong id="metaFormat">VST3 Plugin (.zip)</strong>
+              </div>
+              <div class="meta-box">
+                <span>Status</span>
+                <strong id="metaDate">Coming Soon</strong>
+              </div>
+            </div>
+
+            <div class="hero-cta-row" style="margin-bottom: 12px;">
+              <a class="btn btn-primary btn-disabled" id="primaryDownloadBtn" aria-disabled="true" tabindex="-1">
+                Download Coming Soon (Pre-Release)
+              </a>
+              <a class="btn btn-secondary btn-disabled" id="allReleasesBtn" aria-disabled="true" tabindex="-1">
+                GitHub Releases (Soon)
+              </a>
+            </div>
+
+            <p id="downloadNote" style="font-size: 13.5px; color: var(--vellum-muted);">
+              Downloads are currently disabled while final pre-release checks wrap up. Want early updates or to suggest features? <a href="#feedback">Leave a note below</a> or watch <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">the GitHub repo</a>.
+            </p>
+
+            <div class="checksum-row">
+              <div class="checksum-text">
+                <strong>SHA-256:</strong> <span id="sha256Value">Pending first public pre-release</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="copyShaBtn" type="button" disabled>Copy</button>
+            </div>
+
+            <div class="changelog-box">
+              <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="changelogBody">
+                <span>Release Notes &amp; Distribution Info</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </button>
+              <div class="accordion-body" id="changelogBody">
+                <p id="changelogSummary">
+                  Upcoming Release 1 public pre-release of SnickSound Amp Workbench for Windows x64 VST3—includes everything needed to model 3 classic mid-50s circuits or build custom topologies.
+                </p>
+                <ul id="changelogList">
+                  <li>6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol &amp; tone), Volume (+/- bright cap), and Tweed Volume &amp; Tone.</li>
+                  <li>Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84) with independent OT, tap, and speaker load selection—plus full power-section bypass.</li>
+                  <li>Negative Feedback (NFB) injection to preamp (Single-Ended power section in Release 1) and editable resistors/capacitors across blocks.</li>
+                  <li>Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).</li>
+                  <li>Header <code>CAB</code> block is a simple Impulse Response (IR) loader (no IRs bundled with the download).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <span class="panel-card-code">Quick-Start // 3-Step Install</span>
+            <h3>Installing the VST3 on Windows</h3>
+            <ol class="install-steps">
+              <li>
+                <span class="step-badge">1</span>
+                <div>
+                  <strong>Extract the archive</strong>
+                  <p style="font-size: 14px; color: var(--vellum-muted);">Download the release <code>.zip</code> and extract it to reveal <code>SnickSoundWorkbench.vst3</code>.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-badge">2</span>
+                <div>
+                  <strong>Copy to your VST3 folder</strong>
+                  <p style="font-size: 14px; color: var(--vellum-muted);">Move the entire <code>.vst3</code> folder into the standard Windows VST3 directory:</p>
+                  <code>C:\Program Files\Common Files\VST3\</code>
+                </div>
+              </li>
+              <li>
+                <span class="step-badge">3</span>
+                <div>
+                  <strong>Rescan in your DAW</strong>
+                  <p style="font-size: 14px; color: var(--vellum-muted);">Rescan VST3 plugins in REAPER, Cubase, Studio One, FL Studio, Ableton Live, or Bitwig, then insert it on a mono guitar track.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="support-panel">
+          <div>
+            <div class="section-kicker">Optional Tip Jar // Voluntary Support</div>
+            <h3>Free to use — optional support via Ko-fi</h3>
+            <p>
+              SnickSound Amp Workbench is free with no paywalls or DRM. If it earns a spot in your signal chain and you'd like to help fund future tube/amp models, macOS hardware, and Apple code-signing, tips are gratefully welcome.
+            </p>
+          </div>
+          <div>
+            <a class="btn btn-secondary" id="kofiSupportBtn" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Support on Ko-fi -&gt;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MACOS BETA TESTERS CALLOUT -->
+    <section id="mac-beta">
+      <div class="container">
+        <div class="mac-beta-panel">
+          <div>
+            <div class="section-kicker">Cross-Platform Roadmap // Testers Wanted</div>
+            <h3>On macOS? Help test unsigned beta builds</h3>
+            <p>
+              To keep this project free while still in early distribution, builds currently target Windows x64 VST3 first (without paying Apple Developer signing fees or owning Mac hardware yet).
+              If you're on macOS (Apple Silicon or Intel) and are comfortable testing an <strong>unsigned VST3 build</strong> and sharing DAW compatibility notes, I'd love to hear from you.
+            </p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-primary" id="volunteerMacBtn" type="button">Volunteer for Mac Beta</button>
+            <a class="btn btn-ghost btn-sm" href="https://github.com/SnickSound/SnickSound-Website/discussions" target="_blank" rel="noopener">Join Mac Thread on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Documentation // Q&amp;A</div>
+          <h2>Frequently Asked Questions</h2>
+          <p>Quick answers about compatibility, oversampling, cabinet modeling, and how to verify downloads.</p>
+        </div>
+
+        <div class="accordion-list">
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq1">
+              <span>Which DAWs and operating systems are supported right now?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq1">
+              <p>
+                The current release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
+                macOS support is planned via community beta testing of unsigned builds—see the <a href="#mac-beta">Mac Beta section</a> above to volunteer.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq2">
+              <span>Can it run in real time, and what kind of computer do I need?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq2">
+              <p>
+                Yes—it is designed for real-time guitar tracking, though complex circuits require a <strong>powerful modern computer</strong> because of the heavy math involved in bidirectional stage coupling, Miller capacitance, and live power-supply simulation. A lower-CPU <strong>"Performance" mode</strong> with reduced accuracy is planned for a later release. For reference, our development test machine is a desktop <strong>13th Gen Core i5 (13600K)</strong>, which runs the plugin easily. Not sure if your system can handle it? Well, it's free to try.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq3">
+              <span>How does the CAB block work, and are Impulse Responses (IRs) included?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq3">
+              <p>
+                The Power Section models the electrical <strong>speaker load</strong> interaction on your output transformer, while the <code>CAB</code> block in the header is a simple <strong>Impulse Response (IR) loader</strong>. <strong>No IR files are included with the download</strong>—load any third-party cabinet IR directly into <code>CAB</code>, or switch <code>CAB</code> off to use your DAW's preferred external IR loader (or bypass the power section entirely for preamp-only use).
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq4">
+              <span>Is SnickSound Amp Workbench really free? Will it stay free?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq4">
+              <p>
+                Yes—right now it is distributed for free to gather real-world player feedback, test topologies, and refine the workbench. While commercial releases may happen in the future, this distribution build has no time bomb, no account login, and no DRM.
+              </p>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq5">
+              <span>How can I verify that the download is safe and untampered?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faq5">
+              <p>
+                All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in PowerShell using:
+                <br /><code>Get-FileHash .\SnickSoundWorkbench-win64.zip -Algorithm SHA256</code>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEEDBACK & COMMUNITY -->
+    <section id="feedback">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Feedback // Comments &amp; Suggestions</div>
+          <h2>Help shape SnickSound Amp Workbench</h2>
+          <p>
+            Found a bug, have a tube/circuit topology suggestion, or just want to share how it feels under your guitar? Send a message directly below—no GitHub account required—or join the conversation on GitHub.
+          </p>
+        </div>
+
+        <div class="feedback-grid">
+          <div class="panel-card">
+            <span class="panel-card-code">Direct Feedback // No Login Required</span>
+            <h3>Send a Comment or Suggestion</h3>
+
+            <form class="feedback-form" id="feedbackForm">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="fbName">Name or Handle (Optional)</label>
+                  <input id="fbName" name="name" type="text" placeholder="e.g. StratPlayer82" />
+                </div>
+                <div class="field">
+                  <label for="fbEmail">Email (Optional, for reply)</label>
+                  <input id="fbEmail" name="email" type="email" placeholder="you@example.com" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="fbCategory">Topic</label>
+                  <select id="fbCategory" name="category">
+                    <option value="Tone / Sound Feedback">Tone / Sound Feedback</option>
+                    <option value="Circuit / Tube Request">Circuit / Tube Request</option>
+                    <option value="Bug Report">Bug Report</option>
+                    <option value="macOS Beta Tester">macOS Beta Tester Volunteer</option>
+                    <option value="General Question">General Question</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fbSystem">DAW &amp; OS (Optional)</label>
+                  <input id="fbSystem" name="system" type="text" placeholder="e.g. REAPER 7 / Win 11" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fbMessage">Message</label>
+                <textarea id="fbMessage" name="message" required placeholder="Tell us about your guitar/pickup setup, circuit idea, or issue..."></textarea>
+              </div>
+
+              <div>
+                <button class="btn btn-primary" type="submit" id="fbSubmitBtn">Send Feedback</button>
+              </div>
+
+              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <span class="panel-card-code">GitHub Community // Public Tracker</span>
+            <h3>Discussions &amp; Issue Templates</h3>
+            <p>Prefer tracking bugs publicly, sharing circuit screenshots, or voting on features? Use the official GitHub repo links:</p>
+
+            <div class="community-links">
+              <a class="community-card" href="https://github.com/SnickSound/SnickSound-Website/discussions" target="_blank" rel="noopener">
+                <strong>GitHub Discussions -&gt;</strong>
+                <span>Ask questions, share amp recipes, and chat about tones and circuit topologies.</span>
+              </a>
+
+              <a class="community-card" href="https://github.com/SnickSound/SnickSound-Website/issues/new?template=bug_report.yml" target="_blank" rel="noopener">
+                <strong>Report a Bug -&gt;</strong>
+                <span>Pre-filled template for DAW crashes, audio glitches, UI issues, or unexpected circuit behavior.</span>
+              </a>
+
+              <a class="community-card" href="https://github.com/SnickSound/SnickSound-Website/issues/new?template=feature_request.yml" target="_blank" rel="noopener">
+                <strong>Request a Circuit / Tube / Feature -&gt;</strong>
+                <span>Suggest new tube models, output transformers, tonestacks, or workflow improvements.</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND INSTRUMENTATION LABS // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
+      </div>
+      <div class="footer-links">
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+        <a href="#feedback">Feedback</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-resolution Screenshot Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size plugin screenshot">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
+      <img id="lightboxImage" src="assets/workbench-pp-dark.jpg" alt="SnickSound Amp Workbench full-resolution interface" />
+    </div>
+  </div>
+
+  <script src="main.js?v=20261129e"></script>
+</body>
+</html>
