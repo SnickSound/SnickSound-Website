@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Community Q&A & Tone Discussions
+    url: https://github.com/SnickSound/SnickSound-Website/discussions
+    about: Ask questions, discuss circuits, or volunteer for macOS beta testing
