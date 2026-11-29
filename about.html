@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Snick — SnickSound Amp Workbench</title>
+  <meta name="description" content="Meet Snick, the gigging guitarist and DIY tube amp builder behind SnickSound Amp Workbench—and why a 400V+ benchtop prototyping rig inspired a real-time circuit-level VST3." />
+  <meta property="og:title" content="About Snick — SnickSound Amp Workbench" />
+  <meta property="og:description" content="From 90s gigs and 20 years of tube amp building to a real-time schematic amp workbench." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.snicksound.com/about.html" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261129j" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="index.html#top" aria-label="SnickSound Amp Workbench Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">AMP WORKBENCH</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="index.html#architecture">Architecture</a>
+        <a href="index.html#download">Download</a>
+        <a href="index.html#mac-beta">Mac Beta</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#feedback">Feedback</a>
+        <a href="about.html" aria-current="page">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-secondary btn-sm" id="navDownloadBtn" href="index.html#download">Pre-Release</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ABOUT HERO -->
+    <section class="hero">
+      <div class="container">
+        <div class="about-hero-grid">
+          <div class="hero-top" style="margin-bottom: 0;">
+            <div class="hero-badges">
+              <span class="p-touch-label">About // The Builder Behind SnickSound</span>
+              <span class="status-pill">Guitarist · Amp Builder · DIYer</span>
+            </div>
+            <h1>My friends call me <span>Snick.</span></h1>
+            <p class="hero-lead">
+              I'm mainly a guitarist—I've been gigging since the '90s. Outside of playing, I've always had an itch for DIY, and I found my calling nearly 20 years ago when I started building my own tube amps.
+            </p>
+            <div class="hero-cta-row" style="margin-bottom: 0;">
+              <a class="btn btn-primary" href="index.html#architecture">Explore the Workbench</a>
+              <a class="btn btn-secondary" href="index.html#feedback">Say Hello / Send Feedback</a>
+            </div>
+          </div>
+
+          <figure class="about-photo-card">
+            <img src="assets/snick-live.jpg" alt="Snick playing guitar live on stage in front of a custom-built tube amplifier head and cabinet" />
+            <figcaption class="about-photo-caption">Live on stage with one of my own builds behind me.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE STORY -->
+    <section id="story">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Origin Story // From Soldering Iron to VST3</div>
+          <h2>Why build a virtual amp workbench?</h2>
+          <p>
+            SnickSound Amp Workbench didn't start as a plugin idea—it grew out of years of tinkering on real chassis, chasing subtle changes in tone and feel.
+          </p>
+        </div>
+
+        <div class="card-grid-3">
+          <article class="panel-card">
+            <span class="panel-card-code">01 // Nearly 20 Years of Tube Amps</span>
+            <h3>Chasing Small Mods</h3>
+            <p>
+              I've always been fascinated by trying small circuit tweaks—a bypass cap here, a resistor value there—and seeing how they change both the <strong>sound</strong> and the <strong>feel</strong> under the fingers.
+            </p>
+            <p>
+              The trouble is, doing that on real tube amplifiers gets messy, slow, and expensive fast. Every experiment means heating up the iron, ordering parts, and tearing back into a chassis.
+            </p>
+          </article>
+
+          <article class="panel-card">
+            <span class="panel-card-code">02 // The Hardware Prototyping Rig</span>
+            <h3>Exposed 400V+ &amp; Bench Limits</h3>
+            <p>
+              About three years ago, I built myself a massive benchtop prototyping surface that lets me wire up just about any circuit. It's been my favorite toy—but reconfiguring a circuit on it still takes a <strong>long time</strong>.
+            </p>
+            <p>
+              It's also a bit sketchy from a safety standpoint (exposed contacts carrying <strong>400V+</strong>), and you're still constrained by whichever output transformers and speaker loads you actually have sitting on the bench.
+            </p>
+          </article>
+
+          <article class="panel-card">
+            <span class="panel-card-code">03 // A Long-Time Dream</span>
+            <h3>Curiosity Without the Wait</h3>
+            <p>
+              Sometimes I just want to hear a circuit idea—I don't even know if I'll like it yet, I'm just curious. For years I dreamed of an amp sim where I could pop the hood off and change anything I wanted in real time.
+            </p>
+            <p>
+              That idea sat in my head for a long time until I finally broke through the technical roadblocks and built something that actually works. Release 1 is just the beginning, and it already does so much. My favorite amp is the <strong>JCM800 2203</strong>, and I can't wait to get there.
+            </p>
+          </article>
+        </div>
+
+        <div class="about-rig-panel">
+          <figure class="about-rig-media">
+            <img src="assets/prototyping-rig.jpg" alt="Snick's benchtop tube amplifier prototyping rig with modular tube socket PCBs, screw-terminal matrix, transformers, and pots on a front rail" />
+          </figure>
+          <div class="about-rig-body">
+            <span class="panel-card-code">The Hardware Bench // 400V+ Exposed</span>
+            <h3>The "Sketchy" Prototyping Rig</h3>
+            <p>
+              This is the benchtop prototyping surface I built three years ago—modular tube boards along the back, screw-terminal strips across a steel ground plane, transformers on the right, and pots along the front rail.
+            </p>
+            <p>
+              It's my favorite toy for wiring up real tube circuits from scratch, and the exact reason I wanted a safer, instant software workbench for chasing ideas.
+            </p>
+            <div class="telemetry-chips">
+              <span class="telemetry-chip">Exposed 400V+ Contacts</span>
+              <span class="telemetry-chip">Screw-Terminal Matrix</span>
+              <span class="telemetry-chip">Modular Tube Boards</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="openLightbox" type="button">Full-Size Photo</button>
+          </div>
+        </div>
+
+        <div class="coupling-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Pop the Hood // Why It's Fun</span>
+            <h3>Experiments you can try right now (even the impossible ones)</h3>
+          </div>
+          <div class="coupling-grid">
+            <div class="coupling-item">
+              <strong>Split Cathodes on a Tweed Deluxe</strong>
+              <p>Hear—and feel—what happens when you split the cathodes on a classic Tweed Deluxe-style front end, without unsoldering a single component.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>JCM Cascade in a Champ</strong>
+              <p>Ever wondered what a full JCM-style cascaded gain front end sounds like driving a single-ended Champ power section? Wire it up in seconds.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>Swap 6V6 to EL84 Instantly</strong>
+              <p>Switch a power stage back and forth between 6V6 and EL84 tubes on the fly—something physically impossible on a real chassis without rewiring sockets.</p>
+            </div>
+            <div class="coupling-item">
+              <strong>Over-Spec Madness—or Pure Vintage</strong>
+              <p>Do reckless things like pushing tubes way past spec or plugging a 120V amp into 240VAC—or drop right back into a proven vintage circuit and enjoy playing through a sag simulation that doesn't feel digital at all.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONNECT & SUPPORT -->
+    <section id="connect">
+      <div class="container">
+        <div class="support-panel" style="margin-top: 0;">
+          <div>
+            <div class="section-kicker">Community // Open Bench</div>
+            <h3>Try it out and let me know what you build</h3>
+            <p>
+              I'm sharing SnickSound Amp Workbench for free because I know there are other guitarists and DIYers out there who love poking around inside tube circuits as much as I do. Try some weird topologies, drop a note in the feedback form, or join the discussions on GitHub.
+            </p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <a class="btn btn-primary" href="index.html#download">Get the VST3</a>
+            <a class="btn btn-secondary" id="kofiSupportBtn" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Support on Ko-fi -&gt;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND INSTRUMENTATION LABS // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#download">Download</a>
+        <a href="index.html#faq">FAQ</a>
+        <a href="index.html#feedback">Feedback</a>
+        <a href="about.html">About</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-resolution Rig Photo Lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size prototyping rig photo">
+    <div class="lightbox-content">
+      <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
+      <img id="lightboxImage" src="assets/prototyping-rig.jpg" alt="Snick's benchtop tube amplifier prototyping rig in full resolution" />
+    </div>
+  </div>
+
+  <script src="main.js?v=20261129f"></script>
+</body>
+</html>
