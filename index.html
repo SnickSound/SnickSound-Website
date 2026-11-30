@@ -53,7 +53,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-secondary btn-sm" id="navDownloadBtn" href="#download">Pre-Release</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download VST3</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -65,8 +65,8 @@
       <div class="container">
         <div class="hero-top">
           <div class="hero-badges">
-            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Pre-Release</span>
-            <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · Coming Soon</span>
+            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Release 1.0</span>
+            <span class="status-pill" id="heroStatusPill">Windows x64 VST3</span>
           </div>
           <h1>Build tube amp circuits. <span>Play them in real time.</span></h1>
           <p class="hero-lead">
@@ -75,8 +75,8 @@
             schematic-first interface—built for sonic accuracy, dynamic feel, and artifact-free real-time playing.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-secondary" id="heroDownloadBtn" href="#download">Windows VST3 — Coming Soon</a>
-            <a class="btn btn-primary" href="#architecture">Explore Signal Chain</a>
+            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download for Windows (VST3)</a>
+            <a class="btn btn-secondary" href="#architecture">Explore Signal Chain</a>
             <a class="btn btn-ghost" href="#feedback">Send Feedback</a>
           </div>
           <div class="specs-strip">
@@ -285,10 +285,10 @@
     <section id="download">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" id="downloadKicker">Distribution // Pre-Release</div>
-          <h2 id="downloadHeading">Windows x64 VST3 — Coming Soon</h2>
+          <div class="section-kicker" id="downloadKicker">Distribution // Free Release</div>
+          <h2 id="downloadHeading">Download SnickSound Amp Workbench</h2>
           <p id="downloadLead">
-            SnickSound Amp Workbench is preparing for its first free public pre-release—no sign-up, no license key, and no telemetry. Download links will activate here as soon as the first Windows x64 VST3 build is published on GitHub Releases.
+            Free to download and test—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.
           </p>
         </div>
 
@@ -299,7 +299,7 @@
                 <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
                 <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSoundWorkbench.vst3</h3>
               </div>
-              <span class="status-pill" id="releaseVersionLabel">Pre-Release · Coming Soon</span>
+              <span class="status-pill" id="releaseVersionLabel">Release 1.0 (v1.0.0)</span>
             </div>
 
             <div class="download-meta-grid">
@@ -312,29 +312,29 @@
                 <strong id="metaFormat">VST3 Plugin (.zip)</strong>
               </div>
               <div class="meta-box">
-                <span>Status</span>
-                <strong id="metaDate">Coming Soon</strong>
+                <span>Released</span>
+                <strong id="metaDate">Nov 29, 2026</strong>
               </div>
             </div>
 
             <div class="hero-cta-row" style="margin-bottom: 12px;">
-              <a class="btn btn-primary btn-disabled" id="primaryDownloadBtn" aria-disabled="true" tabindex="-1">
-                Download Coming Soon (Pre-Release)
+              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.0/SnickSoundWorkbench-v1.0.0-win64.zip" target="_blank" rel="noopener">
+                Download Latest Windows VST3
               </a>
-              <a class="btn btn-secondary btn-disabled" id="allReleasesBtn" aria-disabled="true" tabindex="-1">
-                GitHub Releases (Soon)
+              <a class="btn btn-secondary" id="allReleasesBtn" href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">
+                View All Releases
               </a>
             </div>
 
             <p id="downloadNote" style="font-size: 13.5px; color: var(--vellum-muted);">
-              Downloads are currently disabled while final pre-release checks wrap up. Want release updates or to suggest features? <a href="#socials">Follow on YouTube, Facebook, or Instagram</a>, <a href="#feedback">leave a note below</a>, or watch <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">the GitHub repo</a>.
+              Binaries are hosted on <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">github.com/SnickSound/SnickSound-Website/releases</a>. Verify your archive with SHA-256 after download:
             </p>
 
             <div class="checksum-row">
               <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="sha256Value">Pending first public pre-release</span>
+                <strong>SHA-256:</strong> <span id="sha256Value">88850F767CA37D5ABEB8540FF0479A947844971D316E8E76CD2258FD41ECEAAE</span>
               </div>
-              <button class="btn btn-ghost btn-sm" id="copyShaBtn" type="button" disabled>Copy</button>
+              <button class="btn btn-ghost btn-sm" id="copyShaBtn" type="button">Copy</button>
             </div>
 
             <div class="changelog-box">
@@ -344,7 +344,7 @@
               </button>
               <div class="accordion-body" id="changelogBody">
                 <p id="changelogSummary">
-                  Upcoming Release 1 public pre-release of SnickSound Amp Workbench for Windows x64 VST3—includes everything needed to model 3 classic mid-50s circuits or build custom topologies.
+                  Release 1.0 (v1.0.0) — first free public release of SnickSound Amp Workbench for Windows x64 VST3. Includes everything needed to model 3 classic mid-50s circuits or build custom topologies.
                 </p>
                 <ul id="changelogList">
                   <li>6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol &amp; tone), Volume (+/- bright cap), and Tweed Volume &amp; Tone.</li>
@@ -374,6 +374,7 @@
                   <strong>Copy to your VST3 folder</strong>
                   <p style="font-size: 14px; color: var(--vellum-muted);">Move the entire <code>.vst3</code> folder into the standard Windows VST3 directory:</p>
                   <code>C:\Program Files\Common Files\VST3\</code>
+                  <p style="font-size: 13px; color: var(--vellum-muted); margin-top: 6px;">Note: Your VST3 folder path may be different depending on your DAW or custom plugin directory settings.</p>
                 </div>
               </li>
               <li>
@@ -403,7 +404,7 @@
             </div>
             <div class="coupling-item">
               <strong>Mono Track, Standby &amp; CPU Headroom</strong>
-              <p>Insert the plugin on a <strong>mono</strong> guitar track and check that <code>STANDBY</code> isn't engaged if you hear silence. If you hit crackles at small DAW buffers, step down the real-time oversampling rate in <strong>Settings</strong> while tracking (full oversampling still runs during offline rendering), and use offline rendering to compare Push-Pull NFB on slower CPUs.</p>
+              <p>Insert the plugin on a <strong>mono</strong> guitar track (it also works on a stereo track, but ignores one side rather than summing both channels to avoid phase cancellation) and check that <code>STANDBY</code> isn't engaged if you hear silence. If you hit crackles at small DAW buffers, step down the real-time oversampling rate in <strong>Settings</strong> while tracking (full oversampling still runs during offline rendering), and use offline rendering to compare Push-Pull NFB on slower CPUs.</p>
             </div>
             <div class="coupling-item">
               <strong>Unsigned Windows Build &amp; SmartScreen</strong>
@@ -541,7 +542,7 @@
             <div class="accordion-body" id="faq5">
               <p>
                 All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in PowerShell using:
-                <br /><code>Get-FileHash .\SnickSoundWorkbench-win64.zip -Algorithm SHA256</code>
+                <br /><code>Get-FileHash .\SnickSoundWorkbench-v1.0.0-win64.zip -Algorithm SHA256</code>
               </p>
               <p style="margin-top: 10px;">
                 Because this is a free community release distributed without a paid Windows EV code-signing certificate, Windows SmartScreen or Defender may show an "unrecognized app" warning—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
@@ -664,7 +665,7 @@
             <div class="section-kicker">Socials // Follow for Updates</div>
             <h3>Follow SnickSound for release news &amp; demos</h3>
             <p>
-              Follow any of the channels below for Release 1 launch announcements, tone demos, circuit experiments, and future build updates.
+              Follow any of the channels below for release announcements, tone demos, circuit experiments, and future build updates.
             </p>
           </div>
           <div style="display: flex; flex-wrap: wrap; gap: 10px;">
@@ -706,6 +707,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261129h"></script>
+  <script src="main.js?v=20261129r1"></script>
 </body>
 </html>

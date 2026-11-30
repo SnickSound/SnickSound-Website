@@ -1,16 +1,16 @@
 // Centralized configuration for SnickSound Amp Workbench site.
 // Flip `isPublished` to true and fill in version/URL/SHA-256 when you cut your first release on GitHub Releases.
 const RELEASE_CONFIG = {
-  isPublished: false,
+  isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'Pre-Release · Coming Soon',
-  releaseDate: 'Coming Soon',
+  version: 'Release 1.0 (v1.0.0)',
+  releaseDate: 'Nov 29, 2026',
   platform: 'Windows 10 / 11 (x64)',
   format: 'VST3 Plugin (.zip)',
   // Set directZipUrl to a specific release asset URL when published, or leave empty to route to /releases/latest
-  directZipUrl: '',
-  sha256: 'Pending first public pre-release',
-  changelogSummary: 'Upcoming Release 1 public pre-release of SnickSound Amp Workbench for Windows x64 VST3—includes everything needed to model 3 classic mid-50s circuits or build custom topologies.',
+  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.0/SnickSoundWorkbench-v1.0.0-win64.zip',
+  sha256: '88850F767CA37D5ABEB8540FF0479A947844971D316E8E76CD2258FD41ECEAAE',
+  changelogSummary: 'Release 1.0 (v1.0.0) — first free public release of SnickSound Amp Workbench for Windows x64 VST3. Includes everything needed to model 3 classic mid-50s circuits or build custom topologies.',
   changelogItems: [
     '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
     'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
@@ -188,7 +188,7 @@ function initReleaseInfo() {
       navBtn.classList.remove('btn-secondary');
       navBtn.classList.add('btn-primary');
     }
-    if (heroBadge) heroBadge.textContent = 'Free Distribution · Early Release';
+    if (heroBadge) heroBadge.textContent = 'Free Distribution · Release 1.0';
     if (heroPill) heroPill.textContent = 'Windows x64 VST3';
     if (heroBtn) {
       heroBtn.textContent = 'Download for Windows (VST3)';
