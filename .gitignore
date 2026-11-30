@@ -1,6 +1,7 @@
 # Local planning and reference design files (kept local, not pushed or published)
 planning/
 Assets Reference/
+Release/
 
 # OS / Editor files
 .DS_Store
