@@ -3,15 +3,26 @@
 const RELEASE_CONFIG = {
   isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'Release 1.0 (v1.0.0)',
-  releaseDate: 'Nov 29, 2026',
+  version: 'Release 1.0.1 (v1.0.1)',
+  releaseDate: 'Nov 30, 2026',
   platform: 'Windows 10 / 11 (x64)',
   format: 'VST3 Plugin (.zip)',
   // Set directZipUrl to a specific release asset URL when published, or leave empty to route to /releases/latest
-  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.0/SnickSoundWorkbench-v1.0.0-win64.zip',
-  sha256: '88850F767CA37D5ABEB8540FF0479A947844971D316E8E76CD2258FD41ECEAAE',
-  changelogSummary: 'Release 1.0 (v1.0.0) — first free public release of SnickSound Amp Workbench for Windows x64 VST3. Includes everything needed to model 3 classic mid-50s circuits or build custom topologies.',
+  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSoundWorkbench-v1.0.1-win64.zip',
+  sha256: '24D5FD7B852EBA6544661086C63BB03D074A059E4CC5E2DF596435DD0A7AF0BD',
+  macBeta: {
+    isAvailable: true,
+    version: 'v1.0.1 BETA',
+    releaseDate: 'Nov 30, 2026',
+    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip',
+    auSha256: '40AC2F23AD9CC0D04B2BD7B4178F2170FC2E0F6E3FC2ABC7166AA2EE57685D81',
+    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-VST3-mac.zip',
+    vst3Sha256: 'E4CC2312C3273B5B7AA1E76CC38765A3672434AE2631641E311CB84D467CFFED'
+  },
+  changelogSummary: 'Release 1.0.1 (v1.0.1) — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU & VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).',
   changelogItems: [
+    'v1.0.1: Fixed some Output Transformer names (all platforms).',
+    'v1.0.1: Opened public macOS BETA for Universal AU and VST3 (macOS 10.15+, Apple Silicon & Intel, unsigned; see Mac Beta section).',
     '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
     'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
     'Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.',
@@ -184,14 +195,14 @@ function initReleaseInfo() {
 
   if (published) {
     if (navBtn) {
-      navBtn.textContent = 'Download VST3';
+      navBtn.textContent = 'Download v1.0.1';
       navBtn.classList.remove('btn-secondary');
       navBtn.classList.add('btn-primary');
     }
-    if (heroBadge) heroBadge.textContent = 'Free Distribution · Release 1.0';
-    if (heroPill) heroPill.textContent = 'Windows x64 VST3';
+    if (heroBadge) heroBadge.textContent = 'Free Distribution · Release 1.0.1';
+    if (heroPill) heroPill.textContent = 'Windows x64 VST3 · macOS AU/VST3 Beta';
     if (heroBtn) {
-      heroBtn.textContent = 'Download for Windows (VST3)';
+      heroBtn.textContent = 'Download Windows VST3';
       heroBtn.classList.remove('btn-secondary');
       heroBtn.classList.add('btn-primary');
     }
@@ -207,7 +218,7 @@ function initReleaseInfo() {
       primaryBtn.href = downloadTarget;
       primaryBtn.target = '_blank';
       primaryBtn.rel = 'noopener';
-      primaryBtn.textContent = 'Download Latest Windows VST3';
+      primaryBtn.textContent = 'Download Windows VST3 (v1.0.1)';
       primaryBtn.classList.remove('btn-disabled');
       primaryBtn.removeAttribute('aria-disabled');
       primaryBtn.removeAttribute('tabindex');
@@ -238,6 +249,27 @@ function initReleaseInfo() {
       allBtn.textContent = 'GitHub Releases (Soon)';
     }
     if (copyShaBtn) copyShaBtn.disabled = true;
+  }
+
+  const macBeta = RELEASE_CONFIG.macBeta;
+  if (macBeta && macBeta.isAvailable) {
+    const macAuBtn = document.getElementById('macAuDownloadBtn');
+    const macAuSha = document.getElementById('macAuSha256');
+    const macVst3Btn = document.getElementById('macVst3DownloadBtn');
+    const macVst3Sha = document.getElementById('macVst3Sha256');
+    const macVersionEls = document.querySelectorAll('.mac-beta-version-label');
+    const macDateEls = document.querySelectorAll('.mac-beta-date-label');
+
+    if (macAuBtn && macBeta.auUrl) macAuBtn.href = macBeta.auUrl;
+    if (macAuSha && macBeta.auSha256) macAuSha.textContent = macBeta.auSha256;
+    if (macVst3Btn && macBeta.vst3Url) macVst3Btn.href = macBeta.vst3Url;
+    if (macVst3Sha && macBeta.vst3Sha256) macVst3Sha.textContent = macBeta.vst3Sha256;
+    macVersionEls.forEach((el) => {
+      if (macBeta.version) el.textContent = `${macBeta.version} · Unsigned`;
+    });
+    macDateEls.forEach((el) => {
+      if (macBeta.releaseDate) el.textContent = macBeta.releaseDate;
+    });
   }
 
   if (summaryEl) summaryEl.textContent = RELEASE_CONFIG.changelogSummary;
@@ -376,21 +408,30 @@ function initLightbox() {
 }
 
 function initChecksumCopy() {
-  const btn = document.getElementById('copyShaBtn');
-  const valEl = document.getElementById('sha256Value');
-  if (!btn || !valEl) return;
+  const buttons = new Set(document.querySelectorAll('[data-copy-target]'));
+  const legacyBtn = document.getElementById('copyShaBtn');
+  if (legacyBtn && !legacyBtn.dataset.copyTarget) {
+    legacyBtn.dataset.copyTarget = 'sha256Value';
+    buttons.add(legacyBtn);
+  }
 
-  btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(valEl.textContent.trim());
-      const prev = btn.textContent;
-      btn.textContent = 'Copied';
-      setTimeout(() => {
-        btn.textContent = prev;
-      }, 1500);
-    } catch {
-      btn.textContent = 'Select & Copy';
-    }
+  buttons.forEach((btn) => {
+    const targetId = btn.dataset.copyTarget;
+    const valEl = targetId ? document.getElementById(targetId) : null;
+    if (!valEl) return;
+
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(valEl.textContent.trim());
+        const prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => {
+          btn.textContent = prev;
+        }, 1500);
+      } catch {
+        btn.textContent = 'Select & Copy';
+      }
+    });
   });
 }
 
@@ -404,12 +445,12 @@ function initMacBetaButton() {
   if (!btn || !categorySelect || !feedbackSection) return;
 
   btn.addEventListener('click', () => {
-    categorySelect.value = 'macOS Beta Tester';
+    categorySelect.value = 'macOS Beta Feedback';
     if (systemInput && !systemInput.value) {
-      systemInput.placeholder = 'e.g. macOS 15 / Apple M2 / Logic or REAPER';
+      systemInput.placeholder = 'e.g. macOS 15 / Apple M2 / Logic Pro 11 (AU)';
     }
     if (messageInput && !messageInput.value) {
-      messageInput.placeholder = 'Share your macOS version, CPU (Apple Silicon / Intel), and DAWs you can test unsigned VST3 builds in...';
+      messageInput.placeholder = 'Share your Mac (Apple Silicon/Intel), macOS version, DAW & version, whether AU/VST3 loaded after xattr, CPU load on High vs. Standard oversampling, UI sharpness, and any issues...';
     }
     feedbackSection.scrollIntoView({ behavior: 'smooth' });
     setTimeout(() => messageInput && messageInput.focus(), 450);
