@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnickSound Amp Workbench — Real-Time Component-Level Tube Amp VST3</title>
-  <meta name="description" content="Build virtual tube amplifier circuits and play through them in real time. Free Windows x64 VST3 distribution from SnickSound Instrumentation Labs." />
+  <title>SnickSound Amp Workbench — Real-Time Component-Level Tube Amp VST3 &amp; AU</title>
+  <meta name="description" content="Build virtual tube amplifier circuits and play through them in real time. Free Windows x64 VST3 distribution (plus macOS AU &amp; VST3 Beta) from SnickSound Instrumentation Labs." />
   <link rel="canonical" href="https://www.snicksound.com/" />
   <meta property="og:site_name" content="SnickSound Amp Workbench" />
-  <meta property="og:title" content="SnickSound Amp Workbench (VST3)" />
+  <meta property="og:title" content="SnickSound Amp Workbench (VST3 / AU)" />
   <meta property="og:description" content="Component-level tube amplifier plugin for guitar. Modular preamp slots, power section, output transformer, and live coupled 6-node B+ supply." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/" />
@@ -17,7 +17,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 schematic tube amplifier interface showing modular preamp, power section, and 6-node B+ power supply" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SnickSound Amp Workbench (VST3)" />
+  <meta name="twitter:title" content="SnickSound Amp Workbench (VST3 / AU)" />
   <meta name="twitter:description" content="Component-level tube amplifier plugin for guitar. Modular preamp slots, power section, output transformer, and live coupled 6-node B+ supply." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 schematic tube amplifier interface showing modular preamp, power section, and 6-node B+ power supply" />
@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261129k" />
+  <link rel="stylesheet" href="styles.css?v=20261130a" />
 </head>
 <body>
   <header class="site-header">
@@ -53,7 +53,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download VST3</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download v1.0.1</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -65,8 +65,8 @@
       <div class="container">
         <div class="hero-top">
           <div class="hero-badges">
-            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Release 1.0</span>
-            <span class="status-pill" id="heroStatusPill">Windows x64 VST3</span>
+            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Release 1.0.1</span>
+            <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · macOS AU/VST3 Beta</span>
           </div>
           <h1>Build tube amp circuits. <span>Play them in real time.</span></h1>
           <p class="hero-lead">
@@ -75,9 +75,9 @@
             schematic-first interface—built for sonic accuracy, dynamic feel, and artifact-free real-time playing.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download for Windows (VST3)</a>
-            <a class="btn btn-secondary" href="#architecture">Explore Signal Chain</a>
-            <a class="btn btn-ghost" href="#feedback">Send Feedback</a>
+            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download Windows VST3</a>
+            <a class="btn btn-secondary" href="#mac-beta">macOS Beta (AU / VST3)</a>
+            <a class="btn btn-ghost" href="#architecture">Explore Signal Chain</a>
           </div>
           <div class="specs-strip">
             <span>Real-Time Circuit Physics</span>
@@ -297,9 +297,9 @@
             <div class="download-header">
               <div>
                 <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
-                <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSoundWorkbench.vst3</h3>
+                <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
               </div>
-              <span class="status-pill" id="releaseVersionLabel">Release 1.0 (v1.0.0)</span>
+              <span class="status-pill" id="releaseVersionLabel">Release 1.0.1 (v1.0.1)</span>
             </div>
 
             <div class="download-meta-grid">
@@ -313,13 +313,13 @@
               </div>
               <div class="meta-box">
                 <span>Released</span>
-                <strong id="metaDate">Nov 29, 2026</strong>
+                <strong id="metaDate">Nov 30, 2026</strong>
               </div>
             </div>
 
             <div class="hero-cta-row" style="margin-bottom: 12px;">
-              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.0/SnickSoundWorkbench-v1.0.0-win64.zip" target="_blank" rel="noopener">
-                Download Latest Windows VST3
+              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSoundWorkbench-v1.0.1-win64.zip" target="_blank" rel="noopener">
+                Download Windows VST3 (v1.0.1)
               </a>
               <a class="btn btn-secondary" id="allReleasesBtn" href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">
                 View All Releases
@@ -332,9 +332,13 @@
 
             <div class="checksum-row">
               <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="sha256Value">88850F767CA37D5ABEB8540FF0479A947844971D316E8E76CD2258FD41ECEAAE</span>
+                <strong>SHA-256:</strong> <span id="sha256Value">24D5FD7B852EBA6544661086C63BB03D074A059E4CC5E2DF596435DD0A7AF0BD</span>
               </div>
-              <button class="btn btn-ghost btn-sm" id="copyShaBtn" type="button">Copy</button>
+              <button class="btn btn-ghost btn-sm" id="copyShaBtn" data-copy-target="sha256Value" type="button">Copy</button>
+            </div>
+
+            <div class="download-mac-callout">
+              <strong>On macOS?</strong> Grab the unsigned Universal <strong>AU &amp; VST3 Beta</strong> builds in the <a href="#mac-beta">Mac Beta section below -&gt;</a>
             </div>
 
             <div class="changelog-box">
@@ -344,9 +348,11 @@
               </button>
               <div class="accordion-body" id="changelogBody">
                 <p id="changelogSummary">
-                  Release 1.0 (v1.0.0) — first free public release of SnickSound Amp Workbench for Windows x64 VST3. Includes everything needed to model 3 classic mid-50s circuits or build custom topologies.
+                  Release 1.0.1 (v1.0.1) — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU &amp; VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).
                 </p>
                 <ul id="changelogList">
+                  <li>v1.0.1: Fixed some Output Transformer names (all platforms).</li>
+                  <li>v1.0.1: Opened public macOS BETA for Universal AU and VST3 (macOS 10.15+, Apple Silicon &amp; Intel, unsigned; see Mac Beta section).</li>
                   <li>6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol &amp; tone), Volume (+/- bright cap), and Tweed Volume &amp; Tone.</li>
                   <li>Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.</li>
                   <li>Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.</li>
@@ -365,7 +371,7 @@
                 <span class="step-badge">1</span>
                 <div>
                   <strong>Extract the archive</strong>
-                  <p style="font-size: 14px; color: var(--vellum-muted);">Download the release <code>.zip</code> and extract it to reveal <code>SnickSoundWorkbench.vst3</code>.</p>
+                  <p style="font-size: 14px; color: var(--vellum-muted);">Download the release <code>.zip</code> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</p>
                 </div>
               </li>
               <li>
@@ -428,20 +434,127 @@
       </div>
     </section>
 
-    <!-- MACOS BETA TESTERS CALLOUT -->
+    <!-- MACOS BETA TESTERS CALLOUT & DOWNLOADS -->
     <section id="mac-beta">
       <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">macOS Beta // Unsigned &amp; Untested on Mac Hardware</div>
+          <h2>macOS Audio Unit (AU) &amp; VST3 Beta</h2>
+          <p>
+            Release 1.0.1 opens public macOS beta testing with <strong>Universal binaries</strong> for Apple Silicon &amp; Intel (macOS 10.15+).
+            These builds were <strong>compiled cleanly on GitHub Actions and validated with <code>pluginval</code></strong>, but are <strong>untested on physical Mac hardware and currently unsigned</strong> (not Apple-notarized yet).
+          </p>
+        </div>
+
+        <div class="mac-beta-notice">
+          <strong>Heads up before downloading:</strong> Because I don't own a Mac yet, these binaries haven't been run in a Mac DAW directly. They require a one-time Terminal <code>xattr</code> command below to clear Apple's quarantine flag. Your feedback—whether it loads cleanly or fails—will confirm Mac viability before investing in an Apple Developer enrollment.
+        </div>
+
+        <div class="mac-beta-grid">
+          <article class="mac-download-card">
+            <div class="download-header">
+              <div>
+                <span class="p-touch-label">macOS 10.15+ · Universal</span>
+                <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.component</h3>
+              </div>
+              <span class="status-pill mac-beta-version-label">v1.0.1 BETA · Unsigned</span>
+            </div>
+
+            <p style="font-size: 14.5px; color: var(--vellum-muted);">
+              <strong>Audio Unit (AU)</strong> for <strong>Logic Pro, GarageBand</strong>, and AU hosts. Universal Apple Silicon &amp; Intel build; includes <code>readme-mac-au.txt</code>.
+            </p>
+
+            <div class="hero-cta-row" style="margin-bottom: 4px;">
+              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip" target="_blank" rel="noopener">
+                Download macOS AU Beta (.zip)
+              </a>
+            </div>
+
+            <div class="checksum-row">
+              <div class="checksum-text">
+                <strong>SHA-256:</strong> <span id="macAuSha256">40AC2F23AD9CC0D04B2BD7B4178F2170FC2E0F6E3FC2ABC7166AA2EE57685D81</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-copy-target="macAuSha256" type="button">Copy</button>
+            </div>
+          </article>
+
+          <article class="mac-download-card">
+            <div class="download-header">
+              <div>
+                <span class="p-touch-label">macOS 10.15+ · Universal</span>
+                <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
+              </div>
+              <span class="status-pill mac-beta-version-label">v1.0.1 BETA · Unsigned</span>
+            </div>
+
+            <p style="font-size: 14.5px; color: var(--vellum-muted);">
+              <strong>VST3</strong> for <strong>Ableton Live, REAPER, Cubase, Studio One, Bitwig</strong>, etc. (Logic Pro &amp; GarageBand only load AU.) Includes <code>readme-mac-vst3.txt</code>.
+            </p>
+
+            <div class="hero-cta-row" style="margin-bottom: 4px;">
+              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-VST3-mac.zip" target="_blank" rel="noopener">
+                Download macOS VST3 Beta (.zip)
+              </a>
+            </div>
+
+            <div class="checksum-row">
+              <div class="checksum-text">
+                <strong>SHA-256:</strong> <span id="macVst3Sha256">E4CC2312C3273B5B7AA1E76CC38765A3672434AE2631641E311CB84D467CFFED</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-copy-target="macVst3Sha256" type="button">Copy</button>
+            </div>
+          </article>
+        </div>
+
+        <div class="coupling-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">macOS Install // Required One-Time Quarantine Removal</span>
+            <h3>Installing &amp; authorizing unsigned Mac builds</h3>
+          </div>
+          <div class="coupling-grid">
+            <div class="coupling-item">
+              <strong>1. Unzip &amp; Copy to Plugin Folder</strong>
+              <p>Double-click the <code>.zip</code>, then copy the bundle into your user plugin folder:</p>
+              <p style="margin-top: 8px; font-size: 13.5px;"><strong>AU:</strong> <code>~/Library/Audio/Plug-Ins/Components/</code></p>
+              <p style="margin-top: 4px; font-size: 13.5px;"><strong>VST3:</strong> <code>~/Library/Audio/Plug-Ins/VST3/</code></p>
+            </div>
+
+            <div class="coupling-item">
+              <strong>2. Rescan &amp; Verify (Listed Under "Snicksound")</strong>
+              <p>Rescan plugins in your DAW. Optional AU validation check in Terminal: <code>auval -v aufx Snwb Snck</code> (should end with <code>AU VALIDATION SUCCEEDED.</code>).</p>
+              <p style="margin-top: 6px; font-size: 13px;">If Logic or your DAW skips/fails it after step 3, check the bundled <code>readme-mac-*.txt</code> for <em>Reset &amp; Rescan</em>, <code>killall -9 AudioComponentRegistrar</code>, or blocklist reset steps.</p>
+            </div>
+
+            <div class="coupling-item">
+              <strong>3A. Authorize AU in Terminal (Required Once)</strong>
+              <p>Removes macOS Gatekeeper quarantine so Logic / GarageBand won't report it as damaged or failed:</p>
+              <div class="command-copy-row">
+                <code id="cmdMacAuXattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"SnickSound Workbench.component"</code>
+                <button class="btn btn-ghost btn-sm" data-copy-target="cmdMacAuXattr" type="button">Copy</button>
+              </div>
+            </div>
+
+            <div class="coupling-item">
+              <strong>3B. Authorize VST3 in Terminal (Required Once)</strong>
+              <p>Removes macOS Gatekeeper quarantine so your VST3 host won't block or fail the plugin:</p>
+              <div class="command-copy-row">
+                <code id="cmdMacVst3Xattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"SnickSound Workbench.vst3"</code>
+                <button class="btn btn-ghost btn-sm" data-copy-target="cmdMacVst3Xattr" type="button">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="mac-beta-panel">
           <div>
-            <div class="section-kicker">Cross-Platform Roadmap // Testers Wanted</div>
-            <h3>On macOS? Help test unsigned beta builds</h3>
+            <div class="section-kicker">Beta Feedback // Does It Work on Your Mac?</div>
+            <h3>Share your macOS test results</h3>
             <p>
-              To keep this project free while still in early distribution, builds currently target Windows x64 VST3 first (without paying Apple Developer signing fees or owning Mac hardware yet).
-              If you're on macOS (Apple Silicon or Intel) and are comfortable testing an <strong>unsigned VST3 build</strong> and sharing DAW compatibility notes, I'd love to hear from you.
+              Whether it loads smoothly or hits a snag, please let me know: your Mac (Apple Silicon or Intel), macOS version, DAW &amp; version, CPU meter on High vs. Standard oversampling, and whether the UI looks sharp and fits your screen.
             </p>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button class="btn btn-primary" id="volunteerMacBtn" type="button">Volunteer for Mac Beta</button>
+            <button class="btn btn-primary" id="volunteerMacBtn" type="button">Send Mac Beta Feedback</button>
             <a class="btn btn-ghost btn-sm" href="https://github.com/SnickSound/SnickSound-Website/discussions" target="_blank" rel="noopener">Join Mac Thread on GitHub</a>
           </div>
         </div>
@@ -465,8 +578,8 @@
             </button>
             <div class="accordion-body" id="faq1">
               <p>
-                The current release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
-                macOS support is planned via community beta testing of unsigned builds—see the <a href="#mac-beta">Mac Beta section</a> above to volunteer.
+                The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
+                Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats as an <strong>unsigned public Beta</strong> (GitHub Actions compiled + <code>pluginval</code> validated, untested on physical Mac hardware)—see the <a href="#mac-beta">Mac Beta section</a> above.
               </p>
             </div>
           </div>
@@ -529,7 +642,7 @@
                 <strong>Audio, recordings &amp; videos:</strong> Yes—you are free to use SnickSound Amp Workbench for personal or commercial recordings, live gigs, streams, YouTube demos, and sharing audio clips.
               </p>
               <p style="margin-top: 10px;">
-                <strong>Redistributing the plugin:</strong> Please do <strong>not</strong> re-host or redistribute the <code>.zip</code> or <code>.vst3</code> files directly. If you'd like to share the plugin with others, please link them to <a href="https://www.snicksound.com/">www.snicksound.com</a> (or official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a>) so everyone gets the latest build and can verify the official SHA-256 checksum.
+                <strong>Redistributing the plugin:</strong> Please do <strong>not</strong> re-host or redistribute the <code>.zip</code>, <code>.vst3</code>, or <code>.component</code> files directly. If you'd like to share the plugin with others, please link them to <a href="https://www.snicksound.com/">www.snicksound.com</a> (or official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a>) so everyone gets the latest build and can verify the official SHA-256 checksum.
               </p>
             </div>
           </div>
@@ -541,11 +654,12 @@
             </button>
             <div class="accordion-body" id="faq5">
               <p>
-                All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in PowerShell using:
-                <br /><code>Get-FileHash .\SnickSoundWorkbench-v1.0.0-win64.zip -Algorithm SHA256</code>
+                All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
+                <br /><code>Get-FileHash .\SnickSoundWorkbench-v1.0.1-win64.zip -Algorithm SHA256</code>
+                <br /><code>shasum -a 256 SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip</code>
               </p>
               <p style="margin-top: 10px;">
-                Because this is a free community release distributed without a paid Windows EV code-signing certificate, Windows SmartScreen or Defender may show an "unrecognized app" warning—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
+                Because this is a free community release distributed without paid Windows EV or Apple Developer code-signing certificates yet, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download (macOS Beta users must also clear the quarantine flag with <code>xattr</code>)—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
               </p>
             </div>
           </div>
@@ -609,13 +723,13 @@
                     <option value="Tone / Sound Feedback">Tone / Sound Feedback</option>
                     <option value="Circuit / Tube Request">Circuit / Tube Request</option>
                     <option value="Bug Report">Bug Report</option>
-                    <option value="macOS Beta Tester">macOS Beta Tester Volunteer</option>
+                    <option value="macOS Beta Feedback">macOS Beta Feedback (AU / VST3)</option>
                     <option value="General Question">General Question</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="fbSystem">DAW &amp; OS (Optional)</label>
-                  <input id="fbSystem" name="system" type="text" placeholder="e.g. REAPER 7 / Win 11" />
+                  <input id="fbSystem" name="system" type="text" placeholder="e.g. REAPER 7 / Win 11, or Logic Pro / macOS 15 M2" />
                 </div>
               </div>
 
@@ -707,6 +821,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261129r1"></script>
+  <script src="main.js?v=20261130a"></script>
 </body>
 </html>

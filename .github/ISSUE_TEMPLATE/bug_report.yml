@@ -12,14 +12,14 @@ body:
     attributes:
       label: Plugin Version
       description: Release tag or version shown on the download page
-      placeholder: e.g. v0.1.0
+      placeholder: e.g. v1.0.1
     validations:
       required: true
   - type: input
     id: os
     attributes:
       label: Operating System & CPU
-      placeholder: e.g. Windows 11 x64 (Ryzen 7) or macOS 15 (Apple M2 - unsigned beta)
+      placeholder: e.g. Windows 11 x64 (Ryzen 7) or macOS 15 (Apple M2 - AU/VST3 unsigned beta)
     validations:
       required: true
   - type: input
