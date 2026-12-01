@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261201a" />
+  <link rel="stylesheet" href="styles.css?v=20261201b" />
 </head>
 <body>
   <header class="site-header">
@@ -45,6 +45,7 @@
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
         <a href="#architecture">How It Works</a>
+        <a href="#demos">Sound Demos</a>
         <a href="#download">Download</a>
         <a href="#mac-beta">Mac Beta</a>
         <a href="#faq">FAQ</a>
@@ -77,6 +78,7 @@
           <div class="hero-cta-row">
             <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download Windows VST3</a>
             <a class="btn btn-secondary" href="#mac-beta">macOS Beta (AU / VST3)</a>
+            <a class="btn btn-ghost" href="#demos">Hear Sound Demos</a>
             <a class="btn btn-ghost" href="#architecture">Explore Building Blocks</a>
           </div>
           <div class="specs-strip">
@@ -203,6 +205,80 @@
               <strong>Zero-Risk Over-Spec Madness</strong>
               <p>Push tubes past spec, mismatch speaker loads, or feed a 120V amp 240VAC with zero smoke—or drop right back to a classic Factory Preset and just play.</p>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOUND DEMOS & CIRCUIT AUDITION -->
+    <section id="demos">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Sound Demos // Same DI, Real-Time Circuits</div>
+          <h2>Hear classic presets, IR swaps, and live circuit mods</h2>
+          <p>
+            Every processed clip below runs the exact same 18-second Strat neck-pickup DI track straight through <strong>SnickSound Amp Workbench</strong> with zero post-EQ, compression, or external effects—using cabinet IRs from <strong>Origin Effects' free IR pack</strong> (unaffiliated). Switch circuits mid-riff to compare tone in real time, toggle the dry DI anytime, and inspect the exact settings used.
+          </p>
+        </div>
+
+        <div class="workbench-frame demo-bench" id="demoBench">
+          <div class="workbench-chrome-bar">
+            <span><strong>TONE &amp; CIRCUIT AUDITION</strong> // Same 18s Strat Neck DI across all clips</span>
+            <div class="workbench-controls">
+              <button class="btn btn-ghost btn-sm" id="demoDryBtn" type="button" aria-pressed="false">Compare Dry DI</button>
+              <a class="btn btn-ghost btn-sm" href="assets/demos/strat-neck-di.mp3" download="SnickSound-Strat-Neck-DI.mp3">Download DI (.mp3)</a>
+            </div>
+          </div>
+
+          <div class="demo-transport" aria-label="Audio demo playback controls">
+            <button class="btn btn-primary btn-sm demo-play-btn" id="demoPlayBtn" type="button" aria-label="Play sound demo">
+              <span id="demoPlayLabel">Play</span>
+            </button>
+            <button class="btn btn-ghost btn-sm demo-loop-btn" id="demoLoopBtn" type="button" aria-pressed="true">Loop: On</button>
+            <div class="demo-scrub-wrap">
+              <input class="demo-seek" id="demoSeek" type="range" min="0" max="18" step="0.01" value="0" aria-label="Seek audio position" />
+            </div>
+            <div class="demo-time-readout">
+              <span id="demoTimeText">0:00 / 0:18</span>
+              <span class="demo-state-badge" id="demoStateText">READY</span>
+            </div>
+          </div>
+
+          <div class="demo-stage-grid">
+            <div class="demo-selector-col" role="tablist" aria-label="Circuit tone clips">
+              <div class="demo-group-label">Factory Presets // Classic Circuits</div>
+              <div class="demo-list" id="demoListPresets"></div>
+              <div class="demo-group-label" style="margin-top: 10px;">Circuit Mods // Flexibility Under the Hood</div>
+              <div class="demo-list" id="demoListMods"></div>
+            </div>
+
+            <div class="demo-visual-col">
+              <div class="demo-shot-wrap">
+                <img id="demoScreenshot" src="assets/demos/5f1-tweed-prince-1x8.jpg" width="1600" height="837" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for the 5F1 Factory Preset 50-1" />
+                <div class="demo-dry-overlay" id="demoDryOverlay" aria-hidden="true">
+                  <span>DRY GUITAR DI // AMP &amp; CAB BYPASSED</span>
+                </div>
+                <button class="btn btn-ghost btn-sm demo-zoom-btn" id="demoZoomBtn" type="button">Zoom Schematic</button>
+              </div>
+
+              <div class="demo-detail-bar" id="demoDetailPanel" aria-live="polite">
+                <div class="inspector-detail-tag" id="demoDetailTag">FACTORY PRESET 50-1 // 5F1 CHAMP</div>
+                <h3 id="demoDetailTitle">5F1 Champ — Single-Ended 6V6GT</h3>
+                <p id="demoDetailDesc">
+                  Straight from Factory Preset 50-1 with Origin Effects' free <strong>Tweed Prince 1x8 Medium Mix</strong> IR—classic 5-watt cathode-biased crunch and touch sensitivity.
+                </p>
+                <div class="telemetry-chips" id="demoDetailChips">
+                  <span class="telemetry-chip">Preamp: 2x 12AX7 + Vol 6.0</span>
+                  <span class="telemetry-chip">Power: SE 6V6GT · 8k:4Ω</span>
+                  <span class="telemetry-chip">PSU: 5Y3GT · 336V</span>
+                  <span class="telemetry-chip">IR: Tweed Prince 1x8 Medium Mix</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-ir-note">
+            <strong>IR &amp; Re-Amp Note:</strong> Cabinet IRs shown above (<code>Tweed Prince 1x8 Medium Mix</code>, <code>Tweed Combo 1x12 Medium Mix</code>, and <code>Tweed Combo 1x12 Bright Mix</code>) are from <a href="#faq-cab">Origin Effects' free IR pack</a> (unaffiliated; not bundled with the plugin). Want to test how SnickSound Amp Workbench responds in your own DAW? Grab the dry <a href="assets/demos/strat-neck-di.mp3" download="SnickSound-Strat-Neck-DI.mp3">Strat Neck DI track (.mp3)</a> above and check the <a href="#quickstart-calibration">First 5 Minutes Tone Guide</a>.
           </div>
         </div>
       </div>
@@ -593,7 +669,7 @@
                 The header <code>CAB</code> block is a simple <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. <strong>No IRs are included with the download</strong>—load any cabinet IR into <code>CAB</code>, or turn <code>CAB</code> off to use an external IR loader.
               </p>
               <ul>
-                <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <strong>Origin Effects</strong> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Release 1's circuits.</li>
+                <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <a href="https://origineffects.com/" target="_blank" rel="noopener"><strong>Origin Effects</strong></a> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Release 1's circuits.</li>
                 <li><strong>Choosing the right IR:</strong> Because speaker impedance is already modelled electrically, IRs captured with a flat solid-state power amp (no baked-in tube power-amp curve) work best. If your IR already has a power-amp curve baked in, switch the Power Section's Load to <strong>Resistive</strong> to avoid doubling it up (note that a resistive load also affects NFB).</li>
                 <li><strong>Sample rate:</strong> If you can, use an IR that matches the sample rate selected in your DAW.</li>
               </ul>
@@ -798,6 +874,7 @@
         <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
       </div>
       <div class="footer-links">
+        <a href="#demos">Sound Demos</a>
         <a href="#download">Download</a>
         <a href="#faq">FAQ</a>
         <a href="#feedback">Feedback</a>
@@ -820,6 +897,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261201c"></script>
+  <script src="main.js?v=20261201d"></script>
 </body>
 </html>
