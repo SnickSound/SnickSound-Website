@@ -3,29 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnickSound Amp Workbench — Real-Time Component-Level Tube Amp VST3 &amp; AU</title>
-  <meta name="description" content="Build virtual tube amplifier circuits and play through them in real time. Free Windows x64 VST3 distribution (plus macOS AU &amp; VST3 Beta) from SnickSound Instrumentation Labs." />
+  <title>SnickSound Amp Workbench — Modular Tube Amp Plugin (VST3 &amp; AU)</title>
+  <meta name="description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly. Free Windows x64 VST3 &amp; macOS AU/VST3 Beta." />
   <link rel="canonical" href="https://www.snicksound.com/" />
   <meta property="og:site_name" content="SnickSound Amp Workbench" />
   <meta property="og:title" content="SnickSound Amp Workbench (VST3 / AU)" />
-  <meta property="og:description" content="Component-level tube amplifier plugin for guitar. Modular preamp slots, power section, output transformer, and live coupled 6-node B+ supply." />
+  <meta property="og:description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 schematic tube amplifier interface showing modular preamp, power section, and 6-node B+ power supply" />
+  <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SnickSound Amp Workbench (VST3 / AU)" />
-  <meta name="twitter:description" content="Component-level tube amplifier plugin for guitar. Modular preamp slots, power section, output transformer, and live coupled 6-node B+ supply." />
+  <meta name="twitter:description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 schematic tube amplifier interface showing modular preamp, power section, and 6-node B+ power supply" />
+  <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261130a" />
+  <link rel="stylesheet" href="styles.css?v=20261201a" />
 </head>
 <body>
   <header class="site-header">
@@ -44,7 +44,7 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="#architecture">Architecture</a>
+        <a href="#architecture">How It Works</a>
         <a href="#download">Download</a>
         <a href="#mac-beta">Mac Beta</a>
         <a href="#faq">FAQ</a>
@@ -65,80 +65,75 @@
       <div class="container">
         <div class="hero-top">
           <div class="hero-badges">
-            <span class="p-touch-label" id="heroBadgeLabel">Free Distribution · Release 1.0.1</span>
+            <span class="p-touch-label" id="heroBadgeLabel">100% Free Plugin · v1.0.1</span>
             <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · macOS AU/VST3 Beta</span>
           </div>
-          <h1>Build tube amp circuits. <span>Play them in real time.</span></h1>
+          <h1>Classic tube amps, wide open. <span>Mod them or build your own.</span></h1>
           <p class="hero-lead">
-            <strong>SnickSound Amp Workbench</strong> is a component-level tube amplifier plugin for guitar.
-            Design preamp stages, volume pots, power sections, and coupled B+ filter ladders directly from a
-            schematic-first interface—built for sonic accuracy, dynamic feel, and artifact-free real-time playing.
+            <strong>SnickSound Amp Workbench</strong> is a modular tube amplifier plugin for guitar that's easy to pick up yet deeply flexible.
+            There's no need to wire a schematic from scratch—just pick from ready-to-play preamp, power amp, and power supply blocks where almost every resistor, capacitor, tube, and transformer value is yours to tweak in real time.
+            Play classic circuits as-is, mod them on the fly, or assemble your own designs—then save presets in your DAW to flip between amps and variations almost instantaneously. Go ahead—you can't break anything.
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download Windows VST3</a>
             <a class="btn btn-secondary" href="#mac-beta">macOS Beta (AU / VST3)</a>
-            <a class="btn btn-ghost" href="#architecture">Explore Signal Chain</a>
+            <a class="btn btn-ghost" href="#architecture">Explore Building Blocks</a>
           </div>
           <div class="specs-strip">
-            <span>Real-Time Circuit Physics</span>
-            <span>6 Preamp Slots + PI + Power</span>
-            <span>3–6 Node Coupled B+ PSU</span>
-            <span>Built-In IR Loader (CAB)</span>
+            <span>Modular Circuit Blocks</span>
+            <span>Editable R &amp; C Values</span>
+            <span>Selectable Tube Types</span>
+            <span>Real-Time Coupled PSU</span>
             <span>No DRM · No Account</span>
           </div>
         </div>
 
         <div class="workbench-frame">
           <div class="workbench-chrome-bar">
-            <span><strong>INTERACTIVE UI INSPECTOR</strong> // Circuit &amp; theme examples — customize anywhere inside Release 1</span>
+            <span><strong>INTERACTIVE UI INSPECTOR</strong> // Click any numbered pin or tab to explore the workbench</span>
             <div class="workbench-controls">
-              <div class="view-switcher" role="group" aria-label="Circuit and theme example">
-                <button class="view-switch-btn" type="button" data-view="pp-dark" aria-pressed="true">50's Push-Pull (Dark / Tweed)</button>
-                <button class="view-switch-btn" type="button" data-view="se-light" aria-pressed="false">50's Single-Ended (Light / Navy Tolex)</button>
-                <button class="view-switch-btn" type="button" data-view="lead-mod" aria-pressed="false">Push-Pull "Lead Mod" (EL34 + GZ34 + Choke)</button>
-              </div>
               <button class="btn btn-ghost btn-sm" id="openLightbox" type="button">Full-Size Screenshot</button>
             </div>
           </div>
           <div class="workbench-subnote">
-            <strong>Examples &amp; custom mods:</strong> Release 1 includes all building blocks to model <strong>3 classic mid-50's amps</strong>—then take them further (like the British-inspired <strong>"Lead Mod"</strong> with split cathode, EL34 power amp, GZ34 rectifier, and choke).
+            <strong>Start from a preset, tweak any part:</strong> Load a classic amp from <strong>Factory Presets</strong> (like the 5E-3 shown below), mod individual resistors, caps, tubes, or transformers on the fly, or enable and rearrange blocks to build your own—with Dark and Light themes included.
           </div>
 
           <div class="ui-stage">
-            <img id="workbenchImage" src="assets/workbench-pp-dark.jpg" width="1024" height="537" decoding="async" alt="SnickSound Amp Workbench 50's push-pull circuit in Dark theme with Tweed cabinet showing Tweed Dual Input, Triode Stage, Cathodyne phase inverter, 2x 6V6GT power section, and 6-node B+ power supply" />
+            <img id="workbenchImage" src="assets/workbench-ui.jpg" width="1024" height="534" decoding="async" alt="SnickSound Amp Workbench interface with the 5E-3 factory preset loaded, showing Factory Presets in the header, Tweed Dual Input, Triode Stage, Cathodyne phase inverter, 2x 6V6GT push-pull power section, and 6-node B+ power supply" />
             <button class="hotspot-pin" type="button" data-hotspot="preamp" aria-pressed="true" aria-label="Inspect Preamp and Phase Inverter" style="left: 33%; top: 34%;">1</button>
             <button class="hotspot-pin" type="button" data-hotspot="power" aria-pressed="false" aria-label="Inspect Power Section and Output Transformer" style="left: 83%; top: 34%;">2</button>
             <button class="hotspot-pin" type="button" data-hotspot="psu" aria-pressed="false" aria-label="Inspect 6-Node B+ Power Supply" style="left: 48%; top: 75%;">3</button>
-            <button class="hotspot-pin" type="button" data-hotspot="telemetry" aria-pressed="false" aria-label="Inspect Header Controls and Cabinet Toggle" style="left: 60%; top: 5.2%;">4</button>
+            <button class="hotspot-pin" type="button" data-hotspot="telemetry" aria-pressed="false" aria-label="Inspect Presets, CAB Loader, and Header Controls" style="left: 75%; top: 5%;">4</button>
           </div>
 
           <div class="inspector-bar">
             <div class="inspector-tabs" role="tablist" aria-label="Workbench circuit sections">
               <button class="inspector-tab" type="button" role="tab" data-hotspot="preamp" aria-selected="true">
-                <span class="tab-num">01</span> Modular Preamp &amp; PI
+                <span class="tab-num">01</span> Preamp &amp; Phase Inverter
               </button>
               <button class="inspector-tab" type="button" role="tab" data-hotspot="power" aria-selected="false">
                 <span class="tab-num">02</span> Power Section &amp; Load
               </button>
               <button class="inspector-tab" type="button" role="tab" data-hotspot="psu" aria-selected="false">
-                <span class="tab-num">03</span> Coupled 6-Node B+ PSU
+                <span class="tab-num">03</span> Live 6-Node B+ PSU
               </button>
               <button class="inspector-tab" type="button" role="tab" data-hotspot="telemetry" aria-selected="false">
-                <span class="tab-num">04</span> Global Strip &amp; Themes
+                <span class="tab-num">04</span> Presets, CAB &amp; Controls
               </button>
             </div>
 
             <div class="inspector-detail" id="inspectorDetail" aria-live="polite">
-              <div class="inspector-detail-tag" id="inspectorTag">50'S PUSH-PULL // SLOT 0–5 + PHASE INVERTER</div>
-              <h3 id="inspectorTitle">Tweed Dual Input, Triode Stage &amp; Cathodyne PI</h3>
+              <div class="inspector-detail-tag" id="inspectorTag">01 // 6 PREAMP SLOTS + PHASE INVERTER</div>
+              <h3 id="inspectorTitle">Modular Preamp Blocks with Editable Values</h3>
               <p id="inspectorDesc">
-                Build classic multi-channel topologies across 6 preamp slots and a dedicated Phase Inverter slot—from jumped Tweed Dual Input channels to Triode Stages and Cathodyne drivers, with live bias telemetry at every stage.
+                Drop ready-to-play preamp blocks—Triode stages, Volume, Tone, etc.—into 6 preamp slots, plus a dedicated Phase Inverter slot in Push-Pull mode. Bypass any slot on the fly and adjust nearly every resistor, capacitor, and tube right on the diagram, with live plate voltage and current readouts.
               </p>
               <div class="telemetry-chips" id="inspectorChips">
-                <span class="telemetry-chip">Tweed Dual Input (Jump: Br -&gt; Nm)</span>
-                <span class="telemetry-chip">12AX7 Triode Stage (Cc 100nF)</span>
-                <span class="telemetry-chip">Cathodyne Phase Inv</span>
-                <span class="telemetry-chip">Live Vp / Vk / mA Readout</span>
+                <span class="telemetry-chip">6 Preamp Slots + PI</span>
+                <span class="telemetry-chip">12AX7 / 12AY7 / 12AT7</span>
+                <span class="telemetry-chip">Editable R &amp; C Values</span>
+                <span class="telemetry-chip">Per-Slot ON/OFF + Live Vp/mA</span>
               </div>
             </div>
           </div>
@@ -150,10 +145,13 @@
     <section id="architecture">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Architecture // Release 1 Building Blocks</div>
-          <h2>Schematic-first modularity — build classics or experiment freely</h2>
+          <div class="section-kicker">How It Works // Release 1 Building Blocks</div>
+          <h2>Modular circuit blocks — easy to use, endlessly flexible</h2>
           <p>
-            Release 1 gives you everything needed to model 3 classic mid-50's amplifiers—and take them anywhere you want. Almost every resistor, capacitor, tube, transformer, load, and power rail is yours to edit in real time.
+            Release 1 gives you everything needed to play and mod 3 classic mid-50's circuits—<strong>Champ</strong>, <strong>Princeton</strong>, and <strong>Deluxe</strong>*—or take them anywhere you want. The interface keeps things simple with modular blocks, while under the hood the whole amp is simulated interactively in real time—with nearly every resistor, capacitor, tube, transformer, load, and power rail editable on the fly.
+          </p>
+          <p style="font-size: 12.5px; line-height: 1.5; margin-top: 10px; opacity: 0.85;">
+            *SnickSound Amp Workbench is an independent project and is not affiliated with or endorsed by the Fender Musical Instruments Corporation or any of its affiliates. Included circuits are based on generic, publicly available schematic interpretations rather than any specific commercially available product.
           </p>
         </div>
 
@@ -162,7 +160,7 @@
             <span class="panel-card-code">01 // Preamp (6 Slots + PI)</span>
             <h3>12AX7 · 12AY7 · 12AT7</h3>
             <p>
-              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection (stable in Single-Ended; high-CPU caveat in Push-Pull).
+              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>—with more circuit building blocks coming soon. In Push-Pull mode, the dedicated Phase Inverter slot offers a <strong>Cathodyne</strong> PI or an <strong>Ideal</strong> (perfect 1:1) inverter, with a <strong>Long-Tailed Pair (LTPI)</strong> on the way. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection.
             </p>
           </article>
 
@@ -170,7 +168,7 @@
             <span class="panel-card-code">02 // Power Section &amp; Load</span>
             <h3>6V6GT · EL34 · 6L6GC · EL84 · KT88</h3>
             <p>
-              Run cathode-biased <strong>Single-Ended</strong> or <strong>Push-Pull</strong> pentode/beam tetrode power stages—or bypass the power section completely for preamp-only simulation. Pick the output transformer, tap, and speaker load <strong>independently</strong> to test combinations you'd never try on a real amp, with live plate/screen current, cathode voltage, and dissipation telemetry.
+              Run cathode-biased <strong>Single-Ended</strong> or <strong>Push-Pull</strong> pentode/beam tetrode power stages (<strong>Fixed Bias</strong> coming in the next release, v1.1.0)—or bypass the power section completely for preamp-only simulation. Pick the output transformer, tap, and speaker load <strong>independently</strong> to test combinations you'd never try on a real amp, with live plate/screen current, cathode voltage, and dissipation telemetry.
             </p>
           </article>
 
@@ -178,50 +176,33 @@
             <span class="panel-card-code">03 // Real-Time Coupled PSU</span>
             <h3>3–6 Node B+ Filter Ladder</h3>
             <p>
-              The entire power section is simulated in real time with ripple and dynamic sag at each node. Choose <strong>3 to 6 nodes</strong>, select a <strong>choke or resistor</strong> and capacitor value per node, pick solid-state or tube rectification (<strong>5Y3GT</strong> or <strong>GZ34</strong>) plus mains voltage/frequency, and monitor live voltage, ripple, and current draw.
+              The entire power supply is simulated in real time with ripple and dynamic sag at each node. Choose <strong>3 to 6 nodes</strong>, select a <strong>choke or resistor</strong> and capacitor value per node, pick solid-state or tube rectification (<strong>5Y3GT</strong> or <strong>GZ34</strong>) plus mains voltage/frequency, and monitor live voltage, ripple, and current draw.
             </p>
           </article>
         </div>
 
         <div class="coupling-panel">
           <div class="coupling-head">
-            <span class="panel-card-code">Bidirectional Physics // Modelled Both Ways</span>
-            <h3>Not a chain of isolated blocks—every stage loads its neighbors</h3>
+            <span class="panel-card-code">Pop the Hood // Things You Can Try Right Away</span>
+            <h3>Classic vintage tones—or mods impossible on a real bench</h3>
           </div>
           <div class="coupling-grid">
             <div class="coupling-item">
-              <strong>Upstream &lt;-&gt; Downstream Loading</strong>
-              <p>Interactions are modelled in both directions: changing downstream tube components or turning a volume knob with a bright cap changes how the driving tube is loaded, and vice versa.</p>
+              <strong>Split Cathodes on a Deluxe</strong>
+              <p>Switch the Tweed Dual Input from shared to split cathode to unlock independent voicing per channel—like dropping a smaller cathode bypass cap on the Bright channel to tighten up the low end, without unsoldering a single part.</p>
             </div>
             <div class="coupling-item">
-              <strong>Reactive Miller Capacitance</strong>
-              <p>Miller capacitance is actively modelled per stage and reacts dynamically as you swap capacitor values or inject Negative Feedback.</p>
+              <strong>Cascaded Gain into a Champ</strong>
+              <p>Stack extra 12AX7 stages in front of a single-ended Champ power section to push a 5-watt classic into thick crunch and lead territory—just use the built-in voltage divider inside the gain stage to avoid blocking distortion, like on a real amp.</p>
             </div>
             <div class="coupling-item">
-              <strong>Reflected Speaker Impedance</strong>
-              <p>Speaker load impedance is accurately reflected back through the output transformer to the power tube(s)—changing real tube load lines, not just applying an EQ curve.</p>
+              <strong>Swap 6V6 to EL84 or EL34 On the Fly</strong>
+              <p>Compare power tubes, output transformers, chokes, and rectifiers (5Y3GT, GZ34, or solid-state) in seconds—swaps that require rewiring sockets on real hardware.</p>
             </div>
             <div class="coupling-item">
-              <strong>True NFB Bias Interaction</strong>
-              <p>When Negative Feedback is injected to the preamp, it directly impacts the electrical operation of the receiving triode—even shifting its DC bias point, just like on a real amp (stable in Single-Ended; high-CPU caveat in Push-Pull).</p>
+              <strong>Zero-Risk Over-Spec Madness</strong>
+              <p>Push tubes past spec, mismatch speaker loads, or feed a 120V amp 240VAC with zero smoke—or drop right back to a classic Factory Preset and just play.</p>
             </div>
-          </div>
-        </div>
-
-        <div class="signal-chain-diagram" aria-label="Amp Workbench bidirectional signal flow">
-          <div class="signal-chain-title">Bidirectional Signal Flow &amp; Live Power Coupling</div>
-          <div class="chain-nodes">
-            <div class="chain-node"><strong>Input</strong>IN Trim + Grid Rg</div>
-            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
-            <div class="chain-node"><strong>Preamp (6 Slots)</strong>Triode · Dual Input · Vol · Tone</div>
-            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
-            <div class="chain-node"><strong>Driver</strong>Phase Inverter</div>
-            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
-            <div class="chain-node"><strong>Power (or Bypass)</strong>SE / Push-Pull · OT · Tap · Load</div>
-            <span class="chain-arrow" aria-hidden="true">-&gt;</span>
-            <div class="chain-node"><strong>CAB</strong>Simple IR Loader (Bring Your Own IR)</div>
-            <span class="chain-arrow" aria-hidden="true">&lt;-&gt;</span>
-            <div class="chain-node"><strong>B+ Supply (3–6 Nodes)</strong>SS / 5Y3GT / GZ34 · Choke or R</div>
           </div>
         </div>
       </div>
@@ -240,13 +221,13 @@
 
         <div class="card-grid-3">
           <article class="panel-card">
-            <span class="panel-card-code">01 // Physical Math, Not Faked</span>
-            <h3>Real-Time Models vs. Offline SPICE</h3>
+            <span class="panel-card-code">01 // Accuracy &amp; Performance</span>
+            <h3>Real-Time First, Faithful Where It Matters</h3>
             <p>
-              Extensive work went into building genuine mathematical models rather than rough approximations of circuit behavior. Still, it is <strong>not</strong> SPICE-level offline simulation: careful engineering compromises were made to guarantee real-time playability without sacrificing the vision.
+              Every modeling decision balanced circuit accuracy against a realistic real-time performance window. It isn't trying to be offline SPICE—instead, careful work went into keeping the simulation close enough where it counts for real playing.
             </p>
             <p>
-              Nothing in the signal path is faked—<strong>sag, PSU ripple, grid current, NFB, and speaker impedance</strong> are all genuinely simulated in real time. Even the power supply starts with an AC mains model and tracks exactly how rectifiers switch on and off.
+              <strong>Power-supply sag, ripple, grid current, NFB, and speaker impedance</strong> all respond dynamically as you play, giving you real circuit cause-and-effect at tracking latency.
             </p>
           </article>
 
@@ -254,28 +235,22 @@
             <span class="panel-card-code">02 // Why Real-Time Matters</span>
             <h3>The "Feel" Factor</h3>
             <p>
-              The <strong>"feel" factor</strong> is the main reason to play the circuit in real time. Some circuit tweaks—such as changing power supply values or power amp bypass capacitors—are hard to really hear as a passive listener only.
+              A good tube amp pushes back against how you play. Plenty of circuit mods sound subtle to someone just listening, yet completely change how the amp responds under your fingers.
             </p>
             <p>
-              While playing, though, you can feel them directly in how the <strong>attack envelopes track</strong> your pick and how the <strong>notes bloom</strong>. Playing loud through accurate speakers helps bring out those nuances, of course.
+              Focusing on real-time playability lets you swap a rectifier, filter cap, or bias resistor and immediately feel how the <strong>attack tightens up, sags, or blooms</strong> with your pick.
             </p>
           </article>
 
           <article class="panel-card">
-            <span class="panel-card-code">03 // Expectations &amp; Creative Focus</span>
-            <h3>Explore Cause and Effect</h3>
+            <span class="panel-card-code">03 // IR &amp; Monitoring</span>
+            <h3>Set Up a Clear Reference</h3>
             <p>
-              A digital model will never be the same experience as playing a real tube amplifier live in a room, and the <strong>Impulse Response (IR)</strong> file you load will heavily shape the final result.
+              Since you supply the <strong>cabinet IR</strong> and <strong>monitoring chain</strong>, those two pieces heavily influence how clearly you can hear and feel differences between circuits.
             </p>
             <p>
-              <em>Note:</em> Perceived accuracy is also greatly impacted by your <strong>monitoring situation</strong>—how you listen to the output (speakers vs. headphones, room acoustics, and playback level).
+              Start with a familiar IR and reliable speakers or headphones at a comfortable volume—once your reference is solid, it's much easier to judge cause and effect as you tweak parts on the fly.
             </p>
-            <div class="vision-callout">
-              <strong>The Core Vision</strong>
-              <p>
-                Less <em>"here is exactly how this circuit will sound"</em>—and more <em>"let's start from a known reference point, then see what happens when we change this or that."</em>
-              </p>
-            </div>
           </article>
         </div>
       </div>
@@ -288,7 +263,7 @@
           <div class="section-kicker" id="downloadKicker">Distribution // Free Release</div>
           <h2 id="downloadHeading">Download SnickSound Amp Workbench</h2>
           <p id="downloadLead">
-            Free to download and test—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.
+            Free to download and play—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.
           </p>
         </div>
 
@@ -299,7 +274,7 @@
                 <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
                 <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
               </div>
-              <span class="status-pill" id="releaseVersionLabel">Release 1.0.1 (v1.0.1)</span>
+              <span class="status-pill" id="releaseVersionLabel">v1.0.1</span>
             </div>
 
             <div class="download-meta-grid">
@@ -348,14 +323,14 @@
               </button>
               <div class="accordion-body" id="changelogBody">
                 <p id="changelogSummary">
-                  Release 1.0.1 (v1.0.1) — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU &amp; VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).
+                  v1.0.1 — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU &amp; VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).
                 </p>
                 <ul id="changelogList">
                   <li>v1.0.1: Fixed some Output Transformer names (all platforms).</li>
                   <li>v1.0.1: Opened public macOS BETA for Universal AU and VST3 (macOS 10.15+, Apple Silicon &amp; Intel, unsigned; see Mac Beta section).</li>
                   <li>6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol &amp; tone), Volume (+/- bright cap), and Tweed Volume &amp; Tone.</li>
                   <li>Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.</li>
-                  <li>Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.</li>
+                  <li>Negative Feedback (NFB) injection to preamp (Single-Ended and Push-Pull; Push-Pull NFB is CPU-heavy) and editable resistors/capacitors across blocks.</li>
                   <li>Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).</li>
                   <li>Header <code>CAB</code> block is a simple Impulse Response (IR) loader (no IRs bundled with the download).</li>
                 </ul>
@@ -391,30 +366,33 @@
                 </div>
               </li>
             </ol>
+            <p style="font-size: 13px; color: var(--vellum-muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(100, 125, 148, 0.22);">
+              <strong>Windows SmartScreen note:</strong> Because this free build is currently unsigned, Windows may ask for confirmation on first extract or DAW scan. You can verify the <code>.zip</code> against the SHA-256 checksum on the left (<a href="#faq-verify">how to verify</a>).
+            </p>
           </div>
         </div>
 
         <div class="coupling-panel" id="quickstart-calibration">
           <div class="coupling-head">
-            <span class="panel-card-code">First 5 Minutes // Setup &amp; Input Calibration</span>
+            <span class="panel-card-code">First 5 Minutes // Quick Tone Guide</span>
             <h3>Getting your first great tone</h3>
           </div>
           <div class="coupling-grid">
             <div class="coupling-item">
-              <strong>Load a Cabinet IR (CAB) First</strong>
-              <p>No Impulse Responses are bundled with the download—running straight out of the power section without a speaker IR will sound harsh and fizzy, just like tapping a real amp's speaker output directly. Click <code>CAB</code> in the header to load a third-party speaker IR (ideally captured with a flat solid-state power amp, since speaker impedance is already modelled electrically), or switch <code>CAB</code> off to use an external IR loader. See the <a href="#faq">FAQ below</a> if your IR already has a power-amp curve baked in.</p>
+              <strong>1. Load a Factory Preset</strong>
+              <p>Insert Workbench on a <strong>mono</strong> guitar track, make sure <code>STANDBY</code> is off, and pick a classic amp from <strong>Factory Presets</strong> in the header (Champ, Princeton, or Deluxe). Don't worry about the circuit values yet—just turn Volume and Tone like a regular amp.</p>
             </div>
             <div class="coupling-item">
-              <strong>Input Calibration (IN Trim: Noon = 1V to 1V)</strong>
-              <p>The plugin is calibrated so that <code>IN</code> trim at <strong>noon = 1V to 1V</strong> (unity <code>1.0</code> digital maps <code>1:1</code> to <code>1&nbsp;V</code> at the virtual input jack). Because every audio interface has different Hi-Z input headroom and guitars span vintage single-coils to hot or active pickups, some fiddling is expected: set your interface's Hi-Z gain cleanly without clipping, start with <code>IN</code> near noon, dial it up or down by ear until breakup and touch sensitivity feel natural, then level-match with <code>OUT</code> trim.</p>
+              <strong>2. Load a Cabinet IR (CAB)</strong>
+              <p>Click <code>CAB</code> in the header to load a speaker IR (or switch <code>CAB</code> off to use an external IR loader). No IRs are bundled, and playing without one sounds harsh and fizzy—need free IRs to get started? See the <a href="#faq-cab">CAB &amp; IR FAQ</a> below.</p>
             </div>
             <div class="coupling-item">
-              <strong>Mono Track, Standby &amp; CPU Headroom</strong>
-              <p>Insert the plugin on a <strong>mono</strong> guitar track (it also works on a stereo track, but ignores one side rather than summing both channels to avoid phase cancellation) and check that <code>STANDBY</code> isn't engaged if you hear silence. If you hit crackles at small DAW buffers, step down the real-time oversampling rate in <strong>Settings</strong> while tracking (full oversampling still runs during offline rendering), and use offline rendering to compare Push-Pull NFB on slower CPUs.</p>
+              <strong>3. Set Your Input Level (IN Trim)</strong>
+              <p>Set your interface's Hi-Z / Instrument gain cleanly without clipping, start with <code>IN</code> trim near noon, and adjust it up or down by ear until breakup and touch sensitivity feel natural—then set playback volume with <code>OUT</code>. (See the <a href="#faq-input">Input Calibration FAQ</a> for why this helps.)</p>
             </div>
             <div class="coupling-item">
-              <strong>Unsigned Windows Build &amp; SmartScreen</strong>
-              <p>Release 1 is an <strong>unsigned</strong> free Windows x64 VST3 build, so Windows SmartScreen or Defender may flag the archive or ask for confirmation on first extract or DAW scan. Download exclusively from official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> and verify the <code>.zip</code> against the published <strong>SHA-256 checksum</strong> above.</p>
+              <strong>4. Play, Explore &amp; Save in Your DAW</strong>
+              <p>Ready to experiment? Swap a tube, cap, resistor, or rectifier right on the diagram—you can't break anything—and save your favorite setups as presets in your DAW to flip between them fast. Hit crackles at small buffers? See the <a href="#faq-cpu">Performance FAQ</a>.</p>
             </div>
           </div>
         </div>
@@ -441,7 +419,7 @@
           <div class="section-kicker">macOS Beta // Unsigned &amp; Untested on Mac Hardware</div>
           <h2>macOS Audio Unit (AU) &amp; VST3 Beta</h2>
           <p>
-            Release 1.0.1 opens public macOS beta testing with <strong>Universal binaries</strong> for Apple Silicon &amp; Intel (macOS 10.15+).
+            v1.0.1 opens public macOS beta testing with <strong>Universal binaries</strong> for Apple Silicon &amp; Intel (macOS 10.15+).
             These builds were <strong>compiled cleanly on GitHub Actions and validated with <code>pluginval</code></strong>, but are <strong>untested on physical Mac hardware and currently unsigned</strong> (not Apple-notarized yet).
           </p>
         </div>
@@ -520,13 +498,7 @@
             </div>
 
             <div class="coupling-item">
-              <strong>2. Rescan &amp; Verify (Listed Under "Snicksound")</strong>
-              <p>Rescan plugins in your DAW. Optional AU validation check in Terminal: <code>auval -v aufx Snwb Snck</code> (should end with <code>AU VALIDATION SUCCEEDED.</code>).</p>
-              <p style="margin-top: 6px; font-size: 13px;">If Logic or your DAW skips/fails it after step 3, check the bundled <code>readme-mac-*.txt</code> for <em>Reset &amp; Rescan</em>, <code>killall -9 AudioComponentRegistrar</code>, or blocklist reset steps.</p>
-            </div>
-
-            <div class="coupling-item">
-              <strong>3A. Authorize AU in Terminal (Required Once)</strong>
+              <strong>2A. Authorize AU in Terminal (Required Once)</strong>
               <p>Removes macOS Gatekeeper quarantine so Logic / GarageBand won't report it as damaged or failed:</p>
               <div class="command-copy-row">
                 <code id="cmdMacAuXattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"SnickSound Workbench.component"</code>
@@ -535,12 +507,18 @@
             </div>
 
             <div class="coupling-item">
-              <strong>3B. Authorize VST3 in Terminal (Required Once)</strong>
+              <strong>2B. Authorize VST3 in Terminal (Required Once)</strong>
               <p>Removes macOS Gatekeeper quarantine so your VST3 host won't block or fail the plugin:</p>
               <div class="command-copy-row">
                 <code id="cmdMacVst3Xattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"SnickSound Workbench.vst3"</code>
                 <button class="btn btn-ghost btn-sm" data-copy-target="cmdMacVst3Xattr" type="button">Copy</button>
               </div>
+            </div>
+
+            <div class="coupling-item">
+              <strong>3. Rescan &amp; Verify (Listed Under "Snicksound")</strong>
+              <p>Rescan plugins in your DAW. Optional AU validation check in Terminal: <code>auval -v aufx Snwb Snck</code> (should end with <code>AU VALIDATION SUCCEEDED.</code>).</p>
+              <p style="margin-top: 6px; font-size: 13px;">If Logic or your DAW skips/fails it after step 2, check the bundled <code>readme-mac-*.txt</code> for <em>Reset &amp; Rescan</em>, <code>killall -9 AudioComponentRegistrar</code>, or blocklist reset steps.</p>
             </div>
           </div>
         </div>
@@ -567,7 +545,7 @@
         <div class="section-head">
           <div class="section-kicker">Documentation // Q&amp;A</div>
           <h2>Frequently Asked Questions</h2>
-          <p>Quick answers about compatibility, oversampling, cabinet modeling, and how to verify downloads.</p>
+          <p>Quick answers about compatibility, performance, cabinet IRs, input calibration, and verifying downloads.</p>
         </div>
 
         <div class="accordion-list">
@@ -581,39 +559,60 @@
                 The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
                 Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats as an <strong>unsigned public Beta</strong> (GitHub Actions compiled + <code>pluginval</code> validated, untested on physical Mac hardware)—see the <a href="#mac-beta">Mac Beta section</a> above.
               </p>
+              <p style="margin-top: 10px;">
+                <strong>Why no standalone app?</strong> Distributing a Windows standalone app with <strong>ASIO</strong> driver support—which is ideal for low-latency playing—requires licensing from Steinberg. If there's enough demand, I can make a standalone version available without ASIO support.
+              </p>
             </div>
           </div>
 
-          <div class="accordion-item">
+          <div class="accordion-item" id="faq-cpu">
             <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq2">
               <span>Can it run in real time, and what kind of computer do I need?</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
             </button>
             <div class="accordion-body" id="faq2">
               <p>
-                Yes—it is designed for real-time guitar tracking, though complex circuits require a <strong>powerful modern computer</strong> because of the heavy math involved in bidirectional stage coupling, Miller capacitance, and live power-supply simulation. A lower-CPU <strong>"Performance" mode</strong> with reduced accuracy is planned for a later release. For reference, our development test machine is a desktop <strong>13th Gen Core i5 (13600K)</strong>, which runs the plugin easily. Not sure if your system can handle it? Well, it's free to try.
+                Yes—it's built for real-time playing on a modern CPU (a desktop <strong>Core i5-13600K</strong> runs it comfortably, and it's free to test on your rig). A few quick performance notes:
               </p>
-              <p style="margin-top: 10px;">
-                <strong>Oversampling:</strong> You can also step down to a lower oversampling rate in the plugin's <strong>Settings</strong> to improve CPU performance—at the cost of possible aliasing in high-gain situations. <strong>Full oversampling</strong> remains available during offline rendering.
-              </p>
-              <p style="margin-top: 10px;">
-                <strong>Push-Pull NFB caveat:</strong> Negative Feedback is included for Push-Pull circuits in Release 1, but it is very CPU-demanding and may glitch in real time even at large buffer sizes (while Single-Ended NFB has proven stable on the reference 13600K benchmark). Fortunately, <strong>offline rendering</strong> in your DAW is unaffected by real-time limits—giving you a clean fallback to compare and print Push-Pull circuits with and without NFB.
-              </p>
+              <ul>
+                <li><strong>Buffer size:</strong> Choose an audio buffer size that balances low latency with stability on your interface—bumping it up a step can often clear up crackles on heavier circuits.</li>
+                <li><strong>Oversampling:</strong> Step it down in <strong>Settings</strong> for extra CPU headroom on slower machines (full oversampling still runs on offline renders).</li>
+                <li><strong>Push-Pull NFB:</strong> Especially CPU-heavy; if it causes glitches on your setup, offline rendering is always available as a clean fallback.</li>
+                <li><strong>Performance mode:</strong> A lower-CPU mode is planned for a future release.</li>
+              </ul>
             </div>
           </div>
 
-          <div class="accordion-item">
+          <div class="accordion-item" id="faq-cab">
             <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq3">
               <span>How does the CAB block work, and are Impulse Responses (IRs) included?</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
             </button>
             <div class="accordion-body" id="faq3">
               <p>
-                The Power Section models the electrical <strong>speaker load</strong> interaction on your output transformer, while the <code>CAB</code> block in the header is a simple <strong>Impulse Response (IR) loader</strong>. <strong>No IR files are included with the download</strong>—load any third-party cabinet IR directly into <code>CAB</code>, or switch <code>CAB</code> off to use your DAW's preferred external IR loader (or bypass the power section entirely for preamp-only use).
+                The header <code>CAB</code> block is a simple <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. <strong>No IRs are included with the download</strong>—load any cabinet IR into <code>CAB</code>, or turn <code>CAB</code> off to use an external IR loader.
               </p>
-              <p style="margin-top: 10px;">
-                <strong>Choosing the right IR:</strong> Since speaker impedance is already modelled electrically, use an IR that does <strong>not</strong> already have a power-amp curve baked into it (such as an IR shot with a flat solid-state power amp). If you want to use an IR that includes a power-amp curve, switch the Power Section's Load to <strong>Resistive</strong> to avoid double-dipping the impedance curve—just note that a resistive load will also affect NFB behavior.
+              <ul>
+                <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <strong>Origin Effects</strong> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Release 1's circuits.</li>
+                <li><strong>Choosing the right IR:</strong> Because speaker impedance is already modelled electrically, IRs captured with a flat solid-state power amp (no baked-in tube power-amp curve) work best. If your IR already has a power-amp curve baked in, switch the Power Section's Load to <strong>Resistive</strong> to avoid doubling it up (note that a resistive load also affects NFB).</li>
+                <li><strong>Sample rate:</strong> If you can, use an IR that matches the sample rate selected in your DAW.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="accordion-item" id="faq-input">
+            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqInput">
+              <span>Why do I need to calibrate the IN trim, and how do I set it?</span>
+              <span class="accordion-icon" aria-hidden="true">+</span>
+            </button>
+            <div class="accordion-body" id="faqInput">
+              <p>
+                A real tube amp responds directly to the voltage coming straight off your guitar pickups. With <em>any</em> amp plugin, your audio interface sits in between—and depending on your pickup output and where you set your interface's input gain (plus each interface's input headroom), the plugin has no way to know how much boost or attenuation was applied before the signal reached your DAW. Hardware modelers get around this because they <em>are</em> the interface and control their own input sensitivity.
               </p>
+              <ul>
+                <li><strong>Quick setup by ear:</strong> Set your interface's Hi-Z / Instrument gain cleanly so hard strumming never clips, load a classic preset, start with <code>IN</code> near noon, and nudge it up or down until breakup and clean-up feel natural under your hands—then use <code>OUT</code> trim for playback volume.</li>
+                <li><strong>Technical reference:</strong> <code>IN</code> trim at <strong>noon</strong> is calibrated <strong>1V to 1V</strong> (unity <code>1.0</code> digital maps <code>1:1</code> to <code>1&nbsp;V</code> at the virtual input jack). If you know your interface's max input level and gain setting, you can calculate the exact offset—or just dial it by ear and save a starting preset in your DAW.</li>
+              </ul>
             </div>
           </div>
 
@@ -624,7 +623,7 @@
             </button>
             <div class="accordion-body" id="faq4">
               <p>
-                Yes—it is distributed for free with no time bomb, no account login, and no DRM, to gather real-world player feedback, test topologies, and share the workbench with the community.
+                Yes—completely free, with no time bomb, no account login, and no DRM. I'm happy to give back to the DIY community, and I'll just be glad if it finds a place in your toolbox.
               </p>
               <p style="margin-top: 10px;">
                 If you enjoy using it and would like to help cover development expenses (including future amp models and macOS hardware/code-signing), optional tips are gratefully welcome on <a id="faqKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>.
@@ -647,7 +646,7 @@
             </div>
           </div>
 
-          <div class="accordion-item">
+          <div class="accordion-item" id="faq-verify">
             <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq5">
               <span>How can I verify that the download is safe and untampered?</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
@@ -735,7 +734,7 @@
 
               <div class="field">
                 <label for="fbMessage">Message</label>
-                <textarea id="fbMessage" name="message" required placeholder="Tell us about your guitar/pickup setup, circuit idea, or issue..."></textarea>
+                <textarea id="fbMessage" name="message" required placeholder="Tell me about your guitar/pickup setup, circuit idea, or issue..."></textarea>
               </div>
 
               <div>
@@ -817,10 +816,10 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size plugin screenshot">
     <div class="lightbox-content">
       <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
-      <img id="lightboxImage" src="assets/workbench-pp-dark.jpg" width="1024" height="537" loading="lazy" decoding="async" alt="SnickSound Amp Workbench full-resolution interface" />
+      <img id="lightboxImage" src="assets/workbench-ui.jpg" width="1024" height="534" loading="lazy" decoding="async" alt="SnickSound Amp Workbench full-resolution interface with the 5E-3 factory preset loaded" />
     </div>
   </div>
 
-  <script src="main.js?v=20261130a"></script>
+  <script src="main.js?v=20261201c"></script>
 </body>
 </html>
