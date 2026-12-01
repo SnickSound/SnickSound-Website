@@ -3,7 +3,7 @@
 const RELEASE_CONFIG = {
   isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'Release 1.0.1 (v1.0.1)',
+  version: 'v1.0.1',
   releaseDate: 'Nov 30, 2026',
   platform: 'Windows 10 / 11 (x64)',
   format: 'VST3 Plugin (.zip)',
@@ -19,13 +19,13 @@ const RELEASE_CONFIG = {
     vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-VST3-mac.zip',
     vst3Sha256: 'E4CC2312C3273B5B7AA1E76CC38765A3672434AE2631641E311CB84D467CFFED'
   },
-  changelogSummary: 'Release 1.0.1 (v1.0.1) — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU & VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).',
+  changelogSummary: 'v1.0.1 — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU & VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).',
   changelogItems: [
     'v1.0.1: Fixed some Output Transformer names (all platforms).',
     'v1.0.1: Opened public macOS BETA for Universal AU and VST3 (macOS 10.15+, Apple Silicon & Intel, unsigned; see Mac Beta section).',
     '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
     'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
-    'Negative Feedback (NFB) injection to preamp (stable in Single-Ended; included in Push-Pull with a high-CPU / offline-rendering caveat) and editable resistors/capacitors across blocks.',
+    'Negative Feedback (NFB) injection to preamp (Single-Ended and Push-Pull; Push-Pull NFB is CPU-heavy) and editable resistors/capacitors across blocks.',
     'Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).',
     'Header CAB block is a simple Impulse Response (IR) loader (no IRs bundled with the download).'
   ]
@@ -43,96 +43,30 @@ const SUPPORT_CONFIG = {
   kofiUrl: 'https://ko-fi.com/snicksound'
 };
 
-const VIEW_EXAMPLES = {
-  'pp-dark': {
-    src: 'assets/workbench-pp-dark.jpg',
-    alt: "SnickSound Amp Workbench 50's push-pull circuit in Dark theme with Tweed cabinet showing Tweed Dual Input, Triode Stage, Cathodyne phase inverter, 2x 6V6GT power section, and 6-node B+ power supply",
-    hotspots: {
-      preamp: {
-        tag: "50'S PUSH-PULL // SLOT 0–5 + PHASE INVERTER",
-        title: 'Tweed Dual Input, Triode Stage & Cathodyne PI',
-        desc: 'Build classic multi-channel topologies across 6 preamp slots and a dedicated Phase Inverter slot—from jumped Tweed Dual Input channels to Triode Stages and Cathodyne drivers, with live bias telemetry at every stage.',
-        chips: ['Tweed Dual Input (Jump: Br -> Nm)', '12AX7 Triode Stage (Cc 100nF)', 'Cathodyne Phase Inv', 'Live Vp / Vk / mA Readout']
-      },
-      power: {
-        tag: "50'S PUSH-PULL EXAMPLE // 2x 6V6GT + OTPP15W",
-        title: 'Push-Pull Power Section, Independent OT & Load',
-        desc: 'Choose Single-Ended or Push-Pull pentode/beam tetrode stages (6V6GT, EL34, 6L6GC, EL84, KT88), select output transformer, tap, and speaker load independently—or bypass the power section for preamp-only use. Live telemetry tracks plate/screen currents, cathode voltage, and dissipation.',
-        chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Bypassable for Preamp-Only', 'Ip / Ig2 / Vk / Dissipation']
-      },
-      psu: {
-        tag: "50'S PUSH-PULL EXAMPLE // 3–6 NODE COUPLED PSU",
-        title: 'Real-Time Ripple, Sag & 3–6 Power Nodes',
-        desc: 'Simulate 3 to 6 B+ nodes with a selectable choke or resistor and editable capacitor per node, solid-state or tube rectification (5Y3GT / GZ34), and mains V/Hz selection—tracking live voltage, ripple, and current draw.',
-        chips: ['3–6 Nodes (Choke or Resistor)', 'SS / 5Y3GT / GZ34 Rectifier', 'Mains V & Hz Selection', 'Live Voltage, Ripple & mA']
-      },
-      telemetry: {
-        tag: 'GLOBAL STRIP // IR LOADER (CAB) & THEMES',
-        title: 'Simple IR Loader, Trim, Standby & Aesthetics',
-        desc: 'Load your own cabinet Impulse Response in the header CAB loader (no IRs bundled), adjust IN/OUT trim, toggle Standby, and choose Dark or Light themes with matching cabinet framing.',
-        chips: ['CAB: IR Loader (Bring Own IR)', 'Dark Blueprint + Tweed', 'IN / OUT Trim + Standby', 'Starting-Point Example']
-      }
-    }
+const INSPECTOR_HOTSPOTS = {
+  preamp: {
+    tag: '01 // 6 PREAMP SLOTS + PHASE INVERTER',
+    title: 'Modular Preamp Blocks with Editable Values',
+    desc: 'Drop ready-to-play preamp blocks—Triode stages, Volume, Tone, etc.—into 6 preamp slots, plus a dedicated Phase Inverter slot in Push-Pull mode. Bypass any slot on the fly and adjust nearly every resistor, capacitor, and tube right on the diagram, with live plate voltage and current readouts.',
+    chips: ['6 Preamp Slots + PI', '12AX7 / 12AY7 / 12AT7', 'Editable R & C Values', 'Per-Slot ON/OFF + Live Vp/mA']
   },
-  'se-light': {
-    src: 'assets/workbench-se-light.jpg',
-    alt: "SnickSound Amp Workbench 50's single-ended circuit in Light theme with Navy Blue Tolex cabinet showing Triode Stages, Volume Pot, 6V6GT SE Class A power section, and 6-node B+ power supply",
-    hotspots: {
-      preamp: {
-        tag: "50'S SINGLE-ENDED EXAMPLE // SLOT 0–5 + NFB",
-        title: 'Modular Triode Stages, Volume Pot & NFB Injection',
-        desc: 'Combine Single Triode Stages, Volume Pots (with/without bright cap), Tweed Volume & Tone, or Dual Input across 6 slots with 12AX7/12AY7/12AT7 tubes—plus optional NFB injection from the Single-Ended power section.',
-        chips: ['12AX7 / 12AY7 / 12AT7', 'Editable R & C Values', 'SE Preamp NFB Injection', 'Live Vp / mA Per Block']
-      },
-      power: {
-        tag: "50'S SINGLE-ENDED EXAMPLE // SE CLASS A + OTSE5W",
-        title: 'Single-Ended Class A & Independent OT / Load',
-        desc: 'Audition 6V6GT, EL34, 6L6GC, EL84, or KT88 cathode-biased power stages and pair any OT, tap, and speaker load independently—trying setups you would never attempt on a real amp.',
-        chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Preamp-Only Bypass Option', 'Ip / Ig2 / Vk / Dissipation']
-      },
-      psu: {
-        tag: "50'S SINGLE-ENDED EXAMPLE // 3–6 NODE COUPLED PSU",
-        title: 'Real-Time Ripple, Sag & 3–6 Power Nodes',
-        desc: 'Configure 3 to 6 B+ nodes with chokes or resistors and editable capacitors, solid-state or 5Y3GT/GZ34 rectification, and selectable mains V/Hz with live voltage, ripple, and current telemetry.',
-        chips: ['3–6 Nodes (Choke or Resistor)', 'SS / 5Y3GT / GZ34 Rectifier', 'Mains V & Hz Selection', 'Live Voltage, Ripple & mA']
-      },
-      telemetry: {
-        tag: 'GLOBAL STRIP // LIGHT THEME & NAVY TOLEX',
-        title: 'Simple IR Loader, Vellum Light Theme & Navy Tolex',
-        desc: 'Load your own cabinet IR in the header CAB loader (no IRs included in download), dial IN/OUT trim, flip Standby, and switch between Light Vellum (Navy Tolex) and Dark Blueprint (Tweed).',
-        chips: ['CAB: IR Loader (Bring Own IR)', 'Vellum Light + Navy Tolex', 'IN / OUT Trim + Standby', 'Starting-Point Example']
-      }
-    }
+  power: {
+    tag: '02 // POWER SECTION, OT & SPEAKER LOAD',
+    title: 'Single-Ended, Push-Pull, or Preamp-Only',
+    desc: 'Pick cathode-biased Single-Ended or Push-Pull power stages (6V6GT, EL34, 6L6GC, EL84, KT88)—or toggle the power section off for preamp-only use. Mix and match output transformers, taps, and speaker loads independently while watching live plate/screen current, cathode voltage, and dissipation.',
+    chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Toggleable Power Section', 'Live Ip / Ig2 / Vk / Dissipation']
   },
-  'lead-mod': {
-    src: 'assets/workbench-lead-mod.jpg',
-    alt: "SnickSound Amp Workbench Push-Pull Lead Mod circuit in Light theme with Tweed cabinet showing split-cathode Tweed Dual Input with British-inspired values, 2x EL34 power amp, GZ34 rectifier, and 4H choke",
-    hotspots: {
-      preamp: {
-        tag: 'LEAD MOD // SPLIT CATHODE + BRITISH VALUES',
-        title: 'Split-Cathode Dual Input & Tighter Voicing',
-        desc: 'Starting from the 50s Push-Pull Dual Input, switch to Split cathode and dial in British-inspired Bright channel values (12AY7, Rk 2k7, Ck 0.68uF, Cc 2.2nF) feeding a 12AX7 Triode Stage and Cathodyne Phase Inverter.',
-        chips: ['Split Cathode (2k7 / 0.68uF)', 'Cc 2.2nF · Cbr 470pF', '12AX7 Stage + Cathodyne PI', '3.58 mA Split · Vp 229V / 283V']
-      },
-      power: {
-        tag: 'LEAD MOD // 2x EL34 / 6CA7 + OTPP12W',
-        title: 'EL34 Push-Pull Power Section & Load',
-        desc: 'Swap the power section to a cathode-biased pair of EL34 / 6CA7 tubes (Rk 220Ω, Ck 100uF, Screen Rg2 1k) into the 12W Push-Pull OT (8.5k : 8Ω) with Open-Back speaker load and live plate/screen/power telemetry.',
-        chips: ['Push-Pull 2x EL34 / 6CA7', '12W Push-Pull OT (8.5k : 8Ω)', 'Rk 220Ω · Ck 100uF · Rg2 1k', 'IIp: 129.4mA · 48.4W (97%)']
-      },
-      psu: {
-        tag: 'LEAD MOD // GZ34 + 4H CHOKE (LC FILTER)',
-        title: 'Tighter Power Supply with GZ34 & Choke',
-        desc: 'Upgrade rectification to a GZ34 and switch B+2 (Power Screen) from RC to an LC choke filter (4H / 167Ω), raising rail voltages (B+1 408.9V, B+2 405.6V) and cutting screen ripple to 9.91V for tighter attack.',
-        chips: ['PTTD12W (350V) + GZ34', 'B+2 LC Choke (4H / 167R)', 'B+1 408.9V · B+2 405.6V · B+3 346.6V', 'Total B+ draw: 148.2mA']
-      },
-      telemetry: {
-        tag: 'LEAD MOD // LIGHT VELLUM + TWEED CABINET',
-        title: 'Custom Mod in Light Theme, Tweed & IR Loader',
-        desc: 'Pair Light Vellum schematic styling with the classic Vintage Tweed cabinet frame, load your preferred British-style speaker IR into the header CAB loader, and test high-current mods safely in real time.',
-        chips: ['CAB: IR Loader (Bring Own IR)', 'Light Vellum + Tweed', 'IN / OUT Trim + Standby', 'Custom Mod Example']
-      }
-    }
+  psu: {
+    tag: '03 // REAL-TIME COUPLED B+ POWER SUPPLY',
+    title: '3–6 Node B+ Filter Ladder with Live Sag',
+    desc: 'Configure 3 to 6 B+ nodes with selectable RC or LC choke filters, editable drop resistors and filter caps, solid-state or tube rectification (5Y3GT / GZ34), and mains voltage/frequency—tracking live node voltages, ripple, and total current draw as you play.',
+    chips: ['3–6 Nodes (RC or Choke)', 'SS / 5Y3GT / GZ34 Rectifier', 'Mains V & Hz Selection', 'Live Voltage, Ripple & mA']
+  },
+  telemetry: {
+    tag: '04 // GLOBAL STRIP, PRESETS & IR LOADER',
+    title: 'Factory Presets, CAB Loader & Global Strip',
+    desc: 'Load classic circuits straight from the Factory Presets bar—and save your own amps or mod variations using your DAW/host preset manager to flip between them almost instantaneously. Also includes the header CAB IR loader (bring your own IR), IN/OUT trim, Standby, and Dark/Light themes in Settings.',
+    chips: ['Built-In Factory Presets', 'User Presets via DAW/Host', 'CAB IR Loader (Bring Own IR)', 'IN / OUT Trim + Standby']
   }
 };
 
@@ -199,7 +133,7 @@ function initReleaseInfo() {
       navBtn.classList.remove('btn-secondary');
       navBtn.classList.add('btn-primary');
     }
-    if (heroBadge) heroBadge.textContent = 'Free Distribution · Release 1.0.1';
+    if (heroBadge) heroBadge.textContent = '100% Free Plugin · v1.0.1';
     if (heroPill) heroPill.textContent = 'Windows x64 VST3 · macOS AU/VST3 Beta';
     if (heroBtn) {
       heroBtn.textContent = 'Download Windows VST3';
@@ -209,7 +143,7 @@ function initReleaseInfo() {
     if (downloadKicker) downloadKicker.textContent = 'Distribution // Free Release';
     if (downloadHeading) downloadHeading.textContent = 'Download SnickSound Amp Workbench';
     if (downloadLead) {
-      downloadLead.textContent = 'Free to download and test—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.';
+      downloadLead.textContent = 'Free to download and play—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.';
     }
     if (downloadNote) {
       downloadNote.innerHTML = `Binaries are hosted on <a href="${releasesUrl}" target="_blank" rel="noopener">github.com/SnickSound/SnickSound-Website/releases</a>. Verify your archive with SHA-256 after download:`;
@@ -302,22 +236,18 @@ function initMobileNav() {
 }
 
 function initHotspots() {
-  const viewBtns = document.querySelectorAll('.view-switch-btn');
-  const stageImg = document.getElementById('workbenchImage');
-  const lightboxImg = document.getElementById('lightboxImage');
   const pins = document.querySelectorAll('.hotspot-pin');
   const tabs = document.querySelectorAll('.inspector-tab');
   const tagEl = document.getElementById('inspectorTag');
   const titleEl = document.getElementById('inspectorTitle');
   const descEl = document.getElementById('inspectorDesc');
   const chipsEl = document.getElementById('inspectorChips');
+  if (!tagEl || !titleEl || !descEl || !chipsEl) return;
 
-  let activeView = 'pp-dark';
   let activeHotspot = 'preamp';
 
   function renderInspector() {
-    const view = VIEW_EXAMPLES[activeView];
-    const data = view && view.hotspots[activeHotspot];
+    const data = INSPECTOR_HOTSPOTS[activeHotspot];
     if (!data) return;
 
     pins.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.hotspot === activeHotspot)));
@@ -336,31 +266,11 @@ function initHotspots() {
     });
   }
 
-  function selectView(viewKey) {
-    const view = VIEW_EXAMPLES[viewKey];
-    if (!view) return;
-    activeView = viewKey;
-
-    viewBtns.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.view === viewKey)));
-    if (stageImg) {
-      stageImg.src = view.src;
-      stageImg.alt = view.alt;
-    }
-    if (lightboxImg) {
-      lightboxImg.src = view.src;
-      lightboxImg.alt = view.alt;
-    }
-    renderInspector();
-  }
-
   function selectHotspot(key) {
     activeHotspot = key;
     renderInspector();
   }
 
-  viewBtns.forEach((btn) => {
-    btn.addEventListener('click', () => selectView(btn.dataset.view));
-  });
   pins.forEach((pin) => {
     pin.addEventListener('click', () => selectHotspot(pin.dataset.hotspot));
   });
@@ -381,6 +291,22 @@ function initAccordions() {
       body.classList.toggle('open', !expanded);
     });
   });
+
+  function openAccordionFromHash() {
+    const id = window.location.hash.replace('#', '');
+    if (!id) return;
+    const item = document.getElementById(id);
+    if (!item || !item.classList.contains('accordion-item')) return;
+    const trigger = item.querySelector('.accordion-trigger');
+    const body = item.querySelector('.accordion-body');
+    if (trigger && body) {
+      trigger.setAttribute('aria-expanded', 'true');
+      body.classList.add('open');
+    }
+  }
+
+  window.addEventListener('hashchange', openAccordionFromHash);
+  openAccordionFromHash();
 }
 
 function initLightbox() {
