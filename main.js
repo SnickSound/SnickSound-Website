@@ -70,11 +70,101 @@ const INSPECTOR_HOTSPOTS = {
   }
 };
 
+const DRY_DI_AUDIO = 'assets/demos/strat-neck-di.mp3';
+
+const SOUND_DEMOS = [
+  {
+    id: '5f1-1x8',
+    group: 'presets',
+    title: '5F1 Champ (50-1)',
+    badge: 'Preset',
+    subtitle: '6V6GT Single-Ended · Tweed Prince 1x8 IR',
+    tag: 'FACTORY PRESET 50-1 // 5F1 CHAMP',
+    detailTitle: '5F1 Champ — Single-Ended 6V6GT',
+    desc: 'Straight from Factory Preset 50-1 through Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—raw 5-watt single-ended warmth, simple Volume-only control, and cathode NFB.',
+    audio: 'assets/demos/5f1-tweed-prince-1x8.mp3',
+    image: 'assets/demos/5f1-tweed-prince-1x8.jpg',
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-1 (5F1 Champ style with 6V6GT single-ended power section)',
+    chips: ['Preamp: 2x 12AX7 + Vol 6.0', 'Power: SE 6V6GT · 8k:4Ω', 'PSU: 5Y3GT · 336V', 'IR: Tweed Prince 1x8 Medium Mix']
+  },
+  {
+    id: '5f2a-1x8',
+    group: 'presets',
+    title: '5F2a Princeton (50-2)',
+    badge: 'Tuned',
+    subtitle: 'Vol 5.0 / Tone 6.1 · 5k:4Ω Tap · 1x8 Alnico & IR',
+    tag: 'TUNED 50-2 // 5F2A PRINCETON (1x8 LOAD & IR)',
+    detailTitle: '5F2a Princeton — Dialed In on 1x8 Alnico & 5k:4Ω Tap',
+    desc: 'Tweaked 50-2 setup (68k input grid stopper, Vol 5.0, Tone 6.1, 5k:4Ω OT tap) into the 1x8 Alnico speaker load (4Ω, 134Hz) and Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—compare with 5F1 above to hear how tone shaping and OT tap selection open up the top end.',
+    audio: 'assets/demos/5f2a-tweed-prince-1x8.mp3',
+    image: 'assets/demos/5f2a-tweed-prince-1x8.jpg',
+    alt: 'SnickSound Amp Workbench screenshot for tuned 50-2 (5F2a Princeton with 68k Rgs, Vol 5.0, Tone 6.1, 5k:4Ω tap, and 1x8 Alnico load)',
+    chips: ['Preamp: 68k Rgs · Vol 5.0 / Tone 6.1', 'Power: SE 6V6GT · 5k:4Ω Tap', 'Load: 1x8 Alnico (4Ω · 134Hz)', 'IR: Tweed Prince 1x8 Medium Mix']
+  },
+  {
+    id: '5f2a-1x12',
+    group: 'presets',
+    title: '5F2a Princeton (50-2)',
+    badge: 'IR + Load',
+    subtitle: 'Stock 50-2 · 1x12 Alnico Load (8Ω/90Hz) + 1x12 IR',
+    tag: 'FACTORY PRESET 50-2 // 1x12 ALNICO LOAD + IR',
+    detailTitle: '5F2a Princeton — Stock 50-2 on 1x12 Alnico & 1x12 IR',
+    desc: 'Stock Factory Preset 50-2 (33k Rgs, Vol 6.0, Tone 5.0) driving the 8k:8Ω tap, 1x12 Alnico speaker load (8Ω, 90Hz resonance), and Origin Effects\' free Tweed Combo 1x12 Medium Mix IR—showing how speaker load impedance and cab IR shape low-end body.',
+    audio: 'assets/demos/5f2a-tweed-combo-1x12.mp3',
+    image: 'assets/demos/5f2a-tweed-combo-1x12.jpg',
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-2 with 8k:8Ω tap and 1x12 Alnico load (8Ω 90Hz)',
+    chips: ['Preamp: Stock 50-2 (Vol 6.0 / Tone 5.0)', 'Power: SE 6V6GT · 8k:8Ω Tap', 'Load: 1x12 Alnico (8Ω · 90Hz)', 'IR: Tweed Combo 1x12 Medium Mix']
+  },
+  {
+    id: '5e3-1x12',
+    group: 'presets',
+    title: '5E3 Deluxe (50-3)',
+    badge: 'Preset',
+    subtitle: '2x 6V6GT Push-Pull · Tweed Combo 1x12 Bright',
+    tag: 'FACTORY PRESET 50-3 // 5E3 DELUXE',
+    detailTitle: '5E3 Deluxe — Push-Pull 2x 6V6GT',
+    desc: 'Factory Preset 50-3 with the interactive Tweed Dual Input (shared 820R/22uF cathode, Bright Hi input, Bright 3.2, Normal 9.3), Cathodyne phase inverter, and 2x 6V6GT push-pull stage into the Tweed Combo 1x12 Bright Mix IR. Notice the high Normal volume (9.3) while only the Bright input is in use—an old trick to increase headroom on the Bright side, and it works here just like on a real amp.',
+    audio: 'assets/demos/5e3-tweed-combo-1x12.mp3',
+    image: 'assets/demos/5e3-tweed-combo-1x12.jpg',
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-3 (5E3 Deluxe style with Tweed Dual Input and 2x 6V6GT push-pull)',
+    chips: ['Preamp: Tweed Dual Input + 12AX7 + Cathodyne', 'Power: PP 2x 6V6GT · NFB Off', 'PSU: 5Y3GT · 341V', 'IR: Tweed Combo 1x12 Bright Mix']
+  },
+  {
+    id: '5f1-hotrod',
+    group: 'mods',
+    title: '5F1 + Cold Clipper & EL84',
+    badge: 'Mod',
+    subtitle: 'Cascaded Gain Stage + Power Tube Swap · 1x12',
+    tag: 'MODDED 50-1 // CASCADED COLD CLIPPER + EL84',
+    detailTitle: 'Hot-Rodded 5F1 — Extra 10k Stage & EL84 Swap',
+    desc: 'Starts from 50-1, adds a 10k unbypassed cold-clipper triode stage plus a third gain stage (820R), and swaps the 6V6GT + 8k OT for an EL84/6BQ5 on a 5k tap—instant saturation impossible on a real 5F1 chassis.',
+    audio: 'assets/demos/5f1-cold-clipper-el84-1x12.mp3',
+    image: 'assets/demos/5f1-cold-clipper-el84-1x12.jpg',
+    alt: 'SnickSound Amp Workbench screenshot of modded 50-1 with 3 triode gain stages including 10k cold clipper and EL84 single-ended power section',
+    chips: ['Preamp: 3x 12AX7 (10k Cold Clipper)', 'Power: SE EL84 · 5k:8Ω · Rk 390Ω', 'PSU: 5Y3GT · 336V', 'IR: Tweed Combo 1x12 Medium Mix']
+  },
+  {
+    id: '5e3-lead-nfb',
+    group: 'mods',
+    title: '5E3 Lead + NFB Mod',
+    badge: 'Mod',
+    subtitle: 'Jumpered, Split Cathode, EL34, GZ34 & NFB',
+    tag: 'MODDED 50-3 LEAD // SPLIT CATHODE + EL34 + GZ34',
+    detailTitle: '5E3 Lead Mod — Jumpered + EL34 + Choke + NFB',
+    desc: 'Jumpering Bright -> Normal with split cathodes (2k7/0.68uF + 820R/22uF), enabling 47k Negative Feedback, swapping power tubes to 2x EL34/6CA7, and upgrading the PSU to a GZ34 rectifier with a 4H choke.',
+    audio: 'assets/demos/5e3-lead-nfb-1x12.mp3',
+    image: 'assets/demos/5e3-lead-nfb-1x12.jpg',
+    alt: 'SnickSound Amp Workbench screenshot of modded 50-3 Lead with jumpered split-cathode input, 2x EL34 push-pull, 47k NFB, and GZ34 plus 4H choke PSU',
+    chips: ['Preamp: Jumpered Split Cathode + NFB (47k)', 'Power: PP 2x EL34 · 8.5k:8Ω', 'PSU: GZ34 + 4H/108R Choke · 350V', 'IR: Tweed Combo 1x12 Bright Mix']
+  }
+];
+
 function boot() {
   initReleaseInfo();
   initSupportLinks();
   initMobileNav();
   initHotspots();
+  initSoundDemos();
   initAccordions();
   initLightbox();
   initChecksumCopy();
@@ -309,18 +399,41 @@ function initAccordions() {
   openAccordionFromHash();
 }
 
+let openLightboxModal = null;
+
 function initLightbox() {
   const openBtn = document.getElementById('openLightbox');
   const closeBtn = document.getElementById('closeLightbox');
   const lightbox = document.getElementById('lightbox');
-  if (!openBtn || !closeBtn || !lightbox) return;
+  const lightboxImg = document.getElementById('lightboxImage');
+  if (!closeBtn || !lightbox) return;
 
-  const close = () => lightbox.classList.remove('open');
+  const defaultSrc = lightboxImg ? lightboxImg.getAttribute('src') : '';
+  const defaultAlt = lightboxImg ? lightboxImg.getAttribute('alt') : '';
+  let returnFocusEl = openBtn || null;
 
-  openBtn.addEventListener('click', () => {
+  const close = () => {
+    lightbox.classList.remove('open');
+    if (returnFocusEl && typeof returnFocusEl.focus === 'function') {
+      returnFocusEl.focus();
+    }
+  };
+
+  openLightboxModal = (src, alt, triggerEl) => {
+    if (lightboxImg) {
+      lightboxImg.src = src || defaultSrc;
+      lightboxImg.alt = alt || defaultAlt;
+    }
+    returnFocusEl = triggerEl || openBtn || null;
     lightbox.classList.add('open');
     closeBtn.focus();
-  });
+  };
+
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      openLightboxModal(defaultSrc, defaultAlt, openBtn);
+    });
+  }
   closeBtn.addEventListener('click', close);
   lightbox.addEventListener('click', (e) => {
     if (e.target === lightbox) close();
@@ -328,9 +441,476 @@ function initLightbox() {
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && lightbox.classList.contains('open')) {
       close();
-      openBtn.focus();
     }
   });
+}
+
+function initSoundDemos() {
+  const bench = document.getElementById('demoBench');
+  const presetsList = document.getElementById('demoListPresets');
+  const modsList = document.getElementById('demoListMods');
+  const playBtn = document.getElementById('demoPlayBtn');
+  const playLabel = document.getElementById('demoPlayLabel');
+  const loopBtn = document.getElementById('demoLoopBtn');
+  const dryBtn = document.getElementById('demoDryBtn');
+  const seekEl = document.getElementById('demoSeek');
+  const timeEl = document.getElementById('demoTimeText');
+  const stateEl = document.getElementById('demoStateText');
+  const shotEl = document.getElementById('demoScreenshot');
+  const zoomBtn = document.getElementById('demoZoomBtn');
+  const detailTag = document.getElementById('demoDetailTag');
+  const detailTitle = document.getElementById('demoDetailTitle');
+  const detailDesc = document.getElementById('demoDetailDesc');
+  const detailChips = document.getElementById('demoDetailChips');
+
+  if (!bench || !presetsList || !modsList || !playBtn || !seekEl || !shotEl) return;
+
+  let activeDemoId = SOUND_DEMOS[0].id;
+  let isDry = false;
+  let isLoop = true;
+  let isPlaying = false;
+  let isSeeking = false;
+  let pausedOffset = 0;
+  let trackDuration = 18;
+  let rafId = null;
+  let switchToken = 0;
+  let prefetched = false;
+
+  // Web Audio engine for gapless synced A/B switching (with HTMLAudio fallback for file://)
+  let audioCtx = null;
+  let activeSource = null;
+  let ctxStartTime = 0;
+  let offsetAtStart = 0;
+  let useHtmlFallback = false;
+  const bufferCache = new Map();
+  const pendingFetches = new Map();
+  const htmlAudio = new Audio();
+  htmlAudio.preload = 'none';
+  htmlAudio.loop = isLoop;
+
+  function formatTime(sec) {
+    const clamped = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function getActiveDemo() {
+    return SOUND_DEMOS.find((d) => d.id === activeDemoId) || SOUND_DEMOS[0];
+  }
+
+  function getActiveAudioUrl() {
+    return isDry ? DRY_DI_AUDIO : getActiveDemo().audio;
+  }
+
+  function setStateBadge(text) {
+    if (stateEl) stateEl.textContent = text;
+  }
+
+  function updateTransportUI(pos) {
+    const dur = trackDuration || 18;
+    const clamped = Math.max(0, Math.min(dur, pos));
+    if (!isSeeking) {
+      seekEl.max = String(dur);
+      seekEl.value = String(clamped);
+    }
+    if (timeEl) {
+      timeEl.textContent = `${formatTime(clamped)} / ${formatTime(dur)}`;
+    }
+    if (playLabel) {
+      playLabel.textContent = isPlaying ? 'Pause' : 'Play';
+    }
+    playBtn.setAttribute('aria-label', isPlaying ? 'Pause sound demo' : 'Play sound demo');
+  }
+
+  function getCurrentPosition() {
+    if (!isPlaying) return pausedOffset;
+    if (useHtmlFallback) return htmlAudio.currentTime || 0;
+    if (!audioCtx || !activeSource) return pausedOffset;
+    const elapsed = offsetAtStart + (audioCtx.currentTime - ctxStartTime);
+    if (isLoop && trackDuration > 0) return elapsed % trackDuration;
+    return Math.min(trackDuration, elapsed);
+  }
+
+  function stopWebAudioSource() {
+    if (activeSource) {
+      try {
+        activeSource.onended = null;
+        activeSource.stop();
+        activeSource.disconnect();
+      } catch {
+        // Ignore already-stopped nodes
+      }
+      activeSource = null;
+    }
+  }
+
+  function stopTicker() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function tick() {
+    if (!isPlaying) return;
+    const pos = getCurrentPosition();
+    updateTransportUI(pos);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function ensureAudioContext() {
+    if (useHtmlFallback) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) {
+      useHtmlFallback = true;
+      return null;
+    }
+    if (!audioCtx) {
+      audioCtx = new Ctx();
+    }
+    return audioCtx;
+  }
+
+  async function loadBuffer(url) {
+    if (bufferCache.has(url)) return bufferCache.get(url);
+    if (pendingFetches.has(url)) return pendingFetches.get(url);
+
+    const ctx = ensureAudioContext();
+    if (!ctx) throw new Error('Web Audio unavailable');
+
+    const promise = fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((arr) => ctx.decodeAudioData(arr))
+      .then((buf) => {
+        bufferCache.set(url, buf);
+        pendingFetches.delete(url);
+        return buf;
+      })
+      .catch((err) => {
+        pendingFetches.delete(url);
+        throw err;
+      });
+
+    pendingFetches.set(url, promise);
+    return promise;
+  }
+
+  function prefetchRemainingTracks() {
+    if (prefetched || useHtmlFallback) return;
+    prefetched = true;
+    const urls = [DRY_DI_AUDIO, ...SOUND_DEMOS.map((d) => d.audio)];
+    urls.forEach((url) => {
+      if (!bufferCache.has(url) && !pendingFetches.has(url)) {
+        loadBuffer(url).catch(() => {});
+      }
+    });
+  }
+
+  function startWebAudioBuffer(buf, startPos) {
+    stopWebAudioSource();
+    trackDuration = buf.duration || 18;
+    const dur = trackDuration;
+    const safeOffset = isLoop ? (startPos % dur) : Math.min(startPos, Math.max(0, dur - 0.01));
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.loop = isLoop;
+    src.loopStart = 0;
+    src.loopEnd = dur;
+    src.connect(audioCtx.destination);
+    src.onended = () => {
+      if (activeSource === src && !isLoop) {
+        isPlaying = false;
+        pausedOffset = 0;
+        activeSource = null;
+        stopTicker();
+        setStateBadge('READY');
+        updateTransportUI(0);
+      }
+    };
+
+    src.start(0, safeOffset);
+    activeSource = src;
+    offsetAtStart = safeOffset;
+    ctxStartTime = audioCtx.currentTime;
+    isPlaying = true;
+    setStateBadge(isDry ? 'DRY DI' : 'PLAYING');
+    updateTransportUI(safeOffset);
+    stopTicker();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  async function startHtmlAudio(url, startPos) {
+    useHtmlFallback = true;
+    stopWebAudioSource();
+    htmlAudio.loop = isLoop;
+
+    const absTarget = new URL(url, window.location.href).href;
+    if (htmlAudio.src !== absTarget) {
+      setStateBadge('LOADING...');
+      await new Promise((resolve) => {
+        const onMeta = () => {
+          htmlAudio.removeEventListener('loadedmetadata', onMeta);
+          htmlAudio.removeEventListener('error', onErr);
+          resolve();
+        };
+        const onErr = () => {
+          htmlAudio.removeEventListener('loadedmetadata', onMeta);
+          htmlAudio.removeEventListener('error', onErr);
+          resolve();
+        };
+        htmlAudio.addEventListener('loadedmetadata', onMeta);
+        htmlAudio.addEventListener('error', onErr);
+        htmlAudio.src = url;
+        htmlAudio.load();
+      });
+    }
+
+    if (Number.isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
+      trackDuration = htmlAudio.duration;
+    }
+    const safePos = Math.min(startPos, Math.max(0, trackDuration - 0.05));
+    try {
+      htmlAudio.currentTime = safePos;
+    } catch {
+      // Ignore if seekable range isn't ready yet
+    }
+    await htmlAudio.play();
+    isPlaying = true;
+    setStateBadge(isDry ? 'DRY DI' : 'PLAYING');
+    updateTransportUI(safePos);
+    stopTicker();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  htmlAudio.addEventListener('ended', () => {
+    if (!isLoop) {
+      isPlaying = false;
+      pausedOffset = 0;
+      stopTicker();
+      setStateBadge('READY');
+      updateTransportUI(0);
+    }
+  });
+
+  async function playAt(pos) {
+    const token = ++switchToken;
+    const url = getActiveAudioUrl();
+    const requestTime = performance.now();
+
+    const ctx = ensureAudioContext();
+    if (ctx && !useHtmlFallback) {
+      try {
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        if (!bufferCache.has(url)) {
+          setStateBadge('LOADING...');
+        }
+        const buf = await loadBuffer(url);
+        if (token !== switchToken) return;
+        const fetchElapsed = isPlaying ? (performance.now() - requestTime) / 1000 : 0;
+        startWebAudioBuffer(buf, pos + fetchElapsed);
+        prefetchRemainingTracks();
+        return;
+      } catch {
+        // Fall back to <audio> if fetch/decode fails (e.g., local file:// origin)
+        useHtmlFallback = true;
+      }
+    }
+
+    if (token !== switchToken) return;
+    try {
+      await startHtmlAudio(url, pos);
+    } catch {
+      isPlaying = false;
+      setStateBadge('ERROR');
+      updateTransportUI(pos);
+    }
+  }
+
+  function pausePlayback() {
+    switchToken++;
+    if (!isPlaying) return;
+    pausedOffset = getCurrentPosition();
+    isPlaying = false;
+    stopTicker();
+    if (useHtmlFallback) {
+      htmlAudio.pause();
+    } else {
+      stopWebAudioSource();
+    }
+    setStateBadge(isDry ? 'DRY DI · PAUSED' : 'PAUSED');
+    updateTransportUI(pausedOffset);
+  }
+
+  function renderDemoSelection() {
+    const demo = getActiveDemo();
+    bench.classList.toggle('is-dry', isDry);
+
+    bench.querySelectorAll('.demo-item-btn').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.demoId === activeDemoId));
+    });
+
+    if (dryBtn) {
+      dryBtn.setAttribute('aria-pressed', String(isDry));
+      dryBtn.textContent = isDry ? 'Back to Amp' : 'Compare Dry DI';
+    }
+
+    shotEl.src = demo.image;
+    shotEl.alt = demo.alt;
+
+    if (isDry) {
+      detailTag.textContent = `DRY GUITAR DI // AMP & CAB BYPASSED (COMPARING AGAINST ${demo.title.toUpperCase()})`;
+      detailTitle.textContent = 'Strat Neck Pickup — Unprocessed Dry DI';
+      detailDesc.textContent = 'Direct guitar signal recorded before entering SnickSound Amp Workbench. Toggle "Back to Amp" or click any circuit on the left to hear how the selected schematic transforms this exact performance.';
+      detailChips.innerHTML = '';
+      ['Input: Strat Neck Pickup', 'No Amp / No Cab IR', '18s Loopable Reference', 'Click Any Preset to Compare'].forEach((chip) => {
+        const span = document.createElement('span');
+        span.className = 'telemetry-chip';
+        span.textContent = chip;
+        detailChips.appendChild(span);
+      });
+    } else {
+      detailTag.textContent = demo.tag;
+      detailTitle.textContent = demo.detailTitle;
+      detailDesc.textContent = demo.desc;
+      detailChips.innerHTML = '';
+      demo.chips.forEach((chip) => {
+        const span = document.createElement('span');
+        span.className = 'telemetry-chip';
+        span.textContent = chip;
+        detailChips.appendChild(span);
+      });
+    }
+  }
+
+  function buildDemoButtons() {
+    presetsList.innerHTML = '';
+    modsList.innerHTML = '';
+
+    SOUND_DEMOS.forEach((demo) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'demo-item-btn';
+      btn.dataset.demoId = demo.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(demo.id === activeDemoId));
+
+      const top = document.createElement('div');
+      top.className = 'demo-item-top';
+
+      const title = document.createElement('span');
+      title.className = 'demo-item-title';
+      title.textContent = demo.title;
+
+      const badge = document.createElement('span');
+      badge.className = 'demo-item-badge';
+      badge.textContent = demo.badge;
+
+      top.appendChild(title);
+      top.appendChild(badge);
+
+      const sub = document.createElement('span');
+      sub.className = 'demo-item-sub';
+      sub.textContent = demo.subtitle;
+
+      btn.appendChild(top);
+      btn.appendChild(sub);
+
+      btn.addEventListener('click', () => {
+        const wasPlaying = isPlaying;
+        const pos = getCurrentPosition();
+        activeDemoId = demo.id;
+        isDry = false;
+        renderDemoSelection();
+        if (wasPlaying) {
+          playAt(pos);
+        } else {
+          setStateBadge('READY');
+        }
+      });
+
+      if (demo.group === 'mods') {
+        modsList.appendChild(btn);
+      } else {
+        presetsList.appendChild(btn);
+      }
+    });
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (isPlaying) {
+      pausePlayback();
+    } else {
+      playAt(pausedOffset);
+    }
+  });
+
+  if (loopBtn) {
+    loopBtn.addEventListener('click', () => {
+      isLoop = !isLoop;
+      loopBtn.setAttribute('aria-pressed', String(isLoop));
+      loopBtn.textContent = isLoop ? 'Loop: On' : 'Loop: Off';
+      htmlAudio.loop = isLoop;
+      if (activeSource) {
+        activeSource.loop = isLoop;
+      }
+    });
+  }
+
+  if (dryBtn) {
+    dryBtn.addEventListener('click', () => {
+      const wasPlaying = isPlaying;
+      const pos = getCurrentPosition();
+      isDry = !isDry;
+      renderDemoSelection();
+      if (wasPlaying) {
+        playAt(pos);
+      } else {
+        setStateBadge(isDry ? 'DRY DI' : 'READY');
+      }
+    });
+  }
+
+  seekEl.addEventListener('input', () => {
+    isSeeking = true;
+    const val = parseFloat(seekEl.value) || 0;
+    if (timeEl) {
+      timeEl.textContent = `${formatTime(val)} / ${formatTime(trackDuration)}`;
+    }
+  });
+
+  seekEl.addEventListener('change', () => {
+    const val = parseFloat(seekEl.value) || 0;
+    isSeeking = false;
+    pausedOffset = val;
+    if (isPlaying) {
+      playAt(val);
+    } else {
+      updateTransportUI(val);
+    }
+  });
+
+  const openDemoZoom = (triggerEl) => {
+    const demo = getActiveDemo();
+    if (openLightboxModal) {
+      openLightboxModal(demo.image, demo.alt, triggerEl);
+    }
+  };
+
+  shotEl.addEventListener('click', () => openDemoZoom(zoomBtn || shotEl));
+  if (zoomBtn) {
+    zoomBtn.addEventListener('click', () => openDemoZoom(zoomBtn));
+  }
+
+  buildDemoButtons();
+  renderDemoSelection();
+  updateTransportUI(0);
 }
 
 function initChecksumCopy() {
