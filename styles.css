@@ -336,7 +336,7 @@ section {
   border-radius: var(--radius-sm);
   padding: 22px;
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 24px;
   align-items: center;
 }
@@ -952,13 +952,13 @@ section {
 /* ---------------- Architecture / Engineering Cards ---------------- */
 .card-grid-3 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
 }
 
 .card-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -970,6 +970,7 @@ section {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .panel-card-code {
@@ -1117,7 +1118,7 @@ section {
 /* ---------------- Download Section ---------------- */
 .download-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -1127,6 +1128,7 @@ section {
   border: 1px solid var(--steel);
   border-radius: var(--radius-sm);
   padding: 28px;
+  min-width: 0;
 }
 
 .download-header {
@@ -1180,6 +1182,8 @@ section {
   padding: 10px 12px;
   border-radius: 2px;
   margin-top: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .checksum-text {
@@ -1189,6 +1193,8 @@ section {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  flex: 1;
+  min-width: 0;
 }
 
 .checksum-text strong {
@@ -1273,7 +1279,7 @@ section {
 
 .mac-beta-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
   align-items: stretch;
 }
@@ -1286,6 +1292,12 @@ section {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+}
+
+.download-card h3,
+.mac-download-card h3 {
+  overflow-wrap: anywhere;
 }
 
 .mac-download-card .download-header {
@@ -1329,7 +1341,7 @@ section {
   border-radius: var(--radius-sm);
   padding: 28px;
   display: grid;
-  grid-template-columns: 1.5fr auto;
+  grid-template-columns: minmax(0, 1.5fr) auto;
   gap: 24px;
   align-items: center;
 }
@@ -1354,7 +1366,7 @@ section {
   border-radius: var(--radius-sm);
   padding: 24px 28px;
   display: grid;
-  grid-template-columns: 1.5fr auto;
+  grid-template-columns: minmax(0, 1.5fr) auto;
   gap: 24px;
   align-items: center;
 }
@@ -1443,7 +1455,7 @@ section {
 /* ---------------- Feedback Form & Community ---------------- */
 .feedback-grid {
   display: grid;
-  grid-template-columns: 1.25fr 1fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -1600,7 +1612,7 @@ section {
 
   .inspector-bar,
   .demo-stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .demo-selector-col {
@@ -1627,7 +1639,7 @@ section {
   }
 
   .card-grid-3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .download-grid,
@@ -1636,7 +1648,7 @@ section {
   .mac-beta-panel,
   .support-panel,
   .about-rig-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
