@@ -1,6 +1,6 @@
 # SnickSound Amp Workbench — Website & Distribution
 
-Official website and public release distribution hub for **SnickSound Amp Workbench** (VST3 & AU tube amplifier circuit workbench for guitar).
+**SnickSound — The amp sim for DIY amp builds and mods.** Official website and public release distribution hub for **SnickSound Amp Workbench** (VST3 & AU tube amplifier circuit workbench for guitar).
 
 - **Website:** https://www.snicksound.com
 - **Downloads:** [GitHub Releases](https://github.com/SnickSound/SnickSound-Website/releases) (Windows x64 VST3 + macOS AU & VST3 Beta)
