@@ -165,6 +165,7 @@ function boot() {
   initMobileNav();
   initHotspots();
   initSoundDemos();
+  initFaqThemes();
   initAccordions();
   initLightbox();
   initChecksumCopy();
@@ -369,6 +370,32 @@ function initHotspots() {
   });
 }
 
+function initFaqThemes() {
+  const buttons = document.querySelectorAll('.faq-filter-btn');
+  const groups = document.querySelectorAll('.faq-group');
+  if (!buttons.length || !groups.length) return;
+
+  function applyFilter(filter) {
+    buttons.forEach((btn) => {
+      const isMatch = btn.dataset.faqFilter === filter;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', String(isMatch));
+    });
+    groups.forEach((group) => {
+      const show = filter === 'all' || group.dataset.faqGroup === filter;
+      group.hidden = !show;
+    });
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      applyFilter(btn.dataset.faqFilter || 'all');
+    });
+  });
+
+  window.__applyFaqFilter = applyFilter;
+}
+
 function initAccordions() {
   const triggers = document.querySelectorAll('.accordion-trigger');
   triggers.forEach((trigger) => {
@@ -385,10 +412,17 @@ function initAccordions() {
   function openAccordionFromHash() {
     const id = window.location.hash.replace('#', '');
     if (!id) return;
-    const item = document.getElementById(id);
-    if (!item || !item.classList.contains('accordion-item')) return;
-    const trigger = item.querySelector('.accordion-trigger');
-    const body = item.querySelector('.accordion-body');
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    const parentGroup = target.closest('.faq-group');
+    if (parentGroup && parentGroup.hidden && typeof window.__applyFaqFilter === 'function') {
+      window.__applyFaqFilter('all');
+    }
+
+    if (!target.classList.contains('accordion-item')) return;
+    const trigger = target.querySelector('.accordion-trigger');
+    const body = target.querySelector('.accordion-body');
     if (trigger && body) {
       trigger.setAttribute('aria-expanded', 'true');
       body.classList.add('open');

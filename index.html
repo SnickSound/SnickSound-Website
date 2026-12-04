@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnickSound Amp Workbench — Modular Tube Amp Plugin (VST3 &amp; AU)</title>
-  <meta name="description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly. Free Windows x64 VST3 &amp; macOS AU/VST3 Beta." />
+  <title>SnickSound Amp Workbench — The Amp Sim for DIY Amp Builds and Mods (VST3 &amp; AU)</title>
+  <meta name="description" content="SnickSound — The amp sim for DIY amp builds and mods. A modular tube amp plugin for guitar: play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or test your own builds. Free Windows x64 VST3 &amp; macOS AU/VST3 Beta." />
   <link rel="canonical" href="https://www.snicksound.com/" />
   <meta property="og:site_name" content="SnickSound Amp Workbench" />
-  <meta property="og:title" content="SnickSound Amp Workbench (VST3 / AU)" />
-  <meta property="og:description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly." />
+  <meta property="og:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
+  <meta property="og:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SnickSound Amp Workbench (VST3 / AU)" />
-  <meta name="twitter:description" content="A flexible, modular tube amp plugin for guitar—no schematic-building from scratch. Play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or build your own and flip between saved presets instantly." />
+  <meta name="twitter:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
+  <meta name="twitter:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -70,6 +70,7 @@
             <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · macOS AU/VST3 Beta</span>
           </div>
           <h1>Classic tube amps, wide open. <span>Mod them or build your own.</span></h1>
+          <p class="hero-slogan">SnickSound — The amp sim for DIY amp builds and mods.</p>
           <p class="hero-lead">
             <strong>SnickSound Amp Workbench</strong> is a modular tube amplifier plugin for guitar that's easy to pick up yet deeply flexible.
             There's no need to wire a schematic from scratch—just pick from ready-to-play preamp, power amp, and power supply blocks where almost every resistor, capacitor, tube, and transformer value is yours to tweak in real time.
@@ -621,142 +622,390 @@
         <div class="section-head">
           <div class="section-kicker">Documentation // Q&amp;A</div>
           <h2>Frequently Asked Questions</h2>
-          <p>Quick answers about compatibility, performance, cabinet IRs, input calibration, and verifying downloads.</p>
+          <p>Organized by topic: overview &amp; licensing, installation &amp; verification, how-to tone tips, and troubleshooting.</p>
         </div>
 
-        <div class="accordion-list">
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq1">
-              <span>Which DAWs and operating systems are supported right now?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq1">
-              <p>
-                The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
-                Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats as an <strong>unsigned public Beta</strong> (GitHub Actions compiled + <code>pluginval</code> validated, untested on physical Mac hardware)—see the <a href="#mac-beta">Mac Beta section</a> above.
-              </p>
-              <p style="margin-top: 10px;">
-                <strong>Why no standalone app?</strong> Distributing a Windows standalone app with <strong>ASIO</strong> driver support—which is ideal for low-latency playing—requires licensing from Steinberg. If there's enough demand, I can make a standalone version available without ASIO support.
-              </p>
+        <div class="faq-filter-bar" role="tablist" aria-label="FAQ categories">
+          <button class="faq-filter-btn active" type="button" role="tab" aria-selected="true" data-faq-filter="all">All Topics <span class="faq-count">22</span></button>
+          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="about">About &amp; Licensing <span class="faq-count">5</span></button>
+          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="installing">Installing &amp; Verifying <span class="faq-count">5</span></button>
+          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="howto">How To &amp; Tone <span class="faq-count">7</span></button>
+          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="troubleshooting">Troubleshooting <span class="faq-count">5</span></button>
+        </div>
+
+        <div class="faq-groups">
+          <!-- THEME 1: ABOUT & LICENSING -->
+          <div class="faq-group" id="faq-group-about" data-faq-group="about">
+            <div class="faq-group-header">
+              <span class="faq-group-code">01 // ABOUT &amp; LICENSING</span>
+              <h3>Overview, Compatibility &amp; Terms</h3>
+            </div>
+            <div class="accordion-list">
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-about-what">
+                  <span>What is SnickSound Amp Workbench, and how is it different from a typical amp sim?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-about-what">
+                  <p>
+                    SnickSound Amp Workbench is a <strong>component-level tube amplifier workbench</strong> for guitar. Instead of giving you a fixed black-box amp with a few knobs, it lays out the amplifier like a real schematic so you can swap preamp blocks, tubes, resistors, capacitors, output transformers, speaker loads, and B+ power supply stages in real time.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    Every stage interacts electrically—changing a cathode resistor, bypass cap, rectifier, or speaker load shifts bias, headroom, sag, and feel just like modifying a real chassis on the bench.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq1">
+                  <span>Which DAWs and operating systems are supported right now?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq1">
+                  <p>
+                    The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
+                    Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats as an <strong>unsigned public Beta</strong> (GitHub Actions compiled + <code>pluginval</code> validated, untested on physical Mac hardware)—see the <a href="#mac-beta">Mac Beta section</a> above.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    <strong>Why no standalone app?</strong> Distributing a Windows standalone app with <strong>ASIO</strong> driver support—which is ideal for low-latency playing—requires licensing from Steinberg. If there's enough demand, I can make a standalone version available without ASIO support.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq4">
+                  <span>Is SnickSound Amp Workbench really free?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq4">
+                  <p>
+                    Yes—completely free, with no time bomb, no account login, and no DRM. I'm happy to give back to the DIY community, and I'll just be glad if it finds a place in your toolbox.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    If you enjoy using it and would like to help cover development expenses (including future amp models and macOS hardware/code-signing), optional tips are gratefully welcome on <a id="faqKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqTerms">
+                  <span>Can I use it on recordings or videos, and can I share the plugin?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faqTerms">
+                  <p>
+                    <strong>Audio, recordings &amp; videos:</strong> Yes—you are free to use SnickSound Amp Workbench for personal or commercial recordings, live gigs, streams, YouTube demos, and sharing audio clips.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    <strong>Redistributing the plugin:</strong> Please do <strong>not</strong> sell, modify, decompile, re-host, or redistribute the <code>.zip</code>, <code>.vst3</code>, or <code>.component</code> files directly. If you'd like to share the plugin with others, please link them to <a href="https://www.snicksound.com/">www.snicksound.com</a> (or official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a>) so everyone gets the latest build and can verify the official SHA-256 checksum.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq6">
+                  <span>Was AI used in building SnickSound Amp Workbench?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq6">
+                  <p>
+                    Yes—AI was used as a tool during development, and I want to be upfront about that. This isn't a "vibe coded" project or a clone of an existing product; the architecture, circuit design choices, and codebase were built from the ground up.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    It represents months of dedicated work to get the architecture and tone right, and countless hours studying historical datasheets, mapping tube behaviors, and testing across circuit permutations.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    Across a codebase of over 30,000 lines, I used AI mainly for the tedious, time-consuming work—analyzing large amounts of data, writing scripts to test and refine tube models against datasheet curves, handling UI and boilerplate code, and helping track down stubborn bugs. As a solo developer, it saved me months of manual work.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    This project still cost me real time and money, and I choose to share it for free because I believe it will be useful to the DIY community.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="accordion-item" id="faq-cpu">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq2">
-              <span>Can it run in real time, and what kind of computer do I need?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq2">
-              <p>
-                Yes—it's built for real-time playing on a modern CPU (a desktop <strong>Core i5-13600K</strong> runs it comfortably, and it's free to test on your rig). A few quick performance notes:
-              </p>
-              <ul>
-                <li><strong>Buffer size:</strong> Choose an audio buffer size that balances low latency with stability on your interface—bumping it up a step can often clear up crackles on heavier circuits.</li>
-                <li><strong>Oversampling:</strong> Step it down in <strong>Settings</strong> for extra CPU headroom on slower machines (full oversampling still runs on offline renders).</li>
-                <li><strong>Push-Pull NFB:</strong> Especially CPU-heavy; if it causes glitches on your setup, offline rendering is always available as a clean fallback.</li>
-                <li><strong>Performance mode:</strong> A lower-CPU mode is planned for a future release.</li>
-              </ul>
+          <!-- THEME 2: INSTALLING & VERIFYING -->
+          <div class="faq-group" id="faq-group-installing" data-faq-group="installing">
+            <div class="faq-group-header">
+              <span class="faq-group-code">02 // INSTALLING &amp; VERIFYING</span>
+              <h3>Setup, Security Checks &amp; Updates</h3>
+            </div>
+            <div class="accordion-list">
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-inst-win">
+                  <span>How do I install the Windows VST3 plugin?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-inst-win">
+                  <p>There is no installer executable—installation is a simple copy-and-rescan:</p>
+                  <ul>
+                    <li>Download the Windows release <code>.zip</code> from the <a href="#download">Download section</a> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</li>
+                    <li>Copy the entire <code>SnickSound Workbench.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code> (or your DAW's custom VST3 directory).</li>
+                    <li>Open your DAW, rescan VST3 plugins, and look under vendor <strong>Snicksound</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-inst-mac">
+                  <span>How do I install the macOS AU or VST3 Beta, and which format should I pick?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-inst-mac">
+                  <p>
+                    <strong>Which format:</strong> Use <strong>AU (<code>.component</code>)</strong> for Logic Pro and GarageBand (they do not load VST3). Use <strong>VST3 (<code>.vst3</code>)</strong> for Ableton Live, REAPER, Cubase, Studio One, Bitwig, etc.
+                  </p>
+                  <ul>
+                    <li><strong>1. Unzip &amp; copy:</strong> Double-click the <code>.zip</code> and move the bundle to <code>~/Library/Audio/Plug-Ins/Components/</code> (AU) or <code>~/Library/Audio/Plug-Ins/VST3/</code> (VST3).</li>
+                    <li><strong>2. Clear quarantine (required once):</strong> Because the Beta is unsigned, run the one-time <code>xattr -dr com.apple.quarantine</code> command from the <a href="#mac-beta">macOS Beta section</a> (or the bundled <code>readme-mac-*.txt</code>) in Terminal.</li>
+                    <li><strong>3. Rescan:</strong> Restart or rescan plugins in your DAW; it will appear under <strong>Snicksound</strong>.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="accordion-item" id="faq-verify">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq5">
+                  <span>How can I verify that the download is safe and untampered?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq5">
+                  <p>
+                    All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
+                    <br /><code>Get-FileHash .\SnickSoundWorkbench-v1.0.1-win64.zip -Algorithm SHA256</code>
+                    <br /><code>shasum -a 256 SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip</code>
+                  </p>
+                  <p style="margin-top: 10px;">
+                    Because this is a free community release distributed without paid Windows EV or Apple Developer code-signing certificates yet, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-inst-smartscreen">
+                  <span>Why do Windows SmartScreen or macOS Gatekeeper warn about the plugin?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-inst-smartscreen">
+                  <p>
+                    Commercial plugins pay annual fees for Windows EV code-signing certificates and Apple Developer notarization. Because SnickSound Amp Workbench is a free solo-developer release, the binaries are currently unsigned.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    On Windows, SmartScreen may ask for confirmation on first extract or scan. On macOS, Gatekeeper quarantines unsigned downloads and says the bundle "is damaged" or "cannot be opened" until you run the one-time <code>xattr -dr com.apple.quarantine</code> command shown in the <a href="#mac-beta">macOS Beta section</a>.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-inst-uninstall">
+                  <span>How do I update or uninstall SnickSound Amp Workbench?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-inst-uninstall">
+                  <p>
+                    <strong>Updating:</strong> Close your DAW, replace the existing <code>SnickSound Workbench.vst3</code> (or <code>.component</code>) bundle with the new version, and reopen your DAW (macOS Beta users will need to re-run the <code>xattr</code> command on the newly downloaded bundle).
+                  </p>
+                  <p style="margin-top: 10px;">
+                    <strong>Uninstalling:</strong> Simply delete <code>SnickSound Workbench.vst3</code> or <code>SnickSound Workbench.component</code> from your system or user plugin folder.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="accordion-item" id="faq-cab">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq3">
-              <span>How does the CAB block work, and are Impulse Responses (IRs) included?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq3">
-              <p>
-                The header <code>CAB</code> block is a simple <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. <strong>No IRs are included with the download</strong>—load any cabinet IR into <code>CAB</code>, or turn <code>CAB</code> off to use an external IR loader.
-              </p>
-              <ul>
-                <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <a href="https://origineffects.com/" target="_blank" rel="noopener"><strong>Origin Effects</strong></a> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Release 1's circuits.</li>
-                <li><strong>Choosing the right IR:</strong> Because speaker impedance is already modelled electrically, IRs captured with a flat solid-state power amp (no baked-in tube power-amp curve) work best. If your IR already has a power-amp curve baked in, switch the Power Section's Load to <strong>Resistive</strong> to avoid doubling it up (note that a resistive load also affects NFB).</li>
-                <li><strong>Sample rate:</strong> If you can, use an IR that matches the sample rate selected in your DAW.</li>
-              </ul>
+          <!-- THEME 3: HOW TO & TONE GUIDE -->
+          <div class="faq-group" id="faq-group-howto" data-faq-group="howto">
+            <div class="faq-group-header">
+              <span class="faq-group-code">03 // HOW TO &amp; TONE GUIDE</span>
+              <h3>Signal Chain, Presets &amp; Circuit Modding</h3>
+            </div>
+            <div class="accordion-list">
+              <div class="accordion-item" id="faq-cab">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq3">
+                  <span>How does the CAB block work, and are Impulse Responses (IRs) included?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq3">
+                  <p>
+                    The header <code>CAB</code> block is a simple <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. <strong>No IRs are included with the download</strong>—click <code>CAB</code> then <strong>Browse...</strong>, or drag any <code>.wav</code>, <code>.aif</code>, or <code>.flac</code> IR file directly onto the plugin window (or turn <code>CAB</code> off to use an external IR loader).
+                  </p>
+                  <ul>
+                    <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <a href="https://origineffects.com/" target="_blank" rel="noopener"><strong>Origin Effects</strong></a> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Release 1's circuits.</li>
+                    <li><strong>Choosing the right IR:</strong> Because speaker impedance is already modelled electrically, IRs captured with a flat solid-state power amp (no baked-in tube power-amp curve) work best. If your IR already has a power-amp curve baked in, switch the Power Section's Load to <strong>Resistive</strong> to avoid doubling it up (note that a resistive load also affects NFB).</li>
+                    <li><strong>Sample rate:</strong> If you can, use an IR that matches the sample rate selected in your DAW.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="accordion-item" id="faq-input">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqInput">
+                  <span>Why do I need to calibrate the IN trim, and how do I set it?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faqInput">
+                  <p>
+                    A real tube amp responds directly to the voltage coming straight off your guitar pickups. With <em>any</em> amp plugin, your audio interface sits in between—and depending on your pickup output and where you set your interface's input gain (plus each interface's input headroom), the plugin has no way to know how much boost or attenuation was applied before the signal reached your DAW. Hardware modelers get around this because they <em>are</em> the interface and control their own input sensitivity.
+                  </p>
+                  <ul>
+                    <li><strong>Quick setup by ear:</strong> Set your interface's Hi-Z / Instrument gain cleanly so hard strumming never clips, load a classic preset, start with <code>IN</code> near noon, and nudge it up or down until breakup and clean-up feel natural under your hands—then use <code>OUT</code> trim for playback volume.</li>
+                    <li><strong>Technical reference:</strong> <code>IN</code> trim at <strong>noon</strong> is calibrated <strong>1V to 1V</strong> (unity <code>1.0</code> digital maps <code>1:1</code> to <code>1&nbsp;V</code> at the virtual input jack). If you know your interface's max input level and gain setting, you can calculate the exact offset—or just dial it by ear and save a starting preset in your DAW.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-presets">
+                  <span>How do Factory Presets and saving my own presets work?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-howto-presets">
+                  <p>
+                    Pick a circuit from <strong>FACTORY PRESETS</strong> in the header and click <strong>LOAD</strong> (e.g., <code>50-1</code> Champ, <code>50-2</code> Princeton, or <code>50-3</code> Deluxe). Loading a factory preset intentionally preserves your current <code>IN</code>/<code>OUT</code> trim and loaded cabinet IR so you can audition amps without re-calibrating every time.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    <strong>Saving your own amps:</strong> Use your DAW or host's built-in preset manager to save and recall custom circuits—switching between saved DAW presets is nearly instantaneous.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-routing">
+                  <span>Should I run Workbench on a mono or stereo track, and what about pedals?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-howto-routing">
+                  <p>
+                    Insert SnickSound Amp Workbench on a <strong>mono</strong> guitar track (just like plugging a guitar into a single-channel amp). Place overdrive, boost, fuzz, or compressor plugins <em>before</em> Workbench, and place stereo time-based effects like delay and reverb <em>after</em> Workbench (or on a stereo send).
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-preamp">
+                  <span>How do the 6 preamp slots, Tweed Dual Input, and Phase Inverter work?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-howto-preamp">
+                  <p>
+                    Signal flows left-to-right through 6 modular preamp slots. Each slot can hold a <strong>Single Triode Stage</strong>, <strong>Volume</strong> (+/- bright cap), <strong>Tweed Volume &amp; Tone</strong>, <strong>Tweed Dual Input</strong> (occupies two slots, modeling interactive Bright/Normal channels), or be left <strong>Empty</strong>.
+                  </p>
+                  <ul>
+                    <li><strong>Tubes &amp; parts:</strong> Swap between <code>12AX7</code>, <code>12AY7</code>, and <code>12AT7</code>, and edit resistor and capacitor values directly on the schematic. Hover over any part to see what it does.</li>
+                    <li><strong>BYPASS &amp; PI:</strong> Use <code>BYPASS</code> on any slot to take it out of the circuit on the fly. When the Power Section is in <strong>Push-Pull</strong> mode, a dedicated Phase Inverter slot activates before the power tubes.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-power">
+                  <span>How do the Power Section, Output Transformer, Speaker Load, and B+ PSU interact?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-howto-power">
+                  <p>
+                    You can run cathode-biased <strong>Single-Ended</strong> or <strong>Push-Pull</strong> power stages (<code>6V6GT</code>, <code>EL34</code>, <code>6L6GC</code>, <code>EL84</code>, <code>KT88</code>), or toggle the Power Section off entirely for preamp-only use. Output Transformer (OT), impedance tap, and speaker load are independently selectable.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    The <strong>3–6 node coupled B+ Power Supply</strong> feeds the preamp and power stage in real time—choose Solid-State, <code>5Y3GT</code>, or <code>GZ34</code> rectification, RC or LC choke filtering, mains voltage/frequency, and watch live node voltages, ripple, and current draw sag as you play.
+                  </p>
+                </div>
+              </div>
+
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-prefs">
+                  <span>What do Preferences (gear icon) control, and are they saved per project?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-howto-prefs">
+                  <p>
+                    Click the gear icon to set your <strong>color scheme</strong> (Dark/Light), <strong>chassis wrap</strong>, <strong>UI size</strong>, and <strong>oversampling quality</strong> (<strong>High</strong> sounds best; <strong>Standard</strong> uses less CPU).
+                  </p>
+                  <p style="margin-top: 10px;">
+                    These preferences apply globally across every instance of the plugin and are <em>not</em> stored inside individual DAW project files. Offline DAW renders always run at full oversampling quality regardless of the real-time setting.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="accordion-item" id="faq-input">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqInput">
-              <span>Why do I need to calibrate the IN trim, and how do I set it?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faqInput">
-              <p>
-                A real tube amp responds directly to the voltage coming straight off your guitar pickups. With <em>any</em> amp plugin, your audio interface sits in between—and depending on your pickup output and where you set your interface's input gain (plus each interface's input headroom), the plugin has no way to know how much boost or attenuation was applied before the signal reached your DAW. Hardware modelers get around this because they <em>are</em> the interface and control their own input sensitivity.
-              </p>
-              <ul>
-                <li><strong>Quick setup by ear:</strong> Set your interface's Hi-Z / Instrument gain cleanly so hard strumming never clips, load a classic preset, start with <code>IN</code> near noon, and nudge it up or down until breakup and clean-up feel natural under your hands—then use <code>OUT</code> trim for playback volume.</li>
-                <li><strong>Technical reference:</strong> <code>IN</code> trim at <strong>noon</strong> is calibrated <strong>1V to 1V</strong> (unity <code>1.0</code> digital maps <code>1:1</code> to <code>1&nbsp;V</code> at the virtual input jack). If you know your interface's max input level and gain setting, you can calculate the exact offset—or just dial it by ear and save a starting preset in your DAW.</li>
-              </ul>
+          <!-- THEME 4: TROUBLESHOOTING -->
+          <div class="faq-group" id="faq-group-troubleshooting" data-faq-group="troubleshooting">
+            <div class="faq-group-header">
+              <span class="faq-group-code">04 // TROUBLESHOOTING</span>
+              <h3>Performance, DAW Scanning &amp; Audio Issues</h3>
             </div>
-          </div>
+            <div class="accordion-list">
+              <div class="accordion-item" id="faq-cpu">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq2">
+                  <span>I hear crackles or dropouts—can it run in real time, and how do I reduce CPU load?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq2">
+                  <p>
+                    Yes—it's built for real-time playing on a modern CPU (a desktop <strong>Core i5-13600K</strong> runs it comfortably, and it's free to test on your rig). If you hit crackles or dropouts:
+                  </p>
+                  <ul>
+                    <li><strong>Oversampling:</strong> Open <strong>Preferences</strong> (gear icon) and switch Oversampling from <strong>High</strong> to <strong>Standard</strong> for extra CPU headroom (full oversampling still runs on offline renders).</li>
+                    <li><strong>Buffer size:</strong> Raise your audio interface's buffer size one step to clear up glitches on heavier circuits.</li>
+                    <li><strong>Push-Pull NFB:</strong> Push-Pull Negative Feedback is especially CPU-heavy; if it causes glitches on your setup, disable NFB while tracking or use offline rendering as a clean fallback.</li>
+                    <li><strong>Performance mode:</strong> A lower-CPU mode is planned for a future release.</li>
+                  </ul>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq4">
-              <span>Is SnickSound Amp Workbench really free?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq4">
-              <p>
-                Yes—completely free, with no time bomb, no account login, and no DRM. I'm happy to give back to the DIY community, and I'll just be glad if it finds a place in your toolbox.
-              </p>
-              <p style="margin-top: 10px;">
-                If you enjoy using it and would like to help cover development expenses (including future amp models and macOS hardware/code-signing), optional tips are gratefully welcome on <a id="faqKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>.
-              </p>
-            </div>
-          </div>
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-tr-scan">
+                  <span>My DAW doesn't list the plugin, or marks it as failed—how do I fix it?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-tr-scan">
+                  <p>Look for the plugin under vendor <strong>Snicksound</strong>. If it's missing or failed:</p>
+                  <ul>
+                    <li><strong>macOS (AU &amp; VST3):</strong> Confirm you ran the required <code>xattr -dr com.apple.quarantine ...</code> command in Terminal. In Logic Pro, open <strong>Logic Pro &gt; Settings &gt; Plug-in Manager</strong>, select <code>Snicksound &gt; SnickSound Workbench</code>, and click <strong>Reset &amp; Rescan Selection</strong>. Still missing? Run <code>killall -9 AudioComponentRegistrar</code> in Terminal and restart Logic, or test AU validation with <code>auval -v aufx Snwb Snck</code>.</li>
+                    <li><strong>VST3 hosts (Windows &amp; macOS):</strong> Verify the bundle is in the exact VST3 path your DAW scans, then clear your DAW's failed-plugin <strong>blocklist / blacklist</strong> (e.g., Studio One's <em>Reset Blocklist</em>) and trigger a full rescan.</li>
+                  </ul>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqTerms">
-              <span>Can I use it on recordings or videos, and can I share the plugin?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faqTerms">
-              <p>
-                <strong>Audio, recordings &amp; videos:</strong> Yes—you are free to use SnickSound Amp Workbench for personal or commercial recordings, live gigs, streams, YouTube demos, and sharing audio clips.
-              </p>
-              <p style="margin-top: 10px;">
-                <strong>Redistributing the plugin:</strong> Please do <strong>not</strong> re-host or redistribute the <code>.zip</code>, <code>.vst3</code>, or <code>.component</code> files directly. If you'd like to share the plugin with others, please link them to <a href="https://www.snicksound.com/">www.snicksound.com</a> (or official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a>) so everyone gets the latest build and can verify the official SHA-256 checksum.
-              </p>
-            </div>
-          </div>
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-tr-sound">
+                  <span>Why is there no sound, or why does it sound super harsh and fizzy?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-tr-sound">
+                  <ul>
+                    <li><strong>No sound at all:</strong> Check that <code>STANDBY</code> in the header is switched <strong>off</strong> (Standby mutes the output), and verify that at least one preamp slot or path isn't disconnected.</li>
+                    <li><strong>Harsh, bright, and fizzy:</strong> You don't have a speaker cabinet IR loaded! The Power Section outputs a raw speaker-level signal—click <code>CAB</code> to load a cabinet IR (or enable an external IR loader after Workbench).</li>
+                  </ul>
+                </div>
+              </div>
 
-          <div class="accordion-item" id="faq-verify">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq5">
-              <span>How can I verify that the download is safe and untampered?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq5">
-              <p>
-                All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
-                <br /><code>Get-FileHash .\SnickSoundWorkbench-v1.0.1-win64.zip -Algorithm SHA256</code>
-                <br /><code>shasum -a 256 SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip</code>
-              </p>
-              <p style="margin-top: 10px;">
-                Because this is a free community release distributed without paid Windows EV or Apple Developer code-signing certificates yet, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download (macOS Beta users must also clear the quarantine flag with <code>xattr</code>)—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
-              </p>
-            </div>
-          </div>
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-tr-oscillate">
+                  <span>Why did my custom circuit start squealing, motorboating, or blocking up?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-tr-oscillate">
+                  <p>
+                    That's the circuit doing its thing—just like a real tube amplifier on a workbench! Extreme gain staging, high B+ coupling, NFB polarity/amount, or certain resistor/capacitor combinations can cause parasitic oscillation, motorboating, or blocking distortion.
+                  </p>
+                  <p style="margin-top: 10px;">
+                    You can't damage anything: tweak the values back, toggle <code>BYPASS</code> on the offending stage, or load a <strong>Factory Preset</strong> to return immediately to a known-good amp.
+                  </p>
+                </div>
+              </div>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq6">
-              <span>Was AI used in building SnickSound Amp Workbench?</span>
-              <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
-            <div class="accordion-body" id="faq6">
-              <p>
-                Yes—AI was used as a tool during development, and I want to be upfront about that. This isn't a "vibe coded" project or a clone of an existing product; the architecture, circuit design choices, and codebase were built from the ground up.
-              </p>
-              <p style="margin-top: 10px;">
-                It represents months of dedicated work to get the architecture and tone right, and countless hours studying historical datasheets, mapping tube behaviors, and testing across circuit permutations.
-              </p>
-              <p style="margin-top: 10px;">
-                Across a codebase of over 30,000 lines, I used AI mainly for the tedious, time-consuming work—analyzing large amounts of data, writing scripts to test and refine tube models against datasheet curves, handling UI and boilerplate code, and helping track down stubborn bugs. As a solo developer, it saved me months of manual work.
-              </p>
-              <p style="margin-top: 10px;">
-                This project still cost me real time and money, and I choose to share it for free because I believe it will be useful to the DIY community.
-              </p>
+              <div class="accordion-item">
+                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-tr-bug">
+                  <span>I found a bug, crash, or macOS Beta issue—how should I report it?</span>
+                  <span class="accordion-icon" aria-hidden="true">+</span>
+                </button>
+                <div class="accordion-body" id="faq-tr-bug">
+                  <p>
+                    Use the <a href="#feedback">Feedback section</a> below (or <a href="https://github.com/SnickSound/SnickSound-Website/issues" target="_blank" rel="noopener">GitHub Issues</a> / <a href="https://github.com/SnickSound/SnickSound-Website/discussions" target="_blank" rel="noopener">Discussions</a>). Please include your OS, CPU/Mac model (Apple Silicon or Intel), DAW and version, buffer size, Oversampling setting (High vs. Standard), and steps to reproduce.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -870,7 +1119,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div>
-        <div class="footer-meta">SNICKSOUND INSTRUMENTATION LABS // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta">SNICKSOUND — THE AMP SIM FOR DIY AMP BUILDS AND MODS // WWW.SNICKSOUND.COM</div>
         <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
       </div>
       <div class="footer-links">
