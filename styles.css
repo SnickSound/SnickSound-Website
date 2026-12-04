@@ -1553,10 +1553,10 @@ section {
   }
 }
 
-/* ---------------- Feedback Form & Community ---------------- */
+/* ---------------- Feedback Form ---------------- */
 .feedback-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -1631,40 +1631,6 @@ section {
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
-}
-
-.community-links {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.community-card {
-  display: block;
-  background: #0c1724;
-  border: 1px solid var(--steel-soft);
-  border-radius: var(--radius-sm);
-  padding: 16px 18px;
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.community-card:hover {
-  border-color: var(--amber);
-  transform: translateY(-1px);
-}
-
-.community-card strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 18px;
-  color: var(--vellum);
-  margin-bottom: 4px;
-}
-
-.community-card span {
-  display: block;
-  font-size: 14px;
-  color: var(--vellum-muted);
 }
 
 /* ---------------- Footer ---------------- */
