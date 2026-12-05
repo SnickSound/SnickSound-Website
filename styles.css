@@ -1461,6 +1461,21 @@ section {
   margin-bottom: 6px;
 }
 
+.accordion-body ul ul {
+  margin-top: 6px;
+  margin-bottom: 2px;
+}
+
+.changelog-section-title {
+  margin: 14px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
 /* ---------------- FAQ Themes & Filter Bar ---------------- */
 .faq-filter-bar {
   display: flex;
@@ -1546,10 +1561,117 @@ section {
   color: var(--vellum);
 }
 
+.preset-summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preset-summary-list li {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--vellum-muted);
+}
+
+.preset-summary-name {
+  color: var(--vellum);
+  font-weight: 600;
+}
+
+.preset-panel-footer {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--vellum-muted);
+}
+
+/* ---------------- Factory Presets Reference (Support) ---------------- */
+.preset-ref-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.preset-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.preset-ref-card {
+  background: rgba(19, 36, 54, 0.88);
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.preset-ref-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+
+.preset-ref-card h4 {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--vellum);
+}
+
+.preset-ref-card p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--vellum-muted);
+  margin: 0;
+}
+
+.preset-ref-spec {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(100, 125, 148, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preset-ref-spec-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--tweed-gold);
+}
+
+.preset-ref-card .preset-ref-spec-text {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--chrome-mid);
+}
+
+@media (max-width: 980px) {
+  .preset-ref-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .faq-filter-btn {
     font-size: 12px;
     padding: 8px 11px;
+  }
+
+  .preset-ref-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

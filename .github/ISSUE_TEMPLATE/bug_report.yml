@@ -12,7 +12,7 @@ body:
     attributes:
       label: Plugin Version
       description: Release tag or version shown on the download page
-      placeholder: e.g. v1.0.1
+      placeholder: e.g. v1.1.0
     validations:
       required: true
   - type: input

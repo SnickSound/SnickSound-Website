@@ -12,5 +12,7 @@
 
 ## Updating a Release on the Website
 1. Publish a new release with the `.zip` archive(s) and `SHA256SUMS.txt` under **Releases**.
-2. Update `RELEASE_CONFIG` (including `macBeta`) at the top of `main.js` (`version`, `releaseDate`, download URLs, SHA-256 checksums, and changelog items).
-3. Commit and push to `main` — GitHub Pages updates automatically.
+2. Update `RELEASE_CONFIG` (including `macBeta`) at the top of `main.js` (`version`, `releaseDate`, download URLs, SHA-256 checksums, and changelog items/sections).
+3. Update the version placeholder in `.github/ISSUE_TEMPLATE/bug_report.yml`.
+4. Update `version.json` (`version` without the `v`, e.g. `"1.1.0"`; optional `notes`, 90 characters max, shown in the plugin's About card). Plugins from v1.1.0 on read it (at most once a day) to show the UPDATE badge; pre-release versions (`-beta...`) are never offered.
+5. Commit and push to `main` — GitHub Pages updates automatically (allow ~10 minutes for the cache before `version.json` reaches plugins).
