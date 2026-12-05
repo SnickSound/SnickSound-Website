@@ -1,33 +1,70 @@
 // Centralized configuration for SnickSound Amp Workbench site.
-// Flip `isPublished` to true and fill in version/URL/SHA-256 when you cut your first release on GitHub Releases.
 const RELEASE_CONFIG = {
   isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'v1.0.1',
-  releaseDate: 'Nov 30, 2026',
+  version: 'v1.1.0',
+  releaseDate: 'Dec 5, 2026',
   platform: 'Windows 10 / 11 (x64)',
   format: 'VST3 Plugin (.zip)',
   // Set directZipUrl to a specific release asset URL when published, or leave empty to route to /releases/latest
-  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSoundWorkbench-v1.0.1-win64.zip',
-  sha256: '24D5FD7B852EBA6544661086C63BB03D074A059E4CC5E2DF596435DD0A7AF0BD',
+  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-win64.zip',
+  sha256: '91E49965A97B7945036E5A75052190E10BD17E2B93473B5CED9B1A306316533C',
   macBeta: {
     isAvailable: true,
-    version: 'v1.0.1 BETA',
-    releaseDate: 'Nov 30, 2026',
-    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-AU-mac.zip',
-    auSha256: '40AC2F23AD9CC0D04B2BD7B4178F2170FC2E0F6E3FC2ABC7166AA2EE57685D81',
-    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.0.1/SnickSound-Workbench-v1.0.1-BETA-VST3-mac.zip',
-    vst3Sha256: 'E4CC2312C3273B5B7AA1E76CC38765A3672434AE2631641E311CB84D467CFFED'
+    version: 'v1.1.0 BETA',
+    releaseDate: 'Dec 5, 2026',
+    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-AU-mac.zip',
+    auSha256: 'D3844DA8A326B23EAD60A0E86DDB85CC1B79F3D8B4E3AEEC78A5AFC1553DD093',
+    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-mac.zip',
+    vst3Sha256: '0EE4DEC61DE0B4660738F04F96817F46DD67B510338E8F10D692A8265E99361F'
   },
-  changelogSummary: 'v1.0.1 — fixes Output Transformer names across all platforms and opens public macOS BETA testing for unsigned Universal AU & VST3 builds (GitHub Actions compiled + pluginval validated; untested on Mac hardware).',
-  changelogItems: [
-    'v1.0.1: Fixed some Output Transformer names (all platforms).',
-    'v1.0.1: Opened public macOS BETA for Universal AU and VST3 (macOS 10.15+, Apple Silicon & Intel, unsigned; see Mac Beta section).',
-    '6 preamp slots (12AX7, 12AY7, 12AT7): Single Triode Stage, Tweed Dual Input (vol & tone), Volume (+/- bright cap), and Tweed Volume & Tone.',
-    'Cathode-biased Single-Ended or Push-Pull power section (6V6GT, EL34, 6L6GC, EL84, KT88) with independent OT, tap, and speaker load selection—plus full power-section bypass.',
-    'Negative Feedback (NFB) injection to preamp (Single-Ended and Push-Pull; Push-Pull NFB is CPU-heavy) and editable resistors/capacitors across blocks.',
-    'Real-time 3–6 node coupled B+ power supply (choke or resistor + editable cap per node, solid-state / 5Y3GT / GZ34 rectification, mains V/Hz, live voltage/ripple/current telemetry).',
-    'Header CAB block is a simple Impulse Response (IR) loader (no IRs bundled with the download).'
+  changelogSummary: 'SnickSound Amp Workbench v1.1.0 — adds Fixed-Bias power amp & BIAS panel, quick SE/PP header toggle, classic 5881 power tube, optional Update Checker, refined power-tube response & sag, speaker impedance volume matching, improved block bypass, and refreshed factory presets.',
+  changelogSections: [
+    {
+      heading: 'New Features',
+      items: [
+        {
+          title: 'Fixed-Bias Power Amp & Bias Panel',
+          body: 'Switch between Cathode and Fixed bias for both Single-Ended and Push-Pull power stages. Open the new BIAS panel to adjust bias voltage, mute the input for idle measurements, and monitor per-tube current and plate dissipation.'
+        },
+        {
+          title: 'Single-Ended / Push-Pull Toggle',
+          body: 'Quickly switch power-stage topology from the power section header, automatically filtering the output transformer list to match.'
+        },
+        {
+          title: '5881 Power Tube',
+          body: 'Added the classic 5881 power pentode to the tube library.'
+        },
+        {
+          title: 'Update Checker',
+          body: 'Optional update notifications in the header and About window, with Auto / Off and Check now options in Preferences (no personal or usage data is sent).'
+        }
+      ]
+    },
+    {
+      heading: 'Sound & Workflow Improvements',
+      items: [
+        {
+          title: 'More Realistic Power-Tube Response',
+          body: 'Refined power-tube behavior (especially on 5881, 6L6GC, and 6V6GT) for more natural power-supply sag and compression when pushed.'
+        },
+        {
+          title: 'Speaker Impedance Volume Matching',
+          body: 'Changing speaker impedance or output transformer taps now keeps overall volume consistent instead of causing unexpected level jumps.'
+        },
+        {
+          title: 'Improved Block Bypass',
+          subitems: [
+            'Passive blocks (like Volume and Tone-Volume) can now be bypassed straight through.',
+            'Bypassed tube stages stay connected to the power supply so overall amp sag and current draw remain realistic.'
+          ]
+        },
+        {
+          title: 'Refreshed Factory Presets',
+          body: 'Updated factory presets with more familiar starting points, including fixed-bias and 5881-based voicings.'
+        }
+      ]
+    }
   ]
 };
 
@@ -53,8 +90,8 @@ const INSPECTOR_HOTSPOTS = {
   power: {
     tag: '02 // POWER SECTION, OT & SPEAKER LOAD',
     title: 'Single-Ended, Push-Pull, or Preamp-Only',
-    desc: 'Pick cathode-biased Single-Ended or Push-Pull power stages (6V6GT, EL34, 6L6GC, EL84, KT88)—or toggle the power section off for preamp-only use. Mix and match output transformers, taps, and speaker loads independently while watching live plate/screen current, cathode voltage, and dissipation.',
-    chips: ['6V6GT / EL34 / 6L6GC / EL84 / KT88', 'Independent OT, Tap & Load', 'Toggleable Power Section', 'Live Ip / Ig2 / Vk / Dissipation']
+    desc: 'Switch quickly between Single-Ended and Push-Pull power stages in Cathode or Fixed Bias (5881, 6V6GT, EL34, 6L6GC, EL84, KT88)—or toggle the power section off for preamp-only use. Open the BIAS panel to dial in bias voltage, mute the input for idle measurements, and monitor per-tube current and plate dissipation while mixing output transformers, taps, and speaker loads independently.',
+    chips: ['5881 / 6V6GT / 6L6GC / EL34 / EL84 / KT88', 'Cathode & Fixed Bias + BIAS Panel', 'SE / PP Toggle + Filtered OTs', 'Per-Tube mA & Plate Dissipation']
   },
   psu: {
     tag: '03 // REAL-TIME COUPLED B+ POWER SUPPLY',
@@ -76,57 +113,57 @@ const SOUND_DEMOS = [
   {
     id: '5f1-1x8',
     group: 'presets',
-    title: '5F1 Champ (50-1)',
+    title: '5F1 Featherweight',
     badge: 'Preset',
     subtitle: '6V6GT Single-Ended · Tweed Prince 1x8 IR',
-    tag: 'FACTORY PRESET 50-1 // 5F1 CHAMP',
-    detailTitle: '5F1 Champ — Single-Ended 6V6GT',
-    desc: 'Straight from Factory Preset 50-1 through Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—raw 5-watt single-ended warmth, simple Volume-only control, and cathode NFB.',
+    tag: 'FACTORY PRESET // 5F1 FEATHERWEIGHT',
+    detailTitle: '5F1 Featherweight — Single-Ended 6V6GT',
+    desc: 'Straight from Factory Preset 5F1 Featherweight through Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—raw 5-watt single-ended warmth, simple Volume-only control, and cathode NFB.',
     audio: 'assets/demos/5f1-tweed-prince-1x8.mp3',
     image: 'assets/demos/5f1-tweed-prince-1x8.jpg',
-    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-1 (5F1 Champ style with 6V6GT single-ended power section)',
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight (5F1 Champ style with 6V6GT single-ended power section)',
     chips: ['Preamp: 2x 12AX7 + Vol 6.0', 'Power: SE 6V6GT · 8k:4Ω', 'PSU: 5Y3GT · 336V', 'IR: Tweed Prince 1x8 Medium Mix']
   },
   {
     id: '5f2a-1x8',
     group: 'presets',
-    title: '5F2a Princeton (50-2)',
+    title: '5F2a Ivy League',
     badge: 'Tuned',
     subtitle: 'Vol 5.0 / Tone 6.1 · 5k:4Ω Tap · 1x8 Alnico & IR',
-    tag: 'TUNED 50-2 // 5F2A PRINCETON (1x8 LOAD & IR)',
-    detailTitle: '5F2a Princeton — Dialed In on 1x8 Alnico & 5k:4Ω Tap',
-    desc: 'Tweaked 50-2 setup (Vol 5.0, Tone 6.1, 5k:4Ω OT tap) into the 1x8 Alnico speaker load (4Ω, 134Hz) and Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—compare with 5F1 above to hear how tone shaping and OT tap selection open up the top end.',
+    tag: 'TUNED 5F2A IVY LEAGUE // 1x8 LOAD & IR',
+    detailTitle: '5F2a Ivy League — Dialed In on 1x8 Alnico & 5k:4Ω Tap',
+    desc: 'Tweaked 5F2a Ivy League setup (Vol 5.0, Tone 6.1, 5k:4Ω OT tap) into the 1x8 Alnico speaker load (4Ω, 134Hz) and Origin Effects\' free Tweed Prince 1x8 Medium Mix IR—compare with 5F1 Featherweight above to hear how tone shaping and OT tap selection open up the top end.',
     audio: 'assets/demos/5f2a-tweed-prince-1x8.mp3',
     image: 'assets/demos/5f2a-tweed-prince-1x8.jpg',
-    alt: 'SnickSound Amp Workbench screenshot for tuned 50-2 (5F2a Princeton, Vol 5.0, Tone 6.1, 5k:4Ω tap, and 1x8 Alnico load)',
+    alt: 'SnickSound Amp Workbench screenshot for tuned 5F2a Ivy League (5F2a Princeton, Vol 5.0, Tone 6.1, 5k:4Ω tap, and 1x8 Alnico load)',
     chips: ['Preamp: 68k Rgs · Vol 5.0 / Tone 6.1', 'Power: SE 6V6GT · 5k:4Ω Tap', 'Load: 1x8 Alnico (4Ω · 134Hz)', 'IR: Tweed Prince 1x8 Medium Mix']
   },
   {
     id: '5f2a-1x12',
     group: 'presets',
-    title: '5F2a Princeton (50-2)',
+    title: '5F2a Ivy League',
     badge: 'IR + Load',
-    subtitle: 'Stock 50-2 · 1x12 Alnico Load (8Ω/90Hz) + 1x12 IR',
-    tag: 'FACTORY PRESET 50-2 // 1x12 ALNICO LOAD + IR',
-    detailTitle: '5F2a Princeton — Stock 50-2 on 1x12 Alnico & 1x12 IR',
-    desc: 'Stock Factory Preset 50-2 (Vol 6.0, Tone 5.0) driving the 8k:8Ω tap, 1x12 Alnico speaker load (8Ω, 90Hz resonance), and Origin Effects\' free Tweed Combo 1x12 Medium Mix IR—showing how speaker load impedance and cab IR shape low-end body.',
+    subtitle: 'Stock 5F2a Ivy League · 1x12 Alnico Load (8Ω/90Hz) + 1x12 IR',
+    tag: 'FACTORY PRESET // 5F2A IVY LEAGUE (1x12 ALNICO LOAD + IR)',
+    detailTitle: '5F2a Ivy League — Stock Preset on 1x12 Alnico & 1x12 IR',
+    desc: 'Stock Factory Preset 5F2a Ivy League (Vol 6.0, Tone 5.0) driving the 8k:8Ω tap, 1x12 Alnico speaker load (8Ω, 90Hz resonance), and Origin Effects\' free Tweed Combo 1x12 Medium Mix IR—showing how speaker load impedance and cab IR shape low-end body.',
     audio: 'assets/demos/5f2a-tweed-combo-1x12.mp3',
     image: 'assets/demos/5f2a-tweed-combo-1x12.jpg',
-    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-2 with 8k:8Ω tap and 1x12 Alnico load (8Ω 90Hz)',
-    chips: ['Preamp: Stock 50-2 (Vol 6.0 / Tone 5.0)', 'Power: SE 6V6GT · 8k:8Ω Tap', 'Load: 1x12 Alnico (8Ω · 90Hz)', 'IR: Tweed Combo 1x12 Medium Mix']
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 5F2a Ivy League with 8k:8Ω tap and 1x12 Alnico load (8Ω 90Hz)',
+    chips: ['Preamp: Stock Ivy League (Vol 6.0 / Tone 5.0)', 'Power: SE 6V6GT · 8k:8Ω Tap', 'Load: 1x12 Alnico (8Ω · 90Hz)', 'IR: Tweed Combo 1x12 Medium Mix']
   },
   {
     id: '5e3-1x12',
     group: 'presets',
-    title: '5E3 Deluxe (50-3)',
+    title: '5E3 The Luxe',
     badge: 'Preset',
     subtitle: '2x 6V6GT Push-Pull · Tweed Combo 1x12 Bright',
-    tag: 'FACTORY PRESET 50-3 // 5E3 DELUXE',
-    detailTitle: '5E3 Deluxe — Push-Pull 2x 6V6GT',
-    desc: 'Factory Preset 50-3 with the interactive Tweed Dual Input (shared 820R/22uF cathode, Bright Hi input, Bright 3.2, Normal 9.3), Cathodyne phase inverter, and 2x 6V6GT push-pull stage into the Tweed Combo 1x12 Bright Mix IR. Notice the high Normal volume (9.3) while only the Bright input is in use—an old trick to increase headroom on the Bright side, and it works here just like on a real amp.',
+    tag: 'FACTORY PRESET // 5E3 THE LUXE',
+    detailTitle: '5E3 The Luxe — Push-Pull 2x 6V6GT',
+    desc: 'Factory Preset 5E3 The Luxe with the interactive Tweed Dual Input (shared 820R/22uF cathode, Bright Hi input, Bright 3.2, Normal 9.3), Cathodyne phase inverter, and 2x 6V6GT push-pull stage into the Tweed Combo 1x12 Bright Mix IR. Notice the high Normal volume (9.3) while only the Bright input is in use—an old trick to increase headroom on the Bright side, and it works here just like on a real amp.',
     audio: 'assets/demos/5e3-tweed-combo-1x12.mp3',
     image: 'assets/demos/5e3-tweed-combo-1x12.jpg',
-    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 50-3 (5E3 Deluxe style with Tweed Dual Input and 2x 6V6GT push-pull)',
+    alt: 'SnickSound Amp Workbench screenshot for Factory Preset 5E3 The Luxe (5E3 Deluxe style with Tweed Dual Input and 2x 6V6GT push-pull)',
     chips: ['Preamp: Tweed Dual Input + 12AX7 + Cathodyne', 'Power: PP 2x 6V6GT · NFB Off', 'PSU: 5Y3GT · 341V', 'IR: Tweed Combo 1x12 Bright Mix']
   },
   {
@@ -135,12 +172,12 @@ const SOUND_DEMOS = [
     title: '5F1 + Cold Clipper & EL84',
     badge: 'Mod',
     subtitle: 'Cascaded Gain Stage + Power Tube Swap · 1x12',
-    tag: 'MODDED 50-1 // CASCADED COLD CLIPPER + EL84',
+    tag: 'MODDED 5F1 FEATHERWEIGHT // CASCADED COLD CLIPPER + EL84',
     detailTitle: 'Hot-Rodded 5F1 — Extra 10k Stage & EL84 Swap',
-    desc: 'Starts from 50-1, adds a 10k unbypassed cold-clipper 2nd triode stage and warm biases the last stage (820R), and swaps the 6V6GT + 8k OT for an EL84/6BQ5 on a 5k tap—instant saturation impossible on a real 5F1 chassis.',
+    desc: 'Starts from 5F1 Featherweight, adds a 10k unbypassed cold-clipper 2nd triode stage and warm biases the last stage (820R), and swaps the 6V6GT + 8k OT for an EL84/6BQ5 on a 5k tap—instant saturation impossible on a real 5F1 chassis.',
     audio: 'assets/demos/5f1-cold-clipper-el84-1x12.mp3',
     image: 'assets/demos/5f1-cold-clipper-el84-1x12.jpg',
-    alt: 'SnickSound Amp Workbench screenshot of modded 50-1 with 3 triode gain stages including 10k cold clipper and EL84 single-ended power section',
+    alt: 'SnickSound Amp Workbench screenshot of modded 5F1 Featherweight with 3 triode gain stages including 10k cold clipper and EL84 single-ended power section',
     chips: ['Preamp: 3x 12AX7 (10k Cold Clipper)', 'Power: SE EL84 · 5k:8Ω · Rk 390Ω', 'PSU: 5Y3GT · 336V', 'IR: Tweed Combo 1x12 Medium Mix']
   },
   {
@@ -149,12 +186,12 @@ const SOUND_DEMOS = [
     title: '5E3 Lead + NFB Mod',
     badge: 'Mod',
     subtitle: 'Jumpered, Split Cathode, EL34, GZ34 & NFB',
-    tag: 'MODDED 50-3 LEAD // SPLIT CATHODE + EL34 + GZ34',
+    tag: 'MODDED 5E3 THE LUXE LEAD // SPLIT CATHODE + EL34 + GZ34',
     detailTitle: '5E3 Lead Mod — Jumpered + EL34 + Choke + NFB',
     desc: 'Jumpering Bright -> Normal with split cathodes (2k7/0.68uF + 820R/22uF), enabling 47k Negative Feedback, swapping power tubes to 2x EL34/6CA7, and upgrading the PSU to a GZ34 rectifier with a 4H choke.',
     audio: 'assets/demos/5e3-lead-nfb-1x12.mp3',
     image: 'assets/demos/5e3-lead-nfb-1x12.jpg',
-    alt: 'SnickSound Amp Workbench screenshot of modded 50-3 Lead with jumpered split-cathode input, 2x EL34 push-pull, 47k NFB, and GZ34 plus 4H choke PSU',
+    alt: 'SnickSound Amp Workbench screenshot of modded 5E3 The Luxe Lead with jumpered split-cathode input, 2x EL34 push-pull, 47k NFB, and GZ34 plus 4H choke PSU',
     chips: ['Preamp: Jumpered Split Cathode + NFB (47k)', 'Power: PP 2x EL34 · 8.5k:8Ω', 'PSU: GZ34 + 4H/108R Choke · 350V', 'IR: Tweed Combo 1x12 Bright Mix']
   }
 ];
@@ -193,6 +230,7 @@ function initReleaseInfo() {
   const published = Boolean(RELEASE_CONFIG.isPublished);
 
   const navBtn = document.getElementById('navDownloadBtn');
+  const aboutBtn = document.getElementById('aboutDownloadBtn');
   const heroBadge = document.getElementById('heroBadgeLabel');
   const heroPill = document.getElementById('heroStatusPill');
   const heroBtn = document.getElementById('heroDownloadBtn');
@@ -209,8 +247,11 @@ function initReleaseInfo() {
   const primaryBtn = document.getElementById('primaryDownloadBtn');
   const allBtn = document.getElementById('allReleasesBtn');
   const copyShaBtn = document.getElementById('copyShaBtn');
+  const verifyWinCmd = document.getElementById('verifyWinCmd');
+  const verifyMacCmd = document.getElementById('verifyMacCmd');
   const summaryEl = document.getElementById('changelogSummary');
   const listEl = document.getElementById('changelogList');
+  const changelogBody = document.getElementById('changelogBody');
 
   if (versionEl) versionEl.textContent = RELEASE_CONFIG.version;
   if (dateEl) dateEl.textContent = RELEASE_CONFIG.releaseDate;
@@ -219,12 +260,16 @@ function initReleaseInfo() {
   if (shaEl) shaEl.textContent = RELEASE_CONFIG.sha256;
 
   if (published) {
+    const versionLabel = RELEASE_CONFIG.version || 'Latest';
     if (navBtn) {
-      navBtn.textContent = 'Download v1.0.1';
+      navBtn.textContent = `Download ${versionLabel}`;
       navBtn.classList.remove('btn-secondary');
       navBtn.classList.add('btn-primary');
     }
-    if (heroBadge) heroBadge.textContent = '100% Free Plugin · v1.0.1';
+    if (aboutBtn) {
+      aboutBtn.textContent = `Download ${versionLabel}`;
+    }
+    if (heroBadge) heroBadge.textContent = `100% Free Plugin · ${versionLabel}`;
     if (heroPill) heroPill.textContent = 'Windows x64 VST3 · macOS AU/VST3 Beta';
     if (heroBtn) {
       heroBtn.textContent = 'Download Windows VST3';
@@ -243,7 +288,7 @@ function initReleaseInfo() {
       primaryBtn.href = downloadTarget;
       primaryBtn.target = '_blank';
       primaryBtn.rel = 'noopener';
-      primaryBtn.textContent = 'Download Windows VST3 (v1.0.1)';
+      primaryBtn.textContent = `Download Windows VST3 (${versionLabel})`;
       primaryBtn.classList.remove('btn-disabled');
       primaryBtn.removeAttribute('aria-disabled');
       primaryBtn.removeAttribute('tabindex');
@@ -258,6 +303,10 @@ function initReleaseInfo() {
       allBtn.removeAttribute('tabindex');
     }
     if (copyShaBtn) copyShaBtn.disabled = false;
+    if (verifyWinCmd && RELEASE_CONFIG.directZipUrl) {
+      const winZip = RELEASE_CONFIG.directZipUrl.split('/').pop();
+      if (winZip) verifyWinCmd.textContent = `Get-FileHash .\\${winZip} -Algorithm SHA256`;
+    }
   } else {
     if (primaryBtn) {
       primaryBtn.removeAttribute('href');
@@ -295,10 +344,61 @@ function initReleaseInfo() {
     macDateEls.forEach((el) => {
       if (macBeta.releaseDate) el.textContent = macBeta.releaseDate;
     });
+    if (verifyMacCmd && macBeta.auUrl) {
+      const macAuZip = macBeta.auUrl.split('/').pop();
+      if (macAuZip) verifyMacCmd.textContent = `shasum -a 256 ${macAuZip}`;
+    }
   }
 
   if (summaryEl) summaryEl.textContent = RELEASE_CONFIG.changelogSummary;
-  if (listEl && Array.isArray(RELEASE_CONFIG.changelogItems)) {
+  if (changelogBody && Array.isArray(RELEASE_CONFIG.changelogSections) && RELEASE_CONFIG.changelogSections.length) {
+    changelogBody.innerHTML = '';
+    if (RELEASE_CONFIG.changelogSummary) {
+      const p = document.createElement('p');
+      p.id = 'changelogSummary';
+      p.textContent = RELEASE_CONFIG.changelogSummary;
+      changelogBody.appendChild(p);
+    }
+    RELEASE_CONFIG.changelogSections.forEach((section) => {
+      if (section.heading) {
+        const heading = document.createElement('h4');
+        heading.className = 'changelog-section-title';
+        heading.textContent = section.heading;
+        changelogBody.appendChild(heading);
+      }
+      if (Array.isArray(section.items) && section.items.length) {
+        const ul = document.createElement('ul');
+        section.items.forEach((item) => {
+          const li = document.createElement('li');
+          if (typeof item === 'string') {
+            li.textContent = item;
+          } else {
+            if (item.title) {
+              const strong = document.createElement('strong');
+              strong.textContent = item.title;
+              li.appendChild(strong);
+              if (item.body) {
+                li.appendChild(document.createTextNode(`: ${item.body}`));
+              }
+            } else if (item.body) {
+              li.textContent = item.body;
+            }
+            if (Array.isArray(item.subitems) && item.subitems.length) {
+              const subUl = document.createElement('ul');
+              item.subitems.forEach((sub) => {
+                const subLi = document.createElement('li');
+                subLi.textContent = sub;
+                subUl.appendChild(subLi);
+              });
+              li.appendChild(subUl);
+            }
+          }
+          ul.appendChild(li);
+        });
+        changelogBody.appendChild(ul);
+      }
+    });
+  } else if (listEl && Array.isArray(RELEASE_CONFIG.changelogItems)) {
     listEl.innerHTML = '';
     RELEASE_CONFIG.changelogItems.forEach((item) => {
       const li = document.createElement('li');
