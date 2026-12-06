@@ -54,7 +54,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="index.html#download">Download v1.1.0</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="index.html#download">Download v1.1.1</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -266,8 +266,8 @@
                 <div class="accordion-body" id="faq5">
                   <p>
                     All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
-                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-v1.1.0-VST3-win64.zip -Algorithm SHA256</code>
-                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-v1.1.0-AU-mac.zip</code>
+                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-v1.1.1-win64-VST3.zip -Algorithm SHA256</code>
+                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-v1.1.1-mac-AU.zip</code>
                   </p>
                   <p style="margin-top: 10px;">
                     Because this is a free community release distributed without paid Windows EV or Apple Developer code-signing certificates yet, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
@@ -455,10 +455,10 @@
                 </button>
                 <div class="accordion-body" id="faq-howto-prefs">
                   <p>
-                    Click the gear icon to set your <strong>color scheme</strong> (Dark/Light), <strong>chassis wrap</strong>, <strong>UI size</strong>, <strong>oversampling quality</strong> (<strong>High</strong> sounds best; <strong>Standard</strong> uses less CPU), and <strong>update checks</strong> (<code>Auto</code> / <code>Off</code> and <code>Check now</code>—fetches release version info only, with no personal or usage data sent).
+                    Click the gear icon to set your <strong>color scheme</strong> (Dark/Light), <strong>chassis wrap</strong>, <strong>UI size</strong>, <strong>oversampling quality</strong> (defaults to <strong>Standard</strong> for lower CPU; <strong>High</strong> sounds best), and <strong>update checks</strong> (<code>Auto</code> / <code>Off</code> and <code>Check now</code>—fetches release version info only, with no personal or usage data sent).
                   </p>
                   <p style="margin-top: 10px;">
-                    These preferences apply globally across every instance of the plugin and are <em>not</em> stored inside individual DAW project files. Offline DAW renders always run at full oversampling quality regardless of the real-time setting.
+                    These preferences apply globally across every instance of the plugin and are <em>not</em> stored inside individual DAW project files. Offline DAW renders default to <strong>High</strong> oversampling quality regardless of the real-time setting.
                   </p>
                 </div>
               </div>
@@ -482,7 +482,7 @@
                     Yes—it's built for real-time playing on a modern CPU (a desktop <strong>Core i5-13600K</strong> runs it comfortably, and it's free to test on your rig). If you hit crackles or dropouts:
                   </p>
                   <ul>
-                    <li><strong>Oversampling:</strong> Open <strong>Preferences</strong> (gear icon) and switch Oversampling from <strong>High</strong> to <strong>Standard</strong> for extra CPU headroom (full oversampling still runs on offline renders).</li>
+                    <li><strong>Oversampling:</strong> Real-time Oversampling defaults to <strong>Standard</strong> for lower CPU load. If you switched it to <strong>High</strong> in <strong>Preferences</strong> (gear icon), set it back to <strong>Standard</strong> for extra CPU headroom (offline renders still default to <strong>High</strong>).</li>
                     <li><strong>Buffer size:</strong> Raise your audio interface's buffer size one step to clear up glitches on heavier circuits.</li>
                     <li><strong>Push-Pull NFB:</strong> Push-Pull Negative Feedback is especially CPU-heavy; if it causes glitches on your setup, disable NFB while tracking or use offline rendering as a clean fallback.</li>
                     <li><strong>Performance mode:</strong> A lower-CPU mode is planned for a future release.</li>
@@ -701,6 +701,6 @@
     </div>
   </footer>
 
-  <script src="main.js?v=20261205b"></script>
+  <script src="main.js?v=20261206a"></script>
 </body>
 </html>

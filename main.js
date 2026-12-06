@@ -2,66 +2,46 @@
 const RELEASE_CONFIG = {
   isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'v1.1.0',
-  releaseDate: 'Dec 5, 2026',
+  version: 'v1.1.1',
+  releaseDate: 'Dec 6, 2026',
   platform: 'Windows 10 / 11 (x64)',
   format: 'VST3 Plugin (.zip)',
   // Set directZipUrl to a specific release asset URL when published, or leave empty to route to /releases/latest
-  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-win64.zip',
-  sha256: '91E49965A97B7945036E5A75052190E10BD17E2B93473B5CED9B1A306316533C',
+  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-win64-VST3.zip',
+  sha256: '07EC33EA171EDA549A4F15E048BC4B971CB985469EAC78C77840C6BC5C2BE51E',
   macBeta: {
     isAvailable: true,
-    version: 'v1.1.0 BETA',
-    releaseDate: 'Dec 5, 2026',
-    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-AU-mac.zip',
-    auSha256: 'D3844DA8A326B23EAD60A0E86DDB85CC1B79F3D8B4E3AEEC78A5AFC1553DD093',
-    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-mac.zip',
-    vst3Sha256: '0EE4DEC61DE0B4660738F04F96817F46DD67B510338E8F10D692A8265E99361F'
+    version: 'v1.1.1 BETA',
+    releaseDate: 'Dec 6, 2026',
+    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-AU.zip',
+    auSha256: '72E50766408C7728093A824E7F1989287A0828C0472E10395484CA86EC6964A0',
+    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-VST3.zip',
+    vst3Sha256: '58A5B7A1DFCDD1C504B64A7ACA51A19C8BEC176D871C5286F9206D81F184DBC3'
   },
-  changelogSummary: 'SnickSound Amp Workbench v1.1.0 — adds Fixed-Bias power amp & BIAS panel, quick SE/PP header toggle, classic 5881 power tube, optional Update Checker, refined power-tube response & sag, speaker impedance volume matching, improved block bypass, and refreshed factory presets.',
+  changelogSummary: 'SnickSound Amp Workbench v1.1.1 — adds an 85% UI size option for smaller screens, sets Standard oversampling as default with automatic High quality on offline renders, optimizes trim meter redraws for lighter UI performance, and fixes an input/output clip LED edge case.',
   changelogSections: [
     {
-      heading: 'New Features',
+      heading: 'Improvements & Fixes',
       items: [
         {
-          title: 'Fixed-Bias Power Amp & Bias Panel',
-          body: 'Switch between Cathode and Fixed bias for both Single-Ended and Push-Pull power stages. Open the new BIAS panel to adjust bias voltage, mute the input for idle measurements, and monitor per-tube current and plate dissipation.'
+          title: '85% UI Size for Smaller Screens',
+          body: 'Added an 85% zoom option in Preferences (automatically selected when a display is narrower than the 100% layout, such as 13" laptops).'
         },
         {
-          title: 'Single-Ended / Push-Pull Toggle',
-          body: 'Quickly switch power-stage topology from the power section header, automatically filtering the output transformer list to match.'
+          title: 'Lower CPU Usage Out of the Box',
+          body: 'Standard oversampling is now the default for new setups (existing users who already selected High keep their setting).'
         },
         {
-          title: '5881 Power Tube',
-          body: 'Added the classic 5881 power pentode to the tube library.'
+          title: 'Automatic High Quality on Offline Renders',
+          body: 'When your DAW bounces, exports, or freezes a track offline, the plugin now automatically switches to High oversampling regardless of your real-time setting.'
         },
         {
-          title: 'Update Checker',
-          body: 'Optional update notifications in the header and About window, with Auto / Off and Check now options in Preferences (no personal or usage data is sent).'
-        }
-      ]
-    },
-    {
-      heading: 'Sound & Workflow Improvements',
-      items: [
-        {
-          title: 'More Realistic Power-Tube Response',
-          body: 'Refined power-tube behavior (especially on 5881, 6L6GC, and 6V6GT) for more natural power-supply sag and compression when pushed.'
+          title: 'Lighter UI Performance While Playing',
+          body: 'Optimized the input/output trim meters to redraw only their own header widgets instead of the full window, significantly reducing UI drawing overhead.'
         },
         {
-          title: 'Speaker Impedance Volume Matching',
-          body: 'Changing speaker impedance or output transformer taps now keeps overall volume consistent instead of causing unexpected level jumps.'
-        },
-        {
-          title: 'Improved Block Bypass',
-          subitems: [
-            'Passive blocks (like Volume and Tone-Volume) can now be bypassed straight through.',
-            'Bypassed tube stages stay connected to the power supply so overall amp sag and current draw remain realistic.'
-          ]
-        },
-        {
-          title: 'Refreshed Factory Presets',
-          body: 'Updated factory presets with more familiar starting points, including fixed-bias and 5881-based voicings.'
+          title: 'Clip Indicator Fix',
+          body: 'Fixed an edge case where the input or output clip LED could stay lit after audio dropped to silence.'
         }
       ]
     }

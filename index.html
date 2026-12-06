@@ -54,7 +54,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download v1.1.0</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download v1.1.1</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -66,7 +66,7 @@
       <div class="container">
         <div class="hero-top">
           <div class="hero-badges">
-            <span class="p-touch-label" id="heroBadgeLabel">100% Free Plugin · v1.1.0</span>
+            <span class="p-touch-label" id="heroBadgeLabel">100% Free Plugin · v1.1.1</span>
             <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · macOS AU/VST3 Beta</span>
           </div>
           <h1>Classic tube amps, wide open. <span>Mod them or build your own.</span></h1>
@@ -382,7 +382,7 @@
                 <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
                 <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
               </div>
-              <span class="status-pill" id="releaseVersionLabel">v1.1.0</span>
+              <span class="status-pill" id="releaseVersionLabel">v1.1.1</span>
             </div>
 
             <div class="download-meta-grid">
@@ -396,13 +396,13 @@
               </div>
               <div class="meta-box">
                 <span>Released</span>
-                <strong id="metaDate">Dec 5, 2026</strong>
+                <strong id="metaDate">Dec 6, 2026</strong>
               </div>
             </div>
 
             <div class="hero-cta-row" style="margin-bottom: 12px;">
-              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-win64.zip" target="_blank" rel="noopener">
-                Download Windows VST3 (v1.1.0)
+              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-win64-VST3.zip" target="_blank" rel="noopener">
+                Download Windows VST3 (v1.1.1)
               </a>
               <a class="btn btn-secondary" id="allReleasesBtn" href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">
                 View All Releases
@@ -415,7 +415,7 @@
 
             <div class="checksum-row">
               <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="sha256Value">91E49965A97B7945036E5A75052190E10BD17E2B93473B5CED9B1A306316533C</span>
+                <strong>SHA-256:</strong> <span id="sha256Value">07EC33EA171EDA549A4F15E048BC4B971CB985469EAC78C77840C6BC5C2BE51E</span>
               </div>
               <button class="btn btn-ghost btn-sm" id="copyShaBtn" data-copy-target="sha256Value" type="button">Copy</button>
             </div>
@@ -431,26 +431,15 @@
               </button>
               <div class="accordion-body" id="changelogBody">
                 <p id="changelogSummary">
-                  SnickSound Amp Workbench v1.1.0 — adds Fixed-Bias power amp &amp; BIAS panel, quick SE/PP header toggle, classic 5881 power tube, optional Update Checker, refined power-tube response &amp; sag, speaker impedance volume matching, improved block bypass, and refreshed factory presets.
+                  SnickSound Amp Workbench v1.1.1 — adds an 85% UI size option for smaller screens, sets Standard oversampling as default with automatic High quality on offline renders, optimizes trim meter redraws for lighter UI performance, and fixes an input/output clip LED edge case.
                 </p>
-                <h4 class="changelog-section-title">New Features</h4>
+                <h4 class="changelog-section-title">Improvements &amp; Fixes</h4>
                 <ul>
-                  <li><strong>Fixed-Bias Power Amp &amp; Bias Panel</strong>: Switch between Cathode and Fixed bias for both Single-Ended and Push-Pull power stages. Open the new BIAS panel to adjust bias voltage, mute the input for idle measurements, and monitor per-tube current and plate dissipation.</li>
-                  <li><strong>Single-Ended / Push-Pull Toggle</strong>: Quickly switch power-stage topology from the power section header, automatically filtering the output transformer list to match.</li>
-                  <li><strong>5881 Power Tube</strong>: Added the classic 5881 power pentode to the tube library.</li>
-                  <li><strong>Update Checker</strong>: Optional update notifications in the header and About window, with Auto / Off and Check now options in Preferences (no personal or usage data is sent).</li>
-                </ul>
-                <h4 class="changelog-section-title">Sound &amp; Workflow Improvements</h4>
-                <ul>
-                  <li><strong>More Realistic Power-Tube Response</strong>: Refined power-tube behavior (especially on 5881, 6L6GC, and 6V6GT) for more natural power-supply sag and compression when pushed.</li>
-                  <li><strong>Speaker Impedance Volume Matching</strong>: Changing speaker impedance or output transformer taps now keeps overall volume consistent instead of causing unexpected level jumps.</li>
-                  <li><strong>Improved Block Bypass</strong>:
-                    <ul>
-                      <li>Passive blocks (like Volume and Tone-Volume) can now be bypassed straight through.</li>
-                      <li>Bypassed tube stages stay connected to the power supply so overall amp sag and current draw remain realistic.</li>
-                    </ul>
-                  </li>
-                  <li><strong>Refreshed Factory Presets</strong>: Updated factory presets with more familiar starting points, including fixed-bias and 5881-based voicings.</li>
+                  <li><strong>85% UI Size for Smaller Screens</strong>: Added an 85% zoom option in Preferences (automatically selected when a display is narrower than the 100% layout, such as 13" laptops).</li>
+                  <li><strong>Lower CPU Usage Out of the Box</strong>: Standard oversampling is now the default for new setups (existing users who already selected High keep their setting).</li>
+                  <li><strong>Automatic High Quality on Offline Renders</strong>: When your DAW bounces, exports, or freezes a track offline, the plugin now automatically switches to High oversampling regardless of your real-time setting.</li>
+                  <li><strong>Lighter UI Performance While Playing</strong>: Optimized the input/output trim meters to redraw only their own header widgets instead of the full window, significantly reducing UI drawing overhead.</li>
+                  <li><strong>Clip Indicator Fix</strong>: Fixed an edge case where the input or output clip LED could stay lit after audio dropped to silence.</li>
                 </ul>
               </div>
             </div>
@@ -553,7 +542,7 @@
                 <span class="p-touch-label">macOS 10.15+ · Universal</span>
                 <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.component</h3>
               </div>
-              <span class="status-pill mac-beta-version-label">v1.1.0 BETA · Unsigned</span>
+              <span class="status-pill mac-beta-version-label">v1.1.1 BETA · Unsigned</span>
             </div>
 
             <p style="font-size: 14.5px; color: var(--vellum-muted);">
@@ -561,14 +550,14 @@
             </p>
 
             <div class="hero-cta-row" style="margin-bottom: 4px;">
-              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-AU-mac.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-AU.zip" target="_blank" rel="noopener">
                 Download macOS AU Beta (.zip)
               </a>
             </div>
 
             <div class="checksum-row">
               <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="macAuSha256">D3844DA8A326B23EAD60A0E86DDB85CC1B79F3D8B4E3AEEC78A5AFC1553DD093</span>
+                <strong>SHA-256:</strong> <span id="macAuSha256">72E50766408C7728093A824E7F1989287A0828C0472E10395484CA86EC6964A0</span>
               </div>
               <button class="btn btn-ghost btn-sm" data-copy-target="macAuSha256" type="button">Copy</button>
             </div>
@@ -580,7 +569,7 @@
                 <span class="p-touch-label">macOS 10.15+ · Universal</span>
                 <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
               </div>
-              <span class="status-pill mac-beta-version-label">v1.1.0 BETA · Unsigned</span>
+              <span class="status-pill mac-beta-version-label">v1.1.1 BETA · Unsigned</span>
             </div>
 
             <p style="font-size: 14.5px; color: var(--vellum-muted);">
@@ -588,14 +577,14 @@
             </p>
 
             <div class="hero-cta-row" style="margin-bottom: 4px;">
-              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.0/SnickSound-Workbench-v1.1.0-VST3-mac.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-VST3.zip" target="_blank" rel="noopener">
                 Download macOS VST3 Beta (.zip)
               </a>
             </div>
 
             <div class="checksum-row">
               <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="macVst3Sha256">0EE4DEC61DE0B4660738F04F96817F46DD67B510338E8F10D692A8265E99361F</span>
+                <strong>SHA-256:</strong> <span id="macVst3Sha256">58A5B7A1DFCDD1C504B64A7ACA51A19C8BEC176D871C5286F9206D81F184DBC3</span>
               </div>
               <button class="btn btn-ghost btn-sm" data-copy-target="macVst3Sha256" type="button">Copy</button>
             </div>
@@ -767,6 +756,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261205b"></script>
+  <script src="main.js?v=20261206a"></script>
 </body>
 </html>

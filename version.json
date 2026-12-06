@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "downloadUrl": "https://www.snicksound.com/#download",
-  "notes": "Fixed bias & Bias panel, 5881 tube, SE/PP toggle, realistic sag & volume matching."
+  "notes": "85% UI size, lighter UI redraws, Standard oversampling default, High offline renders."
 }
