@@ -1,5 +1,9 @@
 {
   "version": "1.1.1",
   "downloadUrl": "https://www.snicksound.com/#download",
-  "notes": "85% UI size, lighter UI redraws, Standard oversampling default, High offline renders."
+  "notes": "85% UI size, lighter UI redraws, Standard oversampling default, High offline renders.",
+  "links": {
+    "website": "https://www.snicksound.com",
+    "support": "https://ko-fi.com/snicksound"
+  }
 }
