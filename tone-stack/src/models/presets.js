@@ -1,0 +1,208 @@
+/**
+ * Amp families and presets: component values, pot values and tapers, mid
+ * pot wiring, source drive and load, and default knob positions.
+ *
+ * Provenance policy: each value is either taken from a cited source or
+ * marked "typical" (common practice, not confirmed against a schematic).
+ * The `sources` and `notes` fields record this. Users are expected to mod
+ * values to explore revisions; presets are sensible starting points, not
+ * the last word on every production run.
+ */
+
+/** Source (driver) types. R_src is the stack's driving impedance. */
+export const SOURCES = Object.freeze({
+  cf: Object.freeze({ id: "cf", label: "Cathode follower", short: "CF", RS: 1.3e3 }),
+  plate: Object.freeze({ id: "plate", label: "Plate-driven", short: "PLATE", RS: 38e3 }),
+});
+
+export const MID_WIRINGS = Object.freeze({
+  vr: Object.freeze({ id: "vr", label: "Variable resistor", short: "VR" }),
+  pot: Object.freeze({ id: "pot", label: "Potentiometer (C3 on wiper)", short: "POT" }),
+});
+
+const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-tail-pair phase inverter.";
+
+/**
+ * Preset shape:
+ *  parts: { R1, R2, R3: { value, taper }, R4, C1, C2, C3: value }
+ *  midWiring: "vr" | "pot"
+ *  source: key of SOURCES
+ *  output: the stack's output section
+ *    { kind: "load", miller, millerOn }  resistive load RL (Ω, in parts)
+ *    { kind: "volume", label, bright, brightOn, parallelLoad, wiperLoad, miller, millerOn }
+ *      volume/master pot RV (in parts); `bright`: the preset has a bright
+ *      cap CB, switched by `brightOn`; `parallelLoad`: extra load RL2 across
+ *      the pot; `wiperLoad`: "resistor" (RW, output at the wiper) or "grid"
+ *      (the wiper drives the next triode's grid directly, output at the
+ *      wiper)
+ *    `miller` (either kind): the next grid's switchable Miller capacitance
+ *      CM at the output node, default state `millerOn`
+ *  parts.RL / RV / CB / RL2 / RW / CM: present only when used
+ *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
+ *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
+ */
+export const PRESETS = Object.freeze({
+  "5f6a": {
+    id: "5f6a",
+    name: "5F6-A Bassman",
+    maker: "Fender",
+    year: "1958–60",
+    family: "tweed-plexi",
+    cab: "bassman-4x10",
+    topology: "tmb",
+    midWiring: "pot",
+    source: "cf",
+    output: { kind: "load", miller: true, millerOn: true },
+    parts: {
+      R1: { value: 250e3, taper: "B" },
+      R2: { value: 1e6, taper: "A" },
+      R3: { value: 25e3, taper: "B" },
+      R4: 56e3, C1: 250e-12, C2: 20e-9, C3: 20e-9, RL: 2.2e6, CM: 50e-12,
+    },
+    partNotes: { RL: PI_LOAD_NOTE },
+    knobs: { treble: 5, mid: 5, bass: 5 },
+    sources: ["Fender 5F6-A Bassman schematic (1958–60)"],
+    notes: [
+      "Schematic values. Many production units used a 100k slope resistor and a 0.1µF bass cap. Mod R4 and C2 to compare.",
+      "Early Marshall JTM45 amps copied this stack (56k / 250pF, 20nF caps).",
+      "Treble and mid pots linear, bass audio taper. Mid pot wired as a potentiometer with C3 on the wiper.",
+      "Load RL defaults to 2.2M (estimated bootstrapped input impedance of the long-tail-pair phase inverter; mod RL to 1M to compare against a 1M load).",
+      "Cathode-follower source ≈ 1.3k.",
+      "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
+    ],
+  },
+  "1959": {
+    id: "1959",
+    name: "1959 Super Lead (Plexi)",
+    maker: "Marshall",
+    year: "1968+",
+    family: "tweed-plexi",
+    cab: "greenback-4x12",
+    topology: "tmb",
+    midWiring: "pot",
+    source: "cf",
+    output: { kind: "load", miller: true, millerOn: true },
+    parts: {
+      R1: { value: 250e3, taper: "B" },
+      R2: { value: 1e6, taper: "A" },
+      R3: { value: 25e3, taper: "B" },
+      R4: 33e3, C1: 500e-12, C2: 22e-9, C3: 22e-9, RL: 2.2e6, CM: 50e-12,
+    },
+    partNotes: { RL: PI_LOAD_NOTE },
+    knobs: { treble: 5, mid: 5, bass: 5 },
+    sources: ["Marshall 1959 Super Lead schematic (1968+)"],
+    notes: [
+      "1968 change from 56k/250pF to 33k/500pF; 0.022µF bass/mid caps as in the JMP 1987.",
+      "Treble pot 250k linear (chosen for this lab's 1959; some units used 220k audio taper).",
+      "Bass and mid pot values and tapers, mid wiring and load are typical.",
+      "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
+    ],
+  },
+  ab763: {
+    id: "ab763",
+    name: "AB763 Twin Reverb",
+    maker: "Fender",
+    year: "1963–67",
+    family: "blackface",
+    cab: "twin-2x12",
+    topology: "tmb",
+    midWiring: "vr",
+    source: "plate",
+    output: {
+      kind: "volume", label: "VOLUME", bright: true, brightOn: true, parallelLoad: false,
+      wiperLoad: "grid", miller: true, millerOn: true,
+    },
+    parts: {
+      R1: { value: 250e3, taper: "A" },
+      R2: { value: 250e3, taper: "A" },
+      R3: { value: 10e3, taper: "B" },
+      R4: 100e3, C1: 250e-12, C2: 100e-9, C3: 47e-9,
+      RV: { value: 1e6, taper: "A" }, CB: 120e-12, CM: 100e-12,
+    },
+    knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
+    sources: ["Fender AB763 Twin Reverb schematic (1963)"],
+    notes: [
+      "Plate-driven stack, Z_src ≈ 38k. Twin Reverb has a real mid pot.",
+      "Mid at 6.8 on a linear 10k pot equals the Deluxe Reverb's fixed 6.8k mid resistor. Super Reverb/Concert use a 22nF mid cap.",
+      "The stack feeds a 1M audio-taper volume pot; the output is its wiper. Bright switch: a cap from the volume pot's top lug to its wiper, which passes treble around the pot at low volume settings. Its effect fades as volume rises and vanishes at 10. On by default.",
+      "120pF bright cap (the Twin Reverb value); the Deluxe Reverb vibrato channel uses 47pF. Pot values and tapers are typical.",
+      "The volume wiper drives the second gain stage's grid (V1B) directly: the pot is that grid's return. The 220k channel mixing resistors come after V1B, at the phase inverter input, so they are in the amp snapshot, not here.",
+      "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 56 × 1.7 ≈ 100pF for a 12AX7 at a gain of about 55, the wiper's only load. With the wiper's source impedance it rolls off the top end, most around the middle of the volume's travel; the bright cap works against it at low settings.",
+    ],
+  },
+  jcm800: {
+    id: "jcm800",
+    name: "JCM800 2203",
+    maker: "Marshall",
+    year: "1981–89",
+    family: "british-crunch",
+    cab: "greenback-4x12",
+    topology: "tmb",
+    midWiring: "pot",
+    source: "cf",
+    output: {
+      kind: "volume", label: "MASTER", bright: false, parallelLoad: false,
+      wiperLoad: "resistor", miller: true, millerOn: true,
+    },
+    parts: {
+      R1: { value: 250e3, taper: "B" },
+      R2: { value: 1e6, taper: "A" },
+      R3: { value: 25e3, taper: "B" },
+      R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9,
+      RV: { value: 1e6, taper: "A" }, RW: 2.2e6, CM: 50e-12,
+    },
+    partNotes: { RW: PI_LOAD_NOTE },
+    knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
+    sources: ["Marshall JCM800 2203 schematic (1981)"],
+    notes: [
+      "Slope resistor varies 33k–56k across production. Stack is cathode-follower driven and loads straight into the 1M master volume; the output is the master's wiper.",
+      "The wiper drives the long-tail-pair phase inverter, whose bootstrapped input looks like about 2.2M (RW), in parallel with its Miller capacitance (CM).",
+      "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
+      "Treble pot 250k linear (chosen for this lab's 1959; some units used 220k audio taper).",
+      "Treble cap, bass/mid caps, other pot values and tapers, mid wiring and load are typical.",
+    ],
+  },
+  slo100: {
+    id: "slo100",
+    name: "SLO-100",
+    maker: "Soldano",
+    year: "1987+",
+    family: "cascaded",
+    cab: "v30-4x12",
+    topology: "tmb",
+    midWiring: "pot",
+    source: "cf",
+    output: {
+      kind: "volume", label: "OD MASTER", schematicLabel: "MASTER", bright: false, parallelLoad: true,
+      wiperLoad: "resistor", miller: true, millerOn: true,
+    },
+    parts: {
+      R1: { value: 250e3, taper: "B" },
+      R2: { value: 1e6, taper: "A" },
+      R3: { value: 25e3, taper: "B" },
+      R4: 47e3, C1: 470e-12, C2: 22e-9, C3: 22e-9,
+      RV: { value: 1e6, taper: "A" }, RL2: 1e6, RW: 2.2e6, CM: 50e-12,
+    },
+    partNotes: {
+      RL2: "Represents the load of the SLO-100's 2nd parallel Master Volume pot (the inactive channel's full track to ground across the tone stack output).",
+      RW: PI_LOAD_NOTE,
+    },
+    knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
+    sources: ["Soldano SLO-100 schematic"],
+    notes: [
+      "Identical to the Marshall JCM800 stack except for the 47k Tone Slope resistor.",
+      "The stack output feeds both master volume pots (Normal and OD) in parallel; the selected channel's wiper is the output. The other master is modeled as RL2, a fixed 1M load to ground (its full track). The wiper drives the bootstrapped long-tail-pair phase inverter input, about 2.2M (RW), with its ≈ 50pF Miller capacitance (CM, as on the JCM800).",
+      "Treble pot 250k linear (chosen for this lab's 1959 and JCM800; some units used 220k audio taper).",
+      "All other values inherit the JCM800 preset and are typical.",
+    ],
+  },
+});
+
+export const FAMILIES = Object.freeze([
+  Object.freeze({ id: "tweed-plexi", name: "Tweed / Plexi", presets: Object.freeze(["5f6a", "1959"]) }),
+  Object.freeze({ id: "blackface", name: "Blackface", presets: Object.freeze(["ab763"]) }),
+  Object.freeze({ id: "british-crunch", name: "Cascaded British crunch", presets: Object.freeze(["jcm800"]) }),
+  Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
+]);
+
+export const DEFAULT_PRESET = "5f6a";

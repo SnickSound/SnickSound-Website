@@ -1,10 +1,2 @@
-# Local planning and reference design files (kept local, not pushed or published)
-planning/
-Assets Reference/
-Release/
-SoundClips/
-
-# OS / Editor files
-.DS_Store
-Thumbs.db
-desktop.ini
+/V1 SITE ARCHIVE
+.gitignore

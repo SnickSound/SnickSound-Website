@@ -5,7 +5,15 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://www.snicksound.com/support.html</loc>
+    <loc>https://www.snicksound.com/tone-stack/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.snicksound.com/workbench/</loc>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.snicksound.com/workbench/support.html</loc>
     <priority>0.8</priority>
   </url>
   <url>

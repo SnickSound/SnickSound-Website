@@ -12,7 +12,7 @@ body:
         - Tube / Transformer / Load Model
         - Power Supply (B+ Ladder)
         - UI / Schematic Readability
-        - Platform Support (e.g. macOS Beta)
+        - Platform Support (Windows / macOS / Standalone)
         - Other
     validations:
       required: true

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tone Stack Lab — SnickSound</title>
+  <meta name="description" content="Exact passive guitar amp tone stack simulator: Fender, Marshall and Soldano TMB stacks, nodal state-space model verified against SPICE. Mod any part and share the link." />
+  <link rel="canonical" href="https://www.snicksound.com/tone-stack/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="Tone Stack Lab — SnickSound" />
+  <meta property="og:description" content="Exact passive guitar amp tone stack simulator: Fender, Marshall and Soldano TMB stacks, nodal state-space model verified against SPICE. Mod any part and share the link." />
+  <meta property="og:url" content="https://www.snicksound.com/tone-stack/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tone Stack Lab — SnickSound" />
+  <meta name="twitter:description" content="Exact passive guitar amp tone stack simulator: Fender, Marshall and Soldano TMB stacks, nodal state-space model verified against SPICE. Mod any part and share the link." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261213a" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-nav-section="tone-stack">
+  <header class="site-header" data-site-header></header>
+
+  <main id="main-content">
+    <section class="hero lab-section">
+      <div class="container">
+        <div class="lab-bench">
+          <div class="lab-topbar" id="lab-topbar">
+            <div class="lab-topbar-brand">
+              <h1 class="lab-title">Tone Stack <span>Lab</span></h1>
+              <span class="lab-subtitle">Nodal State-Space · Trapezoidal Discretization</span>
+            </div>
+            <div class="lab-ab-field">
+              <span class="field-label" id="ab-label">Compare</span>
+              <div class="segmented ab-toggle" role="radiogroup" aria-labelledby="ab-label" id="ab-toggle"
+                title="Two complete setups, A and B: preset, knobs, every mod, drive level and cab. You hear and edit the side selected; the other side's curve is drawn in blue, and the parts and knobs set differently are outlined in blue."></div>
+              <button class="btn btn-compact" type="button" id="ab-copy">Copy A→B</button>
+              <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
+                title="Keep the knobs the same on A and B: turning one turns both, so both curves move together. Turned on, the other side takes this side's positions. Volume / Master is synced when both amps have one."><span class="led" aria-hidden="true"></span>Sync knobs</button>
+            </div>
+            <div class="lab-preset-field">
+              <span class="preset-label-wrap">
+                <label class="field-label" for="preset-select">Preset</label><a class="footnote-ref" href="#lab-disclaimer" title="Educational use &amp; trademark notice" aria-label="Educational use and trademark notice">*</a>
+              </span>
+              <select class="select" id="preset-select"></select>
+            </div>
+          </div>
+
+          <div class="lab">
+            <noscript><p class="noscript">The Tone Stack Lab needs JavaScript enabled.</p></noscript>
+
+            <div class="lab-hero-grid">
+              <section class="panel area-schematic" aria-labelledby="schem-title">
+                <div class="panel-head">
+                  <span class="tape" id="schem-title">Schematic // TMB</span>
+                  <span class="panel-caption">Click any value to mod · drag knobs (double-click resets<span class="wide-only">, Shift for fine</span>)<span class="narrow-only"> · swipe sideways for the full circuit</span></span>
+                </div>
+                <div class="panel-body schematic-shell" id="schematic-shell">
+                  <div class="schematic-wrap" id="schematic-wrap">
+                    <div class="schematic-stage" id="schematic-host">
+                      <div class="schematic-knobs" id="knob-bank"></div>
+                    </div>
+                  </div>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-left" aria-hidden="true">‹</span>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-right" aria-hidden="true">›</span>
+                </div>
+                <div class="schematic-actions">
+                  <button class="btn" type="button" id="reset-btn">Reset to default</button>
+                  <button class="btn" type="button" id="share-btn">Copy share link</button>
+                </div>
+              </section>
+
+              <section class="panel area-plot" aria-labelledby="plot-title">
+                <div class="panel-head">
+                  <span class="tape" id="plot-title">Frequency response</span>
+                  <button class="btn btn-compact btn-toggle" type="button" id="phase-btn" aria-pressed="false"><span class="led" aria-hidden="true"></span>Display Phase</button>
+                </div>
+                <div class="panel-body plot-wrap">
+                  <p class="plot-note" id="plot-note">Shows the tone stack in isolation with its true in-circuit insertion loss; overall amplitude levels are not directly comparable between different amps.</p>
+                  <canvas class="plot-canvas" id="mag-canvas" role="img" aria-label="Magnitude response plot" aria-describedby="plot-note"></canvas>
+                  <canvas class="plot-canvas phase" id="phase-canvas" role="img" aria-label="Phase response plot" hidden></canvas>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel area-chain" aria-labelledby="chain-title">
+              <div class="panel-head">
+                <span class="tape" id="chain-title">Signal chain</span>
+                <span class="panel-caption">Amp models are lightweight approximations for listening to the tone stack in context</span>
+                <div class="panel-tools">
+                  <span class="field-label" id="drive-label">Drive</span>
+                  <div class="segmented" role="radiogroup" aria-labelledby="drive-label" id="drive-toggle"
+                    title="Fixed amp snapshots: each level sets the gain stages around the stack. The plot shows the stack alone."></div>
+                  <button class="btn btn-compact btn-toggle" type="button" id="amp-bright-btn" aria-pressed="true" hidden><span class="led" aria-hidden="true"></span>Bright</button>
+                  <button class="btn btn-compact btn-toggle" type="button" id="bypass-btn" aria-pressed="false"
+                    title="Bypass the amp's gain stages: hear the tone stack alone, through the cab. Real insertion loss is kept, so Volume / Master gets much louder with nothing to saturate."><span class="led" aria-hidden="true"></span>Amp bypass</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <ol class="chain" id="chain-strip" aria-label="Amp signal chain"></ol>
+              </div>
+              <div class="readout" id="chain-readout"></div>
+            </section>
+
+            <div class="lab-footer">
+              <ul class="lab-footer-notes">
+                <li><strong>Tone stack model:</strong> Exact circuit simulation of the passive network, including source impedance (R<sub>src</sub>), volume/master loading, Miller capacitance, and real insertion loss.</li>
+                <li><strong>Audio preview:</strong> Places the same tone stack model inside a lightweight amp snapshot and cab so you can hear how its insertion loss and EQ shape the stages after it. Per-snapshot makeup gain is applied at the end to keep listening levels consistent, though cleaner snapshots may appear quieter due to their more dynamic nature.</li>
+                <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser—nothing is uploaded.</li>
+              </ul>
+              <p id="lab-disclaimer" class="lab-disclaimer"><sup>*</sup> Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic amplifier topologies; SnickSound is not affiliated with or endorsed by them.</p>
+            </div>
+
+            <div class="lab-dock">
+              <div class="transport lab-transport" role="group" aria-label="Audio">
+                <button class="hw-block hw-play" type="button" id="play-btn" data-state="stopped">
+                  <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
+                </button>
+                <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
+                <div class="hw-block dock-input" title="What plays into the amp and tone stack: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal. Every input plays at the same nominal level. Tones are tuned on the plot.">
+                  <label class="hw-label" for="clip-select">INPUT</label>
+                  <select class="hw-select" id="clip-select"></select>
+                  <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                  <span class="led" aria-hidden="true"></span>
+                  <label class="hw-label" for="cab-select">CAB</label>
+                  <select class="hw-select" id="cab-select"></select>
+                  <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                </div>
+                <div class="dock-meters">
+                  <div class="hw-block" title="DI input level (peak), after calibration to the nominal pickup level">
+                    <span class="hw-label">IN</span>
+                    <span class="hw-value" id="in-value">−∞</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
+                  </div>
+                  <div class="hw-block" id="out-block" title="Output Level: the playback volume, after the cab. A safety limiter holds peaks at −1 dBFS.">
+                    <span id="out-knob-host"></span>
+                    <span class="hw-label">OUT</span>
+                    <span class="hw-value" id="out-value">0.0dB</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
+                  </div>
+                  <button type="button" class="badge badge-warn" id="out-auto" hidden
+                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. It never turns itself back up; turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+
+  <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <div class="toast badge" id="toast" role="status" hidden></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

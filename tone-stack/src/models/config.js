@@ -1,0 +1,259 @@
+/**
+ * Lab configuration: the complete user-facing state of one tone stack
+ * (preset, component mods, mid wiring, source drive, bright switch, knobs,
+ * plot rate), and its resolution into circuit parameters for the engine.
+ */
+
+import { PRESETS, SOURCES, MID_WIRINGS, FAMILIES, DEFAULT_PRESET } from "./presets.js";
+import { taper, TAPERS } from "./tapers.js";
+import { STANDARD_VALUES } from "./units.js";
+import { topologyKey } from "./topologies.js";
+import { snapshotSpec, bypassSpec, hasAmpBright, SNAPSHOTS } from "./snapshots.js";
+import { CAB_SPECS } from "./cabs.js";
+
+/**
+ * User-editable parts. kind: "pot" (value + taper), "R" (fixed resistor),
+ * "C" (capacitor). Output-section parts exist only on presets whose output
+ * uses them (see `partsFor`).
+ */
+export const PARTS = Object.freeze([
+  Object.freeze({ id: "R1", kind: "pot", name: "Treble pot", knob: "treble", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "R2", kind: "pot", name: "Bass pot", knob: "bass", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "R3", kind: "pot", name: "Mid pot", knob: "mid", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "R4", kind: "R", name: "Slope resistor", values: STANDARD_VALUES.slope }),
+  Object.freeze({ id: "C1", kind: "C", name: "Treble cap", values: STANDARD_VALUES.trebleCap }),
+  Object.freeze({ id: "C2", kind: "C", name: "Bass cap", values: STANDARD_VALUES.bassMidCap }),
+  Object.freeze({ id: "C3", kind: "C", name: "Mid cap", values: STANDARD_VALUES.bassMidCap }),
+  Object.freeze({ id: "RL", kind: "R", name: "Load resistor", values: STANDARD_VALUES.load }),
+  Object.freeze({ id: "RV", kind: "pot", name: "Volume pot", knob: "volume", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "CB", kind: "C", name: "Bright cap", values: STANDARD_VALUES.brightCap }),
+  Object.freeze({ id: "RL2", kind: "R", name: "Parallel load", values: STANDARD_VALUES.load }),
+  Object.freeze({ id: "RW", kind: "R", name: "Wiper load", values: STANDARD_VALUES.load }),
+  Object.freeze({ id: "CM", kind: "C", name: "Miller capacitance", values: STANDARD_VALUES.miller }),
+]);
+
+export function partsFor(presetId) {
+  const stock = PRESETS[presetId].parts;
+  return PARTS.filter((p) => stock[p.id] !== undefined);
+}
+
+export const TONE_KNOBS = Object.freeze(["treble", "mid", "bass"]);
+export const KNOBS = Object.freeze(["treble", "mid", "bass", "volume"]);
+
+export function knobsFor(presetId) {
+  return PRESETS[presetId].output.kind === "volume" ? KNOBS : TONE_KNOBS;
+}
+
+/**
+ * @typedef {Object} LabConfig
+ * @property {string} preset
+ * @property {Object<string, number|{value:number,taper:string}>} parts
+ * @property {"vr"|"pot"} midWiring
+ * @property {"cf"|"plate"} source
+ * @property {boolean} bright  bright switch (only meaningful if the preset has CB)
+ * @property {boolean} miller  Miller capacitance switch (only if the preset has CM)
+ * @property {{treble:number,mid:number,bass:number,volume?:number}} knobs  0..10
+ */
+
+const copyPart = (v) => (typeof v === "object" ? { ...v } : v);
+
+export function configFromPreset(id = DEFAULT_PRESET) {
+  const p = PRESETS[id] ?? PRESETS[DEFAULT_PRESET];
+  return {
+    preset: p.id,
+    parts: Object.fromEntries(Object.entries(p.parts).map(([k, v]) => [k, copyPart(v)])),
+    midWiring: p.midWiring,
+    source: p.source,
+    bright: !!p.output.brightOn,
+    miller: !!p.output.millerOn,
+    knobs: { ...p.knobs },
+  };
+}
+
+export function cloneConfig(c) {
+  return {
+    ...c,
+    parts: Object.fromEntries(Object.entries(c.parts).map(([k, v]) => [k, copyPart(v)])),
+    knobs: { ...c.knobs },
+  };
+}
+
+export function partValue(config, id) {
+  const v = config.parts[id];
+  return typeof v === "object" ? v.value : v;
+}
+
+export function isModified(config, id) {
+  const stock = PRESETS[config.preset].parts[id];
+  const cur = config.parts[id];
+  if (stock === undefined || cur === undefined) return false;
+  if (typeof stock === "object") {
+    return !sameValue(stock.value, cur.value) || stock.taper !== cur.taper;
+  }
+  return !sameValue(stock, cur);
+}
+
+export function isWiringModified(config) {
+  return config.midWiring !== PRESETS[config.preset].midWiring;
+}
+
+export function resolveSourceRS(config) {
+  return config.rs ?? SOURCES[config.source].RS;
+}
+
+export function setSourcePreset(config, sourceId) {
+  config.source = sourceId;
+  delete config.rs;
+}
+
+export function setSourceResistance(config, ohms) {
+  const match = Object.values(SOURCES).find((s) => sameValue(s.RS, ohms));
+  if (match) {
+    setSourcePreset(config, match.id);
+    return;
+  }
+  config.source = PRESETS[config.preset].source;
+  config.rs = ohms;
+}
+
+export function isSourceModified(config) {
+  return config.rs !== undefined || config.source !== PRESETS[config.preset].source;
+}
+
+export function hasBright(config) {
+  return !!PRESETS[config.preset].output.bright;
+}
+
+export function isBrightModified(config) {
+  return hasBright(config) && config.bright !== !!PRESETS[config.preset].output.brightOn;
+}
+
+export function hasMiller(config) {
+  return !!PRESETS[config.preset].output.miller;
+}
+
+export function isMillerModified(config) {
+  return hasMiller(config) && config.miller !== !!PRESETS[config.preset].output.millerOn;
+}
+
+export function modCount(config) {
+  return partsFor(config.preset).filter((p) => isModified(config, p.id)).length
+    + (isWiringModified(config) ? 1 : 0)
+    + (isSourceModified(config) ? 1 : 0)
+    + (isBrightModified(config) ? 1 : 0)
+    + (isMillerModified(config) ? 1 : 0);
+}
+
+function sameValue(a, b) {
+  return Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
+}
+
+export function topologyOptions(config) {
+  const out = PRESETS[config.preset].output;
+  return {
+    midWiring: config.midWiring,
+    output: out.kind,
+    bright: out.kind === "volume" && !!out.bright && config.bright,
+    parallelLoad: out.kind === "volume" && !!out.parallelLoad,
+    wiperLoad: out.kind === "volume" ? out.wiperLoad : undefined,
+    miller: !!out.miller && config.miller,
+  };
+}
+
+export function topologyKeyFor(config) {
+  return topologyKey(topologyOptions(config));
+}
+
+export function resolveValues(config) {
+  const preset = PRESETS[config.preset];
+  const values = {
+    R1: config.parts.R1.value, R2: config.parts.R2.value, R3: config.parts.R3.value,
+    R4: config.parts.R4,
+    C1: config.parts.C1, C2: config.parts.C2, C3: config.parts.C3,
+    RS: resolveSourceRS(config),
+  };
+  if (preset.output.kind === "load") {
+    values.RL = config.parts.RL;
+  } else {
+    values.RV = config.parts.RV.value;
+  }
+  for (const id of ["CB", "RL2", "RW", "CM"]) {
+    if (config.parts[id] !== undefined) values[id] = config.parts[id];
+  }
+  return values;
+}
+
+export function resolveTapers(config) {
+  const tapers = { t: config.parts.R1.taper, l: config.parts.R2.taper, m: config.parts.R3.taper };
+  if (config.parts.RV) tapers.v = config.parts.RV.taper;
+  return tapers;
+}
+
+/** @returns {import('./topologies.js').StackParams} */
+export function resolveParams(config) {
+  const params = resolveValues(config);
+  const tapers = resolveTapers(config);
+  params.t = taper(tapers.t, config.knobs.treble / 10);
+  params.l = taper(tapers.l, config.knobs.bass / 10);
+  params.m = taper(tapers.m, config.knobs.mid / 10);
+  if (tapers.v) params.v = taper(tapers.v, (config.knobs.volume ?? 10) / 10);
+  return params;
+}
+
+/**
+ * Structured-cloneable spec for the AudioWorklet (`values` smooth; `key`, `preset`,
+ * taper, or snapshot changes crossfade).
+ * @param {LabConfig} config
+ * @param {string} [level]
+ * @param {string} [cabId]  defaults to the preset's cab (also for "off" / user IR)
+ * @param {{bypass?: boolean, ampBright?: boolean}} [opts]
+ * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../dsp/snapshot-chain.js').SnapshotSpec}}
+ */
+export function audioSpec(config, level, cabId, { bypass = false, ampBright = true } = {}) {
+  const preset = PRESETS[config.preset];
+  return {
+    key: topologyKeyFor(config),
+    options: topologyOptions(config),
+    preset: preset.id,
+    values: resolveValues(config),
+    tapers: resolveTapers(config),
+    knobs: { ...config.knobs },
+    snapshot: bypass ? bypassSpec(preset.id) : snapshotSpec(preset.id, level, cabId, { bright: ampBright }),
+  };
+}
+
+function ampBrightStates(presetId, all) {
+  return all && hasAmpBright(presetId) ? [true, false] : [true];
+}
+
+/** Audio specs for a preset at stock across all drive levels (`allSwitches`: include Bright off). */
+export function audioSpecsOf(presetId, { allSwitches = false } = {}) {
+  return ampBrightStates(presetId, allSwitches).flatMap((ampBright) =>
+    SNAPSHOTS[presetId].levels.map((lv) => audioSpec(configFromPreset(presetId), lv.id, undefined, { ampBright })));
+}
+
+/** Specs pre-built by `AmpEngine.prepare`: all drive levels (both Bright states) plus bypass. */
+export function prepareSpecsOf(presetId) {
+  return [
+    ...audioSpecsOf(presetId, { allSwitches: true }),
+    audioSpec(configFromPreset(presetId), undefined, undefined, { bypass: true }),
+  ];
+}
+
+export function allAudioSpecs() {
+  return Object.keys(PRESETS).flatMap(audioSpecsOf);
+}
+
+/** Stock specs across all drive levels into each non-default speaker cab (`allSwitches`: include Bright off). */
+export function cabAudioSpecsOf(presetId, { allSwitches = false } = {}) {
+  const own = PRESETS[presetId].cab;
+  const cabs = Object.keys(CAB_SPECS).filter((id) => id !== own && CAB_SPECS[id].speaker);
+  return ampBrightStates(presetId, allSwitches).flatMap((ampBright) => SNAPSHOTS[presetId].levels.flatMap((lv) =>
+    cabs.map((cab) => audioSpec(configFromPreset(presetId), lv.id, cab, { ampBright }))));
+}
+
+export function familyOf(presetId) {
+  return FAMILIES.find((f) => f.presets.includes(presetId));
+}
+
+export { PRESETS, SOURCES, MID_WIRINGS, TAPERS };

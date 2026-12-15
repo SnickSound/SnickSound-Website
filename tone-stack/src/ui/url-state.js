@@ -1,0 +1,166 @@
+/**
+ * URL query-string serialization (`v=1` single config, `v=2` A/B lab state).
+ *
+ * v=2 (`encodeLab`/`decodeLab`): writes Side A with v=1 keys plus `d` (drive),
+ * `bright=0` (amp Bright when off), `cab` (if non-default built-in); Side B with
+ * `b.` prefix when A/B is engaged and B differs; `ab=b` and `bp=1` (bypass).
+ *
+ * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
+ * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`), tapers (`r*t`), switches
+ * (`br,ml,mw`), `src`/`rs`. Decoding clamps/validates all values to safe defaults.
+ */
+
+import {
+  configFromPreset, isModified, partsFor, knobsFor, hasBright, hasMiller,
+  setSourcePreset, setSourceResistance, familyOf,
+  PRESETS, SOURCES, MID_WIRINGS, TAPERS,
+} from "../models/config.js";
+import { DEFAULT_PRESET } from "../models/presets.js";
+import { parseValue, encodeValue, clampValue } from "../models/units.js";
+import { SNAPSHOTS } from "../models/snapshots.js";
+import { CABS, USER_IR_ID } from "../models/cabs.js";
+import { newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright } from "../models/ab.js";
+
+export const URL_FORMAT_VERSION = 1;
+export const LAB_FORMAT_VERSION = 2;
+const B_PREFIX = "b.";
+const KNOB_KEYS = { treble: "t", mid: "m", bass: "b", volume: "vol" };
+
+/** @param {import('../models/config.js').LabConfig} config */
+export function encodeConfig(config) {
+  const q = new URLSearchParams();
+  const preset = PRESETS[config.preset];
+  q.set("v", String(URL_FORMAT_VERSION));
+  q.set("p", config.preset);
+  for (const k of knobsFor(config.preset)) q.set(KNOB_KEYS[k], String(round(config.knobs[k], 2)));
+  for (const part of partsFor(config.preset)) {
+    if (!isModified(config, part.id)) continue;
+    const key = part.id.toLowerCase();
+    const stock = preset.parts[part.id];
+    if (part.kind === "pot") {
+      if (Math.abs(stock.value - config.parts[part.id].value) > 1e-9 * stock.value) {
+        q.set(key, encodeValue(config.parts[part.id].value));
+      }
+      if (stock.taper !== config.parts[part.id].taper) q.set(`${key}t`, config.parts[part.id].taper);
+    } else {
+      q.set(key, encodeValue(config.parts[part.id]));
+    }
+  }
+  if (hasBright(config) && config.bright !== !!preset.output.brightOn) q.set("br", config.bright ? "1" : "0");
+  if (hasMiller(config) && config.miller !== !!preset.output.millerOn) q.set("ml", config.miller ? "1" : "0");
+  if (config.midWiring !== preset.midWiring) q.set("mw", config.midWiring);
+  if (config.rs !== undefined) q.set("rs", encodeValue(config.rs));
+  else if (config.source !== preset.source) q.set("src", config.source);
+  return q.toString();
+}
+
+/**
+ * @param {string | URLSearchParams} search  e.g. location.search
+ * @returns {import('../models/config.js').LabConfig}
+ */
+export function decodeConfig(search) {
+  const q = typeof search === "string" ? new URLSearchParams(search) : search;
+  const presetId = Object.hasOwn(PRESETS, q.get("p") ?? "") ? q.get("p") : DEFAULT_PRESET;
+  const config = configFromPreset(presetId);
+
+  for (const k of knobsFor(presetId)) {
+    const raw = q.get(KNOB_KEYS[k]);
+    if (raw === null || raw.trim() === "") continue;
+    const v = Number(raw);
+    if (Number.isFinite(v)) config.knobs[k] = Math.min(10, Math.max(0, v));
+  }
+  for (const part of partsFor(presetId)) {
+    const key = part.id.toLowerCase();
+    const raw = q.get(key);
+    if (raw !== null) {
+      const v = clampValue(parseValue(raw), part.kind === "pot" ? "POT" : part.kind);
+      if (Number.isFinite(v)) {
+        if (part.kind === "pot") config.parts[part.id].value = v;
+        else config.parts[part.id] = v;
+      }
+    }
+    if (part.kind === "pot") {
+      const t = q.get(`${key}t`);
+      if (t !== null && Object.hasOwn(TAPERS, t)) config.parts[part.id].taper = t;
+    }
+  }
+  const br = q.get("br");
+  if (hasBright(config) && (br === "1" || br === "0")) config.bright = br === "1";
+  const ml = q.get("ml");
+  if (hasMiller(config) && (ml === "1" || ml === "0")) config.miller = ml === "1";
+  const mw = q.get("mw");
+  if (mw !== null && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
+  const src = q.get("src");
+  if (src !== null && Object.hasOwn(SOURCES, src)) setSourcePreset(config, src);
+  const rs = q.get("rs");
+  if (rs !== null) {
+    const v = clampValue(parseValue(rs), "R");
+    if (Number.isFinite(v)) setSourceResistance(config, v);
+  }
+  return config;
+}
+
+function round(x, digits) {
+  const f = 10 ** digits;
+  return Math.round(x * f) / f;
+}
+
+function appendSide(q, prefix, side) {
+  for (const [k, v] of new URLSearchParams(encodeConfig(side.config))) if (k !== "v") q.append(prefix + k, v);
+  q.append(`${prefix}d`, levelOfSide(side));
+  if (!ampBrightOf(side)) q.append(`${prefix}bright`, "0");
+  if (side.cab !== presetCab(side.config.preset) && side.cab !== USER_IR_ID) q.append(`${prefix}cab`, side.cab);
+}
+
+/** @param {import('../models/ab.js').LabState} lab */
+export function encodeLab(lab) {
+  const q = new URLSearchParams();
+  q.set("v", String(LAB_FORMAT_VERSION));
+  appendSide(q, "", lab.sides.a);
+  if (lab.engaged && !sameSide(lab.sides.a, lab.sides.b)) appendSide(q, B_PREFIX, lab.sides.b);
+  if (lab.active === "b") q.set("ab", "b");
+  if (lab.bypass) q.set("bp", "1");
+  return q.toString();
+}
+
+function decodeSide(q, prefix, fallbackPreset) {
+  const sub = new URLSearchParams();
+  for (const [k, v] of q) {
+    if (prefix ? k.startsWith(prefix) : !k.includes(".")) sub.append(k.slice(prefix.length), v);
+  }
+  if (fallbackPreset && !sub.has("p")) sub.set("p", fallbackPreset);
+  const side = newSide(decodeConfig(sub));
+  const preset = side.config.preset;
+  const d = sub.get("d");
+  if (d !== null && SNAPSHOTS[preset].levels.some((l) => l.id === d)) side.drive[familyOf(preset).id] = d;
+  const bright = sub.get("bright");
+  if (bright === "0" || bright === "1") setAmpBright(side, bright === "1");
+  const cab = sub.get("cab");
+  if (cab !== null && cab !== USER_IR_ID && CABS.some((c) => c.id === cab)) side.cab = cab;
+  return side;
+}
+
+/** @param {string | URLSearchParams} search @returns {import('../models/ab.js').LabState} */
+export function decodeLab(search) {
+  const q = typeof search === "string" ? new URLSearchParams(search) : search;
+  const a = decodeSide(q, "");
+  const hasB = [...q.keys()].some((k) => k.startsWith(B_PREFIX));
+  const b = hasB ? decodeSide(q, B_PREFIX, a.config.preset) : cloneSide(a);
+  const active = q.get("ab") === "b" ? "b" : "a";
+  return { sides: { a, b }, active, bypass: q.get("bp") === "1", engaged: hasB || active === "b", knobSync: false };
+}
+
+/** Debounced `history.replaceState` writer for the lab URL (`v=2`).
+ * Rate-limited by browsers (e.g. WebKit), so writes only after pauses and
+ * ignores refusal errors. */
+export function createUrlWriter(quietMs = 300) {
+  let timer = 0;
+  return (lab) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      try {
+        history.replaceState(null, "", `${location.pathname}?${encodeLab(lab)}${location.hash}`);
+      } catch {}
+    }, quietMs);
+  };
+}

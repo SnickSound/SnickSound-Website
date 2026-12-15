@@ -1,6 +1,6 @@
 {
   "version": "1.1.1",
-  "downloadUrl": "https://www.snicksound.com/#download",
+  "downloadUrl": "https://www.snicksound.com/workbench/#download",
   "notes": "85% UI size, lighter UI redraws, Standard oversampling default, High offline renders.",
   "links": {
     "website": "https://www.snicksound.com",

@@ -1,0 +1,384 @@
+/**
+ * Real-time tone stack engine (AudioWorklet-safe, Node-testable; spec §4.C).
+ *
+ * - Knob dials (0..10) and component values are one-pole smoothed at control rate
+ *   (linear for dials, log-domain for parts); matrices rebuild only while moving,
+ *   carrying over physical capacitor-voltage state.
+ * - Topology, preset, or taper changes load a second slot, warm its state on
+ *   the last 100 ms of input, and crossfade with unity-sum gains.
+ * - Buffers preallocated; circuits compile on first use per topology key.
+ */
+
+import { ToneStackCircuit } from "../models/topologies.js";
+import { taper } from "../models/tapers.js";
+import { StateSpaceModel } from "./statespace.js";
+
+/**
+ * @typedef {Object} StackSpec  (built by `audioSpec` in models/config.js)
+ * @property {string} key       topology key; a change forces a crossfade
+ * @property {Object} options   ToneStackCircuit options for that key
+ * @property {string} preset    preset id; a change forces a crossfade
+ * @property {number} [makeupDb]  gain after the stack (default 0 dB). The
+ *           lab leaves it out: playback makeup belongs to the snapshot, after
+ *           the post-stack stages (`AmpEngine`)
+ * @property {Object<string, number>} values  component values (SI units)
+ * @property {{t:string,l:string,m:string,v?:string}} tapers  pot tapers
+ * @property {{treble:number,mid:number,bass:number,volume?:number}} knobs
+ *           dial positions to start a new circuit at (0..10)
+ */
+
+const VALUE_IDS = Object.freeze(["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS",
+  "RL", "RV", "CB", "RL2", "RW", "CM"]);
+/** Knobs in AudioParam order and their pot-fraction keys. */
+export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume"]);
+const FRACTION_OF = Object.freeze(["t", "m", "l", "v"]);
+
+export const ENGINE_DEFAULTS = Object.freeze({
+  smoothingMs: 25,
+  crossfadeMs: 30,
+  /**
+   * Input history replayed on switch to warm capacitors (−69 dB worst-case at 100 ms).
+   */
+  prerollMs: 100,
+  controlRateHz: 3000,
+  maxBlock: 128,
+  /** Per-sample matrix ramp between rebuilds (off in some tests). */
+  ramp: true,
+  /**
+   * Stack samples per knob AudioParam sample: the oversampling factor when
+   * the engine runs at the oversampled rate (`AmpEngine`), 1 otherwise.
+   */
+  knobStride: 1,
+});
+
+const SNAP_ROT = 1e-6;      // dial units
+const SNAP_LOG = 1e-9;      // |ln(target / current)|
+
+class Slot {
+  constructor() {
+    this.circuits = new Map();
+    this.stack = null;
+    this.model = null;
+    this.spec = null;
+    this.ok = false;
+    this.gain = 1;
+    // Engine parameters handed to `apply`. All keys exist from the start so
+    // the object keeps one shape.
+    this.params = { t: 0, l: 0, m: 0, v: 0 };
+    for (const id of VALUE_IDS) this.params[id] = 0;
+    this.has = new Uint8Array(VALUE_IDS.length);
+    this.value = new Float64Array(VALUE_IDS.length);
+    this.valueTarget = new Float64Array(VALUE_IDS.length);
+    this.dial = new Float64Array(KNOB_IDS.length);
+    this.dialTarget = new Float64Array(KNOB_IDS.length);
+    this.tapers = ["B", "B", "B", "B"];
+    this.hasVolume = false;
+  }
+
+  load(spec) {
+    let entry = this.circuits.get(spec.key);
+    if (!entry) {
+      const stack = new ToneStackCircuit("tmb", spec.options);
+      entry = { stack, model: new StateSpaceModel(stack.circuit) };
+      this.circuits.set(spec.key, entry);
+    }
+    this.stack = entry.stack;
+    this.model = entry.model;
+    this.spec = spec;
+    this.gain = 10 ** ((spec.makeupDb ?? 0) / 20);
+    this.hasVolume = spec.tapers.v !== undefined;
+    for (let j = 0; j < KNOB_IDS.length; j++) {
+      const id = FRACTION_OF[j];
+      this.tapers[j] = spec.tapers[id] ?? "B";
+      const d = clampDial(spec.knobs[KNOB_IDS[j]] ?? 10);
+      this.dial[j] = d;
+      this.dialTarget[j] = d;
+    }
+    this.setTargets(spec, true);
+    this.model.reset();
+    this.ok = this.rebuild();
+  }
+
+  setTargets(spec, snap) {
+    this.spec = spec;
+    for (let i = 0; i < VALUE_IDS.length; i++) {
+      const v = spec.values[VALUE_IDS[i]];
+      const present = typeof v === "number" && v > 0 && Number.isFinite(v);
+      this.has[i] = present ? 1 : 0;
+      if (!present) continue;
+      this.valueTarget[i] = v;
+      if (snap || !(this.value[i] > 0)) this.value[i] = v;
+    }
+  }
+
+  smooth(a) {
+    let moved = false;
+    for (let j = 0; j < KNOB_IDS.length; j++) {
+      const d = this.dialTarget[j] - this.dial[j];
+      if (d === 0) continue;
+      moved = true;
+      this.dial[j] = Math.abs(d) < SNAP_ROT ? this.dialTarget[j] : this.dial[j] + a * d;
+    }
+    for (let i = 0; i < VALUE_IDS.length; i++) {
+      if (!this.has[i] || this.value[i] === this.valueTarget[i]) continue;
+      moved = true;
+      const r = Math.log(this.valueTarget[i] / this.value[i]);
+      this.value[i] = Math.abs(r) < SNAP_LOG ? this.valueTarget[i] : this.value[i] * Math.exp(a * r);
+    }
+    return moved;
+  }
+
+  /**
+   * Rebuild discrete model from current values (ramping over `rampSamples` if > 0);
+   * keeps prior matrices on singularity and returns false.
+   */
+  rebuild(rampSamples = 0) {
+    const p = this.params;
+    for (let i = 0; i < VALUE_IDS.length; i++) if (this.has[i]) p[VALUE_IDS[i]] = this.value[i];
+    for (let j = 0; j < KNOB_IDS.length; j++) {
+      if (j === 3 && !this.hasVolume) continue;
+      p[FRACTION_OF[j]] = taper(this.tapers[j], this.dial[j] / 10);
+    }
+    this.stack.apply(p);
+    const m = this.model;
+    if (rampSamples > 0) m.snapshot();
+    if (m.update() && m.discretize(this.fs)) {
+      if (rampSamples > 0) m.beginRamp(rampSamples);
+      return true;
+    }
+    if (rampSamples > 0) m.restoreSnapshot();
+    return false;
+  }
+}
+
+function clampDial(v) {
+  return v >= 10 ? 10 : v > 0 ? v : 0;
+}
+
+function sameTapers(a, b) {
+  return a.t === b.t && a.l === b.l && a.m === b.m && a.v === b.v;
+}
+
+export class StackEngine {
+  /**
+   * @param {number} fs sample rate (Hz)
+   * @param {Partial<typeof ENGINE_DEFAULTS>} [options]
+   */
+  constructor(fs, options = {}) {
+    const o = { ...ENGINE_DEFAULTS, ...options };
+    this.fs = fs;
+    this.controlPeriod = Math.max(1, Math.round(fs / o.controlRateHz));
+    this.smoothA = 1 - Math.exp(-this.controlPeriod / (o.smoothingMs * 1e-3 * fs));
+    this.fadeLength = Math.max(1, Math.round(o.crossfadeMs * 1e-3 * fs));
+    this.ramp = !!o.ramp;
+    this.knobStride = Math.max(1, Math.round(o.knobStride));
+
+    this.slots = [new Slot(), new Slot()];
+    for (const s of this.slots) s.fs = fs;
+    this.active = 0;
+    this.fadePos = -1;          // samples into the current crossfade, −1 if none
+    this.incoming = null;       // latest spec not yet applied
+    this.pending = null;        // a crossfade-type spec waiting for the current fade
+    this.knobTarget = new Float64Array(KNOB_IDS.length).fill(5);
+    this.untilControl = 0;
+
+    const preroll = Math.max(1, Math.round(o.prerollMs * 1e-3 * fs));
+    this.history = new Float64Array(preroll);
+    this.historyPos = 0;
+    this._prerollOut = new Float64Array(preroll);
+
+    this._alloc(o.maxBlock);
+    this.inputPeak = 0;
+    this.stats = { rebuilds: 0, fades: 0, resets: 0 };
+  }
+
+  _alloc(n) {
+    this._bufA = new Float64Array(n);
+    this._bufB = new Float64Array(n);
+    this._zeros = new Float32Array(n);
+  }
+
+  setSpec(spec) { this.incoming = spec; }
+
+  /**
+   * Start over on `spec` at once, with no crossfade and empty capacitors:
+   * for an engine that is not being heard yet (`AmpEngine` warms it on the
+   * recent input before fading it in).
+   */
+  restart(spec) {
+    this.fadePos = -1;
+    this.incoming = null;
+    this.pending = null;
+    this.history.fill(0);
+    this.historyPos = 0;
+    this.inputPeak = 0;
+    const cur = this.current;
+    cur.load(spec);
+    this._syncKnobs(spec);
+    cur.dialTarget.set(this.knobTarget);
+    this.untilControl = 0;
+  }
+
+  setKnob(name, value) {
+    const j = KNOB_IDS.indexOf(name);
+    if (j >= 0) this.knobTarget[j] = clampDial(value);
+  }
+
+  takeInputPeak() {
+    const p = this.inputPeak;
+    this.inputPeak = 0;
+    return p;
+  }
+
+  get fading() { return this.fadePos >= 0; }
+
+  get current() { return this.slots[this.active]; }
+
+  _applySpec(spec) {
+    const cur = this.current;
+    if (!cur.spec) {
+      cur.load(spec);
+      this._prime(cur);
+      this._syncKnobs(spec);
+      this.untilControl = 0;
+      return;
+    }
+    const crossfade = spec.key !== cur.spec.key || spec.preset !== cur.spec.preset
+      || !sameTapers(spec.tapers, cur.spec.tapers);
+    // During a fade, a circuit change waits for it to finish. Once one is
+    // waiting, every later spec replaces it (each spec is the full state, so
+    // applying an older one afterwards would undo the newer).
+    if (this.fading && (crossfade || this.pending)) { this.pending = spec; return; }
+    if (!crossfade) {
+      cur.setTargets(spec, false);
+      return;
+    }
+    const next = this.slots[1 - this.active];
+    next.load(spec);
+    this._prime(next);
+    this._syncKnobs(spec);
+    this.active = 1 - this.active;
+    this.fadePos = 0;
+    this.stats.fades++;
+  }
+
+  /** Knob targets jump with a new circuit: it starts at its own positions. */
+  _syncKnobs(spec) {
+    for (let j = 0; j < KNOB_IDS.length; j++) {
+      const v = spec.knobs[KNOB_IDS[j]];
+      if (v !== undefined) this.knobTarget[j] = clampDial(v);
+    }
+  }
+
+  _prime(slot) {
+    if (!slot.ok) return;
+    const h = this.history, out = this._prerollOut, p = this.historyPos;
+    slot.model.process(h, out, p, h.length);
+    slot.model.process(h, out, 0, p);
+  }
+
+  _control(knobs, i) {
+    if (knobs) {
+      for (let j = 0; j < KNOB_IDS.length; j++) {
+        const arr = knobs[KNOB_IDS[j]];
+        if (arr && arr.length) this.knobTarget[j] = clampDial(arr.length > 1 ? arr[(i / this.knobStride) | 0] : arr[0]);
+      }
+    }
+    const cur = this.current;
+    cur.dialTarget.set(this.knobTarget);
+    const ramp = this.ramp ? this.controlPeriod : 0;
+    if (cur.stack && cur.smooth(this.smoothA)) {
+      // A slot that never got valid matrices has nothing to ramp from.
+      if (cur.rebuild(cur.ok ? ramp : 0)) cur.ok = true;
+      this.stats.rebuilds++;
+    }
+    if (this.fading) {
+      // The outgoing circuit keeps its last targets; it may still be settling.
+      const old = this.slots[1 - this.active];
+      if (old.ok && old.smooth(this.smoothA)) {
+        old.rebuild(ramp);
+        this.stats.rebuilds++;
+      }
+    }
+  }
+
+  /**
+   * Run one block.
+   * @param {Float32Array|Float64Array|null} input  null = silence
+   * @param {Float32Array|Float64Array} output
+   * @param {number} n  samples
+   * @param {Object<string, Float32Array>} [knobs]  per-block knob values by
+   *        name (AudioParam arrays: length n, or 1 when constant)
+   */
+  process(input, output, n, knobs) {
+    if (n > this._bufA.length) this._alloc(n);
+    if (!input) input = this._zeros;
+    // Specs apply at block boundaries, where the input history is complete.
+    if (this.pending && !this.fading) {
+      const spec = this.pending;
+      this.pending = null;
+      this._applySpec(spec);
+    }
+    if (this.incoming) {
+      const spec = this.incoming;
+      this.incoming = null;
+      this._applySpec(spec);
+    }
+
+    let peak = this.inputPeak;
+    for (let s = 0; s < n; s++) {
+      const a = input[s] < 0 ? -input[s] : input[s];
+      if (a > peak) peak = a;
+    }
+    this.inputPeak = peak;
+
+    const A = this._bufA, B = this._bufB;
+    let i = 0;
+    while (i < n) {
+      if (this.untilControl === 0) {
+        this._control(knobs, i);
+        this.untilControl = this.controlPeriod;
+      }
+      const end = Math.min(n, i + this.untilControl);
+      const cur = this.current;
+      if (cur.ok) cur.model.process(input, A, i, end);
+      else A.fill(0, i, end);
+
+      if (this.fading) {
+        const old = this.slots[1 - this.active];
+        if (old.ok) old.model.process(input, B, i, end);
+        else B.fill(0, i, end);
+        const gNew = cur.gain, gOld = old.gain, len = this.fadeLength;
+        let pos = this.fadePos;
+        for (let s = i; s < end; s++) {
+          // Raised cosine: wNew + wOld = 1 at every sample.
+          const w = pos >= len ? 1 : 0.5 - 0.5 * Math.cos((Math.PI * pos) / len);
+          output[s] = w * gNew * A[s] + (1 - w) * gOld * B[s];
+          pos++;
+        }
+        this.fadePos = pos >= len ? -1 : pos;
+      } else {
+        const g = cur.gain;
+        for (let s = i; s < end; s++) output[s] = g * A[s];
+      }
+      this.untilControl -= end - i;
+      i = end;
+    }
+
+    let finite = true;
+    for (let s = 0; s < n; s++) if (!Number.isFinite(output[s])) { finite = false; break; }
+    if (!finite) {
+      output.fill(0, 0, n);
+      for (const slot of this.slots) if (slot.model) slot.model.reset();
+      this.stats.resets++;
+    }
+
+    const h = this.history;
+    let p = this.historyPos;
+    for (let s = 0; s < n; s++) {
+      h[p] = input[s];
+      if (++p === h.length) p = 0;
+    }
+    this.historyPos = p;
+  }
+}

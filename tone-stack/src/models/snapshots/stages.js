@@ -1,0 +1,358 @@
+/**
+ * Stage builders shared by every amp snapshot (models/snapshots.js): a
+ * triode and a cathode follower from tube models, the phase inverter and
+ * power stage, presence, the decimator guard; and stages computed from
+ * parts: a cathode's gain and bypass shelf, a volume pot with an optional
+ * bright cap, a two-channel mixing network, the blocking at a grid fed
+ * through a volume pot and a mixing resistor. Units: volts throughout.
+ */
+
+import { taper } from "../tapers.js";
+import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, sideCurrent, TUBE_EL34, TUBE_6L6GC } from "../../dsp/tubes.js";
+import { supplySpec, screenRatio } from "../../dsp/supply.js";
+
+
+/** Pickup volts per digital full scale (DIs sit at −26 dBFS gated RMS, ~63 mV RMS). */
+export const DI_VOLTS_PER_FS = 1.25;
+
+/**
+ * Common-cathode triode stage from a tube model on its load line (`tube`, `bPlus`,
+ * `rPlate`, `rLoad`, `rk`, optional `ck`, `rSource`). Computes cathode-bypass shelf
+ * (plus bias drift `cathode` when bypassed), optional `block` (`gridBlock`), curve
+ * clipping (`adaa`), inverting gain, and optional `lpHz`/`hpHz`.
+ * `rLoad` is `null` for a DC-coupled cathode follower. Output is the plate's
+ * open-circuit (Thevenin) voltage, scaled up by `1 + Zs / rLoad`.
+ */
+export function tubeTriode({ label, led, tube, bPlus, rPlate, rLoad, rk, ck, rSource, lpHz, hpHz, adaa, block }) {
+  const curve = triodeCurve({ tube, bPlus, rPlate, rLoad, rk, ck, rSource });
+  const op = tubePoint(curve);
+  const thevenin = Number.isFinite(rLoad) ? 1 + plateImpedance({ tube, bPlus, rPlate, rk, ck }) / rLoad : 1;
+  const st = [];
+  let cathode;
+  if (ck) {
+    const rl = acLoad(rPlate, rLoad);
+    const { shelfHz, shelfDb, rkEff } = cathodeStage({ mu: op.mu, rp: op.rp, rl, rk, ck });
+    st.push({ type: "shelf", hz: shelfHz, dcDb: shelfDb });
+    // The curve's units (slope 1 at rest) to plate current: gain / rl; that
+    // current into rk ∥ the tube's cathode impedance, at the shelf's corner.
+    cathode = { ms: ck * rkEff * 1e3, k: (op.gain * rkEff) / rl };
+  }
+  if (block) st.push(gridBlock({ pos: op.pos, ...block }));
+  st.push({ type: "shape", label, ...(led && { led }), pos: op.pos, neg: op.neg, curve, ...(adaa && { adaa }), ...(cathode && { cathode }) });
+  st.push({ type: "gain", g: -op.gain * thevenin });
+  if (lpHz) st.push({ type: "lp", hz: lpHz });
+  if (hpHz) st.push({ type: "hp", hz: hpHz });
+  return st;
+}
+
+/**
+ * Cathode follower DC-coupled to triode `from` (`bPlus`, `rk`, `rLoad`).
+ * Outputs the cathode's open-circuit (Thevenin) voltage scaled by `1 + Zout / rLoad`.
+ */
+export function tubeFollower({ label = "CF", tube, bPlus, rk, rLoad, from }) {
+  const curve = {
+    kind: "follower", tube, bPlus, rk, rLoad,
+    gridV: triodeBias(triodeCurve(from)).vp0, rSource: plateImpedance(from),
+  };
+  const cf = tubePoint(curve);
+  const thevenin = Number.isFinite(rLoad) ? 1 + cf.zout / rLoad : 1;
+  return [
+    { type: "shape", label, pos: cf.pos, neg: cf.neg, curve },
+    { type: "gain", g: cf.gain * thevenin },
+  ];
+}
+
+function triodeCurve({ tube, bPlus, rPlate, rLoad, rk, ck, rSource }) {
+  return { kind: "triode", tube, bPlus, rPlate, rLoad, rk, bypassed: !!ck, rSource };
+}
+
+const acLoad = (rPlate, rLoad) => (Number.isFinite(rLoad) ? par(rPlate, rLoad) : rPlate);
+
+/**
+ * A `tubeTriode`'s plate output impedance at its operating point: the
+ * plate resistor ∥ the tube's rp, plus (μ + 1)·rk for an unbypassed
+ * cathode (for a bypassed one, above its bypass corner).
+ */
+export function plateImpedance(tri) {
+  const op = triodeSmallSignal(triodeCurve(tri));
+  return par(tri.rPlate, op.rp + (tri.ck ? 0 : (op.mu + 1) * tri.rk));
+}
+
+/*
+ * Grid conduction resistance: a grid driven past its cathode conducts like a
+ * diode with roughly this much series resistance (estimates, from typical
+ * grid-current curves). Small beside the source impedances that feed a grid.
+ */
+export const GRID_R_12AX7 = 2e3;
+const GRID_R_POWER = 1e3;
+
+/** Grid-current coupling-cap bias shift (`chargeMs`/`releaseMs` from cap DC paths). */
+function gridBlock({ pos, c, rCharge, rRelease }) {
+  return { type: "block", pos, chargeMs: c * rCharge * 1e3, releaseMs: c * rRelease * 1e3 };
+}
+
+/**
+ * Output impedance of one plate of a long-tail-pair PI (large tail): the
+ * other triode, seen through the shared cathode, adds its rp and plate
+ * load, so one side is rl1 ∥ (2·rp + rl2). The mean of the two sides.
+ */
+export function ltpOutputImpedance({ rp, rl1, rl2 }) {
+  return (par(rl1, 2 * rp + rl2) + par(rl2, 2 * rp + rl1)) / 2;
+}
+
+/**
+ * The resistance at a master volume's wiper (what drives the PI's grid on
+ * the JCM800 and SLO-100): an audio-taper track `masterTrack` at `masterAt`
+ * (0–1), fed from the stack's output impedance `stackOut`.
+ */
+export function masterSource({ stackOut, masterTrack, masterAt }) {
+  const lower = taper("A", masterAt) * masterTrack;
+  return par(lower, masterTrack - lower + stackOut);
+}
+
+export function ltpCurve({ tube, bPlus, rl1, rl2, rk, rTail, rSource }, rLoad) {
+  return { kind: "ltp", tube, bPlus, rl1, rl2, rk, rTail, rLoad, rSource };
+}
+
+/**
+ * A long-tail-pair PI's whole tail: its tail resistor (`pi.rTail`) does not
+ * go to ground but to the feedback node, where the second grid's bypass cap
+ * and the feedback resistor meet, and the node goes to ground
+ * through its shunt (a resistor, or the presence pot's whole track) and
+ * through the feedback resistor and the output transformer's secondary
+ * (≈ 0 Ω at DC). So the PI's operating point is solved on the tail plus
+ * rShunt ∥ rSeries (`feedback`, `powerSection`'s). The presence cap is open
+ * at DC; above its corner the node's impedance falls further, which the
+ * curve (solved at mid-band) leaves out.
+ */
+export function wholeTail(pi, { rSeries, rShunt }) {
+  return { ...pi, rTail: pi.rTail + par(rShunt, rSeries) };
+}
+
+export const attenuate = (g) => ({ type: "gain", g });
+
+export const par = (a, b) => (a * b) / (a + b);
+
+/**
+ * Small-signal gain and cathode-bypass shelf for a triode (`ck` optional).
+ * Shelf is 0 dB above its corner; below, feedback drops gain to unbypassed.
+ */
+function cathodeStage({ mu, rp, rl, rk, ck }) {
+  const bypassed = (mu * rl) / (rl + rp);
+  const unbypassed = (mu * rl) / (rl + rp + (mu + 1) * rk);
+  if (!ck) return { gain: unbypassed };
+  const rkEff = par(rk, (rp + rl) / (mu + 1));
+  return { gain: bypassed, shelfHz: 1 / (2 * Math.PI * rkEff * ck), shelfDb: 20 * Math.log10(unbypassed / bypassed), rkEff };
+}
+
+/**
+ * Fixed volume pot at share `a` of `track` from source `rs`, with optional
+ * `bright` cap across the upper track (exact first-order unloaded).
+ */
+export function volumePot({ a, track, rs, bright }) {
+  const lower = a * track, upper = (1 - a) * track;
+  const low = lower / (rs + track);
+  if (!bright) return [attenuate(low)];
+  const high = lower / (rs + lower);
+  return [
+    { type: "shelf", hz: 1 / (2 * Math.PI * bright * par(upper, rs + lower)), dcDb: 20 * Math.log10(low / high) },
+    attenuate(high),
+  ];
+}
+
+/**
+ * Two channels mixed into one grid through equal `r` and caps `caps[k]`
+ * (with `miller` to ground). First-order exact assuming ideal wiper sources.
+ */
+export function mixingNetwork({ r, caps, miller }) {
+  const total = caps[0] + caps[1] + miller;
+  const cornerHz = 1 / (2 * Math.PI * (r / 2) * total);
+  return caps.map((c) => (c === 0
+    ? [{ type: "lp", hz: cornerHz }, attenuate(0.5)]
+    : [{ type: "shelf", hz: cornerHz, dcDb: 20 * Math.log10((0.5 * total) / c) }, attenuate(c / total)]));
+}
+
+/**
+ * Long-tail-pair PI + push-pull power stage inside global NFB:
+ *   pi, piLpHz, couplingHz, otLpHz, load ({ speaker, zOpen }), supply, adaa,
+ *   blocking ({ rLeak, rStopper }), tubes, feedback ({ rSeries, rShunt, tapOhm, presence? }).
+ *
+ * `wholeTail` includes the feedback node in the PI tail; `solvedFeedback` returns
+ * the static `nfb` stage, `loopGain` (for `speakerLoad` damping), and optional
+ * presence `lift`. Power grid clipping precedes `speakerLoad`, followed by the
+ * open-loop `plateKnee` so impedance peaks compress sooner. Output is ±1 at
+ * full power into a resistive load.
+ */
+export function powerSection({ pi, piLpHz, couplingHz, otLpHz, load, supply, adaa, blocking: grids, tubes, feedback }) {
+  const curve = ltpCurve(wholeTail(pi, feedback), grids.rLeak), op = tubePoint(curve);
+  const blocking = { ...grids, rSource: ltpOutputImpedance({ rp: op.rp, rl1: pi.rl1, rl2: pi.rl2 }) };
+  const pp = tubePushPull({ ...tubes, couplingHz, blocking, supply });
+  const { nfb, loopGain, lift } = solvedFeedback({ pi: curve, pp, load, tubes, feedback });
+  const knee = plateKnee(pp.side, { ...load, loopGain: 0 });
+  return [
+    ...(piLpHz ? [{ type: "lp", hz: piLpHz }] : []),
+    ...(lift ? [lift] : []),
+    nfb,
+    { type: "shape", label: "PI", pos: op.pos, neg: op.neg, curve, ...(adaa && { adaa: true }) },
+    { type: "gain", g: op.gain },
+    { type: "hp", hz: couplingHz },
+    powerGridLowPass(pp.side, blocking), pp, ...speakerLoad({ ...load, loopGain }), pp.supply ? { ...knee, supply: true } : knee,
+    { type: "lp", hz: otLpHz },
+  ];
+}
+
+/**
+ * Static global NFB (`nfb` stage) + open-tap `loopGain` for `speakerLoad`.
+ * Rounds `beta` (12 digits) for shipped tube-table keys. With `presence`, β falls
+ * as β₀·(1 + s·τn)/(1 + s·τd) via a pre-NFB `tilt` (1 + s·τd)/(1 + s·τp),
+ * τp = (τd + (F − 1)·τn) / F, F = 1 + β₀A (Rf = rSeries, Rs = rShunt):
+ *   { r, c }      shunt branch across Rs: τn = c·r, τd = c·(Rf·(Rs + r) + Rs·r) / (Rf + Rs)
+ *   { lower, c }  pot as Rs, wiper to ground via c (u = Rs − lower):
+ *                 τn = c·u·lower / Rs, τd = c·lower·(Rf + u) / (Rf + Rs)
+ */
+function solvedFeedback({ pi, pp, load, tubes, feedback }) {
+  const { rSeries, rShunt, tapOhm, presence } = feedback;
+  const kneeLoad = plateKnee(pp.side, { ...load, loopGain: 0 }).curve.load;
+  const beta = Number(((rShunt / (rSeries + rShunt)) * 2 * kneeLoad * tubePoint(pp.side).vFull * Math.sqrt(tapOhm / tubes.raa)).toPrecision(12));
+  const curve = { kind: "nfb", pi, side: pp.side, mismatch: tubes.mismatch, load: kneeLoad, beta };
+  const op = tubePoint(curve), F = op.feedback;
+  const { reOhm: re, nominalOhm } = load.speaker, zo = nominalOhm * load.zOpen;
+  let lift = null;
+  if (presence) {
+    const { r, lower, c } = presence, rf = rSeries, rs = rShunt;
+    let tauN, tauD;
+    if (lower !== undefined) {
+      const u = rs - lower;
+      tauN = (c * u * lower) / rs;
+      tauD = (c * lower * (rf + u)) / (rf + rs);
+    } else {
+      tauN = c * r;
+      tauD = (c * (rf * (rs + r) + rs * r)) / (rf + rs);
+    }
+    const tauP = (tauD + (F - 1) * tauN) / F;
+    lift = { type: "tilt", zeroHz: 1 / (2 * Math.PI * tauD), poleHz: 1 / (2 * Math.PI * tauP) };
+  }
+  return {
+    nfb: { type: "nfb", label: "NFB", led: "POWER", pos: op.pos, neg: op.neg, curve },
+    loopGain: (F - 1) * ((re + zo) / re),
+    lift,
+  };
+}
+
+/** Push-pull pair current imbalance (`1 − mismatch` on side B) to model realistic 2nd-order harmonics. */
+export const PUSH_PULL_MISMATCH = 0.04;
+
+/**
+ * Push-pull curve rounding factor (`pentodeSide` `round`, tuned by ear) to smooth
+ * crossover and prevent high-frequency fizz on sustained notes.
+ */
+export const PUSH_PULL_ROUND = 1;
+
+/**
+ * Push-pull power stage grid side (`pushPull` with `pentodeSide` curves, `supplySpec`,
+ * and coupling-cap grid blocking), normalized to ±1 at full power into rated load.
+ */
+function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, mismatch, round, couplingHz, blocking, supply }) {
+  // Rounded to 1 µV: the bias is part of the curve's key in the shipped tube
+  // data, and the solve's last bits differ between JS engines (the pentode
+  // model's Math.atan): unrounded, a browser missed the shipped power-stage
+  // tables and solved them at startup.
+  const bias = Math.round(pentodeBiasFor(tube, { bPlus, screenV }, idleMa * 1e-3) * 1e6) / 1e6;
+  const side = {
+    kind: "pentodeSide", tube, count, bPlus, screenV, raa, bias,
+    rSource: blocking.rSource + blocking.rStopper / count,
+    ...(supply && { rScreen: supply.rScreen, screenRatio: screenRatio(tube) }),
+    ...(round && { round }),
+  };
+  const op = tubePoint(side);
+  const c = 1 / (2 * Math.PI * couplingHz * blocking.rLeak);
+  return {
+    type: "pushPull", label: "POWER", pos: op.pos, neg: op.neg, side, mismatch, adaa: true,
+    ...(supply && { supply: supplySpec(supply, side, op) }),
+    block: {
+      chargeMs: c * (blocking.rSource + blocking.rStopper + GRID_R_POWER) * 1e3,
+      releaseMs: c * (blocking.rSource + blocking.rLeak) * 1e3,
+    },
+  };
+}
+
+/**
+ * Power tubes' grid capacitances (datasheets): g1 to everything else, and
+ * g1 to the plate (multiplied by the stage's gain: the Miller part).
+ */
+const POWER_GRID_C = new Map([
+  [TUBE_EL34, { cin: 15.2e-12, cga: 1.1e-12 }],
+  [TUBE_6L6GC, { cin: 10e-12, cga: 0.6e-12 }],
+]);
+/** Wiring at each side's grids (an estimate). */
+const POWER_GRID_WIRING = 10e-12;
+
+/**
+ * Power-grid input capacitance low-pass (`cin + cga·(1 + A)` + wiring) driven by
+ * PI plates + grid stoppers, preventing HF aliasing above the audio band.
+ */
+function powerGridLowPass(side, blocking) {
+  const { cin, cga } = POWER_GRID_C.get(side.tube);
+  const h = 1e-3, cur = (eg1) => sideCurrent(side, eg1);
+  const gain = ((cur(side.bias + h) - cur(side.bias - h)) / (2 * h)) * (side.raa / 4);
+  const c = side.count * (cin + cga * (1 + gain)) + POWER_GRID_WIRING;
+  const r = blocking.rSource + blocking.rStopper / side.count;
+  return { type: "lp", hz: 1 / (2 * Math.PI * r * c) };
+}
+
+/** Power-tube plate knee (`pentodePlate`) after `speakerLoad`, scaled by `(Re ∥ Zout) / (R ∥ Zout)`. */
+function plateKnee(side, { speaker, zOpen, loopGain }) {
+  const zout = outputImpedance({ speaker, zOpen, loopGain });
+  const load = par(speaker.reOhm, zout) / par(speaker.nominalOhm, zout);
+  const curve = { kind: "pentodePlate", side, load };
+  const { pos, neg } = tubePoint(curve);
+  return { type: "shape", label: "PLATE", led: "POWER", pos, neg, curve, adaa: true };
+}
+
+/**
+ * Speaker-load interaction from closed-loop Zout = Zo / (1 + βA) against Re:
+ *   Zmot = Rm / (1 + jQms(f/f0 − f0/f)), Rm = Re·Qms/Qes:
+ *          qn = Qms·Re/(Re + Rm), qd = Qms·(Re + Zout)/(Re + Zout + Rm)
+ *   ZL   = jωLe ∥ Rl:
+ *          ωz = Re·Rl / (Le·(Re + Rl)), ωp = (Re + Zout)·Rl / (Le·(Re + Zout + Rl))
+ * Unity at Re; sits between grid clipping and `plateKnee`.
+ */
+export function speakerLoad({ speaker, zOpen, loopGain }) {
+  const { reOhm: re, fHz, qms, qes, leH, rlOhm: rl } = speaker;
+  const zout = outputImpedance({ speaker, zOpen, loopGain });
+  const rm = (re * qms) / qes;
+  const wz = (re * rl) / (leH * (re + rl));
+  const wp = ((re + zout) * rl) / (leH * (re + zout + rl));
+  return [
+    { type: "resonance", hz: fHz, qn: (qms * re) / (re + rm), qd: (qms * (re + zout)) / (re + zout + rm) },
+    { type: "tilt", zeroHz: wz / (2 * Math.PI), poleHz: wp / (2 * Math.PI) },
+  ];
+}
+
+function outputImpedance({ speaker, zOpen, loopGain }) {
+  return (speaker.nominalOhm * zOpen) / (1 + loopGain);
+}
+
+/** Open-loop output impedance of a pentode/beam-tetrode push-pull stage relative to rated load. */
+export const PENTODE_Z_OPEN = 6;
+
+/**
+ * Two first-order low-passes at `hz` on saturated pre-stack halves to suppress
+ * ultrasonic aliasing before PI/power clipping (omitted in amp bypass).
+ */
+export function decimatorGuard(hz) {
+  return [{ type: "lp", hz }, { type: "lp", hz }];
+}
+
+/**
+ * Coupling-cap grid blocking fed through a volume pot (`a`, `track`, `rs`) and
+ * mixing resistor `rMix` (`rShunt` is the grid's other DC path to ground).
+ */
+export function potMixerBlock({ a, track, rs, rMix, rShunt, c }) {
+  const lower = a * track, upper = (1 - a) * track;
+  return {
+    c,
+    rCharge: rs + upper + par(lower, rMix + GRID_R_12AX7),
+    rRelease: rs + upper + par(lower, rMix + rShunt),
+  };
+}

@@ -19,7 +19,7 @@ body:
     id: os
     attributes:
       label: Operating System & CPU
-      placeholder: e.g. Windows 11 x64 (Ryzen 7) or macOS 15 (Apple M2 - AU/VST3 unsigned beta)
+      placeholder: e.g. Windows 11 x64 (Ryzen 7) or macOS 15 (Apple M2 - AU/VST3 unsigned)
     validations:
       required: true
   - type: input

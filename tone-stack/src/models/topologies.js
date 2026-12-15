@@ -1,0 +1,213 @@
+/**
+ * Tone stack topologies as netlists, plus the mapping from circuit
+ * parameters (component values and pot fractions) onto element values.
+ *
+ * Part naming:
+ *   R1 treble pot, R2 bass pot, R3 mid pot, R4 slope resistor,
+ *   C1 treble cap, C2 bass cap, C3 mid cap.
+ * Plus RS (source output impedance) and the output section below.
+ *
+ * TMB (Treble-Mid-Bass), node names:
+ *
+ *        RS            C1             R1 (treble pot)
+ *   u ──/\/\── in ─────||──── a ──/\/\/\──┬──/\/\/\── b
+ *               │                         │ wiper
+ *               │                        out ──── output section
+ *               │   R4 (slope)                         b
+ *               └──/\/\──── n1 ──── C2 ────────────────┤
+ *                            │                         R2 (bass, rheostat)
+ *                            └───── C3 ──── (mid) ──── mt
+ *                                           R3 (mid pot) to gnd
+ *
+ * Mid pot wiring (`midWiring`):
+ *  - "vr":  variable resistor. C3 and the bass pot both meet at the top
+ *           of R3 (node mt); R3 = m·R3 to ground. Blackface AB763; equals
+ *           a fixed mid resistor (e.g. Deluxe Reverb 6.8k) at one setting.
+ *  - "pot": potentiometer. The bass pot feeds the top of R3, C3 feeds the
+ *           wiper (node mw), which sits m·R3 above ground (5F6-A wiring).
+ *
+ * Output section (`output`):
+ *  - "load":   fixed resistor RL from `out` to ground (e.g. the phase
+ *              splitter's 1M grid resistor). The output is node `out`.
+ *              Optional `miller`: CM from `out` to ground, the PI grid's
+ *              Miller input capacitance.
+ *  - "volume": volume / master pot RV from `out` to ground; its wiper is
+ *              node `vol`. Options:
+ *                bright: bright cap CB from `out` to `vol` (top lug to
+ *                        wiper), e.g. Fender's bright switch
+ *                parallelLoad: extra resistor RL2 from `out` to ground, e.g.
+ *                        the SLO-100's second master volume pot
+ *              What loads the wiper (`wiperLoad`):
+ *                "resistor": RW from `vol` to ground, e.g. the bootstrapped
+ *                        input of a long-tail-pair phase inverter. Output
+ *                        is `vol`.
+ *                "grid": the wiper drives the next triode's grid directly
+ *                        (Fender AB763: the volume pot is that grid's
+ *                        return). Output is `vol`.
+ *              Optional `miller` (either wiper load): CM from `vol` to
+ *              ground, the next grid's Miller input capacitance.
+ *
+ * Miller capacitance CM, wherever it sits, is the driven triode's input
+ * capacitance Cgk·(1 − Ak) + (1 + A)·Cgp: A is the gain from its grid to
+ * its own plate, Ak the gain from its grid to its cathode (0 for a grounded
+ * or bypassed cathode, ≈ 0.5 for a long-tail-pair phase inverter).
+ *
+ * Pot fractions after tapering, 0..1: t (treble wiper, measured from b),
+ * l (bass), m (mid), v (volume wiper, measured from ground).
+ *
+ * No DOM access (AudioWorklet-safe).
+ */
+
+import { Circuit } from "../dsp/mna.js";
+
+/**
+ * Residual resistance at a pot's end stop (wiper contact + termination), in
+ * ohms. Real pots never reach exactly 0 Ω. Keeping a small residual keeps
+ * the nodal matrices non-singular at full rotation, and the SPICE
+ * references use the same element values, so tests compare like with like.
+ */
+export const POT_END_RESISTANCE = 1;
+
+/**
+ * @typedef {Object} TmbOptions
+ * @property {"vr"|"pot"} [midWiring]
+ * @property {"load"|"volume"} [output]
+ * @property {boolean} [bright]        volume output only
+ * @property {boolean} [parallelLoad]  volume output only
+ * @property {"resistor"|"grid"} [wiperLoad]  volume output only
+ * @property {boolean} [miller]        Miller capacitance CM at the output node
+ */
+
+function tmbNetlist({ midWiring, output, bright, parallelLoad, wiperLoad, miller }) {
+  const nodes = ["in", "a", "out", "b", "n1", "mt"];
+  const resistors = [
+    { id: "R4", a: "in", b: "n1" },
+    { id: "R1u", a: "a", b: "out" },
+    { id: "R1l", a: "out", b: "b" },
+    { id: "R2", a: "b", b: "mt" },
+  ];
+  const capacitors = [
+    { id: "C1", a: "in", b: "a" },
+    { id: "C2", a: "n1", b: "b" },
+  ];
+
+  if (midWiring === "vr") {
+    resistors.push({ id: "R3", a: "mt", b: "0" });
+    capacitors.push({ id: "C3", a: "n1", b: "mt" });
+  } else if (midWiring === "pot") {
+    nodes.push("mw");
+    resistors.push({ id: "R3u", a: "mt", b: "mw" }, { id: "R3l", a: "mw", b: "0" });
+    capacitors.push({ id: "C3", a: "n1", b: "mw" });
+  } else {
+    throw new RangeError(`Unknown mid wiring "${midWiring}"`);
+  }
+
+  let outputNode = "out";
+  if (output === "load") {
+    if (bright || parallelLoad) throw new RangeError("bright / parallelLoad need a volume output");
+    resistors.push({ id: "RL", a: "out", b: "0" });
+  } else if (output === "volume") {
+    nodes.push("vol");
+    outputNode = "vol";
+    resistors.push({ id: "RVu", a: "out", b: "vol" }, { id: "RVl", a: "vol", b: "0" });
+    if (bright) capacitors.push({ id: "CB", a: "out", b: "vol" });
+    if (parallelLoad) resistors.push({ id: "RL2", a: "out", b: "0" });
+    if (wiperLoad === "resistor") resistors.push({ id: "RW", a: "vol", b: "0" });
+    else if (wiperLoad !== "grid") throw new RangeError(`Unknown wiper load "${wiperLoad}"`);
+  } else {
+    throw new RangeError(`Unknown output section "${output}"`);
+  }
+  if (miller) capacitors.push({ id: "CM", a: outputNode, b: "0" });
+
+  return { nodes, resistors, capacitors, input: "in", output: outputNode };
+}
+
+/**
+ * @typedef {Object} StackParams
+ * @property {number} R1 treble pot Ω   @property {number} t treble fraction 0..1
+ * @property {number} R2 bass pot Ω     @property {number} l bass fraction 0..1
+ * @property {number} R3 mid pot Ω      @property {number} m mid fraction 0..1
+ * @property {number} R4 slope Ω
+ * @property {number} C1 F  @property {number} C2 F  @property {number} C3 F
+ * @property {number} RS source impedance Ω
+ * @property {number} [RL]  fixed load Ω ("load" output)
+ * @property {number} [RV]  volume pot Ω ("volume" output)
+ * @property {number} [v]   volume fraction 0..1
+ * @property {number} [CB]  bright cap F
+ * @property {number} [RL2] parallel load Ω
+ * @property {number} [RW]  wiper load Ω ("resistor" wiper load)
+ * @property {number} [CM]  Miller capacitance F (at the output node)
+ */
+
+export function topologyKey(options) {
+  const o = normalizeOptions(options);
+  if (o.output === "load") return `tmb/${o.midWiring}/load${o.miller ? "+miller" : ""}`;
+  return `tmb/${o.midWiring}/volume/${o.wiperLoad}`
+    + `${o.bright ? "+bright" : ""}${o.parallelLoad ? "+rl2" : ""}${o.miller ? "+miller" : ""}`;
+}
+
+function normalizeOptions(options = {}) {
+  const output = options.output ?? "load";
+  return {
+    midWiring: options.midWiring ?? "vr",
+    output,
+    bright: !!options.bright,
+    parallelLoad: !!options.parallelLoad,
+    wiperLoad: output === "volume" ? (options.wiperLoad ?? "resistor") : null,
+    miller: !!options.miller,
+  };
+}
+
+/**
+ * A compiled tone stack: a Circuit plus an allocation-free `apply(params)`
+ * that writes parameter values into the circuit's element slots.
+ */
+export class ToneStackCircuit {
+  /**
+   * @param {"tmb"} topology
+   * @param {TmbOptions & { potEndResistance?: number }} [options]
+   */
+  constructor(topology, options = {}) {
+    if (topology !== "tmb") throw new RangeError(`Unknown topology "${topology}"`);
+    this.topology = topology;
+    Object.assign(this, normalizeOptions(options));
+    this.key = topologyKey(options);
+    this.potEnd = options.potEndResistance ?? POT_END_RESISTANCE;
+    this.circuit = new Circuit(tmbNetlist(this));
+    const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
+    this._i = Object.fromEntries(
+      ["R4", "R1u", "R1l", "R2", "R3", "R3u", "R3l", "RL", "RVu", "RVl", "RL2", "RW",
+        "C1", "C2", "C3", "CB", "CM"]
+        .map((id) => [id, slot(id)]),
+    );
+  }
+
+  /** @param {StackParams} p */
+  apply(p) {
+    const r = this.circuit.resistance, c = this.circuit.capacitance, i = this._i, e = this.potEnd;
+    r[i.R4] = p.R4;
+    r[i.R1u] = (1 - p.t) * p.R1 + e;
+    r[i.R1l] = p.t * p.R1 + e;
+    r[i.R2] = p.l * p.R2 + e;
+    if (this.midWiring === "vr") {
+      r[i.R3] = p.m * p.R3 + e;
+    } else {
+      r[i.R3u] = (1 - p.m) * p.R3 + e;
+      r[i.R3l] = p.m * p.R3 + e;
+    }
+    if (this.output === "load") {
+      r[i.RL] = p.RL;
+    } else {
+      r[i.RVu] = (1 - p.v) * p.RV + e;
+      r[i.RVl] = p.v * p.RV + e;
+      if (this.bright) c[i.CB] = p.CB;
+      if (this.parallelLoad) r[i.RL2] = p.RL2;
+      if (this.wiperLoad === "resistor") r[i.RW] = p.RW;
+    }
+    if (this.miller) c[i.CM] = p.CM;
+    c[i.C1] = p.C1;
+    c[i.C2] = p.C2;
+    c[i.C3] = p.C3;
+    this.circuit.sourceResistance = p.RS;
+  }
+}

@@ -3,65 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>About Snick — SnickSound — The Amp Sim for DIY Amp Builds and Mods</title>
-  <meta name="description" content="Meet Snick, the gigging guitarist and DIY tube amp builder behind SnickSound — the amp sim for DIY amp builds and mods." />
+  <title>About Snick — SnickSound (Tone Stack Lab &amp; Amp Workbench)</title>
+  <meta name="description" content="From '90s gigs and nearly 20 years of tube amp building to Tone Stack Lab and the free Amp Workbench VST3/AU plugin." />
   <link rel="canonical" href="https://www.snicksound.com/about.html" />
-  <meta property="og:site_name" content="SnickSound Amp Workbench" />
-  <meta property="og:title" content="About Snick — SnickSound (The amp sim for DIY amp builds and mods)" />
-  <meta property="og:description" content="From 90s gigs and 20 years of tube amp building to SnickSound — the amp sim for DIY amp builds and mods." />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="About Snick — SnickSound (Tone Stack Lab &amp; Amp Workbench)" />
+  <meta property="og:description" content="From '90s gigs and nearly 20 years of tube amp building to Tone Stack Lab and the free Amp Workbench VST3/AU plugin." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/about.html" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface preview" />
+  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="About Snick — SnickSound (The amp sim for DIY amp builds and mods)" />
-  <meta name="twitter:description" content="From 90s gigs and 20 years of tube amp building to SnickSound — the amp sim for DIY amp builds and mods." />
+  <meta name="twitter:title" content="About Snick — SnickSound (Tone Stack Lab &amp; Amp Workbench)" />
+  <meta name="twitter:description" content="From '90s gigs and nearly 20 years of tube amp building to Tone Stack Lab and the free Amp Workbench VST3/AU plugin." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface preview" />
+  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261205b" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="src/styles/layout.css?v=20261210a" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand-link" href="index.html#top" aria-label="SnickSound Amp Workbench Home">
-        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound Amp Workbench">
-          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
-          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
-          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
-          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
-          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
-          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
-          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">AMP WORKBENCH</text>
-        </svg>
-      </a>
+<body data-nav-section="about">
+  <header class="site-header" data-site-header></header>
 
-      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="index.html#architecture">How It Works</a>
-        <a href="index.html#demos">Sound Demos</a>
-        <a href="index.html#download">Download</a>
-        <a href="index.html#mac-beta">Mac Beta</a>
-        <a href="support.html">Support</a>
-        <a href="index.html#feedback">Feedback</a>
-        <a href="about.html" aria-current="page">About</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="index.html#download">Download v1.1.1</a>
-        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- ABOUT HERO -->
+  <main id="main-content">
     <section class="hero">
       <div class="container">
         <div class="about-hero-grid">
@@ -75,8 +42,8 @@
               I'm mainly a guitarist—I've been gigging since the '90s. Outside of playing, I've always had an itch for DIY, and I found my calling nearly 20 years ago when I started building my own tube amps.
             </p>
             <div class="hero-cta-row" style="margin-bottom: 0;">
-              <a class="btn btn-primary" href="index.html#demos">Hear Sound Demos</a>
-              <a class="btn btn-secondary" href="index.html#feedback">Say Hello / Send Feedback</a>
+              <a class="btn btn-primary" href="workbench/index.html#demos">Hear Sound Demos</a>
+              <a class="btn btn-secondary" href="workbench/index.html#feedback">Say Hello / Send Feedback</a>
             </div>
           </div>
 
@@ -88,20 +55,19 @@
       </div>
     </section>
 
-    <!-- THE STORY -->
     <section id="story">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Origin Story // From Soldering Iron to Plugin</div>
-          <h2>Why build a virtual amp workbench?</h2>
+          <div class="section-kicker">Origin Story // From Soldering Iron to Browser &amp; DAW</div>
+          <h2>Why build a virtual amp bench?</h2>
           <p>
-            SnickSound Amp Workbench didn't start as a plugin idea—it grew out of years of tinkering on real chassis, chasing subtle changes in tone and feel.
+            SnickSound didn't start as a website or plugin idea—it grew out of years of tinkering on real chassis, chasing subtle changes in tone and feel.
           </p>
         </div>
 
         <div class="card-grid-3">
           <article class="panel-card">
-            <span class="panel-card-code">01 // Nearly 20 Years of Tube Amps</span>
+            <span class="panel-card-code">01 // Years of Modding Real Chassis</span>
             <h3>Chasing Small Mods</h3>
             <p>
               I've always been fascinated by trying small circuit tweaks—a bypass cap here, a resistor value there—and seeing how they change both the <strong>sound</strong> and the <strong>feel</strong> under the fingers.
@@ -113,7 +79,7 @@
 
           <article class="panel-card">
             <span class="panel-card-code">02 // The Hardware Prototyping Rig</span>
-            <h3>Exposed 400V+ &amp; Bench Limits</h3>
+            <h3>Bench Safety &amp; Physical Limits</h3>
             <p>
               About three years ago, I built myself a massive benchtop prototyping surface that lets me wire up just about any circuit. It's been my favorite toy—but reconfiguring a circuit on it still takes a <strong>long time</strong>.
             </p>
@@ -126,10 +92,10 @@
             <span class="panel-card-code">03 // A Long-Time Dream</span>
             <h3>Shortest Time From Idea to Riff</h3>
             <p>
-              Sometimes I just want to hear an idea right away—I don't even know if I'll like it yet, I'm just curious. For years I dreamed of an amp plugin that stayed simple up front while letting me pop the hood and change anything in real time, without needing an electronics course or a soldering iron.
+              Sometimes I just want to hear an idea right away—I don't even know if I'll like it yet, I'm just curious. For years I dreamed of an amp plugin that stayed simple up front while letting me pop the hood and change anything in real time, right inside my DAW.
             </p>
             <p>
-              After months of late nights and three complete restarts to get the tone and feel right, I finally broke through the roadblocks. Release 1 is just the beginning—my favorite amp is the <strong>JCM800 2203</strong>, and I can't wait to get there.
+              After months of late nights and three complete restarts to get the tone and feel right, Amp Workbench v1 is only the beginning—my favorite amp is the <strong>JCM800 2203</strong> (which you can already explore in <a href="tone-stack/index.html">Tone Stack Lab</a>), and I can't wait to build that full circuit into the plugin.
             </p>
           </article>
         </div>
@@ -148,7 +114,7 @@
               It's my favorite toy for wiring up real tube circuits from scratch, and the exact reason I wanted a safer, instant software workbench for chasing ideas.
             </p>
             <div class="telemetry-chips">
-              <span class="telemetry-chip">Exposed 400V+ Contacts</span>
+              <span class="telemetry-chip">Steel Ground Plane</span>
               <span class="telemetry-chip">Screw-Terminal Matrix</span>
               <span class="telemetry-chip">Modular Tube Boards</span>
             </div>
@@ -172,7 +138,7 @@
             </div>
             <div class="coupling-item">
               <strong>You Can't Break Anything</strong>
-              <p>On a real bench, one mistake can blow a fuse, fry a transformer, or bite you with 400V+. Here you can push anything as far as your heart desires with zero smoke.</p>
+              <p>On a real bench, one mistake can blow a fuse, fry a transformer, or shock you. Here you can push any value as far as you want safely.</p>
             </div>
             <div class="coupling-item">
               <strong>Save &amp; Flip Instantly</strong>
@@ -183,7 +149,6 @@
       </div>
     </section>
 
-    <!-- CONNECT & SUPPORT -->
     <section id="connect">
       <div class="container">
         <div class="support-panel" style="margin-top: 0;">
@@ -191,7 +156,7 @@
             <div class="section-kicker">Community // Open Bench</div>
             <h3>Try it out and let me know what you build</h3>
             <p>
-              I'm sharing SnickSound Amp Workbench for free because I built the tool I always wished existed—for everyday guitarists chasing great tube feel, and fellow DIYers who love poking under the hood. Plug in a preset, chase a wild idea, drop a note in the feedback form, or follow any of the socials below for updates.
+              I'm sharing SnickSound's tools—<strong>Tone Stack Lab</strong> and <strong>Amp Workbench</strong>—for free because I built what I always wished existed: one place for guitarists chasing great tube feel, and fellow DIYers who love poking under the hood. Audition a circuit in the browser, plug into a preset in your DAW, drop a note in the feedback form, or follow any of the socials below for updates.
             </p>
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px;">
               <a class="btn btn-ghost btn-sm" href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube -&gt;</a>
@@ -200,37 +165,17 @@
             </div>
           </div>
           <div style="display: flex; flex-direction: column; gap: 10px;">
-            <a class="btn btn-primary" id="aboutDownloadBtn" href="index.html#download">Download v1.1.1</a>
-            <a class="btn btn-secondary" id="kofiSupportBtn" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Support on Ko-fi -&gt;</a>
+            <a class="btn btn-primary" href="tone-stack/index.html">Launch Tone Stack Lab</a>
+            <a class="btn btn-secondary" id="aboutDownloadBtn" href="workbench/index.html#download">Download v1.1.1</a>
+            <a class="btn btn-ghost" id="kofiSupportBtn" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Support on Ko-fi -&gt;</a>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <div class="footer-meta">SNICKSOUND — THE AMP SIM FOR DIY AMP BUILDS AND MODS // WWW.SNICKSOUND.COM</div>
-        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
-      </div>
-      <div class="footer-links">
-        <a href="index.html#demos">Sound Demos</a>
-        <a href="index.html#download">Download</a>
-        <a href="support.html">Support</a>
-        <a href="index.html#feedback">Feedback</a>
-        <a href="about.html">About</a>
-        <a href="mailto:info@snicksound.com">Contact</a>
-        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
-        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
-        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </footer>
+  <footer class="site-footer" data-site-footer></footer>
 
-  <!-- Full-resolution Rig Photo Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size prototyping rig photo">
     <div class="lightbox-content">
       <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
@@ -238,6 +183,6 @@
     </div>
   </div>
 
-  <script src="main.js?v=20261206a"></script>
+  <script type="module" src="src/pages/about.js?v=20261210a"></script>
 </body>
 </html>

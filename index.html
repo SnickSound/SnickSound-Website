@@ -3,759 +3,118 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnickSound Amp Workbench — The Amp Sim for DIY Amp Builds and Mods (VST3 &amp; AU)</title>
-  <meta name="description" content="SnickSound — The amp sim for DIY amp builds and mods. A modular tube amp plugin for guitar: play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or test your own builds. Free Windows x64 VST3 &amp; macOS AU/VST3 Beta." />
+  <title>SnickSound — DIY Tube Amp Hub, Tone Stack Lab &amp; Amp Workbench</title>
+  <meta name="description" content="SnickSound — DIY tube amp tools built for builders and modders. Explore the interactive Tone Stack Lab with live Bode plots and real-time audio, plus the free SnickSound Amp Workbench VST3/AU plugin." />
   <link rel="canonical" href="https://www.snicksound.com/" />
-  <meta property="og:site_name" content="SnickSound Amp Workbench" />
-  <meta property="og:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
-  <meta property="og:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="SnickSound — DIY Tube Amp Hub, Tone Stack Lab &amp; Amp Workbench" />
+  <meta property="og:description" content="Interactive Tone Stack Lab with live browser audio preview, plus the free SnickSound Amp Workbench VST3/AU plugin." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
+  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
-  <meta name="twitter:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
+  <meta name="twitter:title" content="SnickSound — DIY Tube Amp Hub, Tone Stack Lab &amp; Amp Workbench" />
+  <meta name="twitter:description" content="Interactive Tone Stack Lab with live browser audio preview, plus the free SnickSound Amp Workbench VST3/AU plugin." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound Amp Workbench VST3 and AU modular tube amplifier interface showing Factory Presets, preamp slots, power section, and 6-node B+ power supply" />
+  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Jost:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261205b" />
+  <link rel="stylesheet" href="src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="src/styles/layout.css?v=20261210b" />
+  <link rel="stylesheet" href="src/styles/home.css?v=20261213d" />
 </head>
-<body>
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a class="brand-link" href="#top" aria-label="SnickSound Amp Workbench Home">
-        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound Amp Workbench">
-          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
-          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
-          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
-          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
-          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
-          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
-          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
-          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">AMP WORKBENCH</text>
-        </svg>
-      </a>
+<body data-nav-section="hub">
+  <header class="site-header" data-site-header></header>
 
-      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="#architecture">How It Works</a>
-        <a href="#demos">Sound Demos</a>
-        <a href="#download">Download</a>
-        <a href="#mac-beta">Mac Beta</a>
-        <a href="support.html">Support</a>
-        <a href="#feedback">Feedback</a>
-        <a href="about.html">About</a>
-      </nav>
-
-      <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="#download">Download v1.1.1</a>
-        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
-      </div>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- HERO & UI SHOWCASE -->
-    <section class="hero">
+  <main id="main-content">
+    <section class="hub-hero">
       <div class="container">
-        <div class="hero-top">
-          <div class="hero-badges">
-            <span class="p-touch-label" id="heroBadgeLabel">100% Free Plugin · v1.1.1</span>
-            <span class="status-pill" id="heroStatusPill">Windows x64 VST3 · macOS AU/VST3 Beta</span>
-          </div>
-          <h1>Classic tube amps, wide open. <span>Mod them or build your own.</span></h1>
-          <p class="hero-slogan">SnickSound — The amp sim for DIY amp builds and mods.</p>
+        <div class="hub-hero-copy">
+          <h1 class="sr-only">SnickSound — DIY Tube Amp Hub</h1>
           <p class="hero-lead">
-            <strong>SnickSound Amp Workbench</strong> is a modular tube amplifier plugin for guitar that's easy to pick up yet deeply flexible.
-            There's no need to wire a schematic from scratch—just pick from ready-to-play preamp, power amp, and power supply blocks where almost every resistor, capacitor, tube, and transformer value is yours to tweak in real time.
-            Play classic circuits as-is, mod them on the fly, or assemble your own designs—then save presets in your DAW to flip between amps and variations almost instantaneously. Go ahead—you can't break anything.
+            Tools for DIY amp builders and modders: an interactive Tone Stack Lab in your browser and the free SnickSound Amp Workbench VST3/AU plugin. Everything here is free—no accounts, no DRM, no tracking.
           </p>
-          <div class="hero-cta-row">
-            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download Windows VST3</a>
-            <a class="btn btn-secondary" href="#mac-beta">macOS Beta (AU / VST3)</a>
-            <a class="btn btn-ghost" href="#demos">Hear Sound Demos</a>
-            <a class="btn btn-ghost" href="#architecture">Explore Building Blocks</a>
-          </div>
-          <div class="specs-strip">
-            <span>Modular Circuit Blocks</span>
-            <span>Editable R &amp; C Values</span>
-            <span>Selectable Tube Types</span>
-            <span>Real-Time Coupled PSU</span>
-            <span>No DRM · No Account</span>
-          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tools" class="hub-tools-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Browser Lab // Live Now</div>
+          <h2>Start experimenting right in your browser</h2>
         </div>
 
-        <div class="workbench-frame">
-          <div class="workbench-chrome-bar">
-            <span><strong>INTERACTIVE UI INSPECTOR</strong> // Click any numbered pin or tab to explore the workbench</span>
-            <div class="workbench-controls">
-              <button class="btn btn-ghost btn-sm" id="openLightbox" type="button">Full-Size Screenshot</button>
-            </div>
+        <article class="panel-card visual-tool-card">
+          <div class="tool-card-head">
+            <span class="panel-card-code">01 // Interactive Browser Lab</span>
+            <h3>Tone Stack Lab</h3>
           </div>
-          <div class="workbench-subnote">
-            <strong>Start from a preset, tweak any part:</strong> Load a classic amp from <strong>Factory Presets</strong> (like the 5E-3 shown below), mod individual resistors, caps, tubes, or transformers on the fly, or enable and rearrange blocks to build your own—with Dark and Light themes included.
-          </div>
-
-          <div class="ui-stage">
-            <img id="workbenchImage" src="assets/workbench-ui.jpg" width="1024" height="534" decoding="async" alt="SnickSound Amp Workbench interface with the 5E-3 factory preset loaded, showing Factory Presets in the header, Tweed Dual Input, Triode Stage, Cathodyne phase inverter, 2x 6V6GT push-pull power section, and 6-node B+ power supply" />
-            <button class="hotspot-pin" type="button" data-hotspot="preamp" aria-pressed="true" aria-label="Inspect Preamp and Phase Inverter" style="left: 33%; top: 34%;">1</button>
-            <button class="hotspot-pin" type="button" data-hotspot="power" aria-pressed="false" aria-label="Inspect Power Section and Output Transformer" style="left: 83%; top: 34%;">2</button>
-            <button class="hotspot-pin" type="button" data-hotspot="psu" aria-pressed="false" aria-label="Inspect 6-Node B+ Power Supply" style="left: 48%; top: 75%;">3</button>
-            <button class="hotspot-pin" type="button" data-hotspot="telemetry" aria-pressed="false" aria-label="Inspect Presets, CAB Loader, and Header Controls" style="left: 75%; top: 5%;">4</button>
-          </div>
-
-          <div class="inspector-bar">
-            <div class="inspector-tabs" role="tablist" aria-label="Workbench circuit sections">
-              <button class="inspector-tab" type="button" role="tab" data-hotspot="preamp" aria-selected="true">
-                <span class="tab-num">01</span> Preamp &amp; Phase Inverter
-              </button>
-              <button class="inspector-tab" type="button" role="tab" data-hotspot="power" aria-selected="false">
-                <span class="tab-num">02</span> Power Section &amp; Load
-              </button>
-              <button class="inspector-tab" type="button" role="tab" data-hotspot="psu" aria-selected="false">
-                <span class="tab-num">03</span> Live 6-Node B+ PSU
-              </button>
-              <button class="inspector-tab" type="button" role="tab" data-hotspot="telemetry" aria-selected="false">
-                <span class="tab-num">04</span> Presets, CAB &amp; Controls
-              </button>
-            </div>
-
-            <div class="inspector-detail" id="inspectorDetail" aria-live="polite">
-              <div class="inspector-detail-tag" id="inspectorTag">01 // 6 PREAMP SLOTS + PHASE INVERTER</div>
-              <h3 id="inspectorTitle">Modular Preamp Blocks with Editable Values</h3>
-              <p id="inspectorDesc">
-                Drop ready-to-play preamp blocks—Triode stages, Volume, Tone, etc.—into 6 preamp slots, plus a dedicated Phase Inverter slot in Push-Pull mode. Bypass any slot on the fly and adjust nearly every resistor, capacitor, and tube right on the diagram, with live plate voltage and current readouts.
+          <div class="tool-card-content">
+            <a class="tool-card-thumb" href="tone-stack/index.html" aria-label="Launch Tone Stack Lab">
+              <svg viewBox="0 0 240 135" aria-hidden="true">
+                <rect width="240" height="135" fill="#08121d" />
+                <g stroke="#647d94" stroke-opacity="0.22" stroke-width="1">
+                  <line x1="16" y1="24" x2="224" y2="24" />
+                  <line x1="16" y1="52" x2="224" y2="52" />
+                  <line x1="16" y1="80" x2="224" y2="80" />
+                  <line x1="16" y1="108" x2="224" y2="108" />
+                  <line x1="56" y1="14" x2="56" y2="120" />
+                  <line x1="100" y1="14" x2="100" y2="120" />
+                  <line x1="144" y1="14" x2="144" y2="120" />
+                  <line x1="188" y1="14" x2="188" y2="120" />
+                </g>
+                <path d="M 18 62 C 52 54, 84 104, 120 96 C 158 86, 188 36, 222 32" fill="none" stroke="#e68a3e" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M 18 54 C 56 50, 90 68, 124 64 C 162 58, 190 45, 222 44" fill="none" stroke="#7fb4e0" stroke-width="1.8" stroke-dasharray="5 3" stroke-linecap="round" />
+                <circle cx="120" cy="96" r="4" fill="#e68a3e" stroke="#08121d" stroke-width="1.5" />
+              </svg>
+            </a>
+            <div class="tool-card-details">
+              <p>
+                A tone stack calculator you can hear—mod parts and audition them live in classic amp contexts using built-in or your own guitar DI and cab IR.
               </p>
-              <div class="telemetry-chips" id="inspectorChips">
-                <span class="telemetry-chip">6 Preamp Slots + PI</span>
-                <span class="telemetry-chip">12AX7 / 12AY7 / 12AT7</span>
-                <span class="telemetry-chip">Editable R &amp; C Values</span>
-                <span class="telemetry-chip">Per-Slot ON/OFF + Live Vp/mA</span>
+              <div class="panel-card-actions">
+                <a class="btn btn-primary" href="tone-stack/index.html">Launch Tone Stack Lab -&gt;</a>
               </div>
             </div>
           </div>
-        </div>
+        </article>
       </div>
     </section>
 
-    <!-- ARCHITECTURE & ENGINEERING CONFIDENCE -->
-    <section id="architecture">
+    <section id="download" class="hub-download-section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">How It Works // Modular Building Blocks</div>
-          <h2>Modular circuit blocks — easy to use, endlessly flexible</h2>
-          <p>
-            SnickSound Amp Workbench gives you everything needed to play and mod classic circuits—including <strong>Champ</strong>, <strong>Princeton</strong>, and <strong>Deluxe</strong>* styles as well as fixed-bias and 5881-based voicings—or take them anywhere you want. The interface keeps things simple with modular blocks, while under the hood the whole amp is simulated interactively in real time—with nearly every resistor, capacitor, tube, transformer, load, and power rail editable on the fly.
-          </p>
-          <p style="font-size: 12.5px; line-height: 1.5; margin-top: 10px; opacity: 0.85;">
-            *SnickSound Amp Workbench is an independent project and is not affiliated with or endorsed by the Fender Musical Instruments Corporation or any of its affiliates. Included circuits are based on generic, publicly available schematic interpretations rather than any specific commercially available product.
-          </p>
+          <div class="section-kicker">Beyond the Browser // Free DAW Plugin</div>
+          <h2>Take it live in your DAW</h2>
         </div>
 
-        <div class="card-grid-3">
-          <article class="panel-card">
-            <span class="panel-card-code">01 // Preamp (6 Slots + PI)</span>
-            <h3>12AX7 · 12AY7 · 12AT7</h3>
-            <p>
-              Populate 6 preamp slots with <strong>Single Triode Stages</strong>, the interactive <strong>"Tweed" Dual Input</strong> block (with volume &amp; tone interactions), <strong>Volume</strong> (with or without bright cap), and <strong>Tweed Volume &amp; Tone</strong>—with more circuit building blocks coming soon. In Push-Pull mode, the dedicated Phase Inverter slot offers a <strong>Cathodyne</strong> PI or an <strong>Ideal</strong> (perfect 1:1) inverter, with a <strong>Long-Tailed Pair (LTPI)</strong> on the way. Almost all resistors and caps are editable, with live per-block plate voltage &amp; current telemetry and optional NFB injection.
-            </p>
-          </article>
-
-          <article class="panel-card">
-            <span class="panel-card-code">02 // Power Section &amp; Load</span>
-            <h3>5881 · 6V6GT · 6L6GC · EL34 · EL84 · KT88</h3>
-            <p>
-              Switch quickly between <strong>Single-Ended</strong> and <strong>Push-Pull</strong> pentode/beam tetrode power stages in <strong>Cathode Bias</strong> or <strong>Fixed Bias</strong>—or bypass the power section completely for preamp-only simulation. Open the <strong>BIAS</strong> panel to adjust bias voltage, mute the input for idle measurements, and monitor per-tube current and plate dissipation, while picking output transformers (filtered to match your topology), taps, and speaker loads <strong>independently</strong> with consistent volume matching.
-            </p>
-          </article>
-
-          <article class="panel-card">
-            <span class="panel-card-code">03 // Real-Time Coupled PSU</span>
-            <h3>3–6 Node B+ Filter Ladder</h3>
-            <p>
-              The entire power supply is simulated in real time with ripple and dynamic sag at each node. Choose <strong>3 to 6 nodes</strong>, select a <strong>choke or resistor</strong> and capacitor value per node, pick solid-state or tube rectification (<strong>5Y3GT</strong> or <strong>GZ34</strong>) plus mains voltage/frequency, and monitor live voltage, ripple, and current draw.
-            </p>
-          </article>
-        </div>
-
-        <div class="coupling-panel">
-          <div class="coupling-head">
-            <span class="panel-card-code">Pop the Hood // Things You Can Try Right Away</span>
-            <h3>Classic vintage tones—or mods impossible on a real bench</h3>
+        <article class="panel-card visual-tool-card">
+          <div class="tool-card-head">
+            <span class="panel-card-code">02 // Free VST3 &amp; AU · <span data-release-version>v1.1.1</span></span>
+            <h3>SnickSound Amp Workbench</h3>
           </div>
-          <div class="coupling-grid">
-            <div class="coupling-item">
-              <strong>Split Cathodes on a Deluxe</strong>
-              <p>Switch the Tweed Dual Input from shared to split cathode to unlock independent voicing per channel—like dropping a smaller cathode bypass cap on the Bright channel to tighten up the low end, without unsoldering a single part.</p>
-            </div>
-            <div class="coupling-item">
-              <strong>Cascaded Gain into a Champ</strong>
-              <p>Stack extra 12AX7 stages in front of a single-ended Champ power section to push a 5-watt classic into thick crunch and lead territory—just use the built-in voltage divider inside the gain stage to avoid blocking distortion, like on a real amp.</p>
-            </div>
-            <div class="coupling-item">
-              <strong>Swap 6V6 to EL84 or EL34 On the Fly</strong>
-              <p>Compare power tubes, output transformers, chokes, and rectifiers (5Y3GT, GZ34, or solid-state) in seconds—swaps that require rewiring sockets on real hardware.</p>
-            </div>
-            <div class="coupling-item">
-              <strong>Zero-Risk Over-Spec Madness</strong>
-              <p>Push tubes past spec, mismatch speaker loads, or feed a 120V amp 240VAC with zero smoke—or drop right back to a classic Factory Preset and just play.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="coupling-panel" id="factory-presets-summary">
-          <div class="coupling-head">
-            <span class="panel-card-code">Factory Presets // Ready to Play Out of the Box</span>
-            <h3>9 included presets across Stock Classics &amp; Modded Builds</h3>
-          </div>
-          <div class="coupling-grid">
-            <div class="coupling-item">
-              <strong>Tweed Classic (Stock Amps)</strong>
-              <ul class="preset-summary-list">
-                <li><span class="preset-summary-name">5F1 Featherweight</span> — Late-50s 5W Tweed Champ-inspired; warm, boxy, smooth breakup.</li>
-                <li><span class="preset-summary-name">5F2a Ivy League</span> — Late-50s Tweed Princeton-inspired; 5W single-ended with single tone control.</li>
-                <li><span class="preset-summary-name">5E3 The Luxe</span> — Late-50s Tweed Deluxe-inspired; woody, chewy midrange crunch.</li>
-              </ul>
-            </div>
-            <div class="coupling-item">
-              <strong>Tweed Mods (Modded Amps)</strong>
-              <ul class="preset-summary-list">
-                <li><span class="preset-summary-name">5F1 Brawler</span> — Rowdier, looser 5F1 take with earlier breakup, punch, and bite.</li>
-                <li><span class="preset-summary-name">5F1 Heavyweight</span> — Bigger, cleaner single-ended 5F1 with higher headroom and chime.</li>
-                <li><span class="preset-summary-name">5E3 Splitfire</span> — Hot-rodded, British-voiced 5E3 lead amp with optional input boost.</li>
-                <li><span class="preset-summary-name">5E3 Tempest 45</span> — Higher-wattage Splitfire sibling with huge headroom and sustain.</li>
-                <li><span class="preset-summary-name">5E3 Tweedle The Luxe</span> — Boutique Dumble-inspired Deluxe mod; vocal midrange and smooth compression.</li>
-                <li><span class="preset-summary-name">5F10 Magna</span> — Stepped-up, tighter Tweed Harvard-inspired circuit with firmer lows.</li>
-              </ul>
-            </div>
-          </div>
-          <p class="preset-panel-footer">
-            Want full tonal notes on every preset? <a href="support.html#factory-presets">Read the full Factory Presets Guide on the Support page -&gt;</a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SOUND DEMOS & CIRCUIT AUDITION -->
-    <section id="demos">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Sound Demos // Same DI, Real-Time Circuits</div>
-          <h2>Hear classic presets, IR swaps, and live circuit mods</h2>
-          <p>
-            Every processed clip below runs the exact same 18-second Strat neck-pickup DI track straight through <strong>SnickSound Amp Workbench</strong> with zero post-EQ, compression, or external effects—using cabinet IRs from <strong>Origin Effects' free IR pack</strong> (unaffiliated). Switch circuits mid-riff to compare tone in real time, toggle the dry DI anytime, and inspect the exact settings used.
-          </p>
-        </div>
-
-        <div class="workbench-frame demo-bench" id="demoBench">
-          <div class="workbench-chrome-bar">
-            <span><strong>TONE &amp; CIRCUIT AUDITION</strong> // Same 18s Strat Neck DI across all clips</span>
-            <div class="workbench-controls">
-              <button class="btn btn-ghost btn-sm" id="demoDryBtn" type="button" aria-pressed="false">Compare Dry DI</button>
-              <a class="btn btn-ghost btn-sm" href="assets/demos/strat-neck-di.mp3" download="SnickSound-Strat-Neck-DI.mp3">Download DI (.mp3)</a>
-            </div>
-          </div>
-
-          <div class="demo-transport" aria-label="Audio demo playback controls">
-            <button class="btn btn-primary btn-sm demo-play-btn" id="demoPlayBtn" type="button" aria-label="Play sound demo">
-              <span id="demoPlayLabel">Play</span>
-            </button>
-            <button class="btn btn-ghost btn-sm demo-loop-btn" id="demoLoopBtn" type="button" aria-pressed="true">Loop: On</button>
-            <div class="demo-scrub-wrap">
-              <input class="demo-seek" id="demoSeek" type="range" min="0" max="18" step="0.01" value="0" aria-label="Seek audio position" />
-            </div>
-            <div class="demo-time-readout">
-              <span id="demoTimeText">0:00 / 0:18</span>
-              <span class="demo-state-badge" id="demoStateText">READY</span>
-            </div>
-          </div>
-
-          <div class="demo-stage-grid">
-            <div class="demo-selector-col" role="tablist" aria-label="Circuit tone clips">
-              <div class="demo-group-label">Factory Presets // Classic Circuits</div>
-              <div class="demo-list" id="demoListPresets"></div>
-              <div class="demo-group-label" style="margin-top: 10px;">Circuit Mods // Flexibility Under the Hood</div>
-              <div class="demo-list" id="demoListMods"></div>
-            </div>
-
-            <div class="demo-visual-col">
-              <div class="demo-shot-wrap">
-                <img id="demoScreenshot" src="assets/demos/5f1-tweed-prince-1x8.jpg" width="1600" height="837" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight" />
-                <div class="demo-dry-overlay" id="demoDryOverlay" aria-hidden="true">
-                  <span>DRY GUITAR DI // AMP &amp; CAB BYPASSED</span>
-                </div>
-                <button class="btn btn-ghost btn-sm demo-zoom-btn" id="demoZoomBtn" type="button">Zoom Schematic</button>
-              </div>
-
-              <div class="demo-detail-bar" id="demoDetailPanel" aria-live="polite">
-                <div class="inspector-detail-tag" id="demoDetailTag">FACTORY PRESET // 5F1 FEATHERWEIGHT</div>
-                <h3 id="demoDetailTitle">5F1 Featherweight — Single-Ended 6V6GT</h3>
-                <p id="demoDetailDesc">
-                  Straight from Factory Preset 5F1 Featherweight with Origin Effects' free <strong>Tweed Prince 1x8 Medium Mix</strong> IR—classic 5-watt cathode-biased crunch and touch sensitivity.
-                </p>
-                <div class="telemetry-chips" id="demoDetailChips">
-                  <span class="telemetry-chip">Preamp: 2x 12AX7 + Vol 6.0</span>
-                  <span class="telemetry-chip">Power: SE 6V6GT · 8k:4Ω</span>
-                  <span class="telemetry-chip">PSU: 5Y3GT · 336V</span>
-                  <span class="telemetry-chip">IR: Tweed Prince 1x8 Medium Mix</span>
-                </div>
+          <div class="tool-card-content">
+            <a class="tool-card-thumb tool-card-thumb--photo" href="workbench/index.html" aria-label="Explore SnickSound Amp Workbench plugin">
+              <img src="assets/workbench-ui.jpg" width="1024" height="534" loading="lazy" decoding="async" alt="SnickSound Amp Workbench modular tube amplifier plugin interface" />
+            </a>
+            <div class="tool-card-details">
+              <p>Plug in and hear circuit mods respond as you play. Swap tubes, parts, and transformers in your DAW in seconds.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-primary" href="workbench/index.html">Explore Amp Workbench -&gt;</a>
               </div>
             </div>
           </div>
-
-          <div class="demo-ir-note">
-            <strong>IR &amp; Re-Amp Note:</strong> Cabinet IRs shown above (<code>Tweed Prince 1x8 Medium Mix</code>, <code>Tweed Combo 1x12 Medium Mix</code>, and <code>Tweed Combo 1x12 Bright Mix</code>) are from <a href="support.html#faq-cab">Origin Effects' free IR pack</a> (unaffiliated; not bundled with the plugin). Want to test how SnickSound Amp Workbench responds in your own DAW? Grab the dry <a href="assets/demos/strat-neck-di.mp3" download="SnickSound-Strat-Neck-DI.mp3">Strat Neck DI track (.mp3)</a> above and check the <a href="#quickstart-calibration">First 5 Minutes Tone Guide</a>.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MODELLING ACCURACY & PHILOSOPHY -->
-    <section id="accuracy">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Accuracy &amp; Philosophy // What It Is (and Isn't)</div>
-          <h2>Real circuit mathematics — built for experimentation</h2>
-          <p>
-            Honest engineering boundaries matter. SnickSound Amp Workbench isn't offline SPICE, and it doesn't pretend to replace standing in front of a cranked combo—it's a real-time electrical sandbox.
-          </p>
-        </div>
-
-        <div class="card-grid-3">
-          <article class="panel-card">
-            <span class="panel-card-code">01 // Accuracy &amp; Performance</span>
-            <h3>Real-Time First, Faithful Where It Matters</h3>
-            <p>
-              Every modeling decision balanced circuit accuracy against a realistic real-time performance window. It isn't trying to be offline SPICE—instead, careful work went into keeping the simulation close enough where it counts for real playing.
-            </p>
-            <p>
-              <strong>Power-supply sag, ripple, grid current, NFB, and speaker impedance</strong> all respond dynamically as you play, giving you real circuit cause-and-effect at tracking latency.
-            </p>
-          </article>
-
-          <article class="panel-card">
-            <span class="panel-card-code">02 // Why Real-Time Matters</span>
-            <h3>The "Feel" Factor</h3>
-            <p>
-              A good tube amp pushes back against how you play. Plenty of circuit mods sound subtle to someone just listening, yet completely change how the amp responds under your fingers.
-            </p>
-            <p>
-              Focusing on real-time playability lets you swap a rectifier, filter cap, or bias resistor and immediately feel how the <strong>attack tightens up, sags, or blooms</strong> with your pick.
-            </p>
-          </article>
-
-          <article class="panel-card">
-            <span class="panel-card-code">03 // IR &amp; Monitoring</span>
-            <h3>Set Up a Clear Reference</h3>
-            <p>
-              Since you supply the <strong>cabinet IR</strong> and <strong>monitoring chain</strong>, those two pieces heavily influence how clearly you can hear and feel differences between circuits.
-            </p>
-            <p>
-              Start with a familiar IR and reliable speakers or headphones at a comfortable volume—once your reference is solid, it's much easier to judge cause and effect as you tweak parts on the fly.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- DOWNLOAD & INSTALLATION -->
-    <section id="download">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker" id="downloadKicker">Distribution // Free Release</div>
-          <h2 id="downloadHeading">Download SnickSound Amp Workbench</h2>
-          <p id="downloadLead">
-            Free to download and play—no sign-up, no license key, and no telemetry. Binaries are published exclusively through official GitHub Releases.
-          </p>
-        </div>
-
-        <div class="download-grid">
-          <div class="download-card">
-            <div class="download-header">
-              <div>
-                <span class="p-touch-label" id="releaseBadge">Windows x64 · VST3</span>
-                <h3 style="font-family: var(--font-display); font-size: 26px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
-              </div>
-              <span class="status-pill" id="releaseVersionLabel">v1.1.1</span>
-            </div>
-
-            <div class="download-meta-grid">
-              <div class="meta-box">
-                <span>Platform</span>
-                <strong id="metaPlatform">Windows 10 / 11 (x64)</strong>
-              </div>
-              <div class="meta-box">
-                <span>Format</span>
-                <strong id="metaFormat">VST3 Plugin (.zip)</strong>
-              </div>
-              <div class="meta-box">
-                <span>Released</span>
-                <strong id="metaDate">Dec 6, 2026</strong>
-              </div>
-            </div>
-
-            <div class="hero-cta-row" style="margin-bottom: 12px;">
-              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-win64-VST3.zip" target="_blank" rel="noopener">
-                Download Windows VST3 (v1.1.1)
-              </a>
-              <a class="btn btn-secondary" id="allReleasesBtn" href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">
-                View All Releases
-              </a>
-            </div>
-
-            <p id="downloadNote" style="font-size: 13.5px; color: var(--vellum-muted);">
-              Binaries are hosted on <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">github.com/SnickSound/SnickSound-Website/releases</a>. Verify your archive with SHA-256 after download:
-            </p>
-
-            <div class="checksum-row">
-              <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="sha256Value">07EC33EA171EDA549A4F15E048BC4B971CB985469EAC78C77840C6BC5C2BE51E</span>
-              </div>
-              <button class="btn btn-ghost btn-sm" id="copyShaBtn" data-copy-target="sha256Value" type="button">Copy</button>
-            </div>
-
-            <div class="download-mac-callout">
-              <strong>On macOS?</strong> Grab the unsigned Universal <strong>AU &amp; VST3 Beta</strong> builds in the <a href="#mac-beta">Mac Beta section below -&gt;</a>
-            </div>
-
-            <div class="changelog-box">
-              <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="changelogBody">
-                <span>Release Notes &amp; Distribution Info</span>
-                <span class="accordion-icon" aria-hidden="true">+</span>
-              </button>
-              <div class="accordion-body" id="changelogBody">
-                <p id="changelogSummary">
-                  SnickSound Amp Workbench v1.1.1 — adds an 85% UI size option for smaller screens, sets Standard oversampling as default with automatic High quality on offline renders, optimizes trim meter redraws for lighter UI performance, and fixes an input/output clip LED edge case.
-                </p>
-                <h4 class="changelog-section-title">Improvements &amp; Fixes</h4>
-                <ul>
-                  <li><strong>85% UI Size for Smaller Screens</strong>: Added an 85% zoom option in Preferences (automatically selected when a display is narrower than the 100% layout, such as 13" laptops).</li>
-                  <li><strong>Lower CPU Usage Out of the Box</strong>: Standard oversampling is now the default for new setups (existing users who already selected High keep their setting).</li>
-                  <li><strong>Automatic High Quality on Offline Renders</strong>: When your DAW bounces, exports, or freezes a track offline, the plugin now automatically switches to High oversampling regardless of your real-time setting.</li>
-                  <li><strong>Lighter UI Performance While Playing</strong>: Optimized the input/output trim meters to redraw only their own header widgets instead of the full window, significantly reducing UI drawing overhead.</li>
-                  <li><strong>Clip Indicator Fix</strong>: Fixed an edge case where the input or output clip LED could stay lit after audio dropped to silence.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card">
-            <span class="panel-card-code">Quick-Start // 3-Step Install</span>
-            <h3>Installing the VST3 on Windows</h3>
-            <ol class="install-steps">
-              <li>
-                <span class="step-badge">1</span>
-                <div>
-                  <strong>Extract the archive</strong>
-                  <p style="font-size: 14px; color: var(--vellum-muted);">Download the release <code>.zip</code> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-badge">2</span>
-                <div>
-                  <strong>Copy to your VST3 folder</strong>
-                  <p style="font-size: 14px; color: var(--vellum-muted);">Move the entire <code>.vst3</code> folder into the standard Windows VST3 directory:</p>
-                  <code>C:\Program Files\Common Files\VST3\</code>
-                  <p style="font-size: 13px; color: var(--vellum-muted); margin-top: 6px;">Note: Your VST3 folder path may be different depending on your DAW or custom plugin directory settings.</p>
-                </div>
-              </li>
-              <li>
-                <span class="step-badge">3</span>
-                <div>
-                  <strong>Rescan in your DAW</strong>
-                  <p style="font-size: 14px; color: var(--vellum-muted);">Rescan VST3 plugins in REAPER, Cubase, Studio One, FL Studio, Ableton Live, or Bitwig, then insert it on a mono guitar track.</p>
-                </div>
-              </li>
-            </ol>
-            <p style="font-size: 13px; color: var(--vellum-muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(100, 125, 148, 0.22);">
-              <strong>Windows SmartScreen note:</strong> Because this free build is currently unsigned, Windows may ask for confirmation on first extract or DAW scan. You can verify the <code>.zip</code> against the SHA-256 checksum on the left (<a href="support.html#faq-verify">how to verify</a>).
-            </p>
-          </div>
-        </div>
-
-        <div class="coupling-panel" id="quickstart-calibration">
-          <div class="coupling-head">
-            <span class="panel-card-code">First 5 Minutes // Quick Tone Guide</span>
-            <h3>Getting your first great tone</h3>
-          </div>
-          <div class="coupling-grid">
-            <div class="coupling-item">
-              <strong>1. Load a Factory Preset</strong>
-              <p>Insert Workbench on a <strong>mono</strong> guitar track, make sure <code>STANDBY</code> is off, and pick a classic amp from <strong>Factory Presets</strong> in the header (Champ, Princeton, Deluxe, or fixed-bias / 5881 voicings). Don't worry about the circuit values yet—just turn Volume and Tone like a regular amp.</p>
-            </div>
-            <div class="coupling-item">
-              <strong>2. Load a Cabinet IR (CAB)</strong>
-              <p>Click <code>CAB</code> in the header to load a speaker IR (or switch <code>CAB</code> off to use an external IR loader). No IRs are bundled, and playing without one sounds harsh and fizzy—need free IRs to get started? See the <a href="support.html#faq-cab">CAB &amp; IR FAQ</a> below.</p>
-            </div>
-            <div class="coupling-item">
-              <strong>3. Set Your Input Level (IN Trim)</strong>
-              <p>Set your interface's Hi-Z / Instrument gain cleanly without clipping, start with <code>IN</code> trim near noon, and adjust it up or down by ear until breakup and touch sensitivity feel natural—then set playback volume with <code>OUT</code>. (See the <a href="support.html#faq-input">Input Calibration FAQ</a> for why this helps.)</p>
-            </div>
-            <div class="coupling-item">
-              <strong>4. Play, Explore &amp; Save in Your DAW</strong>
-              <p>Ready to experiment? Swap a tube, cap, resistor, or rectifier right on the diagram—you can't break anything—and save your favorite setups as presets in your DAW to flip between them fast. Hit crackles at small buffers? See the <a href="support.html#faq-cpu">Performance FAQ</a>.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="support-panel">
-          <div>
-            <div class="section-kicker">Optional Tip Jar // Voluntary Support</div>
-            <h3>Free to use — optional support via Ko-fi</h3>
-            <p>
-              SnickSound Amp Workbench is free with no paywalls or DRM. If it earns a spot in your signal chain and you'd like to help fund future tube/amp models, macOS hardware, and Apple code-signing, tips are gratefully welcome.
-            </p>
-          </div>
-          <div>
-            <a class="btn btn-secondary" id="kofiSupportBtn" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Support on Ko-fi -&gt;</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- MACOS BETA TESTERS CALLOUT & DOWNLOADS -->
-    <section id="mac-beta">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">macOS Beta // Unsigned &amp; Untested on Mac Hardware</div>
-          <h2>macOS Audio Unit (AU) &amp; VST3 Beta</h2>
-          <p>
-            Public macOS beta testing (opened in v1.0.1) provides <strong>Universal binaries</strong> for Apple Silicon &amp; Intel (macOS 10.15+).
-            These builds were <strong>compiled cleanly on GitHub Actions and validated with <code>pluginval</code></strong>, but are <strong>untested on physical Mac hardware and currently unsigned</strong> (not Apple-notarized yet).
-          </p>
-        </div>
-
-        <div class="mac-beta-notice">
-          <strong>Heads up before downloading:</strong> Because I don't own a Mac yet, these binaries haven't been run in a Mac DAW directly. They require a one-time Terminal <code>xattr</code> command below to clear Apple's quarantine flag. Your feedback—whether it loads cleanly or fails—will confirm Mac viability before investing in an Apple Developer enrollment.
-        </div>
-
-        <div class="mac-beta-grid">
-          <article class="mac-download-card">
-            <div class="download-header">
-              <div>
-                <span class="p-touch-label">macOS 10.15+ · Universal</span>
-                <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.component</h3>
-              </div>
-              <span class="status-pill mac-beta-version-label">v1.1.1 BETA · Unsigned</span>
-            </div>
-
-            <p style="font-size: 14.5px; color: var(--vellum-muted);">
-              <strong>Audio Unit (AU)</strong> for <strong>Logic Pro, GarageBand</strong>, and AU hosts. Universal Apple Silicon &amp; Intel build; includes <code>readme-mac-au.txt</code>.
-            </p>
-
-            <div class="hero-cta-row" style="margin-bottom: 4px;">
-              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-AU.zip" target="_blank" rel="noopener">
-                Download macOS AU Beta (.zip)
-              </a>
-            </div>
-
-            <div class="checksum-row">
-              <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="macAuSha256">72E50766408C7728093A824E7F1989287A0828C0472E10395484CA86EC6964A0</span>
-              </div>
-              <button class="btn btn-ghost btn-sm" data-copy-target="macAuSha256" type="button">Copy</button>
-            </div>
-          </article>
-
-          <article class="mac-download-card">
-            <div class="download-header">
-              <div>
-                <span class="p-touch-label">macOS 10.15+ · Universal</span>
-                <h3 style="font-family: var(--font-display); font-size: 24px; margin-top: 10px;">SnickSound Workbench.vst3</h3>
-              </div>
-              <span class="status-pill mac-beta-version-label">v1.1.1 BETA · Unsigned</span>
-            </div>
-
-            <p style="font-size: 14.5px; color: var(--vellum-muted);">
-              <strong>VST3</strong> for <strong>Ableton Live, REAPER, Cubase, Studio One, Bitwig</strong>, etc. (Logic Pro &amp; GarageBand only load AU.) Includes <code>readme-mac-vst3.txt</code>.
-            </p>
-
-            <div class="hero-cta-row" style="margin-bottom: 4px;">
-              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.1.1/SnickSound-Workbench-v1.1.1-mac-VST3.zip" target="_blank" rel="noopener">
-                Download macOS VST3 Beta (.zip)
-              </a>
-            </div>
-
-            <div class="checksum-row">
-              <div class="checksum-text">
-                <strong>SHA-256:</strong> <span id="macVst3Sha256">58A5B7A1DFCDD1C504B64A7ACA51A19C8BEC176D871C5286F9206D81F184DBC3</span>
-              </div>
-              <button class="btn btn-ghost btn-sm" data-copy-target="macVst3Sha256" type="button">Copy</button>
-            </div>
-          </article>
-        </div>
-
-        <div class="coupling-panel">
-          <div class="coupling-head">
-            <span class="panel-card-code">macOS Install // Required One-Time Quarantine Removal</span>
-            <h3>Installing &amp; authorizing unsigned Mac builds</h3>
-          </div>
-          <div class="coupling-grid">
-            <div class="coupling-item">
-              <strong>1. Unzip &amp; Copy to Plugin Folder</strong>
-              <p>Double-click the <code>.zip</code>, then copy the bundle into your user plugin folder:</p>
-              <p style="margin-top: 8px; font-size: 13.5px;"><strong>AU:</strong> <code>~/Library/Audio/Plug-Ins/Components/</code></p>
-              <p style="margin-top: 4px; font-size: 13.5px;"><strong>VST3:</strong> <code>~/Library/Audio/Plug-Ins/VST3/</code></p>
-            </div>
-
-            <div class="coupling-item">
-              <strong>2A. Authorize AU in Terminal (Required Once)</strong>
-              <p>Removes macOS Gatekeeper quarantine so Logic / GarageBand won't report it as damaged or failed:</p>
-              <div class="command-copy-row">
-                <code id="cmdMacAuXattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"SnickSound Workbench.component"</code>
-                <button class="btn btn-ghost btn-sm" data-copy-target="cmdMacAuXattr" type="button">Copy</button>
-              </div>
-            </div>
-
-            <div class="coupling-item">
-              <strong>2B. Authorize VST3 in Terminal (Required Once)</strong>
-              <p>Removes macOS Gatekeeper quarantine so your VST3 host won't block or fail the plugin:</p>
-              <div class="command-copy-row">
-                <code id="cmdMacVst3Xattr">xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"SnickSound Workbench.vst3"</code>
-                <button class="btn btn-ghost btn-sm" data-copy-target="cmdMacVst3Xattr" type="button">Copy</button>
-              </div>
-            </div>
-
-            <div class="coupling-item">
-              <strong>3. Rescan &amp; Verify (Listed Under "Snicksound")</strong>
-              <p>Rescan plugins in your DAW. Optional AU validation check in Terminal: <code>auval -v aufx Snwb Snck</code> (should end with <code>AU VALIDATION SUCCEEDED.</code>).</p>
-              <p style="margin-top: 6px; font-size: 13px;">If Logic or your DAW skips/fails it after step 2, check the bundled <code>readme-mac-*.txt</code> for <em>Reset &amp; Rescan</em>, <code>killall -9 AudioComponentRegistrar</code>, or blocklist reset steps.</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="mac-beta-panel">
-          <div>
-            <div class="section-kicker">Beta Feedback // Does It Work on Your Mac?</div>
-            <h3>Share your macOS test results</h3>
-            <p>
-              Whether it loads smoothly or hits a snag, please let me know: your Mac (Apple Silicon or Intel), macOS version, DAW &amp; version, CPU meter on High vs. Standard oversampling, and whether the UI looks sharp and fits your screen.
-            </p>
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <button class="btn btn-primary" id="volunteerMacBtn" type="button">Send Mac Beta Feedback</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEEDBACK -->
-    <section id="feedback">
-      <div class="container">
-        <div class="section-head">
-          <div class="section-kicker">Feedback // Comments &amp; Suggestions</div>
-          <h2>Help shape SnickSound Amp Workbench</h2>
-          <p>
-            Found a bug, have a tube/circuit topology suggestion, or just want to share how it feels under your guitar? Send a message directly below—no account required.
-          </p>
-        </div>
-
-        <div class="feedback-grid">
-          <div class="panel-card">
-            <span class="panel-card-code">Direct Feedback // No Login Required</span>
-            <h3>Send a Comment or Suggestion</h3>
-
-            <form class="feedback-form" id="feedbackForm">
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="fbName">Name or Handle (Optional)</label>
-                  <input id="fbName" name="name" type="text" placeholder="e.g. StratPlayer82" />
-                </div>
-                <div class="field">
-                  <label for="fbEmail">Email (Optional, for reply)</label>
-                  <input id="fbEmail" name="email" type="email" placeholder="you@example.com" />
-                </div>
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label for="fbCategory">Topic</label>
-                  <select id="fbCategory" name="category">
-                    <option value="Tone / Sound Feedback">Tone / Sound Feedback</option>
-                    <option value="Circuit / Tube Request">Circuit / Tube Request</option>
-                    <option value="Bug Report">Bug Report</option>
-                    <option value="macOS Beta Feedback">macOS Beta Feedback (AU / VST3)</option>
-                    <option value="General Question">General Question</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="fbSystem">DAW &amp; OS (Optional)</label>
-                  <input id="fbSystem" name="system" type="text" placeholder="e.g. REAPER 7 / Win 11, or Logic Pro / macOS 15 M2" />
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="fbMessage">Message</label>
-                <textarea id="fbMessage" name="message" required placeholder="Tell me about your guitar/pickup setup, circuit idea, or issue..."></textarea>
-              </div>
-
-              <div>
-                <button class="btn btn-primary" type="submit" id="fbSubmitBtn">Send Feedback</button>
-              </div>
-
-              <p style="font-size: 13.5px; color: var(--vellum-muted); margin: 0;">
-                Or email directly: <a href="mailto:info@snicksound.com">info@snicksound.com</a>
-              </p>
-
-              <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
-            </form>
-          </div>
-        </div>
-
-        <div class="support-panel" id="socials">
-          <div>
-            <div class="section-kicker">Socials // Follow for Updates</div>
-            <h3>Follow SnickSound for release news &amp; demos</h3>
-            <p>
-              Follow any of the channels below for release announcements, tone demos, circuit experiments, and future build updates.
-            </p>
-          </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <a class="btn btn-secondary btn-sm" href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube -&gt;</a>
-            <a class="btn btn-secondary btn-sm" href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook -&gt;</a>
-            <a class="btn btn-secondary btn-sm" href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram -&gt;</a>
-          </div>
-        </div>
+        </article>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <div class="footer-meta">SNICKSOUND — THE AMP SIM FOR DIY AMP BUILDS AND MODS // WWW.SNICKSOUND.COM</div>
-        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Static site hosted on GitHub Pages</div>
-      </div>
-      <div class="footer-links">
-        <a href="#demos">Sound Demos</a>
-        <a href="#download">Download</a>
-        <a href="support.html">Support</a>
-        <a href="#feedback">Feedback</a>
-        <a href="about.html">About</a>
-        <a href="mailto:info@snicksound.com">Contact</a>
-        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
-        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
-        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
-        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
-      </div>
-    </div>
-  </footer>
+  <footer class="site-footer" data-site-footer></footer>
 
-  <!-- Full-resolution Screenshot Lightbox -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size plugin screenshot">
-    <div class="lightbox-content">
-      <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
-      <img id="lightboxImage" src="assets/workbench-ui.jpg" width="1024" height="534" loading="lazy" decoding="async" alt="SnickSound Amp Workbench full-resolution interface with the 5E-3 factory preset loaded" />
-    </div>
-  </div>
-
-  <script src="main.js?v=20261206a"></script>
+  <script type="module" src="src/pages/home.js?v=20261213a"></script>
 </body>
 </html>
