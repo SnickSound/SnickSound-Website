@@ -2,7 +2,11 @@
  * Skyliner stack drawing (models/topology-skyliner.js): the treble caps
  * and Mid Boost, the three pots, the Rock/Jazz and PAB poles, the volume
  * with its bright cap, and what the volume drives: the shielded lead, V1B's
- * grid stopper and its equivalent grid load.
+ * grid stopper and its Miller capacitance.
+ *
+ * V1B's plate-to-grid feedback (4 × 10M + 0.05µF) isn't drawn: a note says
+ * the model includes it. The stack models it as its load at the grid (RF0,
+ * RFX, CFX in the preset's fixed values).
  *
  * Every part is drawn in every switch position; a switch moves its blades
  * and dims what it takes out of the circuit.
@@ -42,7 +46,7 @@ const PB = Object.freeze({ c0: 352, c1: 378, y22: 564 });
 const RJB = Object.freeze({ common: 424, throws: 450, dy: 18 });
 const X_RISE_B = 480;
 const RJ = Object.freeze({ x0: 490, x1: 554 });
-const X_RISE_J = 612;
+const X_RISE_J = 620;
 
 // Mid pot: C3 on the wiper, top lug not connected.
 const X_M = 176, M_TOP = 500, M_BOT = 576, Y_C3 = 430;
@@ -50,15 +54,15 @@ const X_M = 176, M_TOP = 500, M_BOT = 576, Y_C3 = 430;
 // Volume, bright cap; the shielded lead, the grid stopper and V1B's grid.
 const XV = 676, V_TOP = 152, V_BOT = 232, Y_VOL = 192;
 const X_VOLW = XV + 40;
-const X_BR = XV - 46, Y_BR = 80;
-const X_CW = 826;
-const RG = Object.freeze({ x0: 854, x1: 914, yCap: 160 });
-const X_G = 930, X_OUT = 1008;
+const X_BR = XV - 30, Y_BR = 80;
+const X_CW = 818;
+const RG = Object.freeze({ x0: 846, x1: 906, yCap: 160 });
+const X_G = 922, X_OUT = 1008;
 
-// V1B's equivalent grid load, hung from a bus below the grid.
-const Y_BUS = 420;
-const X_RF0 = 716, X_RFX = 826;
-const BOX = Object.freeze({ x: 694, y: 392, w: 336, h: 196 });
+// V1B's grid: the Miller switch and CM down to ground, under the grid node;
+// below them, the note on V1B's feedback (first line, line spacing).
+const ML = Object.freeze({ c0: 270, c1: 298, cap: 340, gnd: 380 });
+const NOTE = Object.freeze({ x: 690, y: 446, dy: 18 });
 
 const KNOBS = Object.freeze({
   treble: Object.freeze({ x: 480, y: 170 }),
@@ -243,7 +247,7 @@ export function drawSkyliner(g, chip, layout) {
   groundAt(g, X_M, M_BOT + 24);
   refs.midArrow = wiper("mid");
   chip(g, "C3", 64, Y_C3, "C3 MID CAP", "Mid capacitor C3");
-  chip(g, "R3", X_M, 640, "R3 MID", "Mid pot R3");
+  chip(g, "R3", X_M, 646, "R3 MID", "Mid pot R3");
 
   // --- Volume, bright cap ------------------------------------------------------
   part(resistorV(XV, V_TOP, V_BOT, 6), true);
@@ -276,7 +280,7 @@ export function drawSkyliner(g, chip, layout) {
   capV(g, X_CW, 236);
   wire(`M ${X_CW} 241 L ${X_CW} 256`);
   groundAt(g, X_CW, 266);
-  chip(g, "CW", 872, 306, "CW LEAD (EST.)", "Shielded lead CW, estimated");
+  chip(g, "CW", 860, 312, "CW LEAD (EST.)", "Shielded lead CW, estimated");
 
   nodeDot(g, RG.x0, Y_VOL, true);
   part(resistorH(RG.x0, RG.x1, Y_VOL, 4), true);
@@ -288,44 +292,27 @@ export function drawSkyliner(g, chip, layout) {
   chip(g, "CG", (RG.x0 + RG.x1) / 2, 118, "CG STOPPER CAP", "Grid stopper capacitor CG");
 
   wire(`M ${RG.x1} ${Y_VOL} L ${X_OUT - 5} ${Y_VOL}`, true);
-  nodeDot(g, X_G, Y_VOL, true);
   s("text", { class: "lbl-term", x: X_OUT - 14, y: Y_VOL - 14 }, g).textContent = "OUT";
   label(W - 6, Y_VOL + 24, "V1B grid", "end");
 
-  // --- V1B's equivalent grid load: feedback (RF0 ∥ RFX + CFX), Miller ----------
-  s("rect", { class: "leader", x: BOX.x, y: BOX.y, width: BOX.w, height: BOX.h, fill: "none" }, g);
-  label(BOX.x + 8, BOX.y + 16, "V1B GRID LOAD (EQUIVALENT)");
-  wire(`M ${X_G} ${Y_VOL} L ${X_G} ${Y_BUS} L ${X_RF0} ${Y_BUS}`);
-  nodeDot(g, X_RFX, Y_BUS);
+  // --- V1B's local feedback: in the model, not drawn ---------------------------
+  ["V1B's local NFB, plate to grid (4 × 10M", "resistors and a 0.05µF cap), is included", "in the model."]
+    .forEach((line, i) => label(NOTE.x, NOTE.y + i * NOTE.dy, line).setAttribute("data-note", "feedback"));
 
-  wire(`M ${X_RF0} ${Y_BUS} L ${X_RF0} ${Y_BUS + 26}`);
-  part(resistorV(X_RF0, Y_BUS + 26, Y_BUS + 86, 4));
-  wire(`M ${X_RF0} ${Y_BUS + 86} L ${X_RF0} ${Y_BUS + 122}`);
-  groundAt(g, X_RF0, Y_BUS + 132);
-  chip(g, "RF0", X_RF0 + 56, Y_BUS + 56, "RF0 FEEDBACK", "Feedback load RF0");
-
-  wire(`M ${X_RFX} ${Y_BUS} L ${X_RFX} ${Y_BUS + 20}`);
-  part(resistorV(X_RFX, Y_BUS + 20, Y_BUS + 68, 4));
-  wire(`M ${X_RFX} ${Y_BUS + 68} L ${X_RFX} ${Y_BUS + 95}`);
-  capV(g, X_RFX, Y_BUS + 100);
-  wire(`M ${X_RFX} ${Y_BUS + 105} L ${X_RFX} ${Y_BUS + 122}`);
-  groundAt(g, X_RFX, Y_BUS + 132);
-  chip(g, "RFX", X_RFX + 56, Y_BUS + 44, "RFX FEEDBACK", "Feedback load, bypass resistor RFX");
-  chip(g, "CFX", X_RFX + 56, Y_BUS + 100, "CFX FEEDBACK", "Feedback load, bypass capacitor CFX");
-
+  // --- V1B's Miller capacitance -------------------------------------------------
   if (layout.miller) {
-    nodeDot(g, X_G, Y_BUS);
-    wire(`M ${X_G} ${Y_BUS} L ${X_G} ${Y_BUS + 14}`);
-    contact(X_G, Y_BUS + 17);
-    contact(X_G, Y_BUS + 45);
+    nodeDot(g, X_G, Y_VOL, true);
+    wire(`M ${X_G} ${Y_VOL} L ${X_G} ${ML.c0 - 3}`);
+    contact(X_G, ML.c0);
+    contact(X_G, ML.c1);
     refs.millerBlade = blade("miller");
     refs.miller = group("miller");
-    wire(`M ${X_G} ${Y_BUS + 48} L ${X_G} ${Y_BUS + 87}`, false, refs.miller);
-    capV(refs.miller, X_G, Y_BUS + 92);
-    wire(`M ${X_G} ${Y_BUS + 97} L ${X_G} ${Y_BUS + 122}`, false, refs.miller);
-    groundAt(refs.miller, X_G, Y_BUS + 132);
-    chip(g, "ML", X_G + 56, Y_BUS + 30, "MILLER", "Miller capacitance switch");
-    chip(g, "CM", X_G + 56, Y_BUS + 92, "CM MILLER", "Miller capacitance CM");
+    wire(`M ${X_G} ${ML.c1 + 3} L ${X_G} ${ML.cap - 5}`, false, refs.miller);
+    capV(refs.miller, X_G, ML.cap);
+    wire(`M ${X_G} ${ML.cap + 5} L ${X_G} ${ML.gnd - 10}`, false, refs.miller);
+    groundAt(refs.miller, X_G, ML.gnd);
+    chip(g, "ML", X_G + 62, (ML.c0 + ML.c1) / 2, "MILLER", "Miller capacitance switch");
+    chip(g, "CM", X_G + 62, ML.cap, "CM MILLER", "Miller capacitance CM");
   }
 
   /**
@@ -382,8 +369,7 @@ export function drawSkyliner(g, chip, layout) {
       setBlade(refs.brightBlade, view.brightOn ? `M ${bx} ${Y_BR} L ${bx + 30} ${Y_BR}` : `M ${bx} ${Y_BR} L ${bx + 26} ${Y_BR - 16}`, view.brightOn);
     }
     if (refs.millerBlade) {
-      const y0 = Y_BUS + 17, y1 = Y_BUS + 45;
-      setBlade(refs.millerBlade, view.millerOn ? `M ${X_G} ${y0} L ${X_G} ${y1}` : `M ${X_G} ${y0} L ${X_G - 14} ${y1 - 4}`, view.millerOn);
+      setBlade(refs.millerBlade, view.millerOn ? `M ${X_G} ${ML.c0} L ${X_G} ${ML.c1}` : `M ${X_G} ${ML.c0} L ${X_G + 14} ${ML.c1 - 4}`, view.millerOn);
       refs.miller.setAttribute("opacity", view.millerOn ? "1" : DIM);
     }
   }

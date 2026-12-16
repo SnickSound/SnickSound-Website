@@ -24,7 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
   <link rel="stylesheet" href="src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="src/styles/layout.css?v=20261216c" />
-  <link rel="stylesheet" href="src/styles/home.css?v=20261213d" />
+  <link rel="stylesheet" href="src/styles/home.css?v=20261216a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -100,9 +100,9 @@
     <section class="hub-hero">
       <div class="container">
         <div class="hub-hero-copy">
-          <h1 class="sr-only">SnickSound — DIY Tube Amp Hub</h1>
+          <h1>DIY Tube Amp <span>Hub &amp; Lab</span></h1>
           <p class="hero-lead">
-            Tools for DIY amp builders and modders: an interactive Tone Stack Lab in your browser and the free SnickSound Amp Workbench VST3/AU plugin. Everything here is free—no accounts, no DRM, no tracking.
+            Tools for DIY amp builders and modders: a SPICE-verified Tone Stack Lab in your browser and the free SnickSound Amp Workbench VST3/AU plugin. Everything here is free—no accounts, no DRM, no tracking.
           </p>
         </div>
       </div>
@@ -141,8 +141,14 @@
             </a>
             <div class="tool-card-details">
               <p>
-                A tone stack calculator you can hear—mod parts and audition them live in classic amp contexts using built-in or your own guitar DI and cab IR.
+                A passive tone stack calculator you can hear—verified against <code>ngspice</code> (±0.0001 dB) with true in-circuit insertion loss, source impedance, and Miller capacitance. Mod Fender (5F6-A, AB763), Marshall (1959 Plexi, JCM800 2203), Soldano (SLO-100), and D-style (ODS #124 Skyliner) stacks, A/B compare, and audition live with built-in or your own guitar DI and cab IR.
               </p>
+              <div class="telemetry-chips">
+                <span class="telemetry-chip">SPICE-Verified MNA</span>
+                <span class="telemetry-chip">TMB &amp; Skyliner Stacks</span>
+                <span class="telemetry-chip">Live Bode + Audio</span>
+                <span class="telemetry-chip">A/B &amp; Share Links</span>
+              </div>
               <div class="panel-card-actions">
                 <a class="btn btn-primary" href="/tone-stack/">Launch Tone Stack Lab -&gt;</a>
               </div>
@@ -166,16 +172,51 @@
           </div>
           <div class="tool-card-content">
             <a class="tool-card-thumb tool-card-thumb--photo" href="/workbench/" aria-label="Explore SnickSound Amp Workbench plugin">
-              <img src="assets/workbench-ui.jpg" width="1200" height="628" loading="lazy" decoding="async" alt="SnickSound Amp Workbench modular tube amplifier plugin interface" />
+              <img src="assets/workbench-ui.jpg" width="1200" height="628" decoding="async" alt="SnickSound Amp Workbench modular tube amplifier plugin interface" />
             </a>
             <div class="tool-card-details">
-              <p>Plug in and hear circuit mods respond as you play. Swap tubes, parts, and transformers in your DAW in seconds.</p>
+              <p>Plug in and hear circuit mods respond as you play. Start from 9 stock and modded Tweed presets (based on 5F1, 5F2a, 5E3, and 5F10 circuits) or build your own—swapping preamp stages, phase inverters, power tubes, transformers, and B+ power supply parts live, with built-in cabs or your own IRs.</p>
+              <div class="telemetry-chips">
+                <span class="telemetry-chip">Windows x64 VST3</span>
+                <span class="telemetry-chip">macOS Universal AU/VST3</span>
+                <span class="telemetry-chip">Coupled B+ Physics</span>
+                <span class="telemetry-chip">9 Stock &amp; Mod Presets</span>
+              </div>
               <div class="panel-card-actions">
                 <a class="btn btn-primary" href="/workbench/">Explore Amp Workbench -&gt;</a>
+                <a class="btn btn-ghost" href="/workbench/support.html#factory-presets">FAQ &amp; Presets Guide -&gt;</a>
               </div>
             </div>
           </div>
         </article>
+      </div>
+    </section>
+
+    <section id="why-snicksound" class="hub-trust-section">
+      <div class="container">
+        <div class="coupling-panel hub-trust-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Engineering &amp; Ethos // Built for DIY Amp Builders</span>
+            <h2>Real circuit behavior, zero bench setup</h2>
+          </div>
+          <div class="coupling-grid hub-trust-grid">
+            <div class="coupling-item">
+              <h3>Checked Against SPICE</h3>
+              <p>Tone Stack Lab solves exact Modified Nodal Analysis networks verified against <code>ngspice</code>, while Amp Workbench is validated with <code>pluginval</code> and models coupled signal and B+ power-supply physics.</p>
+              <a class="hub-trust-link" href="/tone-stack/">Inspect Tone Stack Lab -&gt;</a>
+            </div>
+            <div class="coupling-item">
+              <h3>Born on a Real 400V Bench</h3>
+              <p>Built by Snick—a gigging guitarist and DIY tube amp builder with nearly 20 years of hands-on chassis and benchtop prototyping experience—so you can test mods safely in seconds.</p>
+              <a class="hub-trust-link" href="/about.html">Read the Builder Story -&gt;</a>
+            </div>
+            <div class="coupling-item">
+              <h3>100% Free, Private &amp; Local</h3>
+              <p>No accounts, no cookies, no ads, no DRM, and no usage telemetry. Any custom guitar DI clip or cabinet IR you audition stays strictly inside your browser.</p>
+              <a class="hub-trust-link" href="/workbench/support.html">Read Workbench FAQ -&gt;</a>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   </main>

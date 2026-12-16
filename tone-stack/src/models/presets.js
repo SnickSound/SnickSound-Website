@@ -219,11 +219,13 @@ export const PRESETS = Object.freeze({
       R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
       CJ: 5e-9, RJ: 100e3,
       RV: { value: 1e6, taper: "A" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
-      RF0: 1.30e6, RFX: 1.36e6, CFX: 5.5e-9, CM: 103.8e-12,
+      CM: 103.8e-12,
     },
-    // Fixed parts (no editor): the bleed between the two treble caps, and
-    // the 22M across each PAB relay contact.
-    fixed: { RQ: 4.7e6, RPA: 22e6, RPB: 22e6 },
+    // Fixed parts (no editor): the bleed between the two treble caps, the
+    // 22M across each PAB relay contact, and V1B's plate-to-grid feedback
+    // (4 × 10M + 0.05µF) as its load at the grid: RF0 ∥ (RFX + CFX), from
+    // V1B's gain (`v1bGridLoad`, models/snapshots/ods-124.js).
+    fixed: { RQ: 4.7e6, RPA: 22e6, RPB: 22e6, RF0: 1.30e6, RFX: 1.36e6, CFX: 5.5e-9 },
     // The stack's own switches (topology-skyliner.js), at their stock positions.
     switches: { midBoost: false, jazz: false, pab: false },
     partNotes: {
@@ -235,9 +237,6 @@ export const PRESETS = Object.freeze({
       CW: "Estimated: the shielded lead from the volume wiper to the grid stopper (about 20 cm at ~125pF/m; its length isn't on the schematic).",
       RG: "V1B's grid stopper.",
       CG: "Across V1B's grid stopper.",
-      RF0: "V1B's plate-to-grid feedback (4 × 10M) as the grid sees it, 40M / (1 + A), below the cathode bypass (A = 29.8). Computed from the 12AX7 model.",
-      RFX: "With CFX: the feedback's extra load once V1B's 10µF cathode cap bypasses (A rises to 59.1). With RF0: 666k in the mids and treble. Computed from the 12AX7 model.",
-      CFX: "With RFX: the feedback's extra load follows V1B's cathode bypass. Computed from the 12AX7 model.",
       CM: "V1B's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 59.1). Computed from the 12AX7 model.",
     },
     knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
@@ -248,7 +247,7 @@ export const PRESETS = Object.freeze({
       "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
       "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src = 100k ∥ rp ≈ 34k, rp ≈ 51k from the 12AX7 model at that operating point (the generic plate source is 38k).",
       "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
-      "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The load follows the cathode bypass: 1.30M below it, 666k above. On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
+      "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M + 0.05µF, fixed as on the schematic), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The feedback's load follows the cathode bypass: 1.30M below it, 666k above. The 0.05µF is a short in the audio band (0.08 Hz against 40M). On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
     ],
   },

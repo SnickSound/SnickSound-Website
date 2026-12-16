@@ -37,9 +37,6 @@ export const PARTS = Object.freeze([
   Object.freeze({ id: "CW", kind: "C", name: "Shielded lead", values: STANDARD_VALUES.leadCap }),
   Object.freeze({ id: "RG", kind: "R", name: "Grid stopper", values: STANDARD_VALUES.gridStopper }),
   Object.freeze({ id: "CG", kind: "C", name: "Grid stopper cap", values: STANDARD_VALUES.brightCap }),
-  Object.freeze({ id: "RF0", kind: "R", name: "Feedback load", values: STANDARD_VALUES.load }),
-  Object.freeze({ id: "RFX", kind: "R", name: "Feedback load, bypass R", values: STANDARD_VALUES.load }),
-  Object.freeze({ id: "CFX", kind: "C", name: "Feedback load, bypass C", values: STANDARD_VALUES.bassMidCap }),
   Object.freeze({ id: "CJ", kind: "C", name: "Jazz cap", values: STANDARD_VALUES.jazzCap }),
   Object.freeze({ id: "RJ", kind: "R", name: "Jazz resistor", values: STANDARD_VALUES.jazzResistor }),
 ]);

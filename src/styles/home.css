@@ -10,6 +10,20 @@
   max-width: 780px;
 }
 
+.hub-hero-copy h1 {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  color: var(--vellum);
+  margin-bottom: 10px;
+}
+
+.hub-hero-copy h1 span {
+  color: var(--amber);
+}
+
 .hub-hero-copy .hero-lead {
   font-size: 16.5px;
   margin-bottom: 0;
@@ -105,6 +119,49 @@
   font-size: 15px;
   line-height: 1.55;
   color: var(--vellum-muted);
+}
+
+.hub-trust-section {
+  padding: 32px 0 56px;
+  border-bottom: none;
+}
+
+.hub-trust-panel {
+  margin-top: 0;
+}
+
+.hub-trust-panel .coupling-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.6vw, 28px);
+  line-height: 1.2;
+  color: var(--vellum);
+  margin-top: 6px;
+}
+
+.hub-trust-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.hub-trust-grid .coupling-item h3 {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--vellum);
+  margin-bottom: 6px;
+}
+
+.hub-trust-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .hub-trust-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 640px) {

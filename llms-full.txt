@@ -35,7 +35,7 @@
   - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; zero server uploads.
   - Full A/B comparison (independent presets, knobs, component mods, drive levels, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
 
-### Live Stock TMB Presets (Stock Values)
+### Live Stock Presets (TMB & Skyliner Stock Values)
 
 | Preset | Maker & Era | Driver (`R_src`) | Mid Wiring | Slope (`R4`) | Treble Cap (`C1`) | Bass Cap (`C2`) | Mid Cap (`C3`) | Pots (`R1` / `R2` / `R3`) | Output Load & Miller (`CM`) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -44,6 +44,7 @@
 | **AB763 Twin Reverb** | Fender (1963–67) | Plate-driven (`38k`) | Variable resistor | `100k` | `250 pF` | `100 nF` | `47 nF` | `250k A` / `250k A` / `10k B` | `VOLUME RV = 1M A` (wiper drives V1B grid), `CB = 120 pF` (on), `CM = 100 pF` |
 | **JCM800 2203** | Marshall (1981–89) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `MASTER RV = 1M A`, `RW = 2.2M` (LTP PI input), `CM = 50 pF` |
 | **SLO-100** | Soldano (1987+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `47k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `OD MASTER RV = 1M A`, parallel `RL2 = 1M` (2nd master), `RW = 2.2M`, `CM = 50 pF` |
+| **ODS #124 (Skyliner)** | D-style (1988) | Plate-driven V1A (`34k`) | Skyliner (`Rock`/`Jazz`, `Mid Boost`, `PAB`) | `150k` | `2 nF + 300 pF` (`261 pF` series) | `100 nF` (`1 nF` across pot, `10k` tail) | `10 nF` | `250k A30` / `500k A` / `250k A` | `VOLUME RV = 1M A`, `CB = 300 pF` (off), `220k // 500 pF` stopper, `CM = 103.8 pF` |
 
 ---
 
