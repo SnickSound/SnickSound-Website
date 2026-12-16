@@ -329,7 +329,7 @@
       <div class="container workbench-subnav-inner">
         <span class="workbench-subnav-label">Amp Workbench</span>
         <div class="workbench-subnav-tabs">
-          <a href="index.html">Overview &amp; Download</a>
+          <a href="/workbench/">Overview &amp; Download</a>
           <a href="support.html" aria-current="page">FAQ &amp; Presets</a>
         </div>
       </div>
@@ -407,7 +407,7 @@
                 <div class="accordion-body" id="faq1">
                   <p>
                     The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
-                    Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats (currently unsigned)—see the <a href="index.html#macos">macOS downloads section</a>.
+                    Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats (currently unsigned)—see the <a href="/workbench/#macos">macOS downloads section</a>.
                   </p>
                   <p style="margin-top: 10px;">
                     <strong>Why no standalone app?</strong> Since this is a free project, I haven't licensed Steinberg's ASIO SDK for Windows. If there's enough demand, I can put out a standalone build using <strong>WASAPI</strong> on Windows (and CoreAudio on macOS).
@@ -509,7 +509,7 @@
                 <div class="accordion-body" id="faq-inst-win">
                   <p>There is no installer executable—installation is a simple copy-and-rescan:</p>
                   <ul>
-                    <li>Download the Windows release <code>.zip</code> from the <a href="index.html#download">Download section</a> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</li>
+                    <li>Download the Windows release <code>.zip</code> from the <a href="/workbench/#download">Download section</a> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</li>
                     <li>Copy the entire <code>SnickSound Workbench.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code> (or your DAW's custom VST3 directory).</li>
                     <li>Open your DAW, rescan VST3 plugins, and look under vendor <strong>Snicksound</strong>.</li>
                   </ul>
@@ -527,7 +527,7 @@
                   </p>
                   <ul>
                     <li><strong>1. Unzip &amp; copy:</strong> Double-click the <code>.zip</code> and move the bundle to <code>~/Library/Audio/Plug-Ins/Components/</code> (AU) or <code>~/Library/Audio/Plug-Ins/VST3/</code> (VST3).</li>
-                    <li><strong>2. Clear quarantine (required once):</strong> Because the macOS builds are unsigned, run the one-time <code>xattr -dr com.apple.quarantine</code> command from the <a href="index.html#macos-install">macOS install section</a> (or the bundled <code>readme-mac-*.txt</code>) in Terminal.</li>
+                    <li><strong>2. Clear quarantine (required once):</strong> Because the macOS builds are unsigned, run the one-time <code>xattr -dr com.apple.quarantine</code> command from the <a href="/workbench/#macos-install">macOS install section</a> (or the bundled <code>readme-mac-*.txt</code>) in Terminal.</li>
                     <li><strong>3. Rescan:</strong> Restart or rescan plugins in your DAW; it will appear under <strong>Snicksound</strong>.</li>
                   </ul>
                 </div>
@@ -560,7 +560,7 @@
                     Code-signing and notarization require paid Windows and Apple certificates. Since this is a free project, the binaries are currently unsigned.
                   </p>
                   <p style="margin-top: 10px;">
-                    On Windows, SmartScreen may ask for confirmation on first extract or scan. On macOS, Gatekeeper quarantines unsigned downloads and says the bundle "is damaged" or "cannot be opened" until you run the one-time <code>xattr -dr com.apple.quarantine</code> command shown in the <a href="index.html#macos-install">macOS install section</a>.
+                    On Windows, SmartScreen may ask for confirmation on first extract or scan. On macOS, Gatekeeper quarantines unsigned downloads and says the bundle "is damaged" or "cannot be opened" until you run the one-time <code>xattr -dr com.apple.quarantine</code> command shown in the <a href="/workbench/#macos-install">macOS install section</a>.
                   </p>
                 </div>
               </div>
@@ -822,7 +822,7 @@
                 </button>
                 <div class="accordion-body" id="faq-tr-bug">
                   <p>
-                    Use the <a href="index.html#feedback">Feedback &amp; Contact section</a> (or email <a href="mailto:info@snicksound.com">info@snicksound.com</a>). Please include your OS, CPU/Mac model (Apple Silicon or Intel), DAW and version, buffer size, Oversampling setting (Standard / High / Ultra offline), and steps to reproduce.
+                    Use the <a href="/workbench/#feedback">Feedback &amp; Contact section</a> (or email <a href="mailto:info@snicksound.com">info@snicksound.com</a>). Please include your OS, CPU/Mac model (Apple Silicon or Intel), DAW and version, buffer size, Oversampling setting (Standard / High / Ultra offline), and steps to reproduce.
                   </p>
                 </div>
               </div>
