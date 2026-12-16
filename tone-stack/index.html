@@ -25,6 +25,65 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261216c" />
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.snicksound.com/tone-stack/#app",
+        "name": "SnickSound Tone Stack Lab",
+        "url": "https://www.snicksound.com/tone-stack/",
+        "description": "Exact passive guitar amp tone stack simulator using Modified Nodal Analysis and trapezoidal state-space discretization verified against SPICE, with live Bode plots, A/B comparison, and real-time browser audio preview.",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
+        "operatingSystem": "Any (Web Browser)",
+        "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "screenshot": "https://www.snicksound.com/assets/og-preview.png",
+        "featureList": [
+          "Exact nodal state-space passive tone stack solver verified against ngspice",
+          "Classic Fender, Marshall, and Soldano TMB tone stack presets",
+          "Live magnitude and phase Bode plots with true in-circuit insertion loss",
+          "Real-time Web Audio / AudioWorklet preview inside classic amp snapshots with custom guitar DI and cab IR support",
+          "Editable component values, pot tapers, source impedance, volume/master loading, bright cap, and Miller capacitance",
+          "Instant A/B comparison and shareable URL state with zero server uploads"
+        ],
+        "author": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tone Stack Lab",
+            "item": "https://www.snicksound.com/tone-stack/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-nav-section="tone-stack">
   <header class="site-header" data-site-header>
