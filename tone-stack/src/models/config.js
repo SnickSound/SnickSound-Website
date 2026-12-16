@@ -40,7 +40,16 @@ export const PARTS = Object.freeze([
   Object.freeze({ id: "RF0", kind: "R", name: "Feedback load", values: STANDARD_VALUES.load }),
   Object.freeze({ id: "RFX", kind: "R", name: "Feedback load, bypass R", values: STANDARD_VALUES.load }),
   Object.freeze({ id: "CFX", kind: "C", name: "Feedback load, bypass C", values: STANDARD_VALUES.bassMidCap }),
+  Object.freeze({ id: "CJ", kind: "C", name: "Jazz cap", values: STANDARD_VALUES.jazzCap }),
+  Object.freeze({ id: "RJ", kind: "R", name: "Jazz resistor", values: STANDARD_VALUES.jazzResistor }),
 ]);
+
+/**
+ * Switches on the stack itself (Skyliner: topology-skyliner.js). A preset
+ * lists those it has in `switches`, at their stock positions; the config
+ * carries only those.
+ */
+export const STACK_SWITCHES = Object.freeze(["midBoost", "jazz", "pab"]);
 
 export function partsFor(presetId) {
   const stock = PRESETS[presetId].parts;
@@ -63,6 +72,9 @@ export function knobsFor(presetId) {
  * @property {number} [rs]  custom source impedance Ω (some presets have their own: `PRESETS[id].rs`)
  * @property {boolean} bright  bright switch (only meaningful if the preset has CB)
  * @property {boolean} miller  Miller capacitance switch (only if the preset has CM)
+ * @property {boolean} [midBoost]  Mid Boost, Rock/Jazz on Jazz, PAB: the stack's own
+ * @property {boolean} [jazz]      switches (`STACK_SWITCHES`), present only on a
+ * @property {boolean} [pab]       preset that has them
  * @property {{treble:number,mid:number,bass:number,volume?:number}} knobs  0..10
  */
 
@@ -78,6 +90,7 @@ export function configFromPreset(id = DEFAULT_PRESET) {
     ...(p.rs !== undefined && { rs: p.rs }),
     bright: !!p.output.brightOn,
     miller: !!p.output.millerOn,
+    ...p.switches,
     knobs: { ...p.knobs },
   };
 }
@@ -157,12 +170,23 @@ export function isMillerModified(config) {
   return hasMiller(config) && config.miller !== !!PRESETS[config.preset].output.millerOn;
 }
 
+/** Whether the preset has stack switch `id` (one of `STACK_SWITCHES`). */
+export function hasSwitch(config, id) {
+  const stock = PRESETS[config.preset].switches;
+  return !!stock && Object.hasOwn(stock, id);
+}
+
+export function isSwitchModified(config, id) {
+  return hasSwitch(config, id) && !!config[id] !== PRESETS[config.preset].switches[id];
+}
+
 export function modCount(config) {
   return partsFor(config.preset).filter((p) => isModified(config, p.id)).length
     + (isWiringModified(config) ? 1 : 0)
     + (isSourceModified(config) ? 1 : 0)
     + (isBrightModified(config) ? 1 : 0)
-    + (isMillerModified(config) ? 1 : 0);
+    + (isMillerModified(config) ? 1 : 0)
+    + STACK_SWITCHES.filter((id) => isSwitchModified(config, id)).length;
 }
 
 function sameValue(a, b) {
@@ -177,7 +201,11 @@ export function topologyOf(config) {
 export function topologyOptions(config) {
   const out = PRESETS[config.preset].output;
   if (topologyOf(config) === "skyliner") {
-    return { bright: !!out.bright && config.bright, miller: !!out.miller && config.miller };
+    const on = (id) => hasSwitch(config, id) && !!config[id];
+    return {
+      midBoost: on("midBoost"), jazz: on("jazz"), pab: on("pab"),
+      bright: !!out.bright && config.bright, miller: !!out.miller && config.miller,
+    };
   }
   return {
     midWiring: config.midWiring,

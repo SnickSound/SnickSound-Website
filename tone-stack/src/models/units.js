@@ -96,7 +96,8 @@ export function clampValue(value, kind) {
 /**
  * Value lists offered in the chips: E12 values over the useful range plus
  * the historical non-E12 values found in vintage amps (250p, 500p, 20n),
- * and the lab's estimated Miller capacitance of a phase inverter (50p).
+ * the lab's estimated Miller capacitance of a phase inverter (50p), and two
+ * 0.01µF in series (5n).
  */
 export const STANDARD_VALUES = Object.freeze({
   slope: [10e3, 15e3, 22e3, 27e3, 33e3, 39e3, 47e3, 56e3, 68e3, 82e3, 100e3, 120e3, 150e3],
@@ -112,4 +113,6 @@ export const STANDARD_VALUES = Object.freeze({
   tail: [1e3, 2.2e3, 4.7e3, 6.8e3, 10e3, 15e3, 22e3, 33e3, 47e3],
   leadCap: [10e-12, 15e-12, 22e-12, 25e-12, 33e-12, 47e-12, 68e-12, 100e-12],
   gridStopper: [47e3, 68e3, 100e3, 150e3, 220e3, 330e3, 470e3, 1e6],
+  jazzCap: [1e-9, 2.2e-9, 3.3e-9, 4.7e-9, 5e-9, 6.8e-9, 10e-9, 22e-9],
+  jazzResistor: [22e3, 47e3, 68e3, 100e3, 150e3, 220e3, 330e3, 470e3],
 });

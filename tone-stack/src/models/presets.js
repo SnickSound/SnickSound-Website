@@ -43,6 +43,8 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *  topology: "tmb" | "skyliner" (topologies.js). A Skyliner preset has no
  *    `midWiring`, and more parts (topology-skyliner.js)
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
+ *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
+ *    config.js) at their stock positions; a preset has only those it lists
  *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
  *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
  */
@@ -215,15 +217,21 @@ export const PRESETS = Object.freeze({
       R2: { value: 500e3, taper: "A" },
       R3: { value: 250e3, taper: "A" },
       R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
+      CJ: 5e-9, RJ: 100e3,
       RV: { value: 1e6, taper: "A" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
       RF0: 1.30e6, RFX: 1.36e6, CFX: 5.5e-9, CM: 103.8e-12,
     },
-    // Fixed parts (no editor): the bleed between the two treble caps.
-    fixed: { RQ: 4.7e6 },
+    // Fixed parts (no editor): the bleed between the two treble caps, and
+    // the 22M across each PAB relay contact.
+    fixed: { RQ: 4.7e6, RPA: 22e6, RPB: 22e6 },
+    // The stack's own switches (topology-skyliner.js), at their stock positions.
+    switches: { midBoost: false, jazz: false, pab: false },
     partNotes: {
       C1B: "In series with C1 (2nF + 300pF = 261pF). The Mid Boost switch shorts it.",
       CX: "Across the bass pot's outer lugs.",
       RT: "From the bass pot's bottom lug to ground.",
+      CJ: "Two 0.01µF in series. On Jazz, from the treble pot's bottom lug to ground.",
+      RJ: "On Jazz, from the bass pot's wiper to the treble pot's wiper.",
       CW: "Estimated: the shielded lead from the volume wiper to the grid stopper (about 20 cm at ~125pF/m; its length isn't on the schematic).",
       RG: "V1B's grid stopper.",
       CG: "Across V1B's grid stopper.",
