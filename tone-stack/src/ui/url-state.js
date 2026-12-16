@@ -93,8 +93,9 @@ export function decodeConfig(search) {
   if (hasBright(config) && (br === "1" || br === "0")) config.bright = br === "1";
   const ml = q.get("ml");
   if (hasMiller(config) && (ml === "1" || ml === "0")) config.miller = ml === "1";
+  // Only a TMB stack has a mid wiring: the key is ignored on the others.
   const mw = q.get("mw");
-  if (mw !== null && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
+  if (mw !== null && config.midWiring !== undefined && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
   const src = q.get("src");
   if (src !== null && Object.hasOwn(SOURCES, src)) setSourcePreset(config, src);
   const rs = q.get("rs");

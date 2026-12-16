@@ -67,6 +67,10 @@ function highlightElement(rootEl, tokens) {
 }
 
 function setAccordionExpanded(itemEl, expanded) {
+  if (itemEl.tagName === 'DETAILS') {
+    itemEl.open = Boolean(expanded);
+    return;
+  }
   const trigger = itemEl.querySelector('.accordion-trigger');
   const body = itemEl.querySelector('.accordion-body');
   if (!trigger || !body) return;
@@ -101,7 +105,9 @@ function initFaqSearchAndThemes() {
     const bodyEl = el.querySelector('.accordion-body');
     const questionText = normalizeSearchText(questionEl ? questionEl.textContent : '');
     const bodyText = normalizeSearchText(bodyEl ? bodyEl.textContent : '');
-    const initialExpanded = trigger ? trigger.getAttribute('aria-expanded') === 'true' : false;
+    const initialExpanded = el.tagName === 'DETAILS'
+      ? el.open
+      : (trigger ? trigger.getAttribute('aria-expanded') === 'true' : false);
     el.dataset.manualOpen = String(initialExpanded);
     return {
       el,

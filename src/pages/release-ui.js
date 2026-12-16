@@ -121,7 +121,7 @@ export function initReleaseInfo() {
     }
     RELEASE_CONFIG.changelogSections.forEach((section) => {
       if (section.heading) {
-        const heading = document.createElement('h4');
+        const heading = document.createElement('h3');
         heading.className = 'changelog-section-title';
         heading.textContent = section.heading;
         changelogBody.appendChild(heading);
@@ -187,6 +187,14 @@ export function initChecksumCopy() {
 export function initAccordions() {
   const triggers = document.querySelectorAll('.accordion-trigger');
   triggers.forEach((trigger) => {
+    const item = trigger.closest('.accordion-item');
+    if (item && item.tagName === 'DETAILS') {
+      trigger.addEventListener('click', () => {
+        item.dataset.manualOpen = String(!item.open);
+      });
+      return;
+    }
+
     trigger.addEventListener('click', () => {
       const targetId = trigger.getAttribute('aria-controls');
       const body = document.getElementById(targetId);
@@ -195,7 +203,6 @@ export function initAccordions() {
       const nextExpanded = !expanded;
       trigger.setAttribute('aria-expanded', String(nextExpanded));
       body.classList.toggle('open', nextExpanded);
-      const item = trigger.closest('.accordion-item');
       if (item) {
         item.dataset.manualOpen = String(nextExpanded);
       }
@@ -218,6 +225,11 @@ export function initAccordions() {
     }
 
     if (!target.classList.contains('accordion-item')) return;
+    if (target.tagName === 'DETAILS') {
+      target.open = true;
+      target.dataset.manualOpen = 'true';
+      return;
+    }
     const trigger = target.querySelector('.accordion-trigger');
     const body = target.querySelector('.accordion-body');
     if (trigger && body) {

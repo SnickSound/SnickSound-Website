@@ -110,6 +110,19 @@ export function masterSource({ stackOut, masterTrack, masterAt }) {
   return par(lower, masterTrack - lower + stackOut);
 }
 
+/**
+ * Input impedance of a long-tail-pair PI whose grid leak `rg` returns to the
+ * top of the tail (below the shared cathode resistor `rk`), the other grid
+ * at AC ground. The cathode follows the grid at about a half, the tail's
+ * top a little less, and the grid leak sees only the difference:
+ * Z = rg / (1 − v_tail / v_grid).
+ */
+export function ltpInputImpedance({ mu, rp, rl1, rl2, rk, rTail, rg }) {
+  const a1 = 1 / (rp + rl1), a2 = 1 / (rp + rl2);
+  const vK = (mu * a1) / ((mu + 1) * (a1 + a2) + 1 / (rk + rTail));
+  return rg / (1 - (vK * rTail) / (rk + rTail));
+}
+
 export function ltpCurve({ tube, bPlus, rl1, rl2, rk, rTail, rSource }, rLoad) {
   return { kind: "ltp", tube, bPlus, rl1, rl2, rk, rTail, rLoad, rSource };
 }

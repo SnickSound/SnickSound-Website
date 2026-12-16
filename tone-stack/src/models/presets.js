@@ -211,6 +211,7 @@ export const PRESETS = Object.freeze({
     topology: "skyliner",
     source: "plate",
     rs: 34e3,
+    cab: "twin-2x12",
     output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "A30" },
@@ -263,6 +264,7 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "blackface", name: "Blackface", presets: Object.freeze(["ab763"]) }),
   Object.freeze({ id: "british-crunch", name: "Cascaded British crunch", presets: Object.freeze(["jcm800"]) }),
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
+  Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
 ]);
 
 export const DEFAULT_PRESET = "5f6a";

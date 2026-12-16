@@ -15,7 +15,7 @@
 
 import { TUBE_12AX7, TUBE_12AT7, TUBE_6L6GC, tubePoint } from "../../dsp/tubes.js";
 import { RECT_SILICON } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, wholeTail, attenuate, par, powerSection, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
+import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, attenuate, par, powerSection, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
 
 // The supply (see dsp/supply.js): silicon into 35 µF, a choke (≈ 100 Ω)
 // into the 20 µF screen node, 470 Ω screen resistors, 120 V centre-tapped
@@ -54,19 +54,6 @@ const TWIN_ESTIMATES = {
   // the stock 5, ≈ 90k at 10, with the stack behind it).
   stackLoad: 100e3, wiperSource: 100e3,
 };
-
-/**
- * Input impedance of a long-tail-pair PI whose grid leak `rg` returns to the
- * top of the tail (below the shared cathode resistor `rk`), the other grid
- * at AC ground. The cathode follows the grid at about a half, the tail's
- * top a little less, and the grid leak sees only the difference:
- * Z = rg / (1 − v_tail / v_grid).
- */
-function ltpInputImpedance({ mu, rp, rl1, rl2, rk, rTail, rg }) {
-  const a1 = 1 / (rp + rl1), a2 = 1 / (rp + rl2);
-  const vK = (mu * a1) / ((mu + 1) * (a1 + a2) + 1 / (rk + rTail));
-  return rg / (1 - (vK * rTail) / (rk + rTail));
-}
 
 /**
  * A Fender channel mixer at the PI input: the stage's plate (Thevenin

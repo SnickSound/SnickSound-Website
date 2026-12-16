@@ -442,6 +442,7 @@ section {
   align-items: center;
 }
 
+.support-panel h2,
 .support-panel h3 {
   font-family: var(--font-display);
   font-size: 21px;
@@ -478,10 +479,15 @@ section {
   gap: 16px;
   text-align: left;
   cursor: pointer;
+  list-style: none;
   color: var(--vellum);
   font-family: var(--font-display);
   font-size: 18px;
   font-weight: 600;
+}
+
+.accordion-trigger::-webkit-details-marker {
+  display: none;
 }
 
 .accordion-trigger:hover {
@@ -496,20 +502,16 @@ section {
   transition: transform 0.2s ease;
 }
 
+details.accordion-item[open] > .accordion-trigger .accordion-icon,
 .accordion-trigger[aria-expanded="true"] .accordion-icon {
   transform: rotate(45deg);
 }
 
 .accordion-body {
-  display: none;
   padding: 14px 20px 18px;
   color: var(--vellum-muted);
   font-size: 15px;
   border-top: 1px solid rgba(100, 125, 148, 0.18);
-}
-
-.accordion-body.open {
-  display: block;
 }
 
 .accordion-body ul {
@@ -613,6 +615,7 @@ section {
   color: var(--amber);
 }
 
+.faq-group-header h2,
 .faq-group-header h3 {
   font-family: var(--font-display);
   font-size: 22px;

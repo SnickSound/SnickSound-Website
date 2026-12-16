@@ -433,12 +433,13 @@ function startFftLoop() {
   tick();
 }
 
-const FIXED_BLOCKS = new Set(["VOL", "GAIN"]);
+const FIXED_BLOCKS = new Set(["VOL", "GAIN", "MASTER"]);
 const DRIVE_CONTROL_NOTE = {
   "5f6a": "Volume set by drive selection",
   "1959": "Volume set by drive selection",
   jcm800: "Gain set by drive selection",
   slo100: "Gain set by drive selection",
+  ods124: "Master and presence set by drive selection",
 };
 let chainKey = "";
 let syncDrive = () => {};
@@ -800,6 +801,7 @@ function update({ knobsOnly = false } = {}) {
   for (const k of KNOBS) knobs[k].setModified(isModified(config, KNOB_PART[k]));
 
   presetSelect.value = config.preset;
+  $("schem-title").textContent = `Schematic // ${topologyOf(config) === "skyliner" ? "Skyliner" : "TMB"}`;
 
   renderChain();
   pushAudioSpec();

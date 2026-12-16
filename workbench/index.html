@@ -23,8 +23,8 @@
   <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216c" />
-  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216c" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216e" />
+  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -183,11 +183,34 @@
             </div>
 
             <div class="inspector-detail" id="inspectorDetail" aria-live="polite">
-              <div class="inspector-detail-tag" id="inspectorTag">01 // PREAMP &amp; PHASE INVERTER</div>
-              <h3 id="inspectorTitle">6 Preamp Slots + Phase Inverter</h3>
-              <p id="inspectorDesc">
-                Scroll across 6 modular preamp slots (triode stages, volume/tone blocks, dual inputs) plus a Push-Pull Phase Inverter slot (Ideal, Cathodyne, or Long-Tail Pair with Presence). Swap tubes (12AX7, 12AY7, 12AT7), bypass any stage, and edit values live.
-              </p>
+              <div class="inspector-panel" data-hotspot-panel="preamp" role="tabpanel">
+                <div class="inspector-detail-tag">01 // PREAMP &amp; PHASE INVERTER</div>
+                <h2>6 Preamp Slots + Phase Inverter</h2>
+                <p>
+                  Scroll across 6 modular preamp slots (triode stages, volume/tone blocks, dual inputs) plus a Push-Pull Phase Inverter slot (Ideal, Cathodyne, or Long-Tail Pair with Presence). Swap tubes (12AX7, 12AY7, 12AT7), bypass any stage, and edit values live.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="power" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">02 // POWER SECTION &amp; LOAD</div>
+                <h2>SE, Push-Pull, or Preamp-Only</h2>
+                <p>
+                  Run Single-Ended, Push-Pull, or bypass for preamp-only use across 6 power tubes (6V6GT, 5881, 6L6GC, EL34, EL84, KT88). Supports cathode or fixed bias (open BIAS to dial voltage with input mute) plus independent OT, tap, and speaker-load selection.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="psu" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">03 // COUPLED B+ POWER SUPPLY</div>
+                <h2>Live 3–6 Node B+ Ladder</h2>
+                <p>
+                  Real-time coupled supply that sags as you play. Configure 3–6 nodes with RC or choke filtering, solid-state or tube rectifiers (5Y3GT, GZ34), and mains voltage/frequency.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="telemetry" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">04 // HEADER, PRESETS &amp; CAB</div>
+                <h2>Presets, IR Loader &amp; Preferences</h2>
+                <p>
+                  Load 9 Factory Presets (save your own in your DAW), pick from 6 built-in synthetic cabs or load custom .wav/.aif/.flac IRs in CAB, and adjust Dark/Light theme, window scale, or oversampling in Preferences.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -230,9 +253,20 @@
           <div class="demo-stage-grid">
             <div class="demo-selector-col" role="tablist" aria-label="Circuit tone clips">
               <div class="demo-group-label">Tweed Classic</div>
-              <div class="demo-list" id="demoListPresets"></div>
+              <div class="demo-list" id="demoListPresets">
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-featherweight" role="tab" aria-selected="true"><span class="demo-item-title">5F1 Featherweight</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f2a-ivy-league" role="tab" aria-selected="false"><span class="demo-item-title">5F2a Ivy League</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-the-luxe" role="tab" aria-selected="false"><span class="demo-item-title">5E3 The Luxe</span></button>
+              </div>
               <div class="demo-group-label" style="margin-top: 10px;">Tweed Mods</div>
-              <div class="demo-list" id="demoListMods"></div>
+              <div class="demo-list" id="demoListMods">
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-brawler" role="tab" aria-selected="false"><span class="demo-item-title">5F1 Brawler</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-heavyweight" role="tab" aria-selected="false"><span class="demo-item-title">5F1 Heavyweight</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-splitfire" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Splitfire</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-tempest-45" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Tempest 45</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-tweedle-the-luxe" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Tweedle The Luxe</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f10-magna" role="tab" aria-selected="false"><span class="demo-item-title">5F10 Magna</span></button>
+              </div>
             </div>
 
             <div class="demo-visual-col">
@@ -324,11 +358,11 @@
         </div>
 
         <div class="workbench-accordions">
-          <div class="accordion-item" id="macos-install">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="macInstallBody">
+          <details class="accordion-item" id="macos-install">
+            <summary class="accordion-trigger">
               <span>macOS Install &amp; One-Time Unsigned Setup</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="macInstallBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -363,13 +397,13 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item" id="quickstart-calibration">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="quickstartBody">
+          <details class="accordion-item" id="quickstart-calibration">
+            <summary class="accordion-trigger">
               <span>First 5 Minutes — Quick Tone Guide</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="quickstartBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -390,18 +424,18 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="changelogBody">
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
               <span>Release Notes (<span data-release-version>v1.2.0</span> · <time datetime="2026-12-16">Dec 16, 2026</time>)</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="changelogBody">
               <p id="changelogSummary">
                 SnickSound Amp Workbench v1.2.0 — adds 6 built-in cabinet IRs (on by default), Long-Tail Pair phase inverter with Classic &amp; Modern Presence control, NFB tap and resistor additions, +12.2 dBu input calibration, resizable UI (85%–200%), optional Ultra offline oversampling, and circuit/session fixes.
               </p>
-              <h4 class="changelog-section-title">What's New</h4>
+              <h3 class="changelog-section-title">What's New</h3>
               <ul>
                 <li><strong>Built-In Cabinet IRs (On by Default)</strong>: New instances now open with the cabinet section enabled and a 1x8 Combo IR loaded, so you get a mic'd speaker signal out of the box instead of a raw output-transformer feed. Six synthetic built-in cabs are included (1x8 Combo, 1x12 Combo, 2x12 Combo, 4x10 Combo, 4x12 Green, 4x12 Vin30), and custom .wav/.aif/.flac IR loading works as before. Sessions saved before cab IR support keep the cab off.</li>
                 <li><strong>Long-Tail Pair Phase Inverter</strong>: Added Long-Tail Pair alongside Ideal Splitter and Cathodyne in Push-Pull mode, with configurable plate loads, bias and tail resistors, coupling and high-frequency capacitors, and live DC plate voltage readouts (PA and PB).</li>
@@ -411,7 +445,7 @@
                 <li><strong>Resizable Window (85%–200%)</strong>: Drag the bottom-right corner protector (or window edges) to resize with locked proportions, double-click the corner to fit your monitor, or step in 5% increments (− / +, FIT, 100%) in Preferences. Windows with no saved size automatically scale to fit the screen on open.</li>
                 <li><strong>Ultra Oversampling for Offline Renders</strong>: Added an optional Ultra oversampling tier (running at 8× at 44.1/48 kHz, 4× at 88.2/96 kHz, or 2× at 176.4/192 kHz) for offline DAW renders (bounce, export, and track freeze).<ul><li>Preferences toggle: Enable "Use Ultra for offline rendering" under Preferences -&gt; Oversampling (off by default, so renders run at High as before). The setting is saved globally across instances.</li><li>No effect on live playing: Real-time playing (including real-time bounces) continues to use your Standard or High setting.</li><li>What changes in the bounce: Reduces high-frequency aliasing on hard-driven high notes and retains slightly more top end near 20 kHz compared to High, at the cost of roughly up to twice the offline render time.</li></ul></li>
               </ul>
-              <h4 class="changelog-section-title">Circuit &amp; Session Fixes</h4>
+              <h3 class="changelog-section-title">Circuit &amp; Session Fixes</h3>
               <ul>
                 <li>Removed high-frequency ringing on small inter-electrode and phase-inverter capacitors.</li>
                 <li>Fixed negative-feedback tracking errors on hard picking transients at Standard oversampling.</li>
@@ -419,7 +453,7 @@
                 <li>Update checks and About links now read directly from the SnickSound GitHub repository feed (reducing dependency on a domain name).</li>
               </ul>
             </div>
-          </div>
+          </details>
         </div>
 
         <div class="builder-trust-card">
@@ -454,11 +488,11 @@
         </div>
 
         <div class="workbench-accordions">
-          <div class="accordion-item" id="factory-presets-summary">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="presetsAccordionBody">
+          <details class="accordion-item" id="factory-presets-summary">
+            <summary class="accordion-trigger">
               <span>9 Included Factory Presets (Stock Classics &amp; Modded Builds)</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="presetsAccordionBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -485,13 +519,13 @@
                 Want full tonal notes on every preset? <a href="support.html#factory-presets">Read the full Factory Presets Guide on the Support page -&gt;</a>
               </p>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="modsAccordionBody">
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
               <span>Mod Ideas to Try on the Bench</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="modsAccordionBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -512,7 +546,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <div class="coupling-panel" id="accuracy">
@@ -606,6 +640,6 @@
     </div>
   </div>
 
-  <script type="module" src="../src/pages/workbench.js?v=20261216h"></script>
+  <script type="module" src="../src/pages/workbench.js?v=20261216i"></script>
 </body>
 </html>
