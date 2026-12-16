@@ -1,4 +1,4 @@
-@import url('./chrome.css');
+@import url('./chrome.css?v=20261216a');
 
 *,
 *::before,
@@ -39,7 +39,6 @@ a:hover {
 /* WCAG 1.4.1: Distinguish inline prose links without relying on color alone */
 main p a:not(.btn),
 main li a:not(.btn),
-.demo-ir-note a:not(.btn),
 .preset-panel-footer a:not(.btn) {
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -187,12 +186,6 @@ section {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 22px;
-}
-
-.card-grid-2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
 }
 
 .panel-card {
@@ -435,55 +428,6 @@ section {
   padding-bottom: 18px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--steel-soft);
-}
-
-.install-steps {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.install-steps li {
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: 12px;
-  align-items: start;
-}
-
-.step-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: 2px;
-  background: var(--bg-blueprint);
-  border: 1px solid var(--steel);
-  color: var(--amber);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.install-steps code {
-  display: inline-block;
-  margin-top: 6px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  background: #0a141f;
-  border: 1px solid var(--steel-soft);
-  padding: 4px 8px;
-  border-radius: 2px;
-  color: var(--vellum);
-  word-break: break-all;
-}
-
-.changelog-box {
-  margin-top: 20px;
-  border: 1px solid var(--steel-soft);
-  background: rgba(13, 25, 38, 0.85);
-  border-radius: var(--radius-sm);
 }
 
 .support-panel {
@@ -788,7 +732,6 @@ section {
 }
 
 @media (max-width: 860px) {
-  .card-grid-2,
   .coupling-grid,
   .about-hero-grid {
     grid-template-columns: minmax(0, 1fr);

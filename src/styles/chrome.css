@@ -161,6 +161,11 @@
   color: var(--amber);
 }
 
+.nav-workbench-cta {
+  border-color: rgba(230, 138, 62, 0.55);
+  color: var(--vellum);
+}
+
 .btn:disabled,
 .btn.btn-disabled,
 .btn[aria-disabled="true"] {

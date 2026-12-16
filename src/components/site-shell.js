@@ -22,8 +22,14 @@ function buildBrandSvg() {
   `;
 }
 
-function renderHeader(headerEl, activeSection, downloadHref) {
+function renderHeader(headerEl, activeSection, ctaHref) {
+  const isWorkbench = activeSection === 'workbench';
   const versionLabel = RELEASE_CONFIG.isPublished && RELEASE_CONFIG.version ? RELEASE_CONFIG.version : 'Plugin';
+  const ctaLabel = isWorkbench ? `Download ${versionLabel}` : 'Get Amp Workbench';
+  const ctaClass = activeSection === 'tone-stack'
+    ? 'btn btn-ghost btn-sm nav-workbench-cta'
+    : 'btn btn-primary btn-sm';
+  const ctaMode = isWorkbench ? 'download' : 'discover';
   const navMarkup = NAV_ITEMS.map((item) => {
     const isCurrent = item.id === activeSection ? ' aria-current="page"' : '';
     return `<a href="${rootHref(item.path)}"${isCurrent}>${item.label}</a>`;
@@ -40,7 +46,7 @@ function renderHeader(headerEl, activeSection, downloadHref) {
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" href="${downloadHref}">Download ${versionLabel}</a>
+        <a class="${ctaClass}" id="navDownloadBtn" data-nav-cta-mode="${ctaMode}" href="${ctaHref}">${ctaLabel}</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -113,7 +119,8 @@ function ensureSkipLink() {
 
 export function initSiteShell(options = {}) {
   const activeSection = options.activeSection || document.body.dataset.navSection || 'hub';
-  const downloadHref = options.downloadHref || (activeSection === 'hub' ? '#download' : rootHref('workbench/index.html#download'));
+  const isWorkbench = activeSection === 'workbench';
+  const downloadHref = options.downloadHref || (isWorkbench ? rootHref('workbench/index.html#download') : rootHref('workbench/index.html'));
 
   ensureSkipLink();
 

@@ -36,13 +36,13 @@ export function initReleaseInfo() {
   });
 
   if (published) {
-    if (navBtn) {
+    if (navBtn && navBtn.dataset.navCtaMode === 'download') {
       navBtn.textContent = `Download ${versionLabel}`;
       navBtn.classList.remove('btn-secondary');
       navBtn.classList.add('btn-primary');
     }
     if (aboutBtn) {
-      aboutBtn.textContent = `Download ${versionLabel}`;
+      aboutBtn.textContent = 'Download Amp Workbench';
     }
     if (heroBtn) {
       heroBtn.textContent = `Download ${versionLabel}`;
@@ -236,6 +236,7 @@ export function initLightbox() {
   const closeBtn = document.getElementById('closeLightbox');
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImage');
+  const workbenchImg = document.getElementById('workbenchImage');
   if (!closeBtn || !lightbox) return null;
 
   const defaultSrc = lightboxImg ? lightboxImg.getAttribute('src') : '';
@@ -261,7 +262,9 @@ export function initLightbox() {
 
   if (openBtn) {
     openBtn.addEventListener('click', () => {
-      openModal(defaultSrc, defaultAlt, openBtn);
+      const currentSrc = workbenchImg ? workbenchImg.getAttribute('src') : defaultSrc;
+      const currentAlt = workbenchImg ? workbenchImg.getAttribute('alt') : defaultAlt;
+      openModal(currentSrc, currentAlt, openBtn);
     });
   }
   closeBtn.addEventListener('click', close);

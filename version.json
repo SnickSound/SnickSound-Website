@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "downloadUrl": "https://www.snicksound.com/workbench/#download",
-  "notes": "85% UI size, lighter UI redraws, Standard oversampling default, High offline renders.",
+  "notes": "Built-in cabs, Long-Tail PI + Presence, +12.2 dBu input, resizable UI, Ultra render.",
   "links": {
     "website": "https://www.snicksound.com",
     "support": "https://ko-fi.com/snicksound"

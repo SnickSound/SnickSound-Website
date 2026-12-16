@@ -1,4 +1,5 @@
 import {
+  INSPECTOR_THEMES,
   INSPECTOR_HOTSPOTS,
   DRY_DI_AUDIO,
   SOUND_DEMOS
@@ -18,8 +19,7 @@ function initHotspots() {
   const tagEl = document.getElementById('inspectorTag');
   const titleEl = document.getElementById('inspectorTitle');
   const descEl = document.getElementById('inspectorDesc');
-  const chipsEl = document.getElementById('inspectorChips');
-  if (!tagEl || !titleEl || !descEl || !chipsEl) return;
+  if (!tagEl || !titleEl || !descEl) return;
 
   let activeHotspot = 'preamp';
 
@@ -33,14 +33,6 @@ function initHotspots() {
     tagEl.textContent = data.tag;
     titleEl.textContent = data.title;
     descEl.textContent = data.desc;
-
-    chipsEl.innerHTML = '';
-    data.chips.forEach((chip) => {
-      const span = document.createElement('span');
-      span.className = 'telemetry-chip';
-      span.textContent = chip;
-      chipsEl.appendChild(span);
-    });
   }
 
   function selectHotspot(key) {
@@ -69,10 +61,6 @@ function initSoundDemos(openLightboxModal) {
   const stateEl = document.getElementById('demoStateText');
   const shotEl = document.getElementById('demoScreenshot');
   const zoomBtn = document.getElementById('demoZoomBtn');
-  const detailTag = document.getElementById('demoDetailTag');
-  const detailTitle = document.getElementById('demoDetailTitle');
-  const detailDesc = document.getElementById('demoDetailDesc');
-  const detailChips = document.getElementById('demoDetailChips');
 
   if (!bench || !presetsList || !modsList || !playBtn || !seekEl || !shotEl) return;
 
@@ -85,7 +73,6 @@ function initSoundDemos(openLightboxModal) {
   let trackDuration = 18;
   let rafId = null;
   let switchToken = 0;
-  let prefetched = false;
 
   let audioCtx = null;
   let activeSource = null;
@@ -208,17 +195,8 @@ function initSoundDemos(openLightboxModal) {
     return promise;
   }
 
-  function prefetchRemainingTracks() {
-    if (prefetched || useHtmlFallback) return;
-    prefetched = true;
-    const urls = [DRY_DI_AUDIO, ...SOUND_DEMOS.map((d) => d.audio)];
-    urls.forEach((url) => {
-      if (!bufferCache.has(url) && !pendingFetches.has(url)) {
-        loadBuffer(url).catch(() => {});
-      }
-    });
-  }
-
+  // Clips are fetched only when selected for playback (no bulk prefetch), keeping the
+  // page light on mobile. While a new clip loads, the current one keeps playing.
   function startWebAudioBuffer(buf, startPos) {
     stopWebAudioSource();
     trackDuration = buf.duration || 18;
@@ -324,7 +302,6 @@ function initSoundDemos(openLightboxModal) {
         if (token !== switchToken) return;
         const fetchElapsed = isPlaying ? (performance.now() - requestTime) / 1000 : 0;
         startWebAudioBuffer(buf, pos + fetchElapsed);
-        prefetchRemainingTracks();
         return;
       } catch {
         useHtmlFallback = true;
@@ -371,30 +348,6 @@ function initSoundDemos(openLightboxModal) {
 
     shotEl.src = demo.image;
     shotEl.alt = demo.alt;
-
-    if (isDry) {
-      detailTag.textContent = `DRY GUITAR DI // AMP & CAB BYPASSED (COMPARING AGAINST ${demo.title.toUpperCase()})`;
-      detailTitle.textContent = 'Strat Neck Pickup — Unprocessed Dry DI';
-      detailDesc.textContent = 'Direct guitar signal recorded before entering SnickSound Amp Workbench. Toggle "Back to Amp" or click any circuit on the left to hear how the selected schematic transforms this exact performance.';
-      detailChips.innerHTML = '';
-      ['Input: Strat Neck Pickup', 'No Amp / No Cab IR', '18s Loopable Reference', 'Click Any Preset to Compare'].forEach((chip) => {
-        const span = document.createElement('span');
-        span.className = 'telemetry-chip';
-        span.textContent = chip;
-        detailChips.appendChild(span);
-      });
-    } else {
-      detailTag.textContent = demo.tag;
-      detailTitle.textContent = demo.detailTitle;
-      detailDesc.textContent = demo.desc;
-      detailChips.innerHTML = '';
-      demo.chips.forEach((chip) => {
-        const span = document.createElement('span');
-        span.className = 'telemetry-chip';
-        span.textContent = chip;
-        detailChips.appendChild(span);
-      });
-    }
   }
 
   function buildDemoButtons() {
@@ -409,26 +362,11 @@ function initSoundDemos(openLightboxModal) {
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', String(demo.id === activeDemoId));
 
-      const top = document.createElement('div');
-      top.className = 'demo-item-top';
-
       const title = document.createElement('span');
       title.className = 'demo-item-title';
       title.textContent = demo.title;
 
-      const badge = document.createElement('span');
-      badge.className = 'demo-item-badge';
-      badge.textContent = demo.badge;
-
-      top.appendChild(title);
-      top.appendChild(badge);
-
-      const sub = document.createElement('span');
-      sub.className = 'demo-item-sub';
-      sub.textContent = demo.subtitle;
-
-      btn.appendChild(top);
-      btn.appendChild(sub);
+      btn.appendChild(title);
 
       btn.addEventListener('click', () => {
         const wasPlaying = isPlaying;
@@ -583,10 +521,33 @@ function initInfoTooltips() {
   });
 }
 
+function initInspectorThemeToggle() {
+  const img = document.getElementById('workbenchImage');
+  const buttons = document.querySelectorAll('[data-ui-theme]');
+  if (!img || !buttons.length || !INSPECTOR_THEMES) return;
+
+  if (INSPECTOR_THEMES.dark?.image) {
+    const preload = new Image();
+    preload.src = INSPECTOR_THEMES.dark.image;
+  }
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.uiTheme;
+      const theme = INSPECTOR_THEMES[key];
+      if (!theme) return;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uiTheme === key)));
+      img.src = theme.image;
+      img.alt = theme.alt;
+    });
+  });
+}
+
 function boot() {
   initSiteShell({ activeSection: 'workbench', downloadHref: '#download' });
   initReleaseInfo();
   initSupportLinks();
+  initInspectorThemeToggle();
   initHotspots();
   const openLightboxModal = initLightbox();
   initSoundDemos(openLightboxModal);

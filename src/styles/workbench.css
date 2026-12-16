@@ -252,6 +252,18 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   gap: 10px;
 }
 
+.ui-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ui-theme-toggle .btn[aria-pressed="true"] {
+  background: rgba(230, 138, 62, 0.16);
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
 .ui-stage {
   position: relative;
   background: #070e16;
@@ -428,16 +440,16 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
 
 .demo-stage-grid {
   display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   background: #0d1a28;
 }
 
 .demo-selector-col {
-  padding: 14px;
+  padding: 12px;
   border-right: 1px solid var(--steel-soft);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   background: #0b1623;
 }
 
@@ -454,7 +466,7 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
 .demo-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .demo-item-btn {
@@ -464,12 +476,11 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   border: 1px solid var(--border-interactive);
   border-left: 3px solid var(--border-interactive);
   border-radius: 2px;
-  padding: 10px 12px;
+  padding: 8px 11px;
   cursor: pointer;
   color: var(--vellum-muted);
   display: flex;
-  flex-direction: column;
-  gap: 3px;
+  align-items: center;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
@@ -485,51 +496,25 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   color: var(--vellum);
 }
 
-.demo-item-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .demo-item-title {
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--vellum);
   line-height: 1.25;
 }
 
-.demo-item-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--amber);
-  background: rgba(230, 138, 62, 0.1);
-  border: 1px solid rgba(230, 138, 62, 0.4);
-  padding: 2px 6px;
-  border-radius: 2px;
-  flex-shrink: 0;
-}
-
-.demo-item-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--vellum-muted);
-  line-height: 1.4;
-}
-
 .demo-visual-col {
   display: flex;
   flex-direction: column;
+  justify-content: center;
+  background: #070e16;
   min-width: 0;
 }
 
 .demo-shot-wrap {
   position: relative;
   background: #070e16;
-  border-bottom: 1px solid var(--steel-soft);
 }
 
 .demo-shot-wrap img {
@@ -582,37 +567,6 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   backdrop-filter: blur(4px);
 }
 
-.demo-detail-bar {
-  padding: 18px 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.demo-detail-bar h3 {
-  font-family: var(--font-display);
-  font-size: 21px;
-  margin-bottom: 6px;
-}
-
-.demo-detail-bar p {
-  color: var(--vellum-muted);
-  font-size: 14.5px;
-  margin-bottom: 12px;
-}
-
-.demo-ir-note {
-  padding: 11px 16px;
-  background: #0a141f;
-  border-top: 1px solid var(--steel-soft);
-  font-size: 13px;
-  color: var(--vellum-muted);
-}
-
-.demo-ir-note strong {
-  color: var(--vellum);
-}
-
 .demo-cta-bar {
   padding: 12px 16px;
   background: rgba(19, 36, 54, 0.92);
@@ -624,6 +578,12 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   gap: 12px;
   font-size: 13.5px;
   color: var(--vellum);
+}
+
+.demo-cta-bar a:not(.btn) {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 #mac-beta,
@@ -678,6 +638,13 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
 
 .platform-card .platform-callout strong {
   color: var(--amber);
+}
+
+/* Closed tooltip bubbles are invisible but still take layout space: near the right
+   edge they widened the page on phones. clip (unlike hidden) creates no scroll
+   container; open bubbles are shifted inside the viewport by initInfoTooltips(). */
+body[data-nav-section="workbench"] main {
+  overflow-x: clip;
 }
 
 .info-tip {
@@ -952,7 +919,7 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
 
   .demo-list {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   }
 
   .inspector-tabs {
@@ -988,7 +955,7 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   }
 
   .demo-list {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .demo-time-readout {

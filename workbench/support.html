@@ -23,8 +23,8 @@
   <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/layout.css?v=20261213a" />
-  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261214a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216b" />
+  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216c" />
 </head>
 <body data-nav-section="workbench" class="workbench-support-page">
   <header class="site-header" data-site-header></header>
@@ -75,8 +75,8 @@
         </div>
 
         <div class="faq-filter-bar" role="tablist" aria-label="FAQ categories">
-          <button class="faq-filter-btn active" type="button" role="tab" aria-selected="true" data-faq-filter="all">All Topics <span class="faq-count">29</span></button>
-          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="about">About &amp; Licensing <span class="faq-count">8</span></button>
+          <button class="faq-filter-btn active" type="button" role="tab" aria-selected="true" data-faq-filter="all">All Topics <span class="faq-count">28</span></button>
+          <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="about">About &amp; Licensing <span class="faq-count">7</span></button>
           <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="installing">Installing &amp; Verifying <span class="faq-count">5</span></button>
           <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="howto">How To &amp; Tone <span class="faq-count">10</span></button>
           <button class="faq-filter-btn" type="button" role="tab" aria-selected="false" data-faq-filter="troubleshooting">Troubleshooting <span class="faq-count">6</span></button>
@@ -135,21 +135,6 @@
                 </div>
               </div>
 
-              <div class="accordion-item" id="faq-why-no-irs">
-                <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-about-no-irs">
-                  <span>Why are no Impulse Responses (IRs) included with the plugin?</span>
-                  <span class="accordion-icon" aria-hidden="true">+</span>
-                </button>
-                <div class="accordion-body" id="faq-about-no-irs">
-                  <p>
-                    Creating quality cabinet IRs is fairly involved—it requires physical access to the right speaker cabinets, microphones, preamps, and studio equipment, which adds real development cost (or third-party licensing fees). Since SnickSound Amp Workbench is <strong>completely free</strong>, letting you supply your own IRs is much more practical.
-                  </p>
-                  <p style="margin-top: 10px;">
-                    Most tone enthusiasts also already have favorite IR libraries they prefer to mix with, and there are plenty of great free packs available online (see the <a href="#faq-cab">CAB &amp; IR FAQ</a> for how to load them and a free starter recommendation). I'd love to bundle IRs eventually, but given the free model of the plugin, letting you bring your own is the cleanest approach.
-                  </p>
-                </div>
-              </div>
-
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faqTerms">
                   <span>Can I use it on recordings or videos, and can I share the plugin?</span>
@@ -175,12 +160,10 @@
                     Yes! Here is what is currently planned on the roadmap (order and details subject to change):
                   </p>
                   <ul>
-                    <li><strong>Phase Inverter &amp; Presence:</strong> Long-Tailed Phase Inverter (<strong>LTPI</strong>) and <strong>Presence</strong> control.</li>
                     <li><strong>Cathode Follower &amp; Tone Stack:</strong> <strong>Cathode Follower</strong> stage and <strong>BMT</strong> (Bass / Middle / Treble) tone stack.</li>
                     <li><strong>High-Power Tweed &amp; Plexi Blocks:</strong> A new <strong>Dual Input</strong> block covering circuits from the <strong>5F6a</strong> to the <strong>1959 Plexi Superlead</strong>, plus <strong>parallel output tubes</strong> for 80–100W amps (unlocking the <strong>5F6a</strong> and <strong>High Power Tweed Twin 5F8a</strong>).</li>
                     <li><strong>Classic Marshall Territory:</strong> A <strong>JCM800-style Hi/Lo input</strong> block, <strong>"stacked" power capacitors</strong> for 100W builds, matching power and output transformers, <strong>4x12 cabinets</strong>, and an improved <strong>EL34</strong> model.</li>
                     <li><strong>Modded Marshall Territory:</strong> Expanding into <strong>diode clipping</strong>, <strong>Depth / Resonance</strong> control, and more.</li>
-                    <li><strong>Built-In Cabinet IRs:</strong> Included starter cabinet IRs so you can play out of the box without supplying your own files (custom <code>.wav</code>, <code>.aif</code>, and <code>.flac</code> IR loading stays supported).</li>
                   </ul>
                 </div>
               </div>
@@ -263,8 +246,8 @@
                 <div class="accordion-body" id="faq5">
                   <p>
                     All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
-                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-v1.1.1-win64-VST3.zip -Algorithm SHA256</code>
-                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-v1.1.1-mac-AU.zip</code>
+                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-win64-VST3-v1.2.0.zip -Algorithm SHA256</code>
+                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.0.zip</code>
                   </p>
                   <p style="margin-top: 10px;">
                     Because this is a free project distributed without paid Windows or Apple code-signing certificates, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
@@ -317,10 +300,10 @@
                 </button>
                 <div class="accordion-body" id="faq3">
                   <p>
-                    The header <code>CAB</code> block is a simple <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. <strong>No IRs are included with the download</strong>—click <code>CAB</code> then <strong>Browse...</strong>, or drag any <code>.wav</code>, <code>.aif</code>, or <code>.flac</code> IR file directly onto the plugin window (or turn <code>CAB</code> off to use an external IR loader).
+                    The header <code>CAB</code> block is an <strong>Impulse Response (IR) loader</strong>, while the Power Section handles the electrical speaker-load interaction. Starting in v1.2.0, new instances open with <code>CAB</code> enabled and a built-in <code>1x8 Combo</code> IR loaded so you get a mic'd speaker signal out of the box. Six synthetic built-in cabs are included (<code>1x8 Combo</code>, <code>1x12 Combo</code>, <code>2x12 Combo</code>, <code>4x10 Combo</code>, <code>4x12 Green</code>, and <code>4x12 Vin30</code>), or click <code>CAB</code> then <strong>Browse...</strong>—or drag any <code>.wav</code>, <code>.aif</code>, or <code>.flac</code> IR file onto the window—to load your own (or turn <code>CAB</code> off to use an external IR loader). Sessions saved before cab IR support keep <code>CAB</code> off.
                   </p>
                   <ul>
-                    <li><strong>Need IRs to get started?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <a href="https://origineffects.com/" target="_blank" rel="noopener"><strong>Origin Effects</strong></a> offers a free IR pack that includes Champ- and Deluxe-style cabinets—a natural match for Amp Workbench's included Tweed circuits.</li>
+                    <li><strong>Want third-party IRs too?</strong> Plenty of free cabinet IRs are available online. As one unaffiliated tip, <a href="https://origineffects.com/" target="_blank" rel="noopener"><strong>Origin Effects</strong></a> offers a free IR pack that includes Champ- and Deluxe-style cabinets.</li>
                     <li><strong>Choosing the right IR:</strong> Because speaker impedance is already modelled electrically, IRs captured with a flat solid-state power amp (no baked-in tube power-amp curve) work best. If your IR already has a power-amp curve baked in, switch the Power Section's Load to <strong>Resistive</strong> to avoid doubling it up (note that a resistive load also affects NFB).</li>
                     <li><strong>Sample rate:</strong> If you can, use an IR that matches the sample rate selected in your DAW.</li>
                   </ul>
@@ -352,7 +335,7 @@
                     A real tube amp responds directly to the voltage coming straight off your guitar pickups. With <em>any</em> amp plugin, your audio interface sits in between—and depending on your pickup output and where you set your interface's input gain (plus each interface's input headroom), the plugin has no way to know how much boost or attenuation was applied before the signal reached your DAW. Hardware modelers get around this because they <em>are</em> the interface and control their own input sensitivity.
                   </p>
                   <p style="margin-top: 10px;">
-                    <strong>How to set it:</strong> Set your interface's Hi-Z / Instrument gain cleanly so hard strumming never clips, load a classic preset, start with <code>IN</code> near noon, and nudge it up or down by ear until breakup and clean-up feel natural under your hands—then use <code>OUT</code> trim for playback volume, and save a starting preset in your DAW if you like.
+                    <strong>How to set it:</strong> Starting in v1.2.0, <code>0 dBFS</code> at the plugin input equals <strong>+12.2 dBu (4.46 V peak)</strong> at the amp's input jack when <code>IN</code> trim is at <code>0 dB</code>, matching typical guitar amp plugins. Set your interface's Hi-Z / Instrument gain cleanly so hard strumming on high-output pickups (or an overdrive pedal in front) never clips, start with <code>IN</code> at <code>0 dB</code>, and tailor <code>IN</code> up or down by ear if needed—then use <code>OUT</code> trim for playback volume. <em>(Note: Because the input sees ~13 dB more signal than in v1.1.1, sessions saved in earlier versions will break up earlier.)</em>
                   </p>
                 </div>
               </div>
@@ -364,7 +347,7 @@
                 </button>
                 <div class="accordion-body" id="faq-howto-presets">
                   <p>
-                    Pick a circuit from <strong>FACTORY PRESETS</strong> in the header and click <strong>LOAD</strong> (see the <a href="#factory-presets">Factory Presets Guide</a> below for all 9 stock and modded circuits). Loading a factory preset intentionally preserves your current <code>IN</code>/<code>OUT</code> trim and loaded cabinet IR so you can audition amps without re-calibrating every time.
+                    Pick a circuit from <strong>FACTORY PRESETS</strong> in the header and click <strong>LOAD</strong> (see the <a href="#factory-presets">Factory Presets Guide</a> below for all 9 stock and modded circuits). Loading a factory preset selects a matching built-in cabinet IR while preserving your current <code>IN</code>/<code>OUT</code> trim so you can audition amps without re-calibrating every time.
                   </p>
                   <p style="margin-top: 10px;">
                     <strong>Saving your own amps:</strong> Use your DAW or host's built-in preset manager to save and recall custom circuits—switching between saved DAW presets is nearly instantaneous.
@@ -374,12 +357,12 @@
 
               <div class="accordion-item">
                 <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="faq-howto-presets-ir">
-                  <span>Why don't Factory Presets update or change my cabinet IR?</span>
+                  <span>Do Factory Presets change my cabinet IR?</span>
                   <span class="accordion-icon" aria-hidden="true">+</span>
                 </button>
                 <div class="accordion-body" id="faq-howto-presets-ir">
                   <p>
-                    Because cabinet IRs are not included with the plugin, Factory Presets cannot know which IRs you own or which ones are your favorites. Factory Presets are meant as a baseline to demonstrate the plugin's capabilities and inspire your own setups—once you dial in a circuit with your preferred IR, save it as your own preset using your DAW's preset function so the selected IR is saved as part of that preset.
+                    Yes—starting in v1.2.0, loading a Factory Preset selects a matching built-in cabinet IR so each amp sounds ready to play right away (while keeping your <code>IN</code>/<code>OUT</code> trim untouched). If you prefer a different built-in cab or your own custom IR, switch it in <code>CAB</code> and save the setup using your DAW's preset function so your chosen cab/IR is saved as part of that preset.
                   </p>
                 </div>
               </div>
@@ -407,7 +390,7 @@
                   </p>
                   <ul>
                     <li><strong>Tubes &amp; parts:</strong> Swap between <code>12AX7</code>, <code>12AY7</code>, and <code>12AT7</code>, and edit resistor and capacitor values directly on the schematic. Hover over any part to see what it does.</li>
-                    <li><strong>BYPASS &amp; PI:</strong> Use <code>BYPASS</code> on any slot to bypass it on the fly—passive blocks (like Volume and Tone-Volume) pass signal straight through, while bypassed tube stages stay connected to the power supply and continue drawing idle current so B+ node voltages remain accurate. When the Power Section is in <strong>Push-Pull</strong> mode, a dedicated Phase Inverter slot activates before the power tubes.</li>
+                    <li><strong>BYPASS &amp; PI:</strong> Use <code>BYPASS</code> on any slot to bypass it on the fly—passive blocks (like Volume and Tone-Volume) pass signal straight through, while bypassed tube stages stay connected to the power supply and continue drawing idle current so B+ node voltages remain accurate. When the Power Section is in <strong>Push-Pull</strong> mode, a dedicated Phase Inverter slot activates before the power tubes—choose between <strong>Ideal Splitter</strong>, <strong>Cathodyne</strong>, or <strong>Long-Tail Pair</strong> (with configurable plate loads, bias/tail resistors, caps, live <code>PA</code>/<code>PB</code> plate voltages, and <strong>Classic</strong> or <strong>Modern Presence</strong> inside the negative feedback loop, plus selectable NFB tap and expanded resistor values).</li>
                   </ul>
                 </div>
               </div>
@@ -450,10 +433,10 @@
                 </button>
                 <div class="accordion-body" id="faq-howto-prefs">
                   <p>
-                    Click the gear icon to set your <strong>color scheme</strong> (Dark/Light), <strong>chassis wrap</strong>, <strong>UI size</strong>, <strong>oversampling quality</strong> (defaults to <strong>Standard</strong> for lower CPU; <strong>High</strong> sounds best), and <strong>update checks</strong> (<code>Auto</code> / <code>Off</code> and <code>Check now</code>—fetches release version info only, with no personal or usage data sent).
+                    Click the gear icon to set your <strong>color scheme</strong> (Dark/Light), <strong>chassis wrap</strong>, <strong>UI size</strong> (<code>85%–200%</code> in 5% steps, <code>FIT</code>, and <code>100%</code>, or drag the window edges/corner directly), <strong>oversampling quality</strong> (defaults to <strong>Standard</strong> for lower CPU; <strong>High</strong> sounds better; plus optional <strong>Use Ultra for offline rendering</strong> running 8× at 44.1/48 kHz, 4× at 88.2/96 kHz, or 2× at 176.4/192 kHz on bounce/export/freeze without affecting live playing), and <strong>update checks</strong> (<code>Auto</code> / <code>Off</code> and <code>Check now</code>—reads directly from the SnickSound GitHub repository with no personal or usage data sent).
                   </p>
                   <p style="margin-top: 10px;">
-                    These preferences apply globally across every instance of the plugin and are <em>not</em> stored inside individual DAW project files. Offline DAW renders default to <strong>High</strong> oversampling quality regardless of the real-time setting.
+                    These preferences apply globally across every instance of the plugin and are <em>not</em> stored inside individual DAW project files. Offline DAW renders run at <strong>High</strong> by default (or <strong>Ultra</strong> when enabled) regardless of your real-time setting.
                   </p>
                 </div>
               </div>
@@ -476,7 +459,7 @@
                     Yes—it's built for real-time playing on a modern CPU (a desktop <strong>Core i5-13600K</strong> runs it comfortably, and it's free to test on your rig). If you hit crackles or dropouts:
                   </p>
                   <ul>
-                    <li><strong>Oversampling:</strong> Real-time Oversampling defaults to <strong>Standard</strong> for lower CPU load. If you switched it to <strong>High</strong> in <strong>Preferences</strong> (gear icon), set it back to <strong>Standard</strong> for extra CPU headroom (offline renders still default to <strong>High</strong>).</li>
+                    <li><strong>Oversampling:</strong> Real-time Oversampling defaults to <strong>Standard</strong> for lower CPU load. If you switched it to <strong>High</strong> in <strong>Preferences</strong> (gear icon), set it back to <strong>Standard</strong> for extra CPU headroom (offline renders still run at <strong>High</strong>, or <strong>Ultra</strong> if enabled in Preferences, without affecting live playing).</li>
                     <li><strong>Buffer size:</strong> Raise your audio interface's buffer size one step to clear up glitches on heavier circuits.</li>
                     <li><strong>Performance mode:</strong> A lower-CPU mode is planned for a future release.</li>
                   </ul>
@@ -505,7 +488,7 @@
                 <div class="accordion-body" id="faq-tr-sound">
                   <ul>
                     <li><strong>No sound at all:</strong> Check that <code>STANDBY</code> in the header is switched <strong>off</strong> (Standby mutes the output), and verify that at least one preamp slot or path isn't disconnected.</li>
-                    <li><strong>Harsh, bright, and fizzy:</strong> You don't have a speaker cabinet IR loaded! The Power Section outputs a raw speaker-level signal—click <code>CAB</code> to load a cabinet IR (or enable an external IR loader after Workbench).</li>
+                    <li><strong>Harsh, bright, and fizzy:</strong> Check that <code>CAB</code> is turned on with a speaker IR loaded (sessions saved before v1.2.0 keep <code>CAB</code> off). The Power Section outputs a raw speaker-level signal—turn <code>CAB</code> on to pick one of the 6 built-in cabs or load a custom IR (or enable an external IR loader after Workbench).</li>
                   </ul>
                 </div>
               </div>
@@ -532,7 +515,7 @@
                 </button>
                 <div class="accordion-body" id="faq-tr-ui-size">
                   <p>
-                    Yes—open <strong>Preferences</strong> (the gear icon) and use the <strong>UI size</strong> scaler to adjust the interface scale to fit your display.
+                    Yes—drag the bottom-right corner protector (or any window edge) to resize with locked proportions from <strong>85% to 200%</strong>, or double-click the corner to fit your monitor. You can also step in 5% increments (<code>−</code> / <code>+</code>, <code>FIT</code>, <code>100%</code>) inside <strong>Preferences</strong> (the gear icon); windows with no saved size automatically scale to fit your screen on open.
                   </p>
                 </div>
               </div>
@@ -544,7 +527,7 @@
                 </button>
                 <div class="accordion-body" id="faq-tr-bug">
                   <p>
-                    Use the <a href="index.html#feedback">Feedback &amp; Contact section</a> (or email <a href="mailto:info@snicksound.com">info@snicksound.com</a>). Please include your OS, CPU/Mac model (Apple Silicon or Intel), DAW and version, buffer size, Oversampling setting (High vs. Standard), and steps to reproduce.
+                    Use the <a href="index.html#feedback">Feedback &amp; Contact section</a> (or email <a href="mailto:info@snicksound.com">info@snicksound.com</a>). Please include your OS, CPU/Mac model (Apple Silicon or Intel), DAW and version, buffer size, Oversampling setting (Standard / High / Ultra offline), and steps to reproduce.
                   </p>
                 </div>
               </div>
@@ -562,7 +545,7 @@
           <div class="section-kicker">Reference // Included Circuits</div>
           <h2>Factory Presets Guide</h2>
           <p>
-            SnickSound Amp Workbench ships with 9 Factory Presets split between classic stock circuits and custom modded builds. Load any preset as a starting point, pair it with your favorite cabinet IR, or tweak any component on the bench.
+            SnickSound Amp Workbench ships with 9 Factory Presets split between classic stock circuits and custom modded builds. Loading any preset sets up both the circuit and a matching built-in cabinet IR—play right away, swap in your own IR, or tweak any component on the bench.
           </p>
           <p style="font-size: 12.5px; line-height: 1.5; margin-top: 10px; opacity: 0.85;">
             *SnickSound Amp Workbench is an independent project and is not affiliated with or endorsed by Fender Musical Instruments Corporation or any other amplifier manufacturer. Circuit descriptions refer to classic generic topology inspirations.
@@ -582,7 +565,7 @@
                 <p>Inspired by the classic late-50s 5W Tweed Champ: simple, warm, and boxy with smooth breakup as you turn up.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Classic 5F1 Tweed Champ: 12AX7 input stage, passive Volume (6.0), unbypassed 12AX7 second stage with 22k NFB, cathode-biased single-ended 6V6GT (470R/22uF) on the 5W SE PT/OT, 5Y3GT, 110V mains, and 1x8 Alnico combo.</p>
+                  <p class="preset-ref-spec-text">Classic 5F1 Tweed Champ: 12AX7 input stage, passive Volume, unbypassed 12AX7 second stage with 22k NFB, cathode-biased single-ended 6V6GT (470R/22uF) on the 5W SE PT/OT (8k : 4 Ohm), 5Y3GT, 110V mains, 1x8 Alnico load, and built-in 1x8 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -591,7 +574,7 @@
                 <p>Inspired by the classic late-50s Tweed Princeton: a 5W single-ended circuit with a single tone control for extra sparkle or warmth.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Classic 5F2-A Tweed Princeton: shares the 5W SE 12AX7 / 6V6GT / 5Y3GT / 1x8 Alnico architecture and 22k NFB of 5F1 Featherweight, replacing the passive volume with the single-knob Tweed Volume &amp; Tone control (Volume 6.0, Tone 6.0).</p>
+                  <p class="preset-ref-spec-text">Classic 5F2-A Tweed Princeton: shares the 5W SE 12AX7 / 6V6GT / 5Y3GT / 8k : 4 Ohm OT / 1x8 Alnico architecture, 22k NFB, and 1x8 Combo IR of 5F1 Featherweight, replacing the passive volume with the single-knob Tweed Volume &amp; Tone control.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -600,7 +583,7 @@
                 <p>Inspired by the classic late-50s Tweed Deluxe: woody, chewy, interactive midrange crunch that blooms when pushed.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Classic 5E3 Tweed Deluxe: 12AY7 Tweed Dual Input (shared cathode, Bright Hi, knobs at 6.0) into a 12AX7 gain stage, 12AX7 Cathodyne PI (no NFB), and cathode-biased push-pull 6V6GTs (250R/22uF) on the 12W PP OT/PT, 5Y3GT, 16uF caps, and 1x12 Alnico combo.</p>
+                  <p class="preset-ref-spec-text">Classic 5E3 Tweed Deluxe: 12AY7 Tweed Dual Input (shared cathode, Bright Hi) into a 12AX7 gain stage, 12AX7 Cathodyne PI (NFB off), and cathode-biased push-pull 6V6GTs (250R/22uF) on the 12W PP OT/PT, 5Y3GT, 16uF caps, 1x12 Alnico load, and built-in 1x12 Combo IR.</p>
                 </div>
               </article>
             </div>
@@ -618,7 +601,7 @@
                 <p>A rowdier, looser, and dirtier take inspired by the 5F1 Champ that breaks up earlier with extra punch and bite.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Dirtier, rawer 5F1 Champ mod: lifts the NFB loop, bypasses V1B's cathode (22uF) for extra gain and low-end weight, and adds a 470pF bright cap on the volume pot while keeping the 5W SE 6V6GT / 5Y3GT / 1x8 Alnico power section.</p>
+                  <p class="preset-ref-spec-text">Dirtier, rawer 5F1 Champ mod: lifts the NFB loop, bypasses V1B's cathode (22uF) for extra gain and low-end weight, and adds a 100pF bright cap on the volume pot while keeping the 5W SE 6V6GT (5k : 4 Ohm OT tap) / 5Y3GT / 1x8 Alnico power section and built-in 1x8 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -627,7 +610,7 @@
                 <p>A bigger, cleaner single-ended design inspired by the 5F1 Champ, built for higher headroom, tighter lows, and sparkly chime.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">High-headroom single-ended 5F1 mod: upgrades the output stage to a cathode-biased 6L6GC (330R/100uF, 470R screen) on the 15W SE OT (3.5k : 4 Ohm) and 12W Tweed PT with GZ34, 33uF PSU caps, 117V mains, NFB off, 100pF bright cap, and 47nF V1B coupling (1x8 Alnico).</p>
+                  <p class="preset-ref-spec-text">High-headroom single-ended 5F1 mod: upgrades the output stage to a cathode-biased 6L6GC (330R/100uF, 470R screen, 5.6k Rgs) on the 15W SE OT (5k : 8 Ohm) and 12W Tweed PT with GZ34, 33uF PSU caps, 117V mains, NFB off, 100pF bright cap, 47nF V1B coupling / 100k grid stopper, 1x12 Alnico load, and built-in 1x12 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -636,7 +619,7 @@
                 <p>A hot-rodded, British-voiced lead amp inspired by the 5E3 Tweed Deluxe, with tighter lows, singing cut, and an optional input boost ready to engage.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">British-voiced, split-cathode 5E3 mod (6V6GT): includes a bypassed 12AX7 boost stage in Slot 0 (2k7/0.68uF, 2n2 coupling, 470k/100k divider) ahead of a 12AX7 split-cathode Tweed Dual Input jumped Bright-to-Normal (2k7/0.68uF &amp; 820R/22uF), 12AX7 gain stage, Cathodyne PI (NFB off), and cathode-biased 6V6GTs (270R/22uF, 470R screen) on the 12W PP OT/PT, 5Y3GT, and 1x12 Alnico.</p>
+                  <p class="preset-ref-spec-text">British-voiced, split-cathode 5E3 mod (6V6GT): includes a bypassed 12AX7 boost stage in Slot 1 (2k7/0.68uF, 2n2 coupling, 470k/100k divider) ahead of a 12AX7 split-cathode Tweed Dual Input jumped Bright-to-Normal (2k7/0.68uF &amp; 820R/22uF), 12AX7 gain stage, Cathodyne PI (NFB off), and cathode-biased 6V6GTs (270R/22uF, 470R screen) on the 12W PP OT/PT, 5Y3GT, 1x12 Alnico load, and built-in 1x12 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -645,7 +628,7 @@
                 <p>The big-iron, higher-wattage sibling to Splitfire, delivering huge headroom, muscular punch, and authoritative lead sustain.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Big-bottle, 45W Bassman-iron cousin of Splitfire: bypassed 12AX7 input boost (on B+4) into a 12AX7 split-cathode Tweed Dual Input (jumped Bright-to-Normal), hot 12AX7 gain stage (820R/10uF, 470k/2n2 treble-peaking divider, NFB off), Cathodyne PI, and fixed-bias 5881s (-44.1V) on the 45W 5F6-A PT/OT (4k : 8 Ohm), GZ34, 33uF B+1/B+2 caps with a B+2 choke, and 1x12 Alnico.</p>
+                  <p class="preset-ref-spec-text">Big-bottle, 45W Bassman-iron cousin of Splitfire: bypassed 12AX7 input boost in Slot 1 (on B+4, Ck off, 4n7 coupling, 470k/100k divider) into a 12AX7 split-cathode Tweed Dual Input (jumped Bright-to-Normal, 22nF coupling on both channels), 12AX7 Long-Tail Pair PI (82k/100k plates, 470R/10k, tail-bottom Rtb off, 47pF Cpp, 47nF legs, NFB off), and fixed-bias 5881s (-44.1V) on the 45W 5F6-A PT/OT (4k : 2 Ohm), GZ34, 33uF B+1/B+2 caps with a B+2 choke, 4x10 Alnico load, and built-in 2x12 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -654,7 +637,7 @@
                 <p>A boutique mod inspired by the Dumble Tweedle Dee Deluxe, tuned for smoother compression, vocal midrange, and touch-sensitive sustain.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Dumble "Tweedle Dee"-inspired 5E3 mod: 12AX7 split-cathode Tweed Dual Input (1k/22uF &amp; 22nF coupling on both channels, fed by B+4) into a 12AX7 stage, balanced-tap 12AX7 Cathodyne (100k/4k7/100k, NFB off), and cathode-biased 6V6GTs (250R/22uF) on the 12W PP OT/PT with GZ34, 33uF caps throughout, 117V mains, and 1x12 Alnico.</p>
+                  <p class="preset-ref-spec-text">Dumble "Tweedle Dee"-inspired 5E3 mod: 12AX7 split-cathode Tweed Dual Input (1k/22uF &amp; 22nF coupling on both channels, fed by B+4) into a 12AX7 stage, balanced-tap 12AX7 Cathodyne (100k/4k7/100k, NFB off), and cathode-biased 6V6GTs (250R/22uF) on the 12W PP OT/PT with GZ34, 33uF caps throughout, 117V mains, 1x12 Alnico load, and built-in 1x12 Combo IR.</p>
                 </div>
               </article>
               <article class="preset-ref-card">
@@ -663,7 +646,7 @@
                 <p>A stepped-up, tighter take inspired by the classic Tweed Harvard, offering extra power, crisp articulation, and firmer low end.</p>
                 <div class="preset-ref-spec">
                   <span class="preset-ref-spec-label">Circuit Readout</span>
-                  <p class="preset-ref-spec-text">Fixed-bias 5F10 Harvard mod: 12AT7 input stage (22k grid stopper) into Tweed Volume &amp; Tone (6.0 / 6.0), 12AX7 second stage with 68k NFB, stock Cathodyne PI, and fixed-bias 6V6GTs (-34V) on the 12W PP OT/PT, 5Y3GT, 16uF caps (470R B+2, 22k B+3), 117V mains, and 1x12 Alnico.</p>
+                  <p class="preset-ref-spec-text">Fixed-bias 5F10 Harvard mod: 12AT7 input stage (22k grid stopper) into Tweed Volume &amp; Tone, 12AX7 second stage with 68k NFB, stock Cathodyne PI, and fixed-bias 6V6GTs (-34V) on the 12W PP OT/PT, 5Y3GT, 16uF caps (470R B+2, 22k B+3), 117V mains, 1x12 Alnico load, and built-in 1x12 Combo IR.</p>
                 </div>
               </article>
             </div>
@@ -677,6 +660,6 @@
 
   <footer class="site-footer" data-site-footer></footer>
 
-  <script type="module" src="../src/pages/support.js?v=20261214a"></script>
+  <script type="module" src="../src/pages/support.js?v=20261216d"></script>
 </body>
 </html>
