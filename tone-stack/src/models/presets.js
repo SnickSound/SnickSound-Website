@@ -27,6 +27,8 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *  parts: { R1, R2, R3: { value, taper }, R4, C1, C2, C3: value }
  *  midWiring: "vr" | "pot"
  *  source: key of SOURCES
+ *  rs?: Ω  the amp's own source impedance, when its driving stage is known
+ *    (e.g. the ODS's V1A), in place of the source type's RS
  *  output: the stack's output section
  *    { kind: "load", miller, millerOn }  resistive load RL (Ω, in parts)
  *    { kind: "volume", label, bright, brightOn, parallelLoad, wiperLoad, miller, millerOn }
@@ -206,6 +208,7 @@ export const PRESETS = Object.freeze({
     year: "1988",
     topology: "skyliner",
     source: "plate",
+    rs: 34e3,
     output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "A30" },
@@ -235,7 +238,7 @@ export const PRESETS = Object.freeze({
       "The 1988 Skyliner stack, at its stock switch positions: Rock, PAB off, Mid Boost off, Bright off.",
       "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 30A chosen.",
       "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
-      "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src ≈ 38k.",
+      "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src = 100k ∥ rp ≈ 34k, rp ≈ 51k from the 12AX7 model at that operating point (the generic plate source is 38k).",
       "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
       "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The load follows the cathode bypass: 1.30M below it, 666k above. On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",

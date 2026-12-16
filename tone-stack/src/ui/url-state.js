@@ -11,7 +11,7 @@
  */
 
 import {
-  configFromPreset, isModified, partsFor, knobsFor, hasBright, hasMiller,
+  configFromPreset, isModified, isSourceModified, partsFor, knobsFor, hasBright, hasMiller,
   setSourcePreset, setSourceResistance, familyOf, isLivePreset,
   PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "../models/config.js";
@@ -49,8 +49,11 @@ export function encodeConfig(config) {
   if (hasBright(config) && config.bright !== !!preset.output.brightOn) q.set("br", config.bright ? "1" : "0");
   if (hasMiller(config) && config.miller !== !!preset.output.millerOn) q.set("ml", config.miller ? "1" : "0");
   if (config.midWiring !== preset.midWiring) q.set("mw", config.midWiring);
-  if (config.rs !== undefined) q.set("rs", encodeValue(config.rs));
-  else if (config.source !== preset.source) q.set("src", config.source);
+  // A preset's own source impedance (`preset.rs`) is stock: written only when
+  // changed, and `src` when a source type replaces it.
+  if (config.rs !== undefined) {
+    if (isSourceModified(config)) q.set("rs", encodeValue(config.rs));
+  } else if (config.source !== preset.source || preset.rs !== undefined) q.set("src", config.source);
   return q.toString();
 }
 

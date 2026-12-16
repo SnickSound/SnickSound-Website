@@ -60,6 +60,7 @@ export function knobsFor(presetId) {
  * @property {Object<string, number|{value:number,taper:string}>} parts
  * @property {"vr"|"pot"} midWiring
  * @property {"cf"|"plate"} source
+ * @property {number} [rs]  custom source impedance Ω (some presets have their own: `PRESETS[id].rs`)
  * @property {boolean} bright  bright switch (only meaningful if the preset has CB)
  * @property {boolean} miller  Miller capacitance switch (only if the preset has CM)
  * @property {{treble:number,mid:number,bass:number,volume?:number}} knobs  0..10
@@ -74,6 +75,7 @@ export function configFromPreset(id = DEFAULT_PRESET) {
     parts: Object.fromEntries(Object.entries(p.parts).map(([k, v]) => [k, copyPart(v)])),
     midWiring: p.midWiring,
     source: p.source,
+    ...(p.rs !== undefined && { rs: p.rs }),
     bright: !!p.output.brightOn,
     miller: !!p.output.millerOn,
     knobs: { ...p.knobs },
@@ -116,6 +118,13 @@ export function setSourcePreset(config, sourceId) {
   delete config.rs;
 }
 
+/** Back to the preset's own source (its type, and its impedance when it has one). */
+export function resetSource(config) {
+  const preset = PRESETS[config.preset];
+  setSourcePreset(config, preset.source);
+  if (preset.rs !== undefined) config.rs = preset.rs;
+}
+
 export function setSourceResistance(config, ohms) {
   const match = Object.values(SOURCES).find((s) => sameValue(s.RS, ohms));
   if (match) {
@@ -127,7 +136,9 @@ export function setSourceResistance(config, ohms) {
 }
 
 export function isSourceModified(config) {
-  return config.rs !== undefined || config.source !== PRESETS[config.preset].source;
+  const preset = PRESETS[config.preset];
+  const sameRs = config.rs === undefined ? preset.rs === undefined : preset.rs !== undefined && sameValue(config.rs, preset.rs);
+  return !sameRs || config.source !== preset.source;
 }
 
 export function hasBright(config) {

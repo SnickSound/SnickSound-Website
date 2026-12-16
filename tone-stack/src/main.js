@@ -7,7 +7,7 @@ import {
   analogDirect, logFrequencies, toDb, toPhaseDeg,
 } from "./dsp/response.js";
 import {
-  configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, audioSpec,
+  configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, resetSource, audioSpec,
   isModified, isWiringModified, isSourceModified,
   isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
@@ -580,7 +580,7 @@ function openEditor(id, anchor) {
       options: Object.values(SOURCES).map((s) => ({
         label: `${s.short} ${formatResistance(s.RS)}`, value: s.id,
         pressed: config.rs === undefined && config.source === s.id,
-        stock: PRESETS[config.preset].source === s.id,
+        stock: PRESETS[config.preset].rs === undefined && PRESETS[config.preset].source === s.id,
       })),
       onPick: (v) => { setSourcePreset(config, v); update(); },
       custom: {
@@ -596,7 +596,7 @@ function openEditor(id, anchor) {
           return null;
         },
       },
-      onReset: () => { setSourcePreset(config, PRESETS[config.preset].source); update(); },
+      onReset: () => { resetSource(config); update(); },
       isModified: isSourceModified(config),
     });
   } else if (id === "MW") {
