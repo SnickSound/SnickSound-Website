@@ -557,6 +557,10 @@
 }
 
 .segmented button:last-child { border-right: 0; }
+
+/* Taper picker (7 options): full popover width, equal-width buttons. */
+.chip-editor .segmented { display: flex; width: 100%; }
+.chip-editor .segmented button { flex: 1 1 0; padding: 6px 0; letter-spacing: 0.04em; }
 .segmented button:hover:not(:disabled) { color: var(--vellum); background: var(--steel-line); }
 .segmented button:disabled { opacity: 0.4; cursor: default; }
 

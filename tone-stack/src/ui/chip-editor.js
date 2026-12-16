@@ -74,7 +74,7 @@ export function createChipEditor(root) {
    * @param {(value:any) => void} o.onPick
    * @param {{placeholder:string, onSubmit:(text:string)=>string|null}} [o.custom]
    *        onSubmit returns an error message, or null on success
-   * @param {{value:string, options:{id:string,label:string}[], onChange:(id:string)=>void}} [o.taper]
+   * @param {{value:string, options:{id:string,label:string,title?:string}[], onChange:(id:string)=>void}} [o.taper]
    * @param {() => void} [o.onReset]
    * @param {boolean} [o.isModified]      initial "differs from stock" state
    * @param {() => boolean} [o.getModified] live check, used after in-place edits
@@ -154,6 +154,7 @@ export function createChipEditor(root) {
           role: "radio",
           tabindex: on ? "0" : "-1",
           "aria-checked": String(on),
+          title: t.title,
           onclick: pick,
           onkeydown: (e) => {
             let next = -1;

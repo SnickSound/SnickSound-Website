@@ -59,7 +59,7 @@ function engineFor(cfg) {
 function partLabel(id) {
   const part = PARTS.find((p) => p.id === id);
   const v = config.parts[id];
-  if (part.kind === "pot") return `${formatResistance(v.value)} ${v.taper}`;
+  if (part.kind === "pot") return `${formatResistance(v.value)} ${TAPERS[v.taper].label}`;
   return part.kind === "C" ? formatCapacitance(v) : formatResistance(v);
 }
 
@@ -675,7 +675,7 @@ function openEditor(id, anchor) {
       },
       taper: isPot ? {
         value: config.parts[id].taper,
-        options: Object.values(TAPERS).map((t) => ({ id: t.id, label: t.label.toUpperCase() })),
+        options: Object.values(TAPERS).map((t) => ({ id: t.id, label: t.label, title: t.description })),
         onChange: (t) => { config.parts[id].taper = t; update(); },
       } : undefined,
       onReset: () => {
