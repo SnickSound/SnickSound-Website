@@ -9,13 +9,14 @@
  * - Buffers preallocated; circuits compile on first use per topology key.
  */
 
-import { ToneStackCircuit } from "../models/topologies.js";
+import { ToneStackCircuit, STACK_VALUE_IDS } from "../models/topologies.js";
 import { taper } from "../models/tapers.js";
 import { StateSpaceModel } from "./statespace.js";
 
 /**
  * @typedef {Object} StackSpec  (built by `audioSpec` in models/config.js)
  * @property {string} key       topology key; a change forces a crossfade
+ * @property {string} topology  the stack's topology ("tmb", "skyliner")
  * @property {Object} options   ToneStackCircuit options for that key
  * @property {string} preset    preset id; a change forces a crossfade
  * @property {number} [makeupDb]  gain after the stack (default 0 dB). The
@@ -27,8 +28,7 @@ import { StateSpaceModel } from "./statespace.js";
  *           dial positions to start a new circuit at (0..10)
  */
 
-const VALUE_IDS = Object.freeze(["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS",
-  "RL", "RV", "CB", "RL2", "RW", "CM"]);
+const VALUE_IDS = STACK_VALUE_IDS;
 /** Knobs in AudioParam order and their pot-fraction keys. */
 export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume"]);
 const FRACTION_OF = Object.freeze(["t", "m", "l", "v"]);
@@ -78,7 +78,7 @@ class Slot {
   load(spec) {
     let entry = this.circuits.get(spec.key);
     if (!entry) {
-      const stack = new ToneStackCircuit("tmb", spec.options);
+      const stack = new ToneStackCircuit(spec.topology, spec.options);
       entry = { stack, model: new StateSpaceModel(stack.circuit) };
       this.circuits.set(spec.key, entry);
     }

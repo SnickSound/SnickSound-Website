@@ -12,7 +12,7 @@
 
 import {
   configFromPreset, isModified, partsFor, knobsFor, hasBright, hasMiller,
-  setSourcePreset, setSourceResistance, familyOf,
+  setSourcePreset, setSourceResistance, familyOf, isLivePreset,
   PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "../models/config.js";
 import { DEFAULT_PRESET } from "../models/presets.js";
@@ -60,7 +60,9 @@ export function encodeConfig(config) {
  */
 export function decodeConfig(search) {
   const q = typeof search === "string" ? new URLSearchParams(search) : search;
-  const presetId = Object.hasOwn(PRESETS, q.get("p") ?? "") ? q.get("p") : DEFAULT_PRESET;
+  // Only amps in the menu: a preset still being built has no snapshot.
+  const asked = q.get("p") ?? "";
+  const presetId = Object.hasOwn(PRESETS, asked) && isLivePreset(asked) ? asked : DEFAULT_PRESET;
   const config = configFromPreset(presetId);
 
   for (const k of knobsFor(presetId)) {

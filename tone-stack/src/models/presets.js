@@ -38,6 +38,9 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *    `miller` (either kind): the next grid's switchable Miller capacitance
  *      CM at the output node, default state `millerOn`
  *  parts.RL / RV / CB / RL2 / RW / CM: present only when used
+ *  topology: "tmb" | "skyliner" (topologies.js). A Skyliner preset has no
+ *    `midWiring`, and more parts (topology-skyliner.js)
+ *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
  *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
  */
@@ -196,8 +199,55 @@ export const PRESETS = Object.freeze({
       "All other values inherit the JCM800 preset and are typical.",
     ],
   },
+  ods124: {
+    id: "ods124",
+    name: "Overdrive Special #124 (Skyliner)",
+    maker: "Dumble",
+    year: "1988",
+    topology: "skyliner",
+    source: "plate",
+    output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
+    parts: {
+      R1: { value: 250e3, taper: "A30" },
+      R2: { value: 500e3, taper: "A" },
+      R3: { value: 250e3, taper: "A" },
+      R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
+      RV: { value: 1e6, taper: "A" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
+      RF0: 1.30e6, RFX: 1.36e6, CFX: 5.5e-9, CM: 103.8e-12,
+    },
+    // Fixed parts (no editor): the bleed between the two treble caps.
+    fixed: { RQ: 4.7e6 },
+    partNotes: {
+      C1B: "In series with C1 (2nF + 300pF = 261pF). The Mid Boost switch shorts it.",
+      CX: "Across the bass pot's outer lugs.",
+      RT: "From the bass pot's bottom lug to ground.",
+      CW: "Estimated: the shielded lead from the volume wiper to the grid stopper (about 20 cm at ~125pF/m; its length isn't on the schematic).",
+      RG: "V1B's grid stopper.",
+      CG: "Across V1B's grid stopper.",
+      RF0: "V1B's plate-to-grid feedback (4 × 10M) as the grid sees it, 40M / (1 + A), below the cathode bypass (A = 29.8). Computed from the 12AX7 model.",
+      RFX: "With CFX: the feedback's extra load once V1B's 10µF cathode cap bypasses (A rises to 59.1). With RF0: 666k in the mids and treble. Computed from the 12AX7 model.",
+      CFX: "With RFX: the feedback's extra load follows V1B's cathode bypass. Computed from the 12AX7 model.",
+      CM: "V1B's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 59.1). Computed from the 12AX7 model.",
+    },
+    knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
+    sources: ["Dumble Overdrive Special #124 schematic, 1988 Skyliner version (sheet 1.6)"],
+    notes: [
+      "The 1988 Skyliner stack, at its stock switch positions: Rock, PAB off, Mid Boost off, Bright off.",
+      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 30A chosen.",
+      "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
+      "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src ≈ 38k.",
+      "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
+      "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The load follows the cathode bypass: 1.30M below it, 666k above. On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
+      "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
+    ],
+  },
 });
 
+/**
+ * The amp menu. A preset is live (menu, links, audio) once listed here,
+ * which needs its snapshot (models/snapshots.js); until then only its
+ * stack exists.
+ */
 export const FAMILIES = Object.freeze([
   Object.freeze({ id: "tweed-plexi", name: "Tweed / Plexi", presets: Object.freeze(["5f6a", "1959"]) }),
   Object.freeze({ id: "blackface", name: "Blackface", presets: Object.freeze(["ab763"]) }),

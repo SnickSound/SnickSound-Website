@@ -9,7 +9,7 @@ import {
 import {
   configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, audioSpec,
   isModified, isWiringModified, isSourceModified,
-  isBrightModified, isMillerModified, partsFor, knobsFor, topologyOptions, topologyKeyFor,
+  isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
 import { FAMILIES } from "./models/presets.js";
@@ -50,7 +50,7 @@ const engines = new Map();
 function engineFor(cfg) {
   const key = topologyKeyFor(cfg);
   if (!engines.has(key)) {
-    const stack = new ToneStackCircuit("tmb", topologyOptions(cfg));
+    const stack = new ToneStackCircuit(topologyOf(cfg), topologyOptions(cfg));
     engines.set(key, { stack, model: new StateSpaceModel(stack.circuit) });
   }
   return engines.get(key);

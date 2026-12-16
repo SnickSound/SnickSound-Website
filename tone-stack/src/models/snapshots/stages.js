@@ -145,6 +145,28 @@ function cathodeStage({ mu, rp, rl, rk, ck }) {
   return { gain: bypassed, shelfHz: 1 / (2 * Math.PI * rkEff * ck), shelfDb: 20 * Math.log10(unbypassed / bypassed), rkEff };
 }
 
+/** 12AX7 interelectrode capacitances, one section (datasheet): grid–cathode, grid–plate. */
+export const CAPS_12AX7 = Object.freeze({ cgk: 1.6e-12, cgp: 1.7e-12 });
+
+/**
+ * A triode's grid load from a resistor `rFeedback` between its plate and
+ * its grid, and its Miller capacitance, by the Miller theorem:
+ * rFeedback / (1 + A) and Cgk + (1 + A)·Cgp, A its gain from grid to plate
+ * (`mu`, `rp`, AC plate load `rl`). With a bypassed cathode (`rk`, `ck`),
+ * A rises from aLow to aHigh across the bypass:
+ *   A(s) = aLow + (aHigh − aLow)·s·τ / (1 + s·τ),  τ = rk·ck·aLow / aHigh
+ * so the feedback load is exactly r0 = rFeedback / (1 + aLow) in parallel
+ * with rx and cx in series: rx = rFeedback / (aHigh − aLow), cx = τ / rx.
+ * `cm` takes aHigh: the capacitance matters only far above the bypass.
+ */
+export function feedbackGridLoad({ mu, rp, rl, rk, ck, rFeedback, cgk, cgp }) {
+  const aHigh = (mu * rl) / (rl + rp);
+  const aLow = (mu * rl) / (rl + rp + (mu + 1) * rk);
+  const tau = (rk * ck * aLow) / aHigh;
+  const rx = rFeedback / (aHigh - aLow);
+  return { aLow, aHigh, r0: rFeedback / (1 + aLow), rx, cx: tau / rx, cm: cgk + (1 + aHigh) * cgp };
+}
+
 /**
  * Fixed volume pot at share `a` of `track` from source `rs`, with optional
  * `bright` cap across the upper track (exact first-order unloaded).
