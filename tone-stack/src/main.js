@@ -753,15 +753,17 @@ function update({ knobsOnly = false } = {}) {
           : `${SOURCES[config.source].short} ${formatResistance(params.RS)}`,
         modified: isSourceModified(config),
       },
-      MW: { text: MID_WIRINGS[config.midWiring].short, modified: isWiringModified(config) },
       BR: { text: config.bright ? "ON" : "OFF", modified: isBrightModified(config) },
       ML: { text: config.miller ? "ON" : "OFF", modified: isMillerModified(config) },
     };
+    // Only the TMB stack has a mid wiring.
+    if (config.midWiring) labels.MW = { text: MID_WIRINGS[config.midWiring].short, modified: isWiringModified(config) };
     for (const p of partsFor(config.preset)) labels[p.id] = { text: partLabel(p.id), modified: isModified(config, p.id) };
     for (const [id, l] of Object.entries(labels)) l.differs = diff.chips.has(id) && otherName;
   }
   schematic.render({
     layout: {
+      topology: topologyOf(config),
       midWiring: config.midWiring,
       output: out.kind,
       outputLabel: schematicMasterLabel(),
@@ -772,6 +774,7 @@ function update({ knobsOnly = false } = {}) {
     },
     brightOn: config.bright,
     millerOn: config.miller,
+    switches: { midBoost: !!config.midBoost, jazz: !!config.jazz, pab: !!config.pab },
     params,
     labels,
   });
