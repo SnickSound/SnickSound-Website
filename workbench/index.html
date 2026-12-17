@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SnickSound Amp Workbench — The Amp Sim for DIY Amp Builds and Mods (VST3 &amp; AU)</title>
-  <meta name="description" content="SnickSound — The amp sim for DIY amp builds and mods. A modular tube amp plugin for guitar: play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or test your own builds. Free Windows x64 VST3 &amp; macOS Universal AU/VST3." />
+  <meta name="description" content="SnickSound — The amp sim for DIY amp builds and mods. A modular tube amp plugin for guitar: play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or test your own builds. Free macOS Universal AU/VST3; signed Windows VST3 coming shortly." />
   <link rel="canonical" href="https://www.snicksound.com/workbench/" />
   <meta property="og:site_name" content="SnickSound Amp Workbench" />
   <meta property="og:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
@@ -46,7 +46,7 @@
           <h1>SnickSound <span>Amp Workbench</span></h1>
           <p class="hero-slogan">SnickSound — The amp sim for DIY amp builds and mods.</p>
           <p class="hero-lead">
-            Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time—play classic circuits, mod them on the fly, or build your own. Free Windows x64 VST3 &amp; macOS AU/VST3.
+            Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time—play classic circuits, mod them on the fly, or build your own. Free macOS Universal AU/VST3; signed Windows VST3 coming shortly.
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.0</a>
@@ -168,9 +168,9 @@
           <div class="section-kicker" id="downloadKicker">Download // Free Release</div>
           <h2 id="downloadHeading">Download SnickSound Amp Workbench</h2>
           <p>
-            <span id="downloadLead">Free for Windows and macOS—no sign-up, no DRM, no usage telemetry.</span>
+            <span id="downloadLead">Free macOS version—no sign-up, no DRM, no usage telemetry.</span>
             <span>Includes a daily update check (Auto by default)<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does the daily update check do?" aria-expanded="false" aria-controls="updateTipLead">?</button><span class="info-tip-bubble" id="updateTipLead" role="tooltip"><strong>Daily update check (Auto by default):</strong> Reads a static <code>version.json</code> file at most once a day to show an update badge—no personal, system, or usage data is sent. You can switch it to <code>Off</code> anytime in Preferences.</span></span></span>
-            <span>and unsigned builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>What "unsigned" means:</strong> Code-signing and notarization require paid Apple and Windows certificates. Since this is a free project, the builds aren't signed—so macOS and Windows ask for a one-time confirmation.</span></span></span>
+            <span>and unsigned macOS builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>What "unsigned" means:</strong> The macOS build isn't signed or notarized, so macOS asks for a one-time confirmation.</span></span></span>
           </p>
         </div>
 
@@ -178,17 +178,11 @@
           <article class="download-card platform-card">
             <div class="download-header">
               <span class="p-touch-label" id="releaseBadge">Windows</span>
-              <span class="status-pill" id="releaseVersionLabel">v1.2.0</span>
             </div>
             <h3>Windows VST3</h3>
             <p>REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, and any VST3 host.</p>
-            <div class="platform-cta-row">
-              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-win64-VST3-v1.2.0.zip" target="_blank" rel="noopener">
-                Download Windows VST3
-              </a>
-            </div>
-            <p class="platform-card-note">
-              Extract into <code>C:\Program Files\Common Files\VST3\</code> (or another folder included in your DAW's VST3 scan paths) and rescan. Unsigned build—SmartScreen may ask to confirm.
+            <p class="platform-callout">
+              <strong>Windows download temporarily unavailable.</strong> Windows Smart App Control has begun blocking unsigned VST3s, as reported by Steinberg. I'll post a signed version shortly.
             </p>
           </article>
 
