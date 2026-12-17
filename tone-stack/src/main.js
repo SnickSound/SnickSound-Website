@@ -22,6 +22,7 @@ import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
 } from "./models/units.js";
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
+import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
 import { createKnob } from "./ui/knobs.js";
 import { createBodePlot } from "./ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
@@ -639,6 +640,8 @@ function openEditor(id, anchor) {
       onReset: () => { config.miller = stockOn; update(); },
       isModified: isMillerModified(config),
     });
+  } else if (switchOfChip(id)) {
+    editor.open({ ...common, ...switchEditor(config, switchOfChip(id), update) });
   } else {
     const part = PARTS.find((p) => p.id === id);
     const isPot = part.kind === "pot";
@@ -756,6 +759,7 @@ function update({ knobsOnly = false } = {}) {
       },
       BR: { text: config.bright ? "ON" : "OFF", modified: isBrightModified(config) },
       ML: { text: config.miller ? "ON" : "OFF", modified: isMillerModified(config) },
+      ...switchChipLabels(config),
     };
     // Only the TMB stack has a mid wiring.
     if (config.midWiring) labels.MW = { text: MID_WIRINGS[config.midWiring].short, modified: isWiringModified(config) };

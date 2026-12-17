@@ -123,7 +123,7 @@ export function drawSkyliner(g, chip, layout) {
   contact(MB.xl + 17, MB.y);
   contact(MB.xr - 17, MB.y);
   refs.mbBlade = blade("midBoost");
-  label((MB.xl + MB.xr) / 2, MB.y + 22, "MID BOOST", "middle");
+  chip(g, "MB", (MB.xl + MB.xr) / 2, MB.y + 36, "MID BOOST", "Mid Boost switch");
 
   // --- Treble pot -------------------------------------------------------------
   part(resistorV(X_T, T_TOP, T_BOT), true);

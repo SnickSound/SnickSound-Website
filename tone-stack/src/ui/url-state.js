@@ -6,14 +6,15 @@
  * `b.` prefix when A/B is engaged and B differs; `ab=b` and `bp=1` (bypass).
  *
  * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
- * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`), tapers (`r*t`), switches
- * (`br,ml,mw`), `src`/`rs`. Decoding clamps/validates all values to safe defaults.
+ * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's), tapers
+ * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb`),
+ * `src`/`rs`. Decoding clamps/validates all values to safe defaults.
  */
 
 import {
   configFromPreset, isModified, isSourceModified, partsFor, knobsFor, hasBright, hasMiller,
-  setSourcePreset, setSourceResistance, familyOf, isLivePreset,
-  PRESETS, SOURCES, MID_WIRINGS, TAPERS,
+  hasSwitch, isSwitchModified, setSourcePreset, setSourceResistance, familyOf, isLivePreset,
+  PRESETS, SOURCES, MID_WIRINGS, TAPERS, SWITCH_CONTROLS,
 } from "../models/config.js";
 import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../models/units.js";
@@ -48,6 +49,9 @@ export function encodeConfig(config) {
   }
   if (hasBright(config) && config.bright !== !!preset.output.brightOn) q.set("br", config.bright ? "1" : "0");
   if (hasMiller(config) && config.miller !== !!preset.output.millerOn) q.set("ml", config.miller ? "1" : "0");
+  for (const [id, { key }] of Object.entries(SWITCH_CONTROLS)) {
+    if (isSwitchModified(config, id)) q.set(key, config[id] ? "1" : "0");
+  }
   if (config.midWiring !== preset.midWiring) q.set("mw", config.midWiring);
   // A preset's own source impedance (`preset.rs`) is stock: written only when
   // changed, and `src` when a source type replaces it.
@@ -93,6 +97,11 @@ export function decodeConfig(search) {
   if (hasBright(config) && (br === "1" || br === "0")) config.bright = br === "1";
   const ml = q.get("ml");
   if (hasMiller(config) && (ml === "1" || ml === "0")) config.miller = ml === "1";
+  // A stack switch only on a preset that has it.
+  for (const [id, { key }] of Object.entries(SWITCH_CONTROLS)) {
+    const v = q.get(key);
+    if (hasSwitch(config, id) && (v === "1" || v === "0")) config[id] = v === "1";
+  }
   // Only a TMB stack has a mid wiring: the key is ignored on the others.
   const mw = q.get("mw");
   if (mw !== null && config.midWiring !== undefined && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;

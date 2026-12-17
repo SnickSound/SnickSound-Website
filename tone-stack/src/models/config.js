@@ -48,6 +48,14 @@ export const PARTS = Object.freeze([
  */
 export const STACK_SWITCHES = Object.freeze(["midBoost", "jazz", "pab"]);
 
+/**
+ * The stack switches the page controls: each one's schematic chip and link
+ * key. One not listed stays at its stock position.
+ */
+export const SWITCH_CONTROLS = Object.freeze({
+  midBoost: Object.freeze({ chip: "MB", key: "mb" }),
+});
+
 export function partsFor(presetId) {
   const stock = PRESETS[presetId].parts;
   return PARTS.filter((p) => stock[p.id] !== undefined);

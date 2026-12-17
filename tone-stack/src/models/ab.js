@@ -8,7 +8,7 @@
 
 import {
   configFromPreset, cloneConfig, partsFor, knobsFor, familyOf, resolveSourceRS,
-  hasBright, hasMiller, modCount, PRESETS,
+  hasBright, hasMiller, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
 import { FAMILIES } from "./presets.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
@@ -110,6 +110,7 @@ function samePart(a, b) {
 
 export function sameStack(a, b) {
   if (a.preset !== b.preset || a.midWiring !== b.midWiring || a.bright !== b.bright || a.miller !== b.miller) return false;
+  if (STACK_SWITCHES.some((id) => !!a[id] !== !!b[id])) return false;
   if (!near(resolveSourceRS(a), resolveSourceRS(b))) return false;
   for (const p of partsFor(a.preset)) if (!samePart(a.parts[p.id], b.parts[p.id])) return false;
   for (const k of knobsFor(a.preset)) if (!near(a.knobs[k], b.knobs[k])) return false;
@@ -123,8 +124,8 @@ export function sameSide(a, b) {
 
 /**
  * What differs on the side shown (`cfg`) from the other side (`other`):
- * schematic chip ids (parts, RS, MW, BR, ML) and knob names. A part or
- * switch the other amp doesn't have counts as different.
+ * schematic chip ids (parts, RS, MW, BR, ML, the stack switches' chips) and
+ * knob names. A part or switch the other amp doesn't have counts as different.
  * @returns {{chips: Set<string>, knobs: Set<string>}}
  */
 export function differences(cfg, other) {
@@ -137,6 +138,9 @@ export function differences(cfg, other) {
   if (cfg.midWiring !== other.midWiring) chips.add("MW");
   if (hasBright(cfg) && (!hasBright(other) || cfg.bright !== other.bright)) chips.add("BR");
   if (hasMiller(cfg) && (!hasMiller(other) || cfg.miller !== other.miller)) chips.add("ML");
+  for (const [id, { chip }] of Object.entries(SWITCH_CONTROLS)) {
+    if (hasSwitch(cfg, id) && (!hasSwitch(other, id) || !!cfg[id] !== !!other[id])) chips.add(chip);
+  }
   for (const k of knobsFor(cfg.preset)) {
     if (other.knobs[k] === undefined || !knobsFor(other.preset).includes(k) || !near(cfg.knobs[k], other.knobs[k])) knobs.add(k);
   }
