@@ -39,7 +39,7 @@
  * at V1B's grid. Each supply node solved for its stage's plate volts on the
  * sheet. Bias: 60 % of 30 W at 440 V. Generic, as the other amps: V1A's and
  * V1B's plate low-passes, the transformer low-pass. Left out: the shielded
- * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz at Level 5).
+ * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz at Levels 3 and 5).
  * Tuned by ear: each level's master, presence, Level and Ratio (fixed: not
  * stack parts, so no knobs).
  */
@@ -248,10 +248,10 @@ export const ODS_124 = {
   bypassMakeupDb: 38.4,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
-  // knobs (0–10). The master stays at 5 on every level (one knob on the amp).
+  // knobs (0–10). The master is the same on every level (one knob on the amp).
   levels: [
-    { id: "clean", label: "CLEAN", master: 5, presence: 5, perSide: 2, default: true, makeupDb: -3.0 },
-    { id: "od", label: "OD", channel: "od", odLevel: 5, ratio: 5, master: 5, presence: 5, perSide: 2, makeupDb: -7.6, blocks: ODS_OD_BLOCKS },
+    { id: "clean", label: "CLEAN", master: 4, presence: 4, perSide: 2, default: true, makeupDb: -1.6 },
+    { id: "od", label: "OD", channel: "od", odLevel: 3, ratio: 4, master: 4, presence: 4, perSide: 2, makeupDb: -2.6, blocks: ODS_OD_BLOCKS },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;
