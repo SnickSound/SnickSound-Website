@@ -9,4 +9,5 @@ export const TUBE_DATA_FILES = Object.freeze({
   "ab763": Object.freeze({ stock: "ab763.bin", cabs: "ab763.cabs.bin" }),
   "jcm800": Object.freeze({ stock: "jcm800.bin", cabs: "jcm800.cabs.bin" }),
   "slo100": Object.freeze({ stock: "slo100.bin", cabs: "slo100.cabs.bin" }),
+  "ods124": Object.freeze({ stock: "ods124.bin", cabs: "ods124.cabs.bin" }),
 });

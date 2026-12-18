@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
+  "version": "1.2.2",
   "downloadUrl": "https://www.snicksound.com/workbench/#download",
-  "notes": "Built-in cabs, Long-Tail PI + Presence, +12.2 dBu input, resizable UI, Ultra render.",
+  "notes": "5-7% lower CPU on Long-Tail Pair amps (same exact tone), plus a code-signed Windows Standalone app (.exe) included in the zip.",
   "links": {
     "website": "https://www.snicksound.com",
     "support": "https://ko-fi.com/snicksound"

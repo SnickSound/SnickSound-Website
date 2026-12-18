@@ -27,6 +27,8 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *  parts: { R1, R2, R3: { value, taper }, R4, C1, C2, C3: value }
  *  midWiring: "vr" | "pot"
  *  source: key of SOURCES
+ *  rs?: Ω  the amp's own source impedance, when its driving stage is known
+ *    (e.g. the ODS's V1A), in place of the source type's RS
  *  output: the stack's output section
  *    { kind: "load", miller, millerOn }  resistive load RL (Ω, in parts)
  *    { kind: "volume", label, bright, brightOn, parallelLoad, wiperLoad, miller, millerOn }
@@ -38,6 +40,11 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *    `miller` (either kind): the next grid's switchable Miller capacitance
  *      CM at the output node, default state `millerOn`
  *  parts.RL / RV / CB / RL2 / RW / CM: present only when used
+ *  topology: "tmb" | "skyliner" (topologies.js). A Skyliner preset has no
+ *    `midWiring`, and more parts (topology-skyliner.js)
+ *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
+ *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
+ *    config.js) at their stock positions; a preset has only those it lists
  *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
  *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
  */
@@ -196,13 +203,72 @@ export const PRESETS = Object.freeze({
       "All other values inherit the JCM800 preset and are typical.",
     ],
   },
+  ods124: {
+    id: "ods124",
+    name: "Overdrive Special #124 (Skyliner)",
+    year: "1988",
+    topology: "skyliner",
+    source: "plate",
+    rs: 34e3,
+    cab: "twin-2x12",
+    output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
+    parts: {
+      R1: { value: 250e3, taper: "A15" },
+      R2: { value: 500e3, taper: "A15" },
+      R3: { value: 250e3, taper: "A15" },
+      R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
+      CJ: 5e-9, RJ: 100e3,
+      RV: { value: 1e6, taper: "A15" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
+      CM: 103.8e-12,
+    },
+    // Fixed parts (no editor): the bleed between the two treble caps, the
+    // 22M across each PAB relay contact, and V1B's plate-to-grid feedback
+    // (4 × 10M + 0.05µF) as its load at the grid: RF0 ∥ (RFX + CFX), from
+    // V1B's gain (`v1bGridLoad`, models/snapshots/ods-124.js).
+    fixed: { RQ: 4.7e6, RPA: 22e6, RPB: 22e6, RF0: 1.30e6, RFX: 1.36e6, CFX: 5.5e-9 },
+    // The stack's own switches (topology-skyliner.js), at their stock positions.
+    switches: { midBoost: false, jazz: false, pab: false },
+    partNotes: {
+      C1B: "In series with C1 (2nF + 300pF = 261pF). The Mid Boost switch shorts it.",
+      CX: "Across the bass pot's outer lugs.",
+      RT: "From the bass pot's bottom lug to ground.",
+      CJ: "Two 0.01µF in series. On Jazz, from the treble pot's bottom lug to ground.",
+      RJ: "On Jazz, from the bass pot's wiper to the treble pot's wiper.",
+      CW: "Estimated: the shielded lead from the volume wiper to the grid stopper (about 20 cm at ~125pF/m; its length isn't on the schematic).",
+      RG: "V1B's grid stopper.",
+      CG: "Across V1B's grid stopper.",
+      CM: "V1B's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 59.1). Computed from the 12AX7 model.",
+    },
+    knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
+    sources: ["Dumble Overdrive Special #124 schematic, 1988 Skyliner version (sheet 1.6)"],
+    notes: [
+      "The 1988 Skyliner stack, at its stock switch positions: Rock, PAB off, Mid Boost off, Bright off.",
+      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 15A, as every audio pot on this amp.",
+      "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
+      "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src = 100k ∥ rp ≈ 34k, rp ≈ 51k from the 12AX7 model at that operating point (the generic plate source is 38k).",
+      "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
+      "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M + 0.05µF, fixed as on the schematic), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The feedback's load follows the cathode bypass: 1.30M below it, 666k above. The 0.05µF is a short in the audio band (0.08 Hz against 40M). On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
+      "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
+    ],
+  },
 });
 
+/**
+ * The amp menu. A preset is live (menu, links, audio) once listed here,
+ * which needs its snapshot (models/snapshots.js); until then only its
+ * stack exists.
+ */
 export const FAMILIES = Object.freeze([
   Object.freeze({ id: "tweed-plexi", name: "Tweed / Plexi", presets: Object.freeze(["5f6a", "1959"]) }),
   Object.freeze({ id: "blackface", name: "Blackface", presets: Object.freeze(["ab763"]) }),
   Object.freeze({ id: "british-crunch", name: "Cascaded British crunch", presets: Object.freeze(["jcm800"]) }),
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
+  Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
 ]);
 
 export const DEFAULT_PRESET = "5f6a";
+
+/** A preset's full name: its maker (when it has one) and its name. */
+export function fullName(preset) {
+  return preset.maker ? `${preset.maker} ${preset.name}` : preset.name;
+}

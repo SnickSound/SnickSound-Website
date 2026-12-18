@@ -2,15 +2,15 @@
  * A/B comparison: two sides (A and B), where the active side is heard/edited
  * and the other is plotted/marked on the schematic. Until engaged (selected or
  * copied), B follows A. Each side stores config, per-family drive, per-preset
- * amp Bright state, and cab id; INPUT, Output Level, phase view, and Amp bypass
- * are shared.
+ * amp Bright state, cab id, and makeup trim; INPUT, Output Level, phase view,
+ * and Amp bypass are shared.
  */
 
 import {
   configFromPreset, cloneConfig, partsFor, knobsFor, familyOf, resolveSourceRS,
-  hasBright, hasMiller, modCount, PRESETS,
+  hasBright, hasMiller, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
-import { FAMILIES } from "./presets.js";
+import { FAMILIES, fullName } from "./presets.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
 import { DEFAULT_CAB } from "./cabs.js";
 
@@ -22,6 +22,7 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @property {Object<string, string>} drive  drive level id by family id
  * @property {Object<string, boolean>} ampBright  the amp's Bright switch by preset id (absent: on)
  * @property {string} cab
+ * @property {number} makeupTrimDb  playback gain over the calibrated makeup (dB, `MAKEUP_TRIM`)
  */
 
 /**
@@ -41,12 +42,35 @@ export function presetCab(presetId) {
   return PRESETS[presetId].cab ?? DEFAULT_CAB;
 }
 
+/**
+ * Makeup trim: a per-side offset over the snapshot's calibrated makeup, after
+ * every stage, so it sets loudness only (A/B level matching). Boosts stop at
+ * +6 dB: the peak-capped levels have little headroom before the automatic
+ * Output Level cut.
+ */
+export const MAKEUP_TRIM = Object.freeze({ min: -12, max: 6, step: 0.5 });
+
+/** A trim in range, on the step; anything not a number is 0. */
+export function clampTrim(db) {
+  const v = typeof db === "number" ? db : Number.NaN;
+  if (!Number.isFinite(v)) return 0;
+  const { min, max, step } = MAKEUP_TRIM;
+  return Math.min(max, Math.max(min, Math.round(v / step) * step)) || 0;   // no −0
+}
+
 export function newSide(config = configFromPreset(), cab = presetCab(config.preset)) {
-  return { config, drive: defaultDrives(), ampBright: {}, cab };
+  return { config, drive: defaultDrives(), ampBright: {}, cab, makeupTrimDb: 0 };
 }
 
 export function cloneSide(side) {
-  return { config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright }, cab: side.cab };
+  return {
+    config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright }, cab: side.cab,
+    makeupTrimDb: side.makeupTrimDb,
+  };
+}
+
+export function setMakeupTrim(side, db) {
+  side.makeupTrimDb = clampTrim(db);
 }
 
 export function ampBrightOf(side) {
@@ -110,6 +134,7 @@ function samePart(a, b) {
 
 export function sameStack(a, b) {
   if (a.preset !== b.preset || a.midWiring !== b.midWiring || a.bright !== b.bright || a.miller !== b.miller) return false;
+  if (STACK_SWITCHES.some((id) => !!a[id] !== !!b[id])) return false;
   if (!near(resolveSourceRS(a), resolveSourceRS(b))) return false;
   for (const p of partsFor(a.preset)) if (!samePart(a.parts[p.id], b.parts[p.id])) return false;
   for (const k of knobsFor(a.preset)) if (!near(a.knobs[k], b.knobs[k])) return false;
@@ -118,13 +143,13 @@ export function sameStack(a, b) {
 
 export function sameSide(a, b) {
   return sameStack(a.config, b.config) && levelOfSide(a) === levelOfSide(b) && ampBrightOf(a) === ampBrightOf(b)
-    && a.cab === b.cab;
+    && a.cab === b.cab && a.makeupTrimDb === b.makeupTrimDb;
 }
 
 /**
  * What differs on the side shown (`cfg`) from the other side (`other`):
- * schematic chip ids (parts, RS, MW, BR, ML) and knob names. A part or
- * switch the other amp doesn't have counts as different.
+ * schematic chip ids (parts, RS, MW, BR, ML, the stack switches' chips) and
+ * knob names. A part or switch the other amp doesn't have counts as different.
  * @returns {{chips: Set<string>, knobs: Set<string>}}
  */
 export function differences(cfg, other) {
@@ -137,6 +162,9 @@ export function differences(cfg, other) {
   if (cfg.midWiring !== other.midWiring) chips.add("MW");
   if (hasBright(cfg) && (!hasBright(other) || cfg.bright !== other.bright)) chips.add("BR");
   if (hasMiller(cfg) && (!hasMiller(other) || cfg.miller !== other.miller)) chips.add("ML");
+  for (const [id, { chip }] of Object.entries(SWITCH_CONTROLS)) {
+    if (hasSwitch(cfg, id) && (!hasSwitch(other, id) || !!cfg[id] !== !!other[id])) chips.add(chip);
+  }
   for (const k of knobsFor(cfg.preset)) {
     if (other.knobs[k] === undefined || !knobsFor(other.preset).includes(k) || !near(cfg.knobs[k], other.knobs[k])) knobs.add(k);
   }
@@ -153,7 +181,7 @@ export function sideLabel(id, side) {
   const mods = n ? ` · ${n} mod${n > 1 ? "s" : ""}` : "";
   const letter = id.toUpperCase();
   return {
-    label: `${letter} · ${p.maker} ${p.name}${mods}`,
+    label: `${letter} · ${fullName(p)}${mods}`,
     short: `${letter} · ${p.name}${mods}`,
     side: `${letter} · `, name: p.name, mods,
   };

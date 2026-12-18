@@ -10,25 +10,34 @@ import {
   initSupportLinks,
   initChecksumCopy,
   initAccordions,
-  initLightbox
+  initLightbox,
+  setPictureSources
 } from './release-ui.js';
 
 function initHotspots() {
   const pins = document.querySelectorAll('.hotspot-pin');
   const tabs = document.querySelectorAll('.inspector-tab');
+  const panels = document.querySelectorAll('.inspector-panel');
   const tagEl = document.getElementById('inspectorTag');
   const titleEl = document.getElementById('inspectorTitle');
   const descEl = document.getElementById('inspectorDesc');
-  if (!tagEl || !titleEl || !descEl) return;
+  if (!panels.length && (!tagEl || !titleEl || !descEl)) return;
 
   let activeHotspot = 'preamp';
 
   function renderInspector() {
-    const data = INSPECTOR_HOTSPOTS[activeHotspot];
-    if (!data) return;
-
     pins.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.hotspot === activeHotspot)));
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.hotspot === activeHotspot)));
+
+    if (panels.length) {
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.hotspotPanel !== activeHotspot;
+      });
+      return;
+    }
+
+    const data = INSPECTOR_HOTSPOTS[activeHotspot];
+    if (!data) return;
 
     tagEl.textContent = data.tag;
     titleEl.textContent = data.title;
@@ -346,11 +355,33 @@ function initSoundDemos(openLightboxModal) {
       dryBtn.textContent = isDry ? 'Back to Amp' : 'Compare Dry DI';
     }
 
-    shotEl.src = demo.image;
+    setPictureSources(shotEl, demo.image);
     shotEl.alt = demo.alt;
   }
 
+  function selectDemo(demoId) {
+    const wasPlaying = isPlaying;
+    const pos = getCurrentPosition();
+    activeDemoId = demoId;
+    isDry = false;
+    renderDemoSelection();
+    if (wasPlaying) {
+      playAt(pos);
+    } else {
+      setStateBadge('READY');
+    }
+  }
+
   function buildDemoButtons() {
+    const existingButtons = bench.querySelectorAll('.demo-item-btn');
+    if (existingButtons.length === SOUND_DEMOS.length) {
+      existingButtons.forEach((btn) => {
+        btn.setAttribute('aria-selected', String(btn.dataset.demoId === activeDemoId));
+        btn.addEventListener('click', () => selectDemo(btn.dataset.demoId));
+      });
+      return;
+    }
+
     presetsList.innerHTML = '';
     modsList.innerHTML = '';
 
@@ -367,19 +398,7 @@ function initSoundDemos(openLightboxModal) {
       title.textContent = demo.title;
 
       btn.appendChild(title);
-
-      btn.addEventListener('click', () => {
-        const wasPlaying = isPlaying;
-        const pos = getCurrentPosition();
-        activeDemoId = demo.id;
-        isDry = false;
-        renderDemoSelection();
-        if (wasPlaying) {
-          playAt(pos);
-        } else {
-          setStateBadge('READY');
-        }
-      });
+      btn.addEventListener('click', () => selectDemo(demo.id));
 
       if (demo.group === 'mods') {
         modsList.appendChild(btn);
@@ -526,18 +545,13 @@ function initInspectorThemeToggle() {
   const buttons = document.querySelectorAll('[data-ui-theme]');
   if (!img || !buttons.length || !INSPECTOR_THEMES) return;
 
-  if (INSPECTOR_THEMES.dark?.image) {
-    const preload = new Image();
-    preload.src = INSPECTOR_THEMES.dark.image;
-  }
-
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.uiTheme;
       const theme = INSPECTOR_THEMES[key];
       if (!theme) return;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uiTheme === key)));
-      img.src = theme.image;
+      setPictureSources(img, theme.image);
       img.alt = theme.alt;
     });
   });

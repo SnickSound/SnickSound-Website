@@ -7,69 +7,36 @@ export function rootHref(relPath) {
 export const RELEASE_CONFIG = {
   isPublished: true,
   repoUrl: 'https://github.com/SnickSound/SnickSound-Website',
-  version: 'v1.2.0',
+  version: 'v1.2.2',
   // Empty falls back to /releases/latest.
-  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-win64-VST3-v1.2.0.zip',
+  directZipUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-win64-v1.2.2.zip',
   mac: {
     isAvailable: true,
-    version: 'v1.2.0',
-    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-AU-v1.2.0.zip',
-    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-VST3-v1.2.0.zip'
+    version: 'v1.2.2',
+    auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-AU-v1.2.2.zip',
+    vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-VST3-v1.2.2.zip'
   },
-  changelogSummary: 'SnickSound Amp Workbench v1.2.0 — adds 6 built-in cabinet IRs (on by default), Long-Tail Pair phase inverter with Classic & Modern Presence control, NFB tap and resistor additions, +12.2 dBu input calibration, resizable UI (85%–200%), optional Ultra offline oversampling, and circuit/session fixes.',
+  changelogSummary: 'SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.',
   changelogSections: [
     {
       heading: "What's New",
       items: [
         {
-          title: 'Built-In Cabinet IRs (On by Default)',
-          body: "New instances now open with the cabinet section enabled and a 1x8 Combo IR loaded, so you get a mic'd speaker signal out of the box instead of a raw output-transformer feed. Six synthetic built-in cabs are included (1x8 Combo, 1x12 Combo, 2x12 Combo, 4x10 Combo, 4x12 Green, 4x12 Vin30), and custom .wav/.aif/.flac IR loading works as before. Sessions saved before cab IR support keep the cab off."
+          title: 'Lower CPU usage on Long-Tail Pair amps',
+          body: 'Optimized the phase inverter solver for roughly 5–7% lower average CPU (and 4–6% lower peak load), including with Presence enabled — with zero change to tone or feel.'
         },
         {
-          title: 'Long-Tail Pair Phase Inverter',
-          body: 'Added Long-Tail Pair alongside Ideal Splitter and Cathodyne in Push-Pull mode, with configurable plate loads, bias and tail resistors, coupling and high-frequency capacitors, and live DC plate voltage readouts (PA and PB).'
+          title: 'Windows Standalone app included',
+          body: 'The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it directly without a DAW—select your audio interface and buffer size under Options > Audio/MIDI Settings....'
         },
         {
-          title: 'Presence Control (Classic & Modern)',
-          body: "Added a Presence network at the bottom of the Long-Tail Pair's tail inside the negative feedback loop, with a selectable Presence capacitor.",
-          subitems: [
-            'Classic (5F6-A / JTM45 wiring): The Presence pot replaces the tail-bottom resistor. DC tail current runs through the pot track, so quick turns recharge the capacitor and thump.',
-            'Modern (JCM800 wiring): Keeps the tail-bottom resistor and puts the Presence pot in series with the capacitor, with no DC across the pot.'
-          ]
+          title: 'Code-signed Windows builds',
+          body: 'Windows VST3 and Standalone binaries are now signed with Azure Trusted Signing.'
         },
         {
-          title: 'Negative Feedback Additions',
-          subitems: [
-            'NFB Tap selector: Pull feedback from the active speaker tap or another secondary tap sharing the same primary winding.',
-            'Expanded feedback resistor options: Added intermediate values to the NFB resistor list.'
-          ]
-        },
-        {
-          title: 'Input Calibrated to +12.2 dBu',
-          body: "0 dBFS at the plugin input now equals +12.2 dBu (4.46 V peak) at the amp's input jack instead of 1.0 V peak, matching typical guitar amp plugins with Input Trim at 0 dB. This gives a more realistic starting point with your interface's input gain backed off for loud strums on high-output pickups, or when using an overdrive pedal in front, while Input Trim remains available to tailor to your setup. (Note: Because the input sees ~13 dB more signal, existing sessions will break up earlier than in v1.1.1.)"
-        },
-        {
-          title: 'Resizable Window (85%–200%)',
-          body: 'Drag the bottom-right corner protector (or window edges) to resize with locked proportions, double-click the corner to fit your monitor, or step in 5% increments (− / +, FIT, 100%) in Preferences. Windows with no saved size automatically scale to fit the screen on open.'
-        },
-        {
-          title: 'Ultra Oversampling for Offline Renders',
-          body: 'Added an optional Ultra oversampling tier (running at 8× at 44.1/48 kHz, 4× at 88.2/96 kHz, or 2× at 176.4/192 kHz) for offline DAW renders (bounce, export, and track freeze).',
-          subitems: [
-            'Preferences toggle: Enable "Use Ultra for offline rendering" under Preferences -> Oversampling (off by default, so renders run at High as before). The setting is saved globally across instances.',
-            'No effect on live playing: Real-time playing (including real-time bounces) continues to use your Standard or High setting.',
-            'What changes in the bounce: Reduces high-frequency aliasing on hard-driven high notes and retains slightly more top end near 20 kHz compared to High, at the cost of roughly up to twice the offline render time.'
-          ]
+          title: 'App icon polish',
+          body: 'Adjusted icon scaling so it renders cleanly across Windows and macOS.'
         }
-      ]
-    },
-    {
-      heading: 'Circuit & Session Fixes',
-      items: [
-        'Removed high-frequency ringing on small inter-electrode and phase-inverter capacitors.',
-        'Fixed negative-feedback tracking errors on hard picking transients at Standard oversampling.',
-        'Older saved sessions now reset newly added v1.2 controls to their defaults instead of keeping values from a previously loaded patch.',
-        'Update checks and About links now read directly from the SnickSound GitHub repository feed (reducing dependency on a domain name).'
       ]
     }
   ]

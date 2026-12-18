@@ -4,18 +4,20 @@
  * - Knob dials (0..10) and component values are one-pole smoothed at control rate
  *   (linear for dials, log-domain for parts); matrices rebuild only while moving,
  *   carrying over physical capacitor-voltage state.
- * - Topology, preset, or taper changes load a second slot, warm its state on
- *   the last 100 ms of input, and crossfade with unity-sum gains.
+ * - Topology, preset, or taper changes load a second slot and warm its state
+ *   on the last 100 ms of input, spread over the next `warmupMs` (the old
+ *   circuit plays on, knobs held), then crossfade with unity-sum gains.
  * - Buffers preallocated; circuits compile on first use per topology key.
  */
 
-import { ToneStackCircuit } from "../models/topologies.js";
+import { ToneStackCircuit, STACK_VALUE_IDS } from "../models/topologies.js";
 import { taper } from "../models/tapers.js";
 import { StateSpaceModel } from "./statespace.js";
 
 /**
  * @typedef {Object} StackSpec  (built by `audioSpec` in models/config.js)
  * @property {string} key       topology key; a change forces a crossfade
+ * @property {string} topology  the stack's topology ("tmb", "skyliner")
  * @property {Object} options   ToneStackCircuit options for that key
  * @property {string} preset    preset id; a change forces a crossfade
  * @property {number} [makeupDb]  gain after the stack (default 0 dB). The
@@ -27,8 +29,7 @@ import { StateSpaceModel } from "./statespace.js";
  *           dial positions to start a new circuit at (0..10)
  */
 
-const VALUE_IDS = Object.freeze(["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS",
-  "RL", "RV", "CB", "RL2", "RW", "CM"]);
+const VALUE_IDS = STACK_VALUE_IDS;
 /** Knobs in AudioParam order and their pot-fraction keys. */
 export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume"]);
 const FRACTION_OF = Object.freeze(["t", "m", "l", "v"]);
@@ -40,6 +41,12 @@ export const ENGINE_DEFAULTS = Object.freeze({
    * Input history replayed on switch to warm capacitors (−69 dB worst-case at 100 ms).
    */
   prerollMs: 100,
+  /**
+   * Real time the preroll's replay is spread over, catching up with the live
+   * input: each block then runs (1 + prerollMs / warmupMs) blocks' worth
+   * through the new circuit, never the whole preroll at once.
+   */
+  warmupMs: 20,
   controlRateHz: 3000,
   maxBlock: 128,
   /** Per-sample matrix ramp between rebuilds (off in some tests). */
@@ -78,7 +85,7 @@ class Slot {
   load(spec) {
     let entry = this.circuits.get(spec.key);
     if (!entry) {
-      const stack = new ToneStackCircuit("tmb", spec.options);
+      const stack = new ToneStackCircuit(spec.topology, spec.options);
       entry = { stack, model: new StateSpaceModel(stack.circuit) };
       this.circuits.set(spec.key, entry);
     }
@@ -159,6 +166,11 @@ function sameTapers(a, b) {
   return a.t === b.t && a.l === b.l && a.m === b.m && a.v === b.v;
 }
 
+/** Same compiled circuit: a change of key, preset or tapers needs a new slot. */
+function sameCircuit(a, b) {
+  return a.key === b.key && a.preset === b.preset && sameTapers(a.tapers, b.tapers);
+}
+
 export class StackEngine {
   /**
    * @param {number} fs sample rate (Hz)
@@ -187,6 +199,14 @@ export class StackEngine {
     this.historyPos = 0;
     this._prerollOut = new Float64Array(preroll);
 
+    // Warm-up of a new circuit: the history, oldest first, then each block's
+    // input as it arrives; `warmPos` samples of it already run through.
+    this.warmupLength = Math.max(1, Math.round(o.warmupMs * 1e-3 * fs));
+    this.warmRatio = preroll / this.warmupLength;
+    this.warming = false;
+    this.warmPos = 0;
+    this.warmEnd = 0;
+
     this._alloc(o.maxBlock);
     this.inputPeak = 0;
     this.stats = { rebuilds: 0, fades: 0, resets: 0 };
@@ -196,6 +216,10 @@ export class StackEngine {
     this._bufA = new Float64Array(n);
     this._bufB = new Float64Array(n);
     this._zeros = new Float32Array(n);
+    // The warm-up catches up within warmupLength + one block of input.
+    const warm = new Float64Array(this.history.length + this.warmupLength + 2 * n);
+    if (this.warming) warm.set(this._warmBuf.subarray(0, this.warmEnd));
+    this._warmBuf = warm;
   }
 
   setSpec(spec) { this.incoming = spec; }
@@ -207,6 +231,7 @@ export class StackEngine {
    */
   restart(spec) {
     this.fadePos = -1;
+    this.warming = false;
     this.incoming = null;
     this.pending = null;
     this.history.fill(0);
@@ -243,8 +268,21 @@ export class StackEngine {
       this.untilControl = 0;
       return;
     }
-    const crossfade = spec.key !== cur.spec.key || spec.preset !== cur.spec.preset
-      || !sameTapers(spec.tapers, cur.spec.tapers);
+    const crossfade = !sameCircuit(spec, cur.spec);
+    if (this.warming) {
+      // The warming circuit isn't heard yet: retarget it freely.
+      const warm = this.slots[1 - this.active];
+      if (!crossfade) {
+        this.warming = false;
+        this._syncKnobs(spec);
+        cur.setTargets(spec, false);
+      } else if (sameCircuit(spec, warm.spec)) {
+        warm.setTargets(spec, false);
+      } else {
+        this._startWarmup(spec);
+      }
+      return;
+    }
     // During a fade, a circuit change waits for it to finish. Once one is
     // waiting, every later spec replaces it (each spec is the full state, so
     // applying an older one afterwards would undo the newer).
@@ -253,10 +291,43 @@ export class StackEngine {
       cur.setTargets(spec, false);
       return;
     }
+    this._startWarmup(spec);
+  }
+
+  /** Load `spec` in the idle slot and start warming it on the history. */
+  _startWarmup(spec) {
+    this.warming = false;     // a retarget starts over
     const next = this.slots[1 - this.active];
     next.load(spec);
-    this._prime(next);
     this._syncKnobs(spec);
+    // A circuit without valid matrices has nothing to warm: it fades in silent.
+    if (!next.ok) { this._fadeToNext(); return; }
+    const h = this.history, p = this.historyPos, w = this._warmBuf;
+    w.set(h.subarray(p), 0);
+    w.set(h.subarray(0, p), h.length - p);
+    this.warmPos = 0;
+    this.warmEnd = h.length;
+    this.warming = true;
+  }
+
+  /**
+   * After a block: append its input to the warm-up and run this block's share
+   * through the new circuit; once it has caught up, start the crossfade.
+   */
+  _warmStep(input, n) {
+    const slot = this.slots[1 - this.active], w = this._warmBuf;
+    for (let s = 0; s < n; s++) w[this.warmEnd + s] = input[s];
+    this.warmEnd += n;
+    const stop = Math.min(this.warmEnd, this.warmPos + n + Math.ceil(this.warmRatio * n));
+    slot.model.process(w, w, this.warmPos, stop);    // in place: the output isn't heard
+    this.warmPos = stop;
+    if (stop === this.warmEnd) {
+      this.warming = false;
+      this._fadeToNext();
+    }
+  }
+
+  _fadeToNext() {
     this.active = 1 - this.active;
     this.fadePos = 0;
     this.stats.fades++;
@@ -285,7 +356,9 @@ export class StackEngine {
       }
     }
     const cur = this.current;
-    cur.dialTarget.set(this.knobTarget);
+    // While a new circuit warms, the one playing holds its knobs; the new one
+    // takes the latest targets once it fades in.
+    if (!this.warming) cur.dialTarget.set(this.knobTarget);
     const ramp = this.ramp ? this.controlPeriod : 0;
     if (cur.stack && cur.smooth(this.smoothA)) {
       // A slot that never got valid matrices has nothing to ramp from.
@@ -380,5 +453,7 @@ export class StackEngine {
       if (++p === h.length) p = 0;
     }
     this.historyPos = p;
+
+    if (this.warming) this._warmStep(input, n);
   }
 }

@@ -324,6 +324,53 @@
   align-items: stretch;
 }
 
+.lab-whats-new {
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 7px 12px;
+  background: var(--navy);
+  border: 1px solid var(--steel-soft);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vellum-muted);
+}
+
+.lab-whats-new-tag {
+  flex: none;
+  padding: 2px 6px;
+  background: rgba(230, 138, 62, 0.14);
+  border: 1px solid rgba(230, 138, 62, 0.55);
+  border-radius: var(--radius-sm);
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.lab-whats-new-text {
+  margin: 0;
+}
+
+.lab-whats-new-text strong {
+  color: var(--vellum);
+  font-weight: 600;
+}
+
+.lab-whats-new-text a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lab-whats-new-text a:hover {
+  color: var(--amber-hover);
+}
+
 .lab-hero-grid .panel {
   display: flex;
   flex-direction: column;
@@ -371,6 +418,7 @@
 
 .tape {
   display: inline-block;
+  margin: 0;
   padding: 1px 0 1px 8px;
   background: transparent;
   border: 0;
@@ -378,8 +426,10 @@
   border-radius: 0;
   box-shadow: none;
   color: var(--vellum);
+  font-family: inherit;
   font-size: 11px;
   font-weight: 600;
+  line-height: inherit;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -493,12 +543,75 @@
 }
 
 /* Amp bypass: the snapshot's stages (and the path into them) rest; the
-   tone stack and the cab stay lit. */
-.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="cab"]) {
+   tone stack, the makeup and the cab stay lit. */
+.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="makeup"]):not([data-kind="cab"]) {
   opacity: 0.35;
 }
-.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="cab"]) .chain-tape {
+.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="makeup"]):not([data-kind="cab"]) .chain-tape {
   border-style: dashed;
+}
+
+/* Makeup trim: a lab control in the chain (a stepper, not a knob: knobs
+   are kept for the modelled circuit). Same height as a tape, so the
+   arrows line up. */
+.chain-makeup {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 26px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: 2px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  touch-action: manipulation;   /* quick taps and the double-tap reset don't zoom */
+}
+.chain-makeup-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px 2px 9px;
+  border-right: 1px solid var(--steel-soft);
+  color: var(--vellum-muted);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.chain-makeup-step {
+  appearance: none;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vellum);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.chain-makeup-step:hover:not(:disabled) { background: var(--steel-line); }
+.chain-makeup-step:disabled { opacity: 0.35; cursor: default; }
+.chain-makeup-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 0 4px;
+  border-left: 1px solid var(--steel-soft);
+  border-right: 1px solid var(--steel-soft);
+  color: var(--vellum);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+}
+.chain-block[data-kind="makeup"][data-modified="true"] .chain-makeup { border-color: var(--amber); }
+.chain-block[data-kind="makeup"][data-modified="true"] .chain-makeup-label { color: var(--amber); }
+/* A/B: set differently on the other side (as the knobs). */
+.chain-block[data-kind="makeup"][data-differs="true"] .chain-makeup {
+  border-color: var(--signal-blue);
+  box-shadow: 0 0 0 1px var(--signal-blue);
+}
+@media (hover: none) {
+  .chain-makeup-step { width: 32px; font-size: 15px; }
 }
 
 .chain-block + .chain-block .chain-sub { left: 22px; }
@@ -1057,6 +1170,59 @@
   color: var(--vellum);
 }
 
+.lab-reference {
+  padding: 48px 0 72px;
+  border-top: 1px solid var(--steel-line);
+  border-bottom: none;
+}
+
+.lab-ref-block {
+  margin-top: 40px;
+}
+
+.lab-ref-subhead {
+  margin-bottom: 20px;
+  max-width: 74ch;
+}
+
+.lab-ref-subhead h3 {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.5vw, 26px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--vellum);
+  margin-bottom: 8px;
+}
+
+.lab-ref-subhead p {
+  color: var(--vellum-muted);
+  font-size: 15.5px;
+}
+
+.lab-preset-card h4 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--vellum);
+}
+
+.lab-solver-panel {
+  margin-top: 40px;
+}
+
+.lab-solver-copy {
+  color: var(--vellum-muted);
+  font-size: 15.5px;
+  max-width: 76ch;
+}
+
+.lab-solver-copy code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--vellum);
+}
+
 .narrow-only { display: none; }
 .wide-only { display: inline; }
 @media (max-width: 640px), (hover: none) {
@@ -1087,6 +1253,8 @@
   #ab-label { display: none; }   /* the A/B row keeps to one line; the switch's title says what it does */
   .lab-dock .lab-transport { padding: 7px 10px; gap: 6px 8px; }
   .lab { padding: 10px 10px 0; gap: 10px; --gap: 10px; }
+  .lab-whats-new { align-items: flex-start; padding: 7px 10px; font-size: 11.5px; }
+  .lab-whats-new-tag { margin-top: 1px; }
   .hw-play { order: 1; width: 82px; padding: 4px 10px; margin-right: 0; }
   .dock-meters { order: 2; margin-left: auto; gap: 4px 8px; }
   .dock-meters .hw-block { padding: 2px 0; gap: 5px; min-height: 30px; }
