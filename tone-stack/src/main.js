@@ -16,7 +16,7 @@ import { FAMILIES } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
-  ampBrightOf, setAmpBright,
+  ampBrightOf, setAmpBright, setMakeupTrim,
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
@@ -24,6 +24,7 @@ import {
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
 import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
 import { createKnob } from "./ui/knobs.js";
+import { createMakeupTrim } from "./ui/makeup-trim.js";
 import { createBodePlot } from "./ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
 import { createChipEditor } from "./ui/chip-editor.js";
@@ -114,6 +115,7 @@ for (const fam of FAMILIES) {
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
   setConfig(configFromPreset(presetSelect.value));
+  setMakeupTrim(side(), 0);   // a level match made for the old amp means nothing here
   syncKnobs();
   selectCab(PRESETS[config.preset].cab ?? DEFAULT_CAB);
   update();
@@ -462,6 +464,23 @@ function syncAmpBright() {
 }
 let driveLeds = new Map();
 
+/** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
+const makeup = createMakeupTrim({
+  onInput: (db) => {
+    setMakeupTrim(side(), db);
+    syncMakeup();
+    pushAudioSpec();
+    writeUrl(lab);
+  },
+});
+function syncMakeup() {
+  const id = config.preset, o = otherSide();
+  makeup.setValue(side().makeupTrimDb);
+  makeup.setDiffers(o !== side() && o.makeupTrimDb !== side().makeupTrimDb && otherOf(lab.active).toUpperCase());
+  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelOf(id, levelOfSide(side())).makeupDb;
+  makeup.setCalibrated(calibrated, lab.bypass);
+}
+
 /** Volume/master knob label: drive-level override (e.g. SLO-100 Normal) or preset default. */
 function masterLabel() {
   return levelOf(config.preset, drive[familyOf(config.preset).id]).masterLabel ?? PRESETS[config.preset].output.label;
@@ -473,6 +492,7 @@ function schematicMasterLabel() {
 
 function renderChain() {
   syncAmpBright();
+  syncMakeup();
   const fam = familyOf(config.preset);
   const snap = SNAPSHOTS[config.preset];
   const preset = PRESETS[config.preset];
@@ -528,6 +548,7 @@ function renderChain() {
     else if (FIXED_BLOCKS.has(b)) block("fixed", b, "");
     else block("stage", b, "");
   }
+  strip.append(makeup.element);   // the same element each time: its state carries over
   const cab = block("cab", "CAB", "");
   cab.dataset.on = String(cabOn);
 
@@ -815,9 +836,10 @@ function update({ knobsOnly = false } = {}) {
 
 /** Push active and standby A/B specs to the audio engine. */
 function pushAudioSpec() {
-  audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, { bypass: lab.bypass, ampBright: ampBrightOf(side()) }));
+  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), makeupTrimDb: s.makeupTrimDb });
+  audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
-  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, { bypass: lab.bypass, ampBright: ampBrightOf(o) }));
+  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)));
 }
 
 initSiteShell({ activeSection: "tone-stack" });

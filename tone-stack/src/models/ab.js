@@ -2,8 +2,8 @@
  * A/B comparison: two sides (A and B), where the active side is heard/edited
  * and the other is plotted/marked on the schematic. Until engaged (selected or
  * copied), B follows A. Each side stores config, per-family drive, per-preset
- * amp Bright state, and cab id; INPUT, Output Level, phase view, and Amp bypass
- * are shared.
+ * amp Bright state, cab id, and makeup trim; INPUT, Output Level, phase view,
+ * and Amp bypass are shared.
  */
 
 import {
@@ -22,6 +22,7 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @property {Object<string, string>} drive  drive level id by family id
  * @property {Object<string, boolean>} ampBright  the amp's Bright switch by preset id (absent: on)
  * @property {string} cab
+ * @property {number} makeupTrimDb  playback gain over the calibrated makeup (dB, `MAKEUP_TRIM`)
  */
 
 /**
@@ -41,12 +42,35 @@ export function presetCab(presetId) {
   return PRESETS[presetId].cab ?? DEFAULT_CAB;
 }
 
+/**
+ * Makeup trim: a per-side offset over the snapshot's calibrated makeup, after
+ * every stage, so it sets loudness only (A/B level matching). Boosts stop at
+ * +6 dB: the peak-capped levels have little headroom before the automatic
+ * Output Level cut.
+ */
+export const MAKEUP_TRIM = Object.freeze({ min: -12, max: 6, step: 0.5 });
+
+/** A trim in range, on the step; anything not a number is 0. */
+export function clampTrim(db) {
+  const v = typeof db === "number" ? db : Number.NaN;
+  if (!Number.isFinite(v)) return 0;
+  const { min, max, step } = MAKEUP_TRIM;
+  return Math.min(max, Math.max(min, Math.round(v / step) * step)) || 0;   // no −0
+}
+
 export function newSide(config = configFromPreset(), cab = presetCab(config.preset)) {
-  return { config, drive: defaultDrives(), ampBright: {}, cab };
+  return { config, drive: defaultDrives(), ampBright: {}, cab, makeupTrimDb: 0 };
 }
 
 export function cloneSide(side) {
-  return { config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright }, cab: side.cab };
+  return {
+    config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright }, cab: side.cab,
+    makeupTrimDb: side.makeupTrimDb,
+  };
+}
+
+export function setMakeupTrim(side, db) {
+  side.makeupTrimDb = clampTrim(db);
 }
 
 export function ampBrightOf(side) {
@@ -119,7 +143,7 @@ export function sameStack(a, b) {
 
 export function sameSide(a, b) {
   return sameStack(a.config, b.config) && levelOfSide(a) === levelOfSide(b) && ampBrightOf(a) === ampBrightOf(b)
-    && a.cab === b.cab;
+    && a.cab === b.cab && a.makeupTrimDb === b.makeupTrimDb;
 }
 
 /**

@@ -284,14 +284,17 @@ export function stackSpec(config) {
  * @param {LabConfig} config
  * @param {string} [level]
  * @param {string} [cabId]  defaults to the preset's cab (also for "off" / user IR)
- * @param {{bypass?: boolean, ampBright?: boolean}} [opts]
- * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../dsp/snapshot-chain.js').SnapshotSpec}}
+ * @param {{bypass?: boolean, ampBright?: boolean, makeupTrimDb?: number}} [opts]
+ *        `makeupTrimDb`: playback gain over the snapshot's (or bypass) makeup,
+ *        applied by `AmpEngine` per lane; not part of the snapshot or its id
+ * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../dsp/snapshot-chain.js').SnapshotSpec, makeupTrimDb: number}}
  */
-export function audioSpec(config, level, cabId, { bypass = false, ampBright = true } = {}) {
+export function audioSpec(config, level, cabId, { bypass = false, ampBright = true, makeupTrimDb = 0 } = {}) {
   const id = config.preset;
   return {
     ...stackSpec(config),
     snapshot: bypass ? bypassSpec(id) : snapshotSpec(id, level, cabId, { bright: ampBright }),
+    makeupTrimDb,
   };
 }
 

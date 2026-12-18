@@ -2,8 +2,9 @@
  * URL query-string serialization (`v=1` single config, `v=2` A/B lab state).
  *
  * v=2 (`encodeLab`/`decodeLab`): writes Side A with v=1 keys plus `d` (drive),
- * `bright=0` (amp Bright when off), `cab` (if non-default built-in); Side B with
- * `b.` prefix when A/B is engaged and B differs; `ab=b` and `bp=1` (bypass).
+ * `bright=0` (amp Bright when off), `cab` (if non-default built-in), `mk`
+ * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
+ * and B differs; `ab=b` and `bp=1` (bypass).
  *
  * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
  * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's), tapers
@@ -20,7 +21,9 @@ import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../models/units.js";
 import { SNAPSHOTS } from "../models/snapshots.js";
 import { CABS, USER_IR_ID } from "../models/cabs.js";
-import { newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright } from "../models/ab.js";
+import {
+  newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setMakeupTrim,
+} from "../models/ab.js";
 
 export const URL_FORMAT_VERSION = 1;
 export const LAB_FORMAT_VERSION = 2;
@@ -125,6 +128,7 @@ function appendSide(q, prefix, side) {
   q.append(`${prefix}d`, levelOfSide(side));
   if (!ampBrightOf(side)) q.append(`${prefix}bright`, "0");
   if (side.cab !== presetCab(side.config.preset) && side.cab !== USER_IR_ID) q.append(`${prefix}cab`, side.cab);
+  if (side.makeupTrimDb) q.append(`${prefix}mk`, String(side.makeupTrimDb));
 }
 
 /** @param {import('../models/ab.js').LabState} lab */
@@ -152,6 +156,8 @@ function decodeSide(q, prefix, fallbackPreset) {
   if (bright === "0" || bright === "1") setAmpBright(side, bright === "1");
   const cab = sub.get("cab");
   if (cab !== null && cab !== USER_IR_ID && CABS.some((c) => c.id === cab)) side.cab = cab;
+  const mk = sub.get("mk");
+  if (mk !== null && mk.trim() !== "") setMakeupTrim(side, Number(mk));
   return side;
 }
 

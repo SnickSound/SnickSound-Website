@@ -493,12 +493,75 @@
 }
 
 /* Amp bypass: the snapshot's stages (and the path into them) rest; the
-   tone stack and the cab stay lit. */
-.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="cab"]) {
+   tone stack, the makeup and the cab stay lit. */
+.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="makeup"]):not([data-kind="cab"]) {
   opacity: 0.35;
 }
-.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="cab"]) .chain-tape {
+.chain[data-bypassed="true"] .chain-block:not([data-kind="stack"]):not([data-kind="makeup"]):not([data-kind="cab"]) .chain-tape {
   border-style: dashed;
+}
+
+/* Makeup trim: a lab control in the chain (a stepper, not a knob: knobs
+   are kept for the modelled circuit). Same height as a tape, so the
+   arrows line up. */
+.chain-makeup {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 26px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: 2px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  touch-action: manipulation;   /* quick taps and the double-tap reset don't zoom */
+}
+.chain-makeup-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px 2px 9px;
+  border-right: 1px solid var(--steel-soft);
+  color: var(--vellum-muted);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.chain-makeup-step {
+  appearance: none;
+  width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vellum);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+.chain-makeup-step:hover:not(:disabled) { background: var(--steel-line); }
+.chain-makeup-step:disabled { opacity: 0.35; cursor: default; }
+.chain-makeup-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 54px;
+  padding: 0 4px;
+  border-left: 1px solid var(--steel-soft);
+  border-right: 1px solid var(--steel-soft);
+  color: var(--vellum);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+  user-select: none;
+}
+.chain-block[data-kind="makeup"][data-modified="true"] .chain-makeup { border-color: var(--amber); }
+.chain-block[data-kind="makeup"][data-modified="true"] .chain-makeup-label { color: var(--amber); }
+/* A/B: set differently on the other side (as the knobs). */
+.chain-block[data-kind="makeup"][data-differs="true"] .chain-makeup {
+  border-color: var(--signal-blue);
+  box-shadow: 0 0 0 1px var(--signal-blue);
+}
+@media (hover: none) {
+  .chain-makeup-step { width: 32px; font-size: 15px; }
 }
 
 .chain-block + .chain-block .chain-sub { left: 22px; }
