@@ -45,6 +45,8 @@ const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save 
  *        decode and was dropped; `clipId` is the clip now selected
  * @param {(cabId: string) => void} [hooks.onCabReset]  a user IR upload failed
  *        to decode or was silent and was dropped; `cabId` is the cab now selected
+ * @param {Array<{id: string, label: string, synth: object}>} [hooks.extraCabs]  procedural
+ *        cabs offered besides `CABS` (the EV's listening variants)
  */
 function holdParam(param, t) {
   if (typeof param.cancelAndHoldAtTime === "function") {
@@ -56,7 +58,7 @@ function holdParam(param, t) {
   }
 }
 
-export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabReset }) {
+export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabReset, extraCabs = [] }) {
   let ctx = null;
   let graph = null;
   let building = null;
@@ -78,7 +80,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
   /** Each tunable signal's frequency (Hz, by `toneKey`): kept while stopped, used at the next start. */
   const toneHz = { ...TONE_DEFAULT_HZ };
   /** id → { id, label, synth?, file?, buffer?, gain? } */
-  const cabs = new Map(CABS.map((c) => [c.id, { ...c }]));
+  const cabs = new Map([...CABS, ...extraCabs].map((c) => [c.id, { ...c }]));
   let playing = null;          // { src, gain, clipId, gen, t0, duration }
   let uploads = 0;
   let userIrGen = 0;

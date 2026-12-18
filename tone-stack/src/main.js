@@ -31,6 +31,7 @@ import { createChipEditor } from "./ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
 import { binLevelsDb } from "./ui/spectrum.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID } from "./audio/assets.js";
+import { CAB_VARIANTS, CAB_VARIANTS_FLAG } from "./models/cab-variants.js";
 import { createInputSelect } from "./ui/input-select.js";
 import { pinTopBar } from "./ui/sticky-bar.js";
 
@@ -46,6 +47,8 @@ function setConfig(next) {
   side().config = next;
 }
 const writeUrl = createUrlWriter();
+/** The EV's listening variants, in the cab menu only with `#ev-variants` (kept by the URL writer). */
+const cabVariants = location.hash === `#${CAB_VARIANTS_FLAG}` ? CAB_VARIANTS : [];
 
 const FREQS = logFrequencies(20, 20000, 480);
 const engines = new Map();
@@ -257,6 +260,7 @@ const audio = createLabAudio({
   onError: (message) => toast(message),
   onClipReset: (id) => { input.syncClipSelect(id); },
   onCabReset: (id) => { syncCabSelect(id); },
+  extraCabs: cabVariants,
 });
 
 $("play-btn").addEventListener("click", () => {
@@ -269,7 +273,8 @@ const input = createInputSelect({
 
 const UPLOAD_CAB_OPT = "__upload_cab__";
 const cabSelect = $("cab-select");
-for (const c of CABS) cabSelect.append(new Option(c.label, c.id));
+const offAt = CABS.findIndex((c) => c.id === "off");
+for (const c of [...CABS.slice(0, offAt), ...cabVariants, ...CABS.slice(offAt)]) cabSelect.append(new Option(c.label, c.id));
 cabSelect.append(new Option("+ Load custom IR…", UPLOAD_CAB_OPT));
 const syncCabLed = () => { cabSelect.closest(".hw-block").dataset.on = String(cabSelect.value !== "off"); };
 let lastCabId = side().cab;
