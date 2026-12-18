@@ -41,7 +41,7 @@
       "@id": "https://www.snicksound.com/workbench/support.html#faq",
       "url": "https://www.snicksound.com/workbench/support.html",
       "name": "SnickSound Amp Workbench — FAQ & Support",
-      "dateModified": "2026-12-16",
+      "dateModified": "2026-12-18",
       "isPartOf": {
         "@id": "https://www.snicksound.com/#website"
       },
@@ -62,7 +62,7 @@
           "name": "Which DAWs and operating systems are supported right now?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The main release targets Windows 10 / 11 (64-bit) in VST3 format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.). Starting in v1.0.1, macOS 10.15+ (Universal Apple Silicon & Intel) builds are also available in AU and VST3 formats (currently unsigned)—see the macOS downloads section. Why no standalone app? Since this is a free project, I haven't licensed Steinberg's ASIO SDK for Windows. If there's enough demand, I can put out a standalone build using WASAPI on Windows (and CoreAudio on macOS)."
+            "text": "Windows 10 / 11 (64-bit) is supported in both VST3 format (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.) and, starting in v1.2.2, as a Standalone desktop app (SnickSound Workbench.exe) so you can plug in and play without opening a DAW. On macOS 10.15+ (Universal Apple Silicon & Intel), Universal AU and VST3 plugin builds are available (currently unsigned; Apple signing coming)—see the macOS downloads section."
           }
         },
         {
@@ -102,15 +102,15 @@
           "name": "Was AI used in building SnickSound Amp Workbench?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes—I leveraged agentic AI coding tools to build the software, and I'm glad they exist because I couldn't have built a plugin this size solo without them. The amplifier side of it—the architecture, circuit behavior, datasheet checks, and voicing—comes from nearly 20 years of building and modding real tube amps. The tools handled the software grind (curve-fitting scripts, UI, and debugging) so I could focus on getting the amps right, and I'll keep supporting and updating Workbench as it grows."
+            "text": "Yes—I leveraged agentic AI coding tools to build the software, which made it possible to build a plugin this size solo. The amplifier side of it—the architecture, circuit behavior, datasheet checks, and voicing—comes from nearly 20 years of building and modding real tube amps. The tools handled the software grind (curve-fitting scripts, UI, and debugging) so I could focus on getting the amps right, and I'll keep supporting and updating Workbench as it grows."
           }
         },
         {
           "@type": "Question",
-          "name": "How do I install the Windows VST3 plugin?",
+          "name": "How do I install the Windows Standalone app or VST3 plugin?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "There is no installer executable—installation is a simple copy-and-rescan: Download the Windows release .zip from the Download section and extract it to reveal SnickSound Workbench.vst3. Copy the entire SnickSound Workbench.vst3 folder into C:\\Program Files\\Common Files\\VST3\\ (or your DAW's custom VST3 directory). Open your DAW, rescan VST3 plugins, and look under vendor Snicksound."
+            "text": "There is no installer executable—just unzip the Windows release: For Standalone: Run SnickSound Workbench.exe directly from anywhere and choose your audio interface and buffer size under Options > Audio/MIDI Settings.... For VST3: Copy the entire SnickSound Workbench.vst3 folder into C:\\Program Files\\Common Files\\VST3\\ (or your DAW's custom VST3 directory), rescan plugins, and look under vendor Snicksound. If updating from a previous version, delete the old .vst3 folder first so Windows replaces every file cleanly."
           }
         },
         {
@@ -126,15 +126,15 @@
           "name": "How can I verify that the download is safe and untampered?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "All binaries are hosted directly on official GitHub Releases with published SHA-256 checksums. You can verify the downloaded .zip in Windows PowerShell or macOS Terminal using: Get-FileHash .\\SnickSound-Workbench-win64-VST3-v1.2.0.zip -Algorithm SHA256 shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.0.zip Because this is a free project distributed without paid Windows or Apple code-signing certificates, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with."
+            "text": "All binaries are hosted directly on official GitHub Releases with published SHA-256 checksums. You can verify the downloaded .zip in Windows PowerShell or macOS Terminal using: Get-FileHash .\\SnickSound-Workbench-win64-v1.2.2.zip -Algorithm SHA256 shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.2.zip Starting in v1.2.2, Windows VST3 and Standalone binaries are signed with Azure Trusted Signing; macOS builds remain unsigned for now (Apple signing coming), so checking the SHA-256 hash against GitHub Releases confirms any archive hasn't been tampered with."
           }
         },
         {
           "@type": "Question",
-          "name": "Why do Windows SmartScreen or macOS Gatekeeper warn about the plugin?",
+          "name": "Why does macOS Gatekeeper (or Windows SmartScreen) warn about a download?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Code-signing and notarization require paid Windows and Apple certificates. Since this is a free project, the binaries are currently unsigned. On Windows, SmartScreen may ask for confirmation on first extract or scan. On macOS, Gatekeeper quarantines unsigned downloads and says the bundle \"is damaged\" or \"cannot be opened\" until you run the one-time xattr -dr com.apple.quarantine command shown in the macOS install section."
+            "text": "Starting in v1.2.2, Windows VST3 and Standalone binaries are code-signed with Azure Trusted Signing, so Windows shouldn't block normal runs (though SmartScreen can occasionally ask once on a brand-new release). Apple notarization requires an Apple Developer setup that isn't live yet (coming soon), so macOS builds remain unsigned for now—Gatekeeper quarantines unsigned downloads until you run the one-time xattr -dr com.apple.quarantine command shown in the macOS install section."
           }
         },
         {
@@ -142,7 +142,7 @@
           "name": "How do I update or uninstall SnickSound Amp Workbench?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Updating: Close your DAW, replace the existing SnickSound Workbench.vst3 (or .component) bundle with the new version, and reopen your DAW (macOS users will need to re-run the xattr command on the newly downloaded bundle). Starting in v1.1.0, optional update notifications also appear in the header and About window (Auto / Off and Check now in Preferences—no personal or usage data is sent). Uninstalling: Simply delete SnickSound Workbench.vst3 or SnickSound Workbench.component from your system or user plugin folder."
+            "text": "Updating: Close your DAW (or Standalone app). On Windows, delete the existing SnickSound Workbench.vst3 folder first, copy the new .vst3 folder in, and replace SnickSound Workbench.exe if you use Standalone. On macOS, replace the .vst3 or .component bundle and re-run the xattr command. Starting in v1.1.0, optional update notifications also appear in the header and About window (Auto / Off and Check now in Preferences—no personal or usage data is sent). Uninstalling: Simply delete SnickSound Workbench.exe, SnickSound Workbench.vst3, or SnickSound Workbench.component."
           }
         },
         {
@@ -326,7 +326,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="download" href="/workbench/#download">Download v1.2.0</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="download" href="/workbench/#download">Download v1.2.2</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -346,7 +346,7 @@
     <section id="faq">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Amp Workbench // Documentation &amp; Q&amp;A · Updated <time datetime="2026-12-16">Dec 16, 2026</time> (<span data-release-version>v1.2.0</span>)</div>
+          <div class="section-kicker">Amp Workbench // Documentation &amp; Q&amp;A · Updated <time datetime="2026-12-18">Dec 18, 2026</time> (<span data-release-version>v1.2.2</span>)</div>
           <h1>Amp Workbench — FAQ &amp; Support</h1>
           <p>Organized by topic: overview &amp; licensing, installation &amp; verification, how-to tone tips, and troubleshooting. Looking for the included circuits? <a href="#factory-presets">Browse the Factory Presets Guide -&gt;</a></p>
         </div>
@@ -414,11 +414,10 @@
                 </summary>
                 <div class="accordion-body" id="faq1">
                   <p>
-                    The main release targets <strong>Windows 10 / 11 (64-bit)</strong> in <strong>VST3</strong> format, compatible with any VST3 host (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.).
-                    Starting in v1.0.1, <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong> builds are also available in <strong>AU</strong> and <strong>VST3</strong> formats (currently unsigned)—see the <a href="/workbench/#macos">macOS downloads section</a>.
+                    <strong>Windows 10 / 11 (64-bit)</strong> is supported in both <strong>VST3</strong> format (REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, Cakewalk, etc.) and, starting in v1.2.2, as a <strong>Standalone app (<code>SnickSound Workbench.exe</code>)</strong> so you can plug in and play right away without opening a DAW.
                   </p>
                   <p style="margin-top: 10px;">
-                    <strong>Why no standalone app?</strong> Since this is a free project, I haven't licensed Steinberg's ASIO SDK for Windows. If there's enough demand, I can put out a standalone build using <strong>WASAPI</strong> on Windows (and CoreAudio on macOS).
+                    On <strong>macOS 10.15+ (Universal Apple Silicon &amp; Intel)</strong>, Universal <strong>AU</strong> and <strong>VST3</strong> plugin builds are available (currently unsigned; Apple signing coming)—see the <a href="/workbench/#macos">macOS downloads section</a>.
                   </p>
                 </div>
               </details>
@@ -493,7 +492,7 @@
                 </summary>
                 <div class="accordion-body" id="faq6">
                   <p>
-                    Yes—I leveraged agentic AI coding tools to build the software, and I'm glad they exist because I couldn't have built a plugin this size solo without them.
+                    Yes—I leveraged agentic AI coding tools to build the software, which made it possible to build a plugin this size solo.
                   </p>
                   <p style="margin-top: 10px;">
                     The amplifier side of it—the architecture, circuit behavior, datasheet checks, and voicing—comes from nearly 20 years of building and modding real tube amps. The tools handled the software grind (curve-fitting scripts, UI, and debugging) so I could focus on getting the amps right, and I'll keep supporting and updating Workbench as it grows.
@@ -511,15 +510,15 @@
             <div class="accordion-list">
               <details class="accordion-item">
                 <summary class="accordion-trigger">
-                  <span>How do I install the Windows VST3 plugin?</span>
+                  <span>How do I install the Windows Standalone app or VST3 plugin?</span>
                   <span class="accordion-icon" aria-hidden="true">+</span>
                 </summary>
                 <div class="accordion-body" id="faq-inst-win">
-                  <p>There is no installer executable—installation is a simple copy-and-rescan:</p>
+                  <p>There is no installer executable—just unzip the Windows release from the <a href="/workbench/#download">Download section</a>:</p>
                   <ul>
-                    <li>Download the Windows release <code>.zip</code> from the <a href="/workbench/#download">Download section</a> and extract it to reveal <code>SnickSound Workbench.vst3</code>.</li>
-                    <li>Copy the entire <code>SnickSound Workbench.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code> (or your DAW's custom VST3 directory).</li>
-                    <li>Open your DAW, rescan VST3 plugins, and look under vendor <strong>Snicksound</strong>.</li>
+                    <li><strong>Standalone app:</strong> Run <code>SnickSound Workbench.exe</code> directly from anywhere and choose your audio interface and buffer size under <strong>Options &gt; Audio/MIDI Settings...</strong>.</li>
+                    <li><strong>VST3 plugin:</strong> Copy the entire <code>SnickSound Workbench.vst3</code> folder into <code>C:\Program Files\Common Files\VST3\</code> (or your DAW's custom VST3 directory), rescan VST3 plugins, and look under vendor <strong>Snicksound</strong>.</li>
+                    <li><strong>Updating on Windows:</strong> Delete the old <code>SnickSound Workbench.vst3</code> folder first before copying the new one in, so Windows replaces every file cleanly.</li>
                   </ul>
                 </div>
               </details>
@@ -549,26 +548,26 @@
                 <div class="accordion-body" id="faq5">
                   <p>
                     All binaries are hosted directly on official <a href="https://github.com/SnickSound/SnickSound-Website/releases" target="_blank" rel="noopener">GitHub Releases</a> with published SHA-256 checksums. You can verify the downloaded <code>.zip</code> in Windows PowerShell or macOS Terminal using:
-                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-win64-VST3-v1.2.0.zip -Algorithm SHA256</code>
-                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.0.zip</code>
+                    <br /><code id="verifyWinCmd">Get-FileHash .\SnickSound-Workbench-win64-v1.2.2.zip -Algorithm SHA256</code>
+                    <br /><code id="verifyMacCmd">shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.2.zip</code>
                   </p>
                   <p style="margin-top: 10px;">
-                    Because this is a free project distributed without paid Windows or Apple code-signing certificates, Windows SmartScreen/Defender or macOS Gatekeeper may flag the download—verifying the SHA-256 hash against official GitHub Releases confirms the archive hasn't been tampered with.
+                    Starting in v1.2.2, Windows VST3 and Standalone binaries are signed with <strong>Azure Trusted Signing</strong>; macOS builds remain unsigned for now (Apple signing coming), so checking the SHA-256 hash against official GitHub Releases confirms any archive hasn't been tampered with.
                   </p>
                 </div>
               </details>
 
               <details class="accordion-item">
                 <summary class="accordion-trigger">
-                  <span>Why do Windows SmartScreen or macOS Gatekeeper warn about the plugin?</span>
+                  <span>Why does macOS Gatekeeper (or Windows SmartScreen) warn about a download?</span>
                   <span class="accordion-icon" aria-hidden="true">+</span>
                 </summary>
                 <div class="accordion-body" id="faq-inst-smartscreen">
                   <p>
-                    Code-signing and notarization require paid Windows and Apple certificates. Since this is a free project, the binaries are currently unsigned.
+                    Starting in v1.2.2, Windows VST3 and Standalone binaries are code-signed with <strong>Azure Trusted Signing</strong>, so Windows shouldn't block normal runs (though SmartScreen can occasionally ask once on a brand-new release while reputation builds).
                   </p>
                   <p style="margin-top: 10px;">
-                    On Windows, SmartScreen may ask for confirmation on first extract or scan. On macOS, Gatekeeper quarantines unsigned downloads and says the bundle "is damaged" or "cannot be opened" until you run the one-time <code>xattr -dr com.apple.quarantine</code> command shown in the <a href="/workbench/#macos-install">macOS install section</a>.
+                    Apple signing and notarization aren't available yet (coming soon), so macOS builds remain unsigned for now—Gatekeeper quarantines unsigned downloads and says the bundle "is damaged" or "cannot be opened" until you run the one-time <code>xattr -dr com.apple.quarantine</code> command shown in the <a href="/workbench/#macos-install">macOS install section</a>.
                   </p>
                 </div>
               </details>
@@ -580,10 +579,10 @@
                 </summary>
                 <div class="accordion-body" id="faq-inst-uninstall">
                   <p>
-                    <strong>Updating:</strong> Close your DAW, replace the existing <code>SnickSound Workbench.vst3</code> (or <code>.component</code>) bundle with the new version, and reopen your DAW (macOS users will need to re-run the <code>xattr</code> command on the newly downloaded bundle). Starting in v1.1.0, optional update notifications also appear in the header and About window (<code>Auto</code> / <code>Off</code> and <code>Check now</code> in Preferences—no personal or usage data is sent).
+                    <strong>Updating:</strong> Close your DAW (or Standalone app). On Windows, delete the existing <code>SnickSound Workbench.vst3</code> folder first before copying the new one in (and replace <code>SnickSound Workbench.exe</code> if you use Standalone). On macOS, replace the <code>.vst3</code> or <code>.component</code> bundle and re-run the <code>xattr</code> command. Starting in v1.1.0, optional update notifications also appear in the header and About window (<code>Auto</code> / <code>Off</code> and <code>Check now</code> in Preferences—no personal or usage data is sent).
                   </p>
                   <p style="margin-top: 10px;">
-                    <strong>Uninstalling:</strong> Simply delete <code>SnickSound Workbench.vst3</code> or <code>SnickSound Workbench.component</code> from your system or user plugin folder.
+                    <strong>Uninstalling:</strong> Simply delete <code>SnickSound Workbench.exe</code>, <code>SnickSound Workbench.vst3</code>, or <code>SnickSound Workbench.component</code>.
                   </p>
                 </div>
               </details>
@@ -982,6 +981,6 @@
     </div>
   </footer>
 
-  <script type="module" src="../src/pages/support.js?v=20261216e"></script>
+  <script type="module" src="../src/pages/support.js?v=20261218a"></script>
 </body>
 </html>

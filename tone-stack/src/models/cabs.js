@@ -20,6 +20,15 @@ export function sealedBox({ fsHz, qts, vasL, boxL, count }) {
 }
 
 /**
+ * Helmholtz tuning of a ported box: `boxL` net through a port of `portM2` cut in
+ * a panel `panelM` thick; end corrections 0.85·r outside (flanged), 0.61·r inside.
+ */
+export function portTuning({ boxL, portM2, panelM }) {
+  const r = Math.sqrt(portM2 / Math.PI), len = panelM + (0.85 + 0.61) * r;
+  return (343 / (2 * Math.PI)) * Math.sqrt(portM2 / (boxL * 1e-3 * len));
+}
+
+/**
  * Speaker impedance seen by the amp (`speakerLoad`): voice coil `reOhm` + `leH` ∥ `rlOhm`
  * and motional resonance at `fHz` (scaled by √(1 + Vas/Vb) for sealed boxes).
  */
@@ -54,6 +63,20 @@ const C12N_DRIVER = { fsHz: 80, qts: 0.9, qms: 5, reOhm: 6.5, nominalOhm: 8, leH
 const P12N_DRIVER = { fsHz: 89, qts: 1.1, qms: 5, reOhm: 6.4, nominalOhm: 8, leH: 0.6e-3, rlOhm: 30 };
 const GREENBACK_BOX = { ...G12M_DRIVER, boxL: BOX_4X12_L, count: 4 };   // fc ≈ 106 Hz, Q ≈ 1.41
 const V30_BOX = { ...V30_DRIVER, boxL: BOX_4X12_L, count: 4 };          // fc ≈ 106 Hz, Q ≈ 1.02
+
+/*
+ * EVM12L: Electro-Voice publishes the full Thiele-Small set (fs 55 Hz, Qes 0.245,
+ * Qms 4.37, Qts 0.232, Vas 82.9 L), unchanged from the 1980s EVM-12L; Re and Le
+ * are estimates. Its response above 300 Hz (the cab's bands) is fitted to EV's
+ * own 1 W / 1 m curve: 0.6 dB rms over 450 Hz–10 kHz, 0.8 dB with the cab's
+ * reflections and tail.
+ * Box: the D-style 1x12 cube, 20 x 20 x 12¾" outside: ¾" shell, ⅝" baffle set
+ * 1" in, ½" back cut with an oval port (4½" radii, 12⅜" wide: 94 in², 1.2 × the
+ * cone). 63 L inside, less the bracing frames (1.7 L) and the driver (≈ 3.5 L).
+ * Tuned near 120 Hz (±20 %: the port's end corrections are estimates).
+ */
+const EVM12L_DRIVER = { fsHz: 55, qts: 0.232, vasL: 82.9, qms: 4.37, reOhm: 5.4, nominalOhm: 8, leH: 1.27e-3, rlOhm: 30 };
+const PORTED_1X12 = { boxL: 58, portM2: 94 * 0.0254 ** 2, panelM: 0.5 * 0.0254 };
 
 export const USER_IR_ID = "user-ir";
 
@@ -308,6 +331,61 @@ export const CAB_SPECS = Object.freeze({
     lengthMs: 42,
     fadeMs: 8,
   }),
+  "evm12l-1x12": Object.freeze({
+    // 1x EV EVM12L (12" ceramic, 300 W, fs = 55 Hz) in the ported-back D-style
+    // 1x12 cube (508 x 508 x 324 mm), close-mic'd: lean, tight low end (the port
+    // does the bass, so the cone is ≈ 10 dB down by 100 Hz), forward upper mids,
+    // 3.2 kHz presence peak and a cliff above 5.5 kHz.
+    ported: Object.freeze({
+      fsHz: EVM12L_DRIVER.fsHz, qts: EVM12L_DRIVER.qts, vasL: EVM12L_DRIVER.vasL,
+      ...PORTED_1X12, fbHz: portTuning(PORTED_1X12),
+      ql: 7,          // box losses, typical
+      leakDb: -18,    // the rear port's level at the mic, estimate
+      leakMs: 1.3,    // ≈ 0.45 m round the cab
+    }),
+    // Free-air resonance: within ≈ 2 dB of the box's two-peak load (47 and 142 Hz)
+    // over 70–250 Hz at a 100 W 6L6 amp's output impedance.
+    speaker: speakerImpedance(EVM12L_DRIVER),
+    enclosure: Object.freeze({
+      type: "closed",
+      dimsMm: Object.freeze([508, 508, 324]),
+      boxDb: 0.4,
+    }),
+    bands: Object.freeze([
+      Object.freeze({ hz: 1240, db: 6.6, q: 0.5 }),   // broad 0.6–2 kHz forward upper mids
+      Object.freeze({ hz: 1430, db: -5.7, q: 2.0 }),  // 1.4–1.5 kHz dip
+      Object.freeze({ hz: 3220, db: 10.3, q: 2.26 }), // 3.2 kHz presence peak
+      Object.freeze({ hz: 5100, db: 7.8, q: 4.5 }),   // cone breakup at the cliff's edge
+      Object.freeze({ hz: 6950, db: -4.1, q: 4.5 }),  // the cliff, 5.5–10 kHz
+      Object.freeze({ hz: 9350, db: -7.5, q: 4.5 }),
+    ]),
+    lp1Hz: 5800,
+    lp1Q: 0.52,
+    lp2Hz: 5700,
+    lp2Q: 0.58,
+    coneRipple: Object.freeze({
+      seed: 1988,
+      count: 16,
+      minHz: 600,
+      maxHz: 5000,
+      maxDb: 1.0,     // smaller than the others': the fit already holds the measured detail
+    }),
+    reflections: Object.freeze([
+      Object.freeze({ ms: 0.90, db: -22, lpHz: 3200 }),
+      Object.freeze({ ms: 1.50, db: -24, lpHz: 2800, invert: true }),
+    ]),
+    diffuseTail: Object.freeze({
+      seed: 1307,     // of 200 seeds, the texture that departs least from EV's curve
+      onsetMs: 2.0,
+      endMs: 36,
+      decayMs: 11,
+      db: -13.5,
+      hpHz: 300,
+      lpHz: 4400,
+    }),
+    lengthMs: 42,
+    fadeMs: 8,
+  }),
 });
 
 export const CABS = Object.freeze([
@@ -316,6 +394,7 @@ export const CABS = Object.freeze([
   Object.freeze({ id: "v30-4x12", label: "Vintage 30 4×12", synth: CAB_SPECS["v30-4x12"] }),
   Object.freeze({ id: "twin-2x12", label: "Twin 2×12", synth: CAB_SPECS["twin-2x12"] }),
   Object.freeze({ id: "deluxe-1x12", label: "Deluxe 1×12", synth: CAB_SPECS["deluxe-1x12"] }),
+  Object.freeze({ id: "evm12l-1x12", label: "EVM12L 1×12", synth: CAB_SPECS["evm12l-1x12"] }),
   Object.freeze({ id: "off", label: "Cab off", synth: null }),
 ]);
 

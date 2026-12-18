@@ -6,7 +6,7 @@
 
 - [SnickSound Hub](https://www.snicksound.com/): Overview hub linking to Tone Stack Lab and SnickSound Amp Workbench.
 - [Tone Stack Lab](https://www.snicksound.com/tone-stack/): Interactive, SPICE-verified passive guitar amp tone stack calculator with live Bode plots, A/B comparison, and real-time browser audio preview.
-- [SnickSound Amp Workbench](https://www.snicksound.com/workbench/): Free modular tube guitar amplifier plugin (v1.2.0) for Windows VST3 and macOS Universal AU/VST3, with interactive UI inspector and 9 factory preset sound demos.
+- [SnickSound Amp Workbench](https://www.snicksound.com/workbench/): Free modular tube guitar amplifier plugin and Windows standalone app (`v1.2.2`) for Windows VST3/Standalone and macOS Universal AU/VST3, with interactive UI inspector and 9 factory preset sound demos.
 - [Amp Workbench FAQ & Factory Presets Guide](https://www.snicksound.com/workbench/support.html): 28-question FAQ (licensing, Windows/macOS install, SHA-256 verification, cabinet IRs, +12.2 dBu input calibration, troubleshooting) plus circuit readouts for all 9 factory presets.
 - [About Snick](https://www.snicksound.com/about.html): Story of Snick (gigging guitarist since the '90s and DIY tube amp builder for nearly 20 years) and the 400V+ benchtop prototyping rig behind SnickSound.
 
@@ -19,9 +19,9 @@
 
 ## SnickSound Amp Workbench — Key Facts
 
-- **Current Version:** `v1.2.0` (released `2026-12-16`).
+- **Current Version:** `v1.2.2` (released `2026-12-18`).
 - **License & Privacy:** Completely free for personal and commercial recordings/videos (no redistribution of binaries). No account, no DRM, no telemetry (optional daily static `version.json` update check can be set to `Off` in Preferences).
-- **Platforms & Formats:** Windows 10/11 (64-bit) `VST3`; macOS 10.15+ Universal (Apple Silicon & Intel) `AU` and `VST3`. Builds are unsigned (Windows SmartScreen prompt; macOS requires a one-time `xattr -dr com.apple.quarantine` Terminal command). Official SHA-256 checksums are published on GitHub Releases.
+- **Platforms & Formats:** Windows 10/11 (64-bit) `VST3` + Standalone app (`SnickSound Workbench.exe`), signed with Azure Trusted Signing; macOS 10.15+ Universal (Apple Silicon & Intel) `AU` and `VST3` (currently unsigned; Apple signing coming, requiring a one-time `xattr -dr com.apple.quarantine` Terminal command). Official SHA-256 checksums are published on GitHub Releases.
 - **Modular Architecture:** 6 modular preamp slots (`12AX7`, `12AY7`, `12AT7`), Push-Pull Phase Inverter (Ideal Splitter, Cathodyne, or Long-Tail Pair with Classic & Modern Presence + NFB tap/resistor options), Single-Ended / Push-Pull / Preamp-Only power stages (`5881`, `6V6GT`, `6L6GC`, `EL34`, `EL84`, `KT88`, Cathode or Fixed Bias), coupled 3–6 node B+ power supply (`5Y3GT`, `GZ34`, solid-state, RC/LC choke), 9 Tweed Factory Presets (`5F1`, `5F2a`, `5E3`, `5F10`), 6 built-in synthetic cab IRs + custom `.wav`/`.aif`/`.flac` IR loader, `+12.2 dBu` input calibration, resizable UI (`85%–200%`), and optional Ultra offline oversampling.
 
 ## Official Links & Reference

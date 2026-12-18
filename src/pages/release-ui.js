@@ -58,7 +58,7 @@ export function initReleaseInfo() {
       primaryBtn.href = downloadTarget;
       primaryBtn.target = '_blank';
       primaryBtn.rel = 'noopener';
-      primaryBtn.textContent = 'Download Windows VST3';
+      primaryBtn.textContent = 'Download Windows VST3 + App';
       primaryBtn.classList.remove('btn-disabled');
       primaryBtn.removeAttribute('aria-disabled');
       primaryBtn.removeAttribute('tabindex');

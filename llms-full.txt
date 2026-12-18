@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-16 (Amp Workbench `v1.2.0`)  
+> **Updated:** 2026-12-18 (Amp Workbench `v1.2.2`)  
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -48,18 +48,18 @@
 
 ---
 
-## 2. SnickSound Amp Workbench `v1.2.0` Specification
+## 2. SnickSound Amp Workbench `v1.2.2` Specification
 
 - **URL:** https://www.snicksound.com/workbench/
 - **Downloads & Checksums:** https://github.com/SnickSound/SnickSound-Website/releases
-- **Current Version:** `v1.2.0` (released `2026-12-16`)
+- **Current Version:** `v1.2.2` (released `2026-12-18`)
 - **Supported Platforms & Formats:**
-  - **Windows 10 / 11 (64-bit):** `VST3` (`SnickSound Workbench.vst3` copied to `C:\Program Files\Common Files\VST3\`).
+  - **Windows 10 / 11 (64-bit):** `VST3` (`SnickSound Workbench.vst3` copied to `C:\Program Files\Common Files\VST3\`) plus Standalone desktop app (`SnickSound Workbench.exe`, audio interface and buffer selected under `Options > Audio/MIDI Settings...`). Both Windows binaries are signed with Azure Trusted Signing.
   - **macOS 10.15+ (Universal Apple Silicon & Intel):** `AU` (`~/Library/Audio/Plug-Ins/Components/` for Logic Pro / GarageBand) and `VST3` (`~/Library/Audio/Plug-Ins/VST3/` for REAPER, Ableton Live, Cubase, Studio One, Bitwig, etc.).
-  - **Unsigned Builds Notice:** Because this is a free project without paid code-signing/notarization certificates, Windows SmartScreen may ask for confirmation, and macOS users must run `xattr -dr com.apple.quarantine` on the `.component` or `.vst3` bundle once in Terminal. Optional AU verification: `auval -v aufx Snwb Snck`.
+  - **macOS Unsigned Notice:** Apple code-signing/notarization is not available yet (coming soon), so macOS users must run `xattr -dr com.apple.quarantine` on the `.component` or `.vst3` bundle once in Terminal. Optional AU verification: `auval -v aufx Snwb Snck`.
   - **SHA-256 Verification Commands:**
-    - Windows PowerShell: `Get-FileHash .\SnickSound-Workbench-win64-VST3-v1.2.0.zip -Algorithm SHA256`
-    - macOS Terminal: `shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.0.zip`
+    - Windows PowerShell: `Get-FileHash .\SnickSound-Workbench-win64-v1.2.2.zip -Algorithm SHA256`
+    - macOS Terminal: `shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.2.zip`
 
 ### Modular Circuit Architecture
 - **Physics Solver:** Modular per-block nonlinear tube solver across oversampled samples, exchanging real voltages, impedances, and currents across coupled ports (not a freehand point-to-point schematic canvas; structured blocks eliminate boilerplate).
@@ -70,7 +70,13 @@
 - **Cabinet IR Loader (`CAB`):** On by default in `v1.2.0` with 6 built-in synthetic cabs (`1x8 Combo`, `1x12 Combo`, `2x12 Combo`, `4x10 Combo`, `4x12 Green`, `4x12 Vin30`) plus drag-and-drop custom `.wav`/`.aif`/`.flac` IR loading (or bypass for external IR loaders).
 - **Calibration, UI & Oversampling:** `0 dBFS = +12.2 dBu` (`4.46 V` peak) at `IN trim = 0 dB`. Resizable UI (`85%–200%` or `FIT`), Dark/Light theme & chassis wraps. Real-time oversampling defaults to `Standard` (or `High`); offline DAW renders default to `High` with optional `Ultra` (`8×` at 44.1/48 kHz, `4×` at 88.2/96 kHz, `2×` at 176.4/192 kHz).
 
-### What's New in `v1.2.0` (`2026-12-16`)
+### What's New in `v1.2.2` (`2026-12-18`)
+- Lower CPU usage on Long-Tail Pair amps: optimized phase inverter solver for ~5–7% lower average CPU (4–6% lower peak load), including with Presence enabled, with zero change to tone or feel.
+- Windows Standalone app included: `SnickSound Workbench.exe` bundled alongside the VST3 plugin in the Windows 64-bit zip (`Options > Audio/MIDI Settings...`).
+- Code-signed Windows builds: Windows VST3 and Standalone binaries signed with Azure Trusted Signing.
+- App icon polish: adjusted icon scaling for clean rendering across Windows and macOS.
+
+### Previous: `v1.2.0` (`2026-12-16`)
 - Added 6 built-in synthetic cabinet IRs (on by default with `1x8 Combo`; legacy sessions keep `CAB` off).
 - Added Long-Tail Pair Phase Inverter with Classic & Modern Presence control.
 - Added Negative Feedback (NFB) secondary tap selector and expanded NFB resistor values.
@@ -87,7 +93,7 @@
 
 ---
 
-## 3. All 9 Included Factory Presets (Workbench `v1.2.0`)
+## 3. All 9 Included Factory Presets (Workbench `v1.2.2`)
 
 ### Tweed Classic (Stock Amps)
 1. **5F1 Featherweight:** Classic late-50s 5W Tweed Champ-inspired — `12AX7` input, passive Volume, unbypassed `12AX7` 2nd stage (`22k` NFB), cathode-biased SE `6V6GT` (`470R/22uF`), 5W SE PT/OT (`8k : 4 Ohm`), `5Y3GT`, 110V mains, `1x8` Alnico load, built-in `1x8 Combo` IR.

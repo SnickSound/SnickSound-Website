@@ -18,7 +18,7 @@
  *   Normal jack (1M) → 33k → V1A → STACK (to V1B's grid) → V1B → 0.05 µF →
  *   OD relay at rest → Master 1M audio, 15 pF from its top lug to its wiper →
  *   the Return jack's closed contact → 0.02 µF → PI → 0.1 µF / 220k → 5.1k →
- *   4 × 6L6 → Fender Twin transformer (125A129A), 4 Ω.
+ *   4 × 6L6 → Fender Twin transformer (125A129A), 4 Ω (the cabs: see `power`).
  * At rest the OD relay grounds the OD channel's input, so its stages neither
  * load V1B nor feed the master. With nothing in the FX jacks the loop is a
  * wire: the 220k ∥ 250 pF only feeds the Send jack.
@@ -141,6 +141,9 @@ const ODS_PARTS = {
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 5.1e3,
   // 4 × 6L6GC at 440 V (≈ 437 V screens), the Twin's transformer (2k plate to
   // plate), 41 mA idle: 60 % of 30 W. `perSide` is the 50/100 switch.
+  // Every cab is taken as matched to its tap (the EVM12L 1x12, one 8 Ω driver,
+  // as on an 8 Ω tap: on the sheet's 4 Ω jack it would be a 2:1 mismatch), the
+  // feedback still from the 4 Ω tap: the plate load and the loop are the sheet's.
   power: { bPlus: 440, screenV: 437, raa: 2e3, idleMa: 40.9 },
   // Feedback: 4.7k from the 4 Ω tap into 390 Ω; presence, a 2k pot (taper
   // unmarked: linear) in series with 1 µF across the 390 Ω.

@@ -42,10 +42,10 @@
         "name": "SnickSound Amp Workbench",
         "url": "https://www.snicksound.com/workbench/",
         "description": "Free modular tube guitar amplifier VST3 and AU plugin for DIY amp builds and circuit mods. Swap preamp stages, phase inverters, power tubes, transformers, speaker loads, and B+ power supply components in real time.",
-        "softwareVersion": "1.2.0",
-        "dateModified": "2026-12-16",
+        "softwareVersion": "1.2.2",
+        "dateModified": "2026-12-18",
         "applicationCategory": "MultimediaApplication",
-        "applicationSubCategory": "Audio Plugin (VST3 / AU)",
+        "applicationSubCategory": "Audio Plugin & Standalone App (VST3 / AU)",
         "operatingSystem": "Windows 10/11 (64-bit), macOS 10.15+ (Universal Apple Silicon & Intel)",
         "softwareRequirements": "VST3 or AU compatible DAW (REAPER, Logic Pro, GarageBand, Cubase, Studio One, Ableton Live, FL Studio, Bitwig)",
         "isAccessibleForFree": true,
@@ -55,7 +55,7 @@
           "priceCurrency": "USD"
         },
         "downloadUrl": "https://github.com/SnickSound/SnickSound-Website/releases",
-        "releaseNotes": "v1.2.0 adds 6 built-in cabinet IRs (on by default), Long-Tail Pair phase inverter with Classic & Modern Presence control, NFB tap and resistor additions, +12.2 dBu input calibration, resizable UI (85%-200%), optional Ultra offline oversampling, and circuit/session fixes.",
+        "releaseNotes": "SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5-7% lower average CPU (4-6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.",
         "screenshot": [
           "https://www.snicksound.com/assets/demos/5e3-splitfire.png",
           "https://www.snicksound.com/assets/workbench-ui-dark.png"
@@ -122,7 +122,7 @@
       </nav>
 
       <div class="nav-actions">
-        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="download" href="#download">Download v1.2.0</a>
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="download" href="#download">Download v1.2.2</a>
         <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
       </div>
     </div>
@@ -148,7 +148,7 @@
             Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time—play classic circuits, mod them on the fly, or build your own. Free Windows x64 VST3 &amp; macOS AU/VST3.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.0</a>
+            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.2</a>
             <a class="btn btn-ghost" href="#demos">Hear Sound Demos</a>
           </div>
         </div>
@@ -311,7 +311,7 @@
           <p>
             <span id="downloadLead">Free for Windows and macOS—no sign-up, no DRM, no usage telemetry.</span>
             <span>Includes a daily update check (Auto by default)<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does the daily update check do?" aria-expanded="false" aria-controls="updateTipLead">?</button><span class="info-tip-bubble" id="updateTipLead" role="tooltip"><strong>Daily update check (Auto by default):</strong> Reads a static <code>version.json</code> file at most once a day to show an update badge—no personal, system, or usage data is sent. You can switch it to <code>Off</code> anytime in Preferences.</span></span></span>
-            <span>and unsigned builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>What "unsigned" means:</strong> Code-signing and notarization require paid Apple and Windows certificates. Since this is a free project, the builds aren't signed—so macOS and Windows ask for a one-time confirmation.</span></span></span>
+            <span>with code-signed Windows binaries and unsigned macOS builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does signed vs. unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>Signed vs. unsigned:</strong> Windows VST3 and Standalone binaries are signed with Azure Trusted Signing. Apple notarization requires a paid developer certificate, so macOS builds remain unsigned for now and ask for a one-time Terminal confirmation.</span></span></span>
           </p>
         </div>
 
@@ -319,17 +319,17 @@
           <article class="download-card platform-card">
             <div class="download-header">
               <span class="p-touch-label" id="releaseBadge">Windows</span>
-              <span class="status-pill" id="releaseVersionLabel">v1.2.0</span>
+              <span class="status-pill" id="releaseVersionLabel">v1.2.2</span>
             </div>
-            <h3>Windows VST3</h3>
-            <p>REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, and any VST3 host.</p>
+            <h3>Windows Standalone &amp; VST3</h3>
+            <p>Play right on your desktop with <code>SnickSound Workbench.exe</code>, or load the VST3 inside REAPER, Cubase, Studio One, Ableton Live, FL Studio, or Bitwig.</p>
             <div class="platform-cta-row">
-              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-win64-VST3-v1.2.0.zip" target="_blank" rel="noopener">
-                Download Windows VST3
+              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-win64-v1.2.2.zip" target="_blank" rel="noopener">
+                Download Windows VST3 + App
               </a>
             </div>
             <p class="platform-card-note">
-              Extract into <code>C:\Program Files\Common Files\VST3\</code> (or another folder included in your DAW's VST3 scan paths) and rescan. Unsigned build—SmartScreen may ask to confirm.
+              Signed with Azure Trusted Signing. For standalone, select your interface and buffer size under <strong>Options &gt; Audio/MIDI Settings...</strong>; for VST3, copy <code>SnickSound Workbench.vst3</code> into <code>C:\Program Files\Common Files\VST3\</code> and rescan (if updating from a previous version, delete the old <code>.vst3</code> folder first so Windows replaces every file cleanly).
             </p>
           </article>
 
@@ -337,7 +337,7 @@
             <span id="mac-beta" class="sr-only" aria-hidden="true"></span>
             <div class="download-header">
               <span class="p-touch-label">macOS · Universal</span>
-              <span class="status-pill mac-version-label">v1.2.0</span>
+              <span class="status-pill mac-version-label">v1.2.2</span>
             </div>
             <h3>macOS AU &amp; VST3</h3>
             <p>Apple Silicon &amp; Intel. Use AU for Logic Pro / GarageBand, or VST3 for other DAWs.</p>
@@ -345,10 +345,10 @@
               <strong>Unsigned build:</strong> Requires a one-time Terminal command after unzipping—see <a href="#macos-install">macOS install steps below</a>.
             </p>
             <div class="platform-cta-row">
-              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-AU-v1.2.0.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-AU-v1.2.2.zip" target="_blank" rel="noopener">
                 Download macOS AU
               </a>
-              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-VST3-v1.2.0.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-VST3-v1.2.2.zip" target="_blank" rel="noopener">
                 Download macOS VST3
               </a>
             </div>
@@ -443,29 +443,19 @@
 
           <details class="accordion-item">
             <summary class="accordion-trigger">
-              <span>Release Notes (<span data-release-version>v1.2.0</span> · <time datetime="2026-12-16">Dec 16, 2026</time>)</span>
+              <span>Release Notes (<span data-release-version>v1.2.2</span> · <time datetime="2026-12-18">Dec 18, 2026</time>)</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
             </summary>
             <div class="accordion-body" id="changelogBody">
               <p id="changelogSummary">
-                SnickSound Amp Workbench v1.2.0 — adds 6 built-in cabinet IRs (on by default), Long-Tail Pair phase inverter with Classic &amp; Modern Presence control, NFB tap and resistor additions, +12.2 dBu input calibration, resizable UI (85%–200%), optional Ultra offline oversampling, and circuit/session fixes.
+                SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.
               </p>
               <h3 class="changelog-section-title">What's New</h3>
               <ul>
-                <li><strong>Built-In Cabinet IRs (On by Default)</strong>: New instances now open with the cabinet section enabled and a 1x8 Combo IR loaded, so you get a mic'd speaker signal out of the box instead of a raw output-transformer feed. Six synthetic built-in cabs are included (1x8 Combo, 1x12 Combo, 2x12 Combo, 4x10 Combo, 4x12 Green, 4x12 Vin30), and custom .wav/.aif/.flac IR loading works as before. Sessions saved before cab IR support keep the cab off.</li>
-                <li><strong>Long-Tail Pair Phase Inverter</strong>: Added Long-Tail Pair alongside Ideal Splitter and Cathodyne in Push-Pull mode, with configurable plate loads, bias and tail resistors, coupling and high-frequency capacitors, and live DC plate voltage readouts (PA and PB).</li>
-                <li><strong>Presence Control (Classic &amp; Modern)</strong>: Added a Presence network at the bottom of the Long-Tail Pair's tail inside the negative feedback loop, with a selectable Presence capacitor.<ul><li>Classic (5F6-A / JTM45 wiring): The Presence pot replaces the tail-bottom resistor. DC tail current runs through the pot track, so quick turns recharge the capacitor and thump.</li><li>Modern (JCM800 wiring): Keeps the tail-bottom resistor and puts the Presence pot in series with the capacitor, with no DC across the pot.</li></ul></li>
-                <li><strong>Negative Feedback Additions</strong>:<ul><li>NFB Tap selector: Pull feedback from the active speaker tap or another secondary tap sharing the same primary winding.</li><li>Expanded feedback resistor options: Added intermediate values to the NFB resistor list.</li></ul></li>
-                <li><strong>Input Calibrated to +12.2 dBu</strong>: 0 dBFS at the plugin input now equals +12.2 dBu (4.46 V peak) at the amp's input jack instead of 1.0 V peak, matching typical guitar amp plugins with Input Trim at 0 dB. This gives a more realistic starting point with your interface's input gain backed off for loud strums on high-output pickups, or when using an overdrive pedal in front, while Input Trim remains available to tailor to your setup. (Note: Because the input sees ~13 dB more signal, existing sessions will break up earlier than in v1.1.1.)</li>
-                <li><strong>Resizable Window (85%–200%)</strong>: Drag the bottom-right corner protector (or window edges) to resize with locked proportions, double-click the corner to fit your monitor, or step in 5% increments (− / +, FIT, 100%) in Preferences. Windows with no saved size automatically scale to fit the screen on open.</li>
-                <li><strong>Ultra Oversampling for Offline Renders</strong>: Added an optional Ultra oversampling tier (running at 8× at 44.1/48 kHz, 4× at 88.2/96 kHz, or 2× at 176.4/192 kHz) for offline DAW renders (bounce, export, and track freeze).<ul><li>Preferences toggle: Enable "Use Ultra for offline rendering" under Preferences -&gt; Oversampling (off by default, so renders run at High as before). The setting is saved globally across instances.</li><li>No effect on live playing: Real-time playing (including real-time bounces) continues to use your Standard or High setting.</li><li>What changes in the bounce: Reduces high-frequency aliasing on hard-driven high notes and retains slightly more top end near 20 kHz compared to High, at the cost of roughly up to twice the offline render time.</li></ul></li>
-              </ul>
-              <h3 class="changelog-section-title">Circuit &amp; Session Fixes</h3>
-              <ul>
-                <li>Removed high-frequency ringing on small inter-electrode and phase-inverter capacitors.</li>
-                <li>Fixed negative-feedback tracking errors on hard picking transients at Standard oversampling.</li>
-                <li>Older saved sessions now reset newly added v1.2 controls to their defaults instead of keeping values from a previously loaded patch.</li>
-                <li>Update checks and About links now read directly from the SnickSound GitHub repository feed (reducing dependency on a domain name).</li>
+                <li><strong>Lower CPU usage on Long-Tail Pair amps</strong>: Optimized the phase inverter solver for roughly 5–7% lower average CPU (and 4–6% lower peak load), including with Presence enabled — with zero change to tone or feel.</li>
+                <li><strong>Windows Standalone app included</strong>: The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it directly without a DAW—select your audio interface and buffer size under Options &gt; Audio/MIDI Settings....</li>
+                <li><strong>Code-signed Windows builds</strong>: Windows VST3 and Standalone binaries are now signed with Azure Trusted Signing.</li>
+                <li><strong>App icon polish</strong>: Adjusted icon scaling so it renders cleanly across Windows and macOS.</li>
               </ul>
             </div>
           </details>
@@ -663,6 +653,6 @@
     </div>
   </div>
 
-  <script type="module" src="../src/pages/workbench.js?v=20261218a"></script>
+  <script type="module" src="../src/pages/workbench.js?v=20261218b"></script>
 </body>
 </html>

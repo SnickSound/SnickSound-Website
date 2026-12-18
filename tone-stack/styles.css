@@ -324,6 +324,53 @@
   align-items: stretch;
 }
 
+.lab-whats-new {
+  display: flex;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 7px 12px;
+  background: var(--navy);
+  border: 1px solid var(--steel-soft);
+  border-left: 3px solid var(--amber);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vellum-muted);
+}
+
+.lab-whats-new-tag {
+  flex: none;
+  padding: 2px 6px;
+  background: rgba(230, 138, 62, 0.14);
+  border: 1px solid rgba(230, 138, 62, 0.55);
+  border-radius: var(--radius-sm);
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.lab-whats-new-text {
+  margin: 0;
+}
+
+.lab-whats-new-text strong {
+  color: var(--vellum);
+  font-weight: 600;
+}
+
+.lab-whats-new-text a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lab-whats-new-text a:hover {
+  color: var(--amber-hover);
+}
+
 .lab-hero-grid .panel {
   display: flex;
   flex-direction: column;
@@ -1206,6 +1253,8 @@
   #ab-label { display: none; }   /* the A/B row keeps to one line; the switch's title says what it does */
   .lab-dock .lab-transport { padding: 7px 10px; gap: 6px 8px; }
   .lab { padding: 10px 10px 0; gap: 10px; --gap: 10px; }
+  .lab-whats-new { align-items: flex-start; padding: 7px 10px; font-size: 11.5px; }
+  .lab-whats-new-tag { margin-top: 1px; }
   .hw-play { order: 1; width: 82px; padding: 4px 10px; margin-right: 0; }
   .dock-meters { order: 2; margin-left: auto; gap: 4px 8px; }
   .dock-meters .hw-block { padding: 2px 0; gap: 5px; min-height: 30px; }
