@@ -22,8 +22,15 @@
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="src/styles/layout.css?v=20261216e" />
+  <link rel="stylesheet" href="src/styles/chrome.css?v=20261216b" />
+  <link rel="stylesheet" href="src/styles/layout.css?v=20261218a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -130,7 +137,11 @@
           </div>
 
           <figure class="about-photo-card">
-            <img src="assets/snick-live.jpg" width="678" height="1024" decoding="async" alt="Snick playing guitar live on stage in front of a custom-built tube amplifier head and cabinet" />
+            <picture>
+              <source srcset="assets/snick-live.avif" type="image/avif" />
+              <source srcset="assets/snick-live.webp" type="image/webp" />
+              <img src="assets/snick-live.jpg" width="678" height="1024" fetchpriority="high" decoding="async" alt="Snick playing guitar live on stage in front of a custom-built tube amplifier head and cabinet" />
+            </picture>
             <figcaption class="about-photo-caption">Live on stage with one of my own builds behind me.</figcaption>
           </figure>
         </div>
@@ -184,7 +195,11 @@
 
         <div class="about-rig-panel">
           <figure class="about-rig-media">
-            <img src="assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's benchtop tube amplifier prototyping rig with modular tube socket PCBs, screw-terminal matrix, transformers, and pots on a front rail" />
+            <picture>
+              <source srcset="assets/prototyping-rig.avif" type="image/avif" />
+              <source srcset="assets/prototyping-rig.webp" type="image/webp" />
+              <img src="assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's benchtop tube amplifier prototyping rig with modular tube socket PCBs, screw-terminal matrix, transformers, and pots on a front rail" />
+            </picture>
           </figure>
           <div class="about-rig-body">
             <span class="panel-card-code">The Hardware Bench // 400V+ Exposed</span>
@@ -280,10 +295,14 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size prototyping rig photo">
     <div class="lightbox-content">
       <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
-      <img id="lightboxImage" src="assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's benchtop tube amplifier prototyping rig in full resolution" />
+      <picture>
+        <source srcset="assets/prototyping-rig.avif" type="image/avif" />
+        <source srcset="assets/prototyping-rig.webp" type="image/webp" />
+        <img id="lightboxImage" src="assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's benchtop tube amplifier prototyping rig in full resolution" />
+      </picture>
     </div>
   </div>
 
-  <script type="module" src="src/pages/about.js?v=20261216b"></script>
+  <script type="module" src="src/pages/about.js?v=20261218a"></script>
 </body>
 </html>

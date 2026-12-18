@@ -10,7 +10,8 @@ import {
   initSupportLinks,
   initChecksumCopy,
   initAccordions,
-  initLightbox
+  initLightbox,
+  setPictureSources
 } from './release-ui.js';
 
 function initHotspots() {
@@ -354,7 +355,7 @@ function initSoundDemos(openLightboxModal) {
       dryBtn.textContent = isDry ? 'Back to Amp' : 'Compare Dry DI';
     }
 
-    shotEl.src = demo.image;
+    setPictureSources(shotEl, demo.image);
     shotEl.alt = demo.alt;
   }
 
@@ -544,18 +545,13 @@ function initInspectorThemeToggle() {
   const buttons = document.querySelectorAll('[data-ui-theme]');
   if (!img || !buttons.length || !INSPECTOR_THEMES) return;
 
-  if (INSPECTOR_THEMES.dark?.image) {
-    const preload = new Image();
-    preload.src = INSPECTOR_THEMES.dark.image;
-  }
-
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.uiTheme;
       const theme = INSPECTOR_THEMES[key];
       if (!theme) return;
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uiTheme === key)));
-      img.src = theme.image;
+      setPictureSources(img, theme.image);
       img.alt = theme.alt;
     });
   });

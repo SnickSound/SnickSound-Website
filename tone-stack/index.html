@@ -11,20 +11,27 @@
   <meta property="og:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
   <meta property="og:description" content="Free SPICE-verified guitar amp tone stack calculator with live Bode plots and audio. Mod Fender, Marshall, Soldano &amp; D-style ODS #124 stacks and A/B compare." />
   <meta property="og:url" content="https://www.snicksound.com/tone-stack/" />
-  <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta property="og:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
   <meta name="twitter:description" content="Free SPICE-verified guitar amp tone stack calculator with live Bode plots and audio. Mod Fender, Marshall, Soldano &amp; D-style ODS #124 stacks and A/B compare." />
-  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
+  <meta name="twitter:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216c" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261216b" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -38,7 +45,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-16",
+        "dateModified": "2026-12-18",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -46,7 +53,7 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "screenshot": "https://www.snicksound.com/assets/og-preview.png",
+        "screenshot": "https://www.snicksound.com/assets/og-tone-stack.png",
         "featureList": [
           "Exact nodal state-space passive tone stack solver verified against ngspice",
           "Classic Fender, Marshall, Soldano TMB, and D-style ODS #124 (Skyliner) tone stack presets",
@@ -64,6 +71,74 @@
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.snicksound.com/tone-stack/#faq",
+        "url": "https://www.snicksound.com/tone-stack/#faq-heading",
+        "inLanguage": "en",
+        "dateModified": "2026-12-18",
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I hear a cap or slope resistor mod right away instead of just staring at a graph?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Click any part value on the schematic to edit it, hit PLAY to audition through classic amp snapshots and built-in cabinet IRs (or load your own guitar DI and cab IR), and use A/B Compare to flip instantly between stock and modded circuits."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why isn't every preset normalized to the same level on the plot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every passive network has real insertion loss shaped by its driving impedance (R_src), slope resistor (R4), pot resistance, and downstream load. Keeping absolute insertion loss on the graph lets you see both tonal curve changes and how much voltage the tone stack actually loses before the next tube stage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is AB763 or ODS #124 quieter on the plot than a Bassman or Plexi?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cathode-follower stacks (5F6-A, 1959, JCM800, SLO-100) are driven from a low ~1.3k impedance, while plate-driven stacks (AB763 at ~38k, ODS #124 V1A at ~34k) have much higher driving impedance and feed a 1M Volume pot, producing greater passive insertion loss on the Bode plot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does changing the Volume or Master knob change the frequency curve?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On circuits like the AB763 Twin Reverb, JCM800 2203, SLO-100, and ODS #124, the Volume or Master pot sits directly at the tone stack output and loads it. Turning that pot shifts both the resistive load and how much the Bright cap (CB) and next-stage Miller capacitance (CM) shape the high end."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do Miller capacitance (CM) and the Bright cap (CB) interact?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On amps where the tone stack feeds a Volume or Master pot before a triode grid (such as AB763 or ODS #124), the pot's wiper output impedance peaks around mid-rotation. Combined with the next tube's Miller capacitance (CM = Cgk + (1 + A)*Cgp), that series resistance forms a low-pass filter that dulls treble at medium settings. Engaging the Bright cap (CB) bypasses treble from the pot's top lug to the wiper to counteract that roll-off at low settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between Amp bypass and the Drive snapshots?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Drive snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the passive tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is everything free and private?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes—100% free with no account, no cookies, and no tracking. Any DI track or IR file you load stays on your own device."
+            }
+          }
+        ]
       },
       {
         "@type": "BreadcrumbList",
@@ -147,7 +222,7 @@
             <div class="lab-hero-grid">
               <section class="panel area-schematic" aria-labelledby="schem-title">
                 <div class="panel-head">
-                  <span class="tape" id="schem-title">Schematic // TMB</span>
+                  <h2 class="tape" id="schem-title">Schematic // TMB</h2>
                   <span class="panel-caption">Click any value to mod · drag knobs (double-click resets<span class="wide-only">, Shift for fine</span>)<span class="narrow-only"> · swipe sideways for the full circuit</span></span>
                 </div>
                 <div class="panel-body schematic-shell" id="schematic-shell">
@@ -167,7 +242,7 @@
 
               <section class="panel area-plot" aria-labelledby="plot-title">
                 <div class="panel-head">
-                  <span class="tape" id="plot-title">Frequency response</span>
+                  <h2 class="tape" id="plot-title">Frequency response</h2>
                   <button class="btn btn-compact btn-toggle" type="button" id="phase-btn" aria-pressed="false"><span class="led" aria-hidden="true"></span>Display Phase</button>
                 </div>
                 <div class="panel-body plot-wrap">
@@ -180,7 +255,7 @@
 
             <section class="panel area-chain" aria-labelledby="chain-title">
               <div class="panel-head">
-                <span class="tape" id="chain-title">Signal chain</span>
+                <h2 class="tape" id="chain-title">Signal chain</h2>
                 <span class="panel-caption">Amp models are lightweight approximations for listening to the tone stack in context</span>
                 <div class="panel-tools">
                   <span class="field-label" id="drive-label">Drive</span>
@@ -244,6 +319,152 @@
         </div>
       </div>
     </section>
+
+    <section class="lab-reference" id="reference" aria-labelledby="reference-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Circuit Reference // TMB &amp; Skyliner</p>
+          <h2 id="reference-heading">Classic Guitar Amp Tone Stack Values &amp; Circuit Notes</h2>
+          <p>Every component value, driving impedance, and output load modeled in Tone Stack Lab—from 5F6-A Bassman and JCM800 TMB stacks to the 1988 ODS #124 Skyliner. Launch any stock circuit directly into the lab to test part swaps and listen in real time.</p>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
+            <h3 id="presets-heading">Stock Amplifiers &amp; Circuit Context</h3>
+            <p>Each preset starts from a documented schematic baseline. Below are the design nuances—like bootstrapped phase-inverter loads, shared-channel masters, and Miller capacitance estimates—that shape the curve in-circuit.</p>
+          </div>
+          <div class="card-grid-3 lab-preset-grid">
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Fender · 1958–60</span>
+              <h4>5F6-A Bassman</h4>
+              <p>Schematic values (56k / 250&nbsp;pF, copied by early Marshall JTM45s), though many production Bassman units used 100k / 0.1&nbsp;µF—mod R4 and C2 in the lab to hear the difference. Cathode-follower driven (~1.3k) into a 2.2M bootstrapped LTP phase inverter (CM&nbsp;≈&nbsp;50&nbsp;pF).</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=5f6a">Load 5F6-A in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Marshall · 1968+</span>
+              <h4>1959 Super Lead (Plexi)</h4>
+              <p>Uses the 1968+ tone stack (33k / 500&nbsp;pF, 22&nbsp;nF caps) driven by a ~1.3k cathode follower into a 2.2M LTP phase inverter (CM&nbsp;≈&nbsp;50&nbsp;pF). Its amp snapshot voices the aggressive jumpered Super Lead preamp with 500&nbsp;pF bright and mixing-resistor caps on the Lead channel.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=1959">Load 1959 in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Fender · 1963–67</span>
+              <h4>AB763 Twin Reverb</h4>
+              <p>Plate-driven (~38k) with a real 10k Mid pot (6.8 equals Deluxe Reverb's 6.8k) and 1M Volume driving V1B (120&nbsp;pF Bright on; CM&nbsp;≈&nbsp;100&nbsp;pF). You can crank Volume to drive the power section realistically or switch to Vibrato for more bite; automatic Output Level reduction steps in to keep playback peaks safe.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ab763">Load AB763 in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Marshall · 1981–89</span>
+              <h4>JCM800 2203</h4>
+              <p>Loads a cathode-follower TMB stack (~1.3k; 33k–56k slope) straight into a 1M Master Volume and 2.2M / 50&nbsp;pF LTP phase inverter. Use the snapshot controls to compare LO and HI inputs and flip the Gain bright cap off to warm up the high end.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=jcm800">Load JCM800 in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Soldano · 1987+</span>
+              <h4>SLO-100</h4>
+              <p>Models the 47k slope stack loaded by both Master Volumes in parallel (RL2&nbsp;=&nbsp;1M) ahead of a 2.2M / 50&nbsp;pF LTP phase inverter. Audition its own 3-mode preamp (Clean, Crunch, and OD) with the Bright toggle switching the real Normal-channel bright switch on Clean/Crunch and the 1&nbsp;nF bright cap on OD.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=slo100">Load SLO-100 in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">D-style · 1988</span>
+              <h4>Overdrive Special #124 (Skyliner)</h4>
+              <p>The most complex stack in the lab: V1A plate-driven (~34k) into period-style 15A CTS tapers, stock Rock / Mid Boost off / PAB off / Bright off, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots fix Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ods124">Load ODS #124 in Lab</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="coupling-panel lab-solver-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
+            <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
+          </div>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination—including Rock/Jazz, Mid Boost, PAB, Bright, and Miller—is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°, and runs locally in your browser with zero server uploads.</p>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
+            <h3 id="faq-heading">Lab &amp; Modeling FAQ</h3>
+          </div>
+          <div class="accordion-list">
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Can I hear a cap or slope resistor mod right away instead of just staring at a graph?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Yes. Click any part value on the schematic to edit it, hit <strong>PLAY</strong> to audition through classic amp snapshots and built-in cabinet IRs (or load your own guitar DI and cab IR), and use <strong>A/B</strong> Compare to flip instantly between stock and modded circuits.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why isn't every preset normalized to the same level on the plot?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Every passive network has real insertion loss shaped by its driving impedance (R<sub>src</sub>), slope resistor (R4), pot resistance, and downstream load. Keeping absolute insertion loss on the graph lets you see both tonal curve changes and how much voltage the tone stack actually loses before the next tube stage.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why is AB763 or ODS #124 quieter on the plot than a Bassman or Plexi?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Cathode-follower stacks (5F6-A, 1959, JCM800, SLO-100) are driven from a low ~1.3k impedance, while plate-driven stacks (AB763 at ~38k, ODS #124 V1A at ~34k) have much higher driving impedance and feed a 1M Volume pot, producing greater passive insertion loss on the Bode plot.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does changing the Volume or Master knob change the frequency curve?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>On circuits like the AB763 Twin Reverb, JCM800 2203, SLO-100, and ODS #124, the Volume or Master pot sits directly at the tone stack output and loads it. Turning that pot shifts both the resistive load and how much the Bright cap (C<sub>B</sub>) and next-stage Miller capacitance (C<sub>M</sub>) shape the high end.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>How do Miller capacitance (C<sub>M</sub>) and the Bright cap (C<sub>B</sub>) interact?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>On amps where the tone stack feeds a Volume or Master pot before a triode grid (such as AB763 or ODS #124), the pot's wiper output impedance peaks around mid-rotation. Combined with the next tube's Miller capacitance (C<sub>M</sub>&nbsp;=&nbsp;C<sub>gk</sub>&nbsp;+&nbsp;(1&nbsp;+&nbsp;A)·C<sub>gp</sub>), that series resistance forms a low-pass filter that dulls treble at medium settings. Engaging the Bright cap (C<sub>B</sub>) bypasses treble from the pot's top lug to the wiper to counteract that roll-off at low settings.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What is the difference between Amp bypass and the Drive snapshots?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p><strong>Drive</strong> snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the passive tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Is everything free and private?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Yes—100% free with no account, no cookies, and no tracking. Any DI track or IR file you load stays on your own device.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer" data-site-footer>
     <div class="container footer-inner">
@@ -269,6 +490,6 @@
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js"></script>
+  <script type="module" src="src/main.js?v=20261218a"></script>
 </body>
 </html>

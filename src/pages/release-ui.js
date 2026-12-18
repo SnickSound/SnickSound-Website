@@ -243,6 +243,18 @@ export function initAccordions() {
   openAccordionFromHash();
 }
 
+export function setPictureSources(imgEl, src) {
+  if (!imgEl || !src) return;
+  const picture = imgEl.parentElement;
+  if (picture && picture.tagName === 'PICTURE') {
+    const avifSource = picture.querySelector('source[type="image/avif"]');
+    const webpSource = picture.querySelector('source[type="image/webp"]');
+    if (avifSource) avifSource.srcset = src.replace(/\.(png|jpe?g)$/i, '.avif');
+    if (webpSource) webpSource.srcset = src.replace(/\.(png|jpe?g)$/i, '.webp');
+  }
+  imgEl.src = src;
+}
+
 export function initLightbox() {
   const openBtn = document.getElementById('openLightbox');
   const closeBtn = document.getElementById('closeLightbox');
@@ -264,7 +276,7 @@ export function initLightbox() {
 
   const openModal = (src, alt, triggerEl) => {
     if (lightboxImg) {
-      lightboxImg.src = src || defaultSrc;
+      setPictureSources(lightboxImg, src || defaultSrc);
       lightboxImg.alt = alt || defaultAlt;
     }
     returnFocusEl = triggerEl || openBtn || null;

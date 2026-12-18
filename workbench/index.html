@@ -11,19 +11,26 @@
   <meta property="og:description" content="Free modular tube guitar amp plugin for DIY builds and mods. Swap tubes, caps, resistors, transformers &amp; B+ PSU live. Windows VST3 &amp; macOS Universal AU." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/workbench/" />
-  <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-workbench.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta property="og:image:alt" content="Modular tube guitar amplifier plugin preview showing SnickSound Amp Workbench preamp, phase inverter, power stage, and coupled B+ PSU" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="SnickSound Amp Workbench — Free DIY Tube Amp Sim (VST3/AU)" />
   <meta name="twitter:description" content="Free modular tube guitar amp plugin for DIY builds and mods. Swap tubes, caps, resistors, transformers &amp; B+ PSU live. Windows VST3 &amp; macOS Universal AU." />
-  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-workbench.png" />
+  <meta name="twitter:image:alt" content="Modular tube guitar amplifier plugin preview showing SnickSound Amp Workbench preamp, phase inverter, power stage, and coupled B+ PSU" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216e" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261216b" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216e" />
   <script type="application/ld+json">
   {
@@ -159,7 +166,11 @@
           </div>
 
           <div class="ui-stage">
-            <img id="workbenchImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" decoding="async" alt="SnickSound Amp Workbench v1.2 interface with the 5E3 Splitfire factory preset loaded" />
+            <picture>
+              <source srcset="../assets/demos/5e3-splitfire.avif" type="image/avif" />
+              <source srcset="../assets/demos/5e3-splitfire.webp" type="image/webp" />
+              <img id="workbenchImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" fetchpriority="high" decoding="async" alt="SnickSound Amp Workbench v1.2 interface with the 5E3 Splitfire factory preset loaded" />
+            </picture>
             <button class="hotspot-pin" type="button" data-hotspot="preamp" aria-pressed="true" aria-label="Inspect Preamp and Phase Inverter" style="left: 46%; top: 32%;">1</button>
             <button class="hotspot-pin" type="button" data-hotspot="power" aria-pressed="false" aria-label="Inspect Power Section and Output Transformer" style="left: 83%; top: 19%;">2</button>
             <button class="hotspot-pin" type="button" data-hotspot="psu" aria-pressed="false" aria-label="Inspect 6-Node B+ Power Supply" style="left: 52%; top: 78%;">3</button>
@@ -271,7 +282,11 @@
 
             <div class="demo-visual-col">
               <div class="demo-shot-wrap">
-                <img id="demoScreenshot" src="../assets/demos/5f1-featherweight.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight" />
+                <picture>
+                  <source srcset="../assets/demos/5f1-featherweight.avif" type="image/avif" />
+                  <source srcset="../assets/demos/5f1-featherweight.webp" type="image/webp" />
+                  <img id="demoScreenshot" src="../assets/demos/5f1-featherweight.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight" />
+                </picture>
                 <div class="demo-dry-overlay" id="demoDryOverlay" aria-hidden="true">
                   <span>DRY GUITAR DI // AMP &amp; CAB BYPASSED</span>
                 </div>
@@ -458,7 +473,11 @@
 
         <div class="builder-trust-card">
           <a class="builder-trust-thumb" href="../about.html" aria-label="Meet Snick and see the real prototyping rig">
-            <img src="../assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's 400V+ benchtop tube amplifier prototyping rig" />
+            <picture>
+              <source srcset="../assets/prototyping-rig.avif" type="image/avif" />
+              <source srcset="../assets/prototyping-rig.webp" type="image/webp" />
+              <img src="../assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's 400V+ benchtop tube amplifier prototyping rig" />
+            </picture>
           </a>
           <div class="builder-trust-body">
             <div class="section-kicker">Built by a Real Amp Builder</div>
@@ -636,10 +655,14 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size plugin screenshot">
     <div class="lightbox-content">
       <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
-      <img id="lightboxImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench v1.2 full-resolution interface with the 5E3 Splitfire factory preset loaded" />
+      <picture>
+        <source srcset="../assets/demos/5e3-splitfire.avif" type="image/avif" />
+        <source srcset="../assets/demos/5e3-splitfire.webp" type="image/webp" />
+        <img id="lightboxImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench v1.2 full-resolution interface with the 5E3 Splitfire factory preset loaded" />
+      </picture>
     </div>
   </div>
 
-  <script type="module" src="../src/pages/workbench.js?v=20261216i"></script>
+  <script type="module" src="../src/pages/workbench.js?v=20261218a"></script>
 </body>
 </html>
