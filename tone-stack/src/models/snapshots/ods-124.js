@@ -257,8 +257,8 @@ export const ODS_124 = {
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
   // knobs (0–10). The master is the same on every level (one knob on the amp).
   levels: [
-    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -3.3 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -3.8, blocks: ODS_OD_BLOCKS },
+    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -5.0 },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -6.3, blocks: ODS_OD_BLOCKS },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;
