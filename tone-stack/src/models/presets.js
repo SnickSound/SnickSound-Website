@@ -210,7 +210,7 @@ export const PRESETS = Object.freeze({
     topology: "skyliner",
     source: "plate",
     rs: 34e3,
-    cab: "twin-2x12",
+    cab: "evm12l-1x12",
     output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "A15" },

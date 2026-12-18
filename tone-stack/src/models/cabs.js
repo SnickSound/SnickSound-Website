@@ -68,15 +68,70 @@ const V30_BOX = { ...V30_DRIVER, boxL: BOX_4X12_L, count: 4 };          // fc �
  * EVM12L: Electro-Voice publishes the full Thiele-Small set (fs 55 Hz, Qes 0.245,
  * Qms 4.37, Qts 0.232, Vas 82.9 L), unchanged from the 1980s EVM-12L; Re and Le
  * are estimates. Its response above 300 Hz (the cab's bands) is fitted to EV's
- * own 1 W / 1 m curve: 0.6 dB rms over 450 Hz–10 kHz, 0.8 dB with the cab's
- * reflections and tail.
- * Box: the D-style 1x12 cube, 20 x 20 x 12¾" outside: ¾" shell, ⅝" baffle set
- * 1" in, ½" back cut with an oval port (4½" radii, 12⅜" wide: 94 in², 1.2 × the
- * cone). 63 L inside, less the bracing frames (1.7 L) and the driver (≈ 3.5 L).
- * Tuned near 120 Hz (±20 %: the port's end corrections are estimates).
+ * own 1 W / 1 m curve (0.6 dB rms over 450 Hz–10 kHz), its 3.2 kHz presence
+ * peak then set to half its fitted height, by ear.
+ *
+ * G12-65: Celestion publishes Fs 85 Hz, Re 6.9 Ω, 97 dB, a 35 oz ceramic magnet
+ * and a 1.75" copper coil (the G12M-25's), not its Qts or Vas. Qts 0.75 from
+ * Celestion's own curve: its low end fits a closed box's high-pass, corner
+ * 124–129 Hz, Q 0.85–1.17, so Qts = Q·Fs / fc, 0.74–0.77 over the best-fitting
+ * bands. Qms and Vas from the G12M-25 estimates, its moving mass kept: Qms with
+ * Fs, Vas with 1 / Fs² (≈ 31 L). Its response above 450 Hz is fitted to
+ * Celestion's curve (0.7 dB rms to 10 kHz, worst 2.4; above 10 kHz it falls
+ * faster than the curve), taken as on axis at 1 m.
  */
 const EVM12L_DRIVER = { fsHz: 55, qts: 0.232, vasL: 82.9, qms: 4.37, reOhm: 5.4, nominalOhm: 8, leH: 1.27e-3, rlOhm: 30 };
+const G1265_FS_RATIO = 85 / G12M_DRIVER.fsHz;
+const G1265_DRIVER = {
+  fsHz: 85, qts: 0.75, vasL: G12M_DRIVER.vasL / G1265_FS_RATIO ** 2, qms: G12M_DRIVER.qms * G1265_FS_RATIO,
+  reOhm: 6.9, nominalOhm: 8, leH: G12M_DRIVER.leH, rlOhm: G12M_DRIVER.rlOhm,
+};
+
+/*
+ * D-style ported cabs: ¾" shell, ⅝" baffle set 1" in, ½" back cut with a
+ * centred oval port (two half-circles joined by a rectangle). Net volume:
+ * inside, less the baffle's and back's cleat frames (1 × ¾") and the drivers
+ * (≈ 3.5 L each). Tuning ±20 % (the port's end corrections are estimates).
+ *   1x12  20 x 20 x 12¾" outside, port 12⅜ x 9" (94 in², 1.2 × the cone):
+ *         57.9 L (58), tuned near 120 Hz.
+ *   2x12  28 x 21 x 12¾" outside, port 16¼ x 9" (129 in²), the drivers side
+ *         by side: 86 L, 43 per driver, tuned near 107 Hz.
+ */
+function dStyleBox({ wIn, hIn, dIn, portWIn, portHIn, count }) {
+  const IN = 0.0254, iw = wIn - 1.5, ih = hIn - 1.5, id = dIn - 1 - 0.5;
+  const cleatsIn3 = 2 * (2 * iw + 2 * ih - 4) * 0.75;
+  return {
+    boxL: (iw * ih * id - cleatsIn3) * IN ** 3 * 1e3 - 3.5 * count,
+    portM2: (Math.PI * (portHIn / 2) ** 2 + (portWIn - portHIn) * portHIn) * IN ** 2,
+    panelM: 0.5 * IN,
+    count,
+  };
+}
 const PORTED_1X12 = { boxL: 58, portM2: 94 * 0.0254 ** 2, panelM: 0.5 * 0.0254 };
+const PORTED_2X12 = dStyleBox({ wIn: 28, hIn: 21, dIn: 12.75, portWIn: 16.25, portHIn: 9, count: 2 });
+
+/*
+ * Ported cabs are heard from 1 m on axis, the vantage of the makers' curves
+ * their bands are fitted to: the cones, plus the back port ≈ 1.5 m away round
+ * the cab (the port's edge to the nearest edge, along the 324 mm side, to the
+ * mic), so 3.5 dB down by distance and 1.46 ms late. The low end is the vented
+ * box's: a bump just above the tuning, a 4th-order fall below it.
+ */
+const PORT_PATH_M = 1.5;
+const PORT_AT_1M = { leakDb: 20 * Math.log10(1 / PORT_PATH_M), leakMs: ((PORT_PATH_M - 1) / 343) * 1e3 };
+const D_STYLE_REFLECTIONS = Object.freeze([
+  Object.freeze({ ms: 0.90, db: -22, lpHz: 3200 }),
+  Object.freeze({ ms: 1.50, db: -24, lpHz: 2800, invert: true }),
+]);
+const D_STYLE_TAIL = Object.freeze({
+  seed: 1307,     // of 200 seeds, the texture that departs least from EV's curve
+  onsetMs: 2.0,
+  endMs: 36,
+  decayMs: 11,
+  db: -13.5,
+  hpHz: 300,
+  lpHz: 4400,
+});
 
 export const USER_IR_ID = "user-ir";
 
@@ -333,15 +388,14 @@ export const CAB_SPECS = Object.freeze({
   }),
   "evm12l-1x12": Object.freeze({
     // 1x EV EVM12L (12" ceramic, 300 W, fs = 55 Hz) in the ported-back D-style
-    // 1x12 cube (508 x 508 x 324 mm), close-mic'd: lean, tight low end (the port
-    // does the bass, so the cone is ≈ 10 dB down by 100 Hz), forward upper mids,
-    // 3.2 kHz presence peak and a cliff above 5.5 kHz.
+    // 1x12 cube (508 x 508 x 324 mm), at 1 m: a tight low end with a bump near
+    // 140 Hz (the port), forward upper mids, a 3.2 kHz presence peak and a cliff
+    // above 5.5 kHz.
     ported: Object.freeze({
       fsHz: EVM12L_DRIVER.fsHz, qts: EVM12L_DRIVER.qts, vasL: EVM12L_DRIVER.vasL,
       ...PORTED_1X12, fbHz: portTuning(PORTED_1X12),
       ql: 7,          // box losses, typical
-      leakDb: -18,    // the rear port's level at the mic, estimate
-      leakMs: 1.3,    // ≈ 0.45 m round the cab
+      ...PORT_AT_1M,
     }),
     // Free-air resonance: within ≈ 2 dB of the box's two-peak load (47 and 142 Hz)
     // over 70–250 Hz at a 100 W 6L6 amp's output impedance.
@@ -354,7 +408,7 @@ export const CAB_SPECS = Object.freeze({
     bands: Object.freeze([
       Object.freeze({ hz: 1240, db: 6.6, q: 0.5 }),   // broad 0.6–2 kHz forward upper mids
       Object.freeze({ hz: 1430, db: -5.7, q: 2.0 }),  // 1.4–1.5 kHz dip
-      Object.freeze({ hz: 3220, db: 10.3, q: 2.26 }), // 3.2 kHz presence peak
+      Object.freeze({ hz: 3220, db: 10.3 / 2, q: 2.26 }), // 3.2 kHz presence peak, half its fitted +10.3 (by ear)
       Object.freeze({ hz: 5100, db: 7.8, q: 4.5 }),   // cone breakup at the cliff's edge
       Object.freeze({ hz: 6950, db: -4.1, q: 4.5 }),  // the cliff, 5.5–10 kHz
       Object.freeze({ hz: 9350, db: -7.5, q: 4.5 }),
@@ -370,19 +424,50 @@ export const CAB_SPECS = Object.freeze({
       maxHz: 5000,
       maxDb: 1.0,     // smaller than the others': the fit already holds the measured detail
     }),
-    reflections: Object.freeze([
-      Object.freeze({ ms: 0.90, db: -22, lpHz: 3200 }),
-      Object.freeze({ ms: 1.50, db: -24, lpHz: 2800, invert: true }),
-    ]),
-    diffuseTail: Object.freeze({
-      seed: 1307,     // of 200 seeds, the texture that departs least from EV's curve
-      onsetMs: 2.0,
-      endMs: 36,
-      decayMs: 11,
-      db: -13.5,
-      hpHz: 300,
-      lpHz: 4400,
+    reflections: D_STYLE_REFLECTIONS,
+    diffuseTail: D_STYLE_TAIL,
+    lengthMs: 42,
+    fadeMs: 8,
+  }),
+  "g1265-2x12": Object.freeze({
+    // 2x Celestion G12-65 (12" ceramic, 65 W, fs = 85 Hz) in a ported-back
+    // D-style 2x12 (711 x 533 x 324 mm), at 1 m: a fuller bump near 140 Hz
+    // than the EV's, 2–4 kHz presence with a 1.4 kHz dip, a cliff above 5.7 kHz.
+    ported: Object.freeze({
+      fsHz: G1265_DRIVER.fsHz, qts: G1265_DRIVER.qts, vasL: G1265_DRIVER.vasL,
+      ...PORTED_2X12, fbHz: portTuning(PORTED_2X12),
+      ql: 7,          // box losses, typical
+      ...PORT_AT_1M,
     }),
+    speaker: speakerImpedance(G1265_DRIVER),   // free air, as the EV's
+    enclosure: Object.freeze({
+      type: "closed",
+      dimsMm: Object.freeze([711, 533, 324]),
+      boxDb: 0.4,
+    }),
+    bands: Object.freeze([
+      Object.freeze({ hz: 764, db: 2.2, q: 0.83 }),   // broad 0.5–1 kHz lift
+      Object.freeze({ hz: 1374, db: -6.3, q: 4.91 }), // 1.4 kHz dip
+      Object.freeze({ hz: 2410, db: 6.1, q: 6 }),     // 2.4 kHz peak
+      Object.freeze({ hz: 2583, db: -5, q: 2.43 }),   // and the notch after it
+      Object.freeze({ hz: 3211, db: 14, q: 1.21 }),   // 2–4 kHz presence
+      Object.freeze({ hz: 5354, db: 14, q: 5.64 }),   // 5.1 kHz breakup peak
+      Object.freeze({ hz: 5585, db: -7.2, q: 0.94 }), // the cliff, 5.7–10 kHz
+      Object.freeze({ hz: 8921, db: 12, q: 2.79 }),
+    ]),
+    lp1Hz: 4002,
+    lp1Q: 0.8,
+    lp2Hz: 4807,
+    lp2Q: 0.68,
+    coneRipple: Object.freeze({
+      seed: 1265,
+      count: 16,
+      minHz: 600,
+      maxHz: 5000,
+      maxDb: 1.0,     // the fit already holds the measured detail
+    }),
+    reflections: D_STYLE_REFLECTIONS,
+    diffuseTail: D_STYLE_TAIL,
     lengthMs: 42,
     fadeMs: 8,
   }),
@@ -395,6 +480,7 @@ export const CABS = Object.freeze([
   Object.freeze({ id: "twin-2x12", label: "Twin 2×12", synth: CAB_SPECS["twin-2x12"] }),
   Object.freeze({ id: "deluxe-1x12", label: "Deluxe 1×12", synth: CAB_SPECS["deluxe-1x12"] }),
   Object.freeze({ id: "evm12l-1x12", label: "EVM12L 1×12", synth: CAB_SPECS["evm12l-1x12"] }),
+  Object.freeze({ id: "g1265-2x12", label: "G12-65 2×12", synth: CAB_SPECS["g1265-2x12"] }),
   Object.freeze({ id: "off", label: "Cab off", synth: null }),
 ]);
 

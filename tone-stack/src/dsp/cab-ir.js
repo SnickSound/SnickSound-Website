@@ -18,16 +18,17 @@ function hp2MagSq(f, hz, q) {
 }
 
 /*
- * Ported box as a close mic on the cone hears it (vented-box model, voltage
+ * Ported box as a mic in front of it hears it (vented-box model, voltage
  * drive, s = jω): the cone's output s²Ts²·(s²Tb² + s·Tb/QL + 1) / D(s), held
  * back at the port's tuning, plus the port's output (total − cone) reaching
- * the mic `leakDb` down and `leakMs` late, round the cab.
+ * the mic `leakDb` down and `leakMs` late, round the cab. `count` drivers
+ * share the box (`boxL / count` each).
  */
-function portedMagSq(f, { fsHz, qts, vasL, boxL, fbHz, ql, leakDb, leakMs }) {
+function portedMagSq(f, { fsHz, qts, vasL, boxL, count = 1, fbHz, ql, leakDb, leakMs }) {
   if (f <= 0) return 0;
   const ts = 1 / (2 * Math.PI * fsHz), tb = 1 / (2 * Math.PI * fbHz);
   const w = 2 * Math.PI * f, w2 = w * w;
-  const dRe = w2 * w2 * tb * tb * ts * ts - w2 * ((vasL / boxL + 1) * tb * tb + (tb * ts) / (qts * ql) + ts * ts) + 1;
+  const dRe = w2 * w2 * tb * tb * ts * ts - w2 * ((vasL / (boxL / count) + 1) * tb * tb + (tb * ts) / (qts * ql) + ts * ts) + 1;
   const dIm = w * (tb / ql + ts / qts) - w2 * w * ((tb * tb * ts) / qts + (tb * ts * ts) / ql);
   const coneRe = -w2 * ts * ts * (1 - w2 * tb * tb), coneIm = (-w2 * ts * ts * w * tb) / ql;
   const portRe = w2 * w2 * tb * tb * ts * ts - coneRe, portIm = -coneIm;
