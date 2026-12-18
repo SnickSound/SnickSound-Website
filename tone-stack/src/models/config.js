@@ -54,6 +54,8 @@ export const STACK_SWITCHES = Object.freeze(["midBoost", "jazz", "pab"]);
  */
 export const SWITCH_CONTROLS = Object.freeze({
   midBoost: Object.freeze({ chip: "MB", key: "mb" }),
+  jazz: Object.freeze({ chip: "JZ", key: "jz" }),
+  pab: Object.freeze({ chip: "PAB", key: "pab" }),
 });
 
 export function partsFor(presetId) {

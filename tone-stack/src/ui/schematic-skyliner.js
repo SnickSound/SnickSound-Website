@@ -154,7 +154,7 @@ export function drawSkyliner(g, chip, layout) {
   refs.rjaBlade = blade("jazz");
   label(xJ - 6, RJA.throws - 2, "J", "end");
   label(xR + 6, RJA.throws + 14, "R");
-  label(X_T + 10, RJA.common + 2, "ROCK/JAZZ");
+  chip(g, "JZ", 468, 286, "ROCK/JAZZ", "Rock/Jazz switch");
   wire(`M ${xR} ${RJA.throws + 3} L ${xR} ${Y_B}`);
 
   // Jazz: CJ to ground.
@@ -214,7 +214,7 @@ export function drawSkyliner(g, chip, layout) {
   part(resistorH(xb0 + 4, xb1 - 4, PB.y22, 3, 6), false, refs.pb22);
   wire(`M ${xb1 - 4} ${PB.y22} L ${xb1} ${PB.y22} L ${xb1} ${Y_PB}`, false, refs.pb22);
   label((xb0 + xb1) / 2, PB.y22 - 12, "22M", "middle", refs.pb22);
-  label((PB.c0 + PB.c1) / 2, Y_PB + 32, "PAB", "middle");
+  chip(g, "PAB", (PB.c0 + PB.c1) / 2, Y_PB + 50, "PAB", "PAB relay");
 
   const yR = Y_PB - RJB.dy, yJ = Y_PB + RJB.dy;
   contact(RJB.common, Y_PB);

@@ -7,7 +7,7 @@
  *
  * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
  * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's), tapers
- * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb`),
+ * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb,jz,pab`),
  * `src`/`rs`. Decoding clamps/validates all values to safe defaults.
  */
 
