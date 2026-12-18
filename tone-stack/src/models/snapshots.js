@@ -12,7 +12,6 @@
  */
 
 import { CAB_SPECS } from "./cabs.js";
-import { speakerCabOf } from "./cab-variants.js";
 import { PRESETS } from "./presets.js";
 import { BASSMAN_5F6A } from "./snapshots/bassman-5f6a.js";
 import { SUPER_LEAD_1959 } from "./snapshots/super-lead-1959.js";
@@ -58,13 +57,12 @@ export function blocksOf(presetId, levelId) {
 }
 
 /**
- * Speaker driven by the power stage (falls back to preset's own cab for "off" / user IR;
- * a listening variant drives its base cab's).
+ * Speaker driven by the power stage (falls back to preset's own cab for "off" / user IR).
  * @returns {{ cabId: string, speaker: object }}
  */
 export function speakerFor(presetId, cabId) {
-  const driven = speakerCabOf(cabId);
-  const id = CAB_SPECS[driven]?.speaker ? driven : PRESETS[presetId].cab;
+  const own = CAB_SPECS[cabId]?.speaker;
+  const id = own ? cabId : PRESETS[presetId].cab;
   return { cabId: id, speaker: CAB_SPECS[id].speaker };
 }
 
