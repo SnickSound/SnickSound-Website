@@ -1,0 +1,22 @@
+{
+  "name": "SnickSound DIY Tube Hub",
+  "short_name": "SnickSound",
+  "description": "Free DIY guitar tube amplifier tools: SPICE-verified Tone Stack Lab and SnickSound Amp Workbench VST3/AU plugin.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1622",
+  "theme_color": "#0b1622",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

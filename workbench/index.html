@@ -3,38 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SnickSound Amp Workbench — The Amp Sim for DIY Amp Builds and Mods (VST3 &amp; AU)</title>
-  <meta name="description" content="SnickSound — The amp sim for DIY amp builds and mods. A modular tube amp plugin for guitar: play classic circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or test your own builds. Free macOS Universal AU/VST3; signed Windows VST3 coming shortly." />
+  <title>SnickSound Amp Workbench — Free DIY Tube Amp Sim (VST3/AU)</title>
+  <meta name="description" content="Free modular tube guitar amp plugin for DIY builds and mods. Swap tubes, caps, resistors, transformers &amp; B+ PSU live. Windows VST3 &amp; macOS Universal AU." />
   <link rel="canonical" href="https://www.snicksound.com/workbench/" />
-  <meta property="og:site_name" content="SnickSound Amp Workbench" />
-  <meta property="og:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
-  <meta property="og:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="SnickSound Amp Workbench — Free DIY Tube Amp Sim (VST3/AU)" />
+  <meta property="og:description" content="Free modular tube guitar amp plugin for DIY builds and mods. Swap tubes, caps, resistors, transformers &amp; B+ PSU live. Windows VST3 &amp; macOS Universal AU." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.snicksound.com/workbench/" />
-  <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-workbench.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta property="og:image:alt" content="Modular tube guitar amplifier plugin preview showing SnickSound Amp Workbench preamp, phase inverter, power stage, and coupled B+ PSU" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="SnickSound — The amp sim for DIY amp builds and mods." />
-  <meta name="twitter:description" content="SnickSound — The amp sim for DIY amp builds and mods. Play classic tube circuits, edit nearly every resistor, capacitor, tube, and transformer in real time, or prototype your own builds (VST3 / AU)." />
-  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
-  <meta name="twitter:image:alt" content="SnickSound DIY Tube Hub preview showing Tone Stack Lab and Amp Workbench for web, Windows VST3, and macOS AU/VST3" />
+  <meta name="twitter:title" content="SnickSound Amp Workbench — Free DIY Tube Amp Sim (VST3/AU)" />
+  <meta name="twitter:description" content="Free modular tube guitar amp plugin for DIY builds and mods. Swap tubes, caps, resistors, transformers &amp; B+ PSU live. Windows VST3 &amp; macOS Universal AU." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-workbench.png" />
+  <meta name="twitter:image:alt" content="Modular tube guitar amplifier plugin preview showing SnickSound Amp Workbench preamp, phase inverter, power stage, and coupled B+ PSU" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/layout.css?v=20261216b" />
-  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216c" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261216b" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../src/styles/workbench.css?v=20261216e" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://www.snicksound.com/workbench/#software",
+        "name": "SnickSound Amp Workbench",
+        "url": "https://www.snicksound.com/workbench/",
+        "description": "Free modular tube guitar amplifier VST3 and AU plugin for DIY amp builds and circuit mods. Swap preamp stages, phase inverters, power tubes, transformers, speaker loads, and B+ power supply components in real time.",
+        "softwareVersion": "1.2.2",
+        "dateModified": "2026-12-18",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Audio Plugin & Standalone App (VST3 / AU)",
+        "operatingSystem": "Windows 10/11 (64-bit), macOS 10.15+ (Universal Apple Silicon & Intel)",
+        "softwareRequirements": "VST3 or AU compatible DAW (REAPER, Logic Pro, GarageBand, Cubase, Studio One, Ableton Live, FL Studio, Bitwig)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "downloadUrl": "https://github.com/SnickSound/SnickSound-Website/releases",
+        "releaseNotes": "SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5-7% lower average CPU (4-6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.",
+        "screenshot": [
+          "https://www.snicksound.com/assets/demos/5e3-splitfire.png",
+          "https://www.snicksound.com/assets/workbench-ui-dark.png"
+        ],
+        "featureList": [
+          "6 modular preamp slots plus Ideal, Cathodyne, and Long-Tail Pair phase inverter with Classic and Modern Presence",
+          "Single-Ended, Push-Pull, or Preamp-Only modes across 6V6GT, 5881, 6L6GC, EL34, EL84, and KT88 power tubes",
+          "Coupled 3-6 node B+ power supply with 5Y3GT, GZ34, or solid-state rectification and RC/LC choke filtering",
+          "9 Factory Presets (Tweed 5F1, 5F2a, 5E3 classics and custom mods) plus 6 built-in synthetic cabinet IRs and custom WAV/AIF/FLAC IR loader",
+          "Free with no account, no DRM, and no usage telemetry"
+        ],
+        "author": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Amp Workbench",
+            "item": "https://www.snicksound.com/workbench/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-nav-section="workbench">
-  <header class="site-header" data-site-header></header>
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/" aria-current="page">Amp Workbench</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="download" href="#download">Download v1.2.2</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
 
   <main id="main-content">
     <nav class="workbench-subnav" aria-label="Amp Workbench sections">
       <div class="container workbench-subnav-inner">
         <span class="workbench-subnav-label">Amp Workbench</span>
         <div class="workbench-subnav-tabs">
-          <a href="index.html" aria-current="page">Overview &amp; Download</a>
+          <a href="/workbench/" aria-current="page">Overview &amp; Download</a>
           <a href="support.html">FAQ &amp; Presets</a>
         </div>
       </div>
@@ -49,7 +148,7 @@
             Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time—play classic circuits, mod them on the fly, or build your own. Free macOS Universal AU/VST3; signed Windows VST3 coming shortly.
           </p>
           <div class="hero-cta-row">
-            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.0</a>
+            <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.2</a>
             <a class="btn btn-ghost" href="#demos">Hear Sound Demos</a>
           </div>
         </div>
@@ -67,7 +166,11 @@
           </div>
 
           <div class="ui-stage">
-            <img id="workbenchImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" decoding="async" alt="SnickSound Amp Workbench v1.2 interface with the 5E3 Splitfire factory preset loaded" />
+            <picture>
+              <source srcset="../assets/demos/5e3-splitfire.avif" type="image/avif" />
+              <source srcset="../assets/demos/5e3-splitfire.webp" type="image/webp" />
+              <img id="workbenchImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" fetchpriority="high" decoding="async" alt="SnickSound Amp Workbench v1.2 interface with the 5E3 Splitfire factory preset loaded" />
+            </picture>
             <button class="hotspot-pin" type="button" data-hotspot="preamp" aria-pressed="true" aria-label="Inspect Preamp and Phase Inverter" style="left: 46%; top: 32%;">1</button>
             <button class="hotspot-pin" type="button" data-hotspot="power" aria-pressed="false" aria-label="Inspect Power Section and Output Transformer" style="left: 83%; top: 19%;">2</button>
             <button class="hotspot-pin" type="button" data-hotspot="psu" aria-pressed="false" aria-label="Inspect 6-Node B+ Power Supply" style="left: 52%; top: 78%;">3</button>
@@ -91,11 +194,34 @@
             </div>
 
             <div class="inspector-detail" id="inspectorDetail" aria-live="polite">
-              <div class="inspector-detail-tag" id="inspectorTag">01 // PREAMP &amp; PHASE INVERTER</div>
-              <h3 id="inspectorTitle">6 Preamp Slots + Phase Inverter</h3>
-              <p id="inspectorDesc">
-                Scroll across 6 modular preamp slots (triode stages, volume/tone blocks, dual inputs) plus a Push-Pull Phase Inverter slot (Ideal, Cathodyne, or Long-Tail Pair with Presence). Swap tubes (12AX7, 12AY7, 12AT7), bypass any stage, and edit values live.
-              </p>
+              <div class="inspector-panel" data-hotspot-panel="preamp" role="tabpanel">
+                <div class="inspector-detail-tag">01 // PREAMP &amp; PHASE INVERTER</div>
+                <h2>6 Preamp Slots + Phase Inverter</h2>
+                <p>
+                  Scroll across 6 modular preamp slots (triode stages, volume/tone blocks, dual inputs) plus a Push-Pull Phase Inverter slot (Ideal, Cathodyne, or Long-Tail Pair with Presence). Swap tubes (12AX7, 12AY7, 12AT7), bypass any stage, and edit values live.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="power" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">02 // POWER SECTION &amp; LOAD</div>
+                <h2>SE, Push-Pull, or Preamp-Only</h2>
+                <p>
+                  Run Single-Ended, Push-Pull, or bypass for preamp-only use across 6 power tubes (6V6GT, 5881, 6L6GC, EL34, EL84, KT88). Supports cathode or fixed bias (open BIAS to dial voltage with input mute) plus independent OT, tap, and speaker-load selection.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="psu" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">03 // COUPLED B+ POWER SUPPLY</div>
+                <h2>Live 3–6 Node B+ Ladder</h2>
+                <p>
+                  Real-time coupled supply that sags as you play. Configure 3–6 nodes with RC or choke filtering, solid-state or tube rectifiers (5Y3GT, GZ34), and mains voltage/frequency.
+                </p>
+              </div>
+              <div class="inspector-panel" data-hotspot-panel="telemetry" role="tabpanel" hidden>
+                <div class="inspector-detail-tag">04 // HEADER, PRESETS &amp; CAB</div>
+                <h2>Presets, IR Loader &amp; Preferences</h2>
+                <p>
+                  Load 9 Factory Presets (save your own in your DAW), pick from 6 built-in synthetic cabs or load custom .wav/.aif/.flac IRs in CAB, and adjust Dark/Light theme, window scale, or oversampling in Preferences.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -138,14 +264,29 @@
           <div class="demo-stage-grid">
             <div class="demo-selector-col" role="tablist" aria-label="Circuit tone clips">
               <div class="demo-group-label">Tweed Classic</div>
-              <div class="demo-list" id="demoListPresets"></div>
+              <div class="demo-list" id="demoListPresets">
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-featherweight" role="tab" aria-selected="true"><span class="demo-item-title">5F1 Featherweight</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f2a-ivy-league" role="tab" aria-selected="false"><span class="demo-item-title">5F2a Ivy League</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-the-luxe" role="tab" aria-selected="false"><span class="demo-item-title">5E3 The Luxe</span></button>
+              </div>
               <div class="demo-group-label" style="margin-top: 10px;">Tweed Mods</div>
-              <div class="demo-list" id="demoListMods"></div>
+              <div class="demo-list" id="demoListMods">
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-brawler" role="tab" aria-selected="false"><span class="demo-item-title">5F1 Brawler</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f1-heavyweight" role="tab" aria-selected="false"><span class="demo-item-title">5F1 Heavyweight</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-splitfire" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Splitfire</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-tempest-45" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Tempest 45</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5e3-tweedle-the-luxe" role="tab" aria-selected="false"><span class="demo-item-title">5E3 Tweedle The Luxe</span></button>
+                <button type="button" class="demo-item-btn" data-demo-id="5f10-magna" role="tab" aria-selected="false"><span class="demo-item-title">5F10 Magna</span></button>
+              </div>
             </div>
 
             <div class="demo-visual-col">
               <div class="demo-shot-wrap">
-                <img id="demoScreenshot" src="../assets/demos/5f1-featherweight.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight" />
+                <picture>
+                  <source srcset="../assets/demos/5f1-featherweight.avif" type="image/avif" />
+                  <source srcset="../assets/demos/5f1-featherweight.webp" type="image/webp" />
+                  <img id="demoScreenshot" src="../assets/demos/5f1-featherweight.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench screenshot for Factory Preset 5F1 Featherweight" />
+                </picture>
                 <div class="demo-dry-overlay" id="demoDryOverlay" aria-hidden="true">
                   <span>DRY GUITAR DI // AMP &amp; CAB BYPASSED</span>
                 </div>
@@ -170,7 +311,7 @@
           <p>
             <span id="downloadLead">Free macOS version—no sign-up, no DRM, no usage telemetry.</span>
             <span>Includes a daily update check (Auto by default)<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does the daily update check do?" aria-expanded="false" aria-controls="updateTipLead">?</button><span class="info-tip-bubble" id="updateTipLead" role="tooltip"><strong>Daily update check (Auto by default):</strong> Reads a static <code>version.json</code> file at most once a day to show an update badge—no personal, system, or usage data is sent. You can switch it to <code>Off</code> anytime in Preferences.</span></span></span>
-            <span>and unsigned macOS builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>What "unsigned" means:</strong> The macOS build isn't signed or notarized, so macOS asks for a one-time confirmation.</span></span></span>
+            <span>with code-signed Windows binaries and unsigned macOS builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does signed vs. unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>Signed vs. unsigned:</strong> Windows VST3 and Standalone binaries are signed with Azure Trusted Signing. Apple notarization requires a paid developer certificate, so macOS builds remain unsigned for now and ask for a one-time Terminal confirmation.</span></span></span>
           </p>
         </div>
 
@@ -178,11 +319,17 @@
           <article class="download-card platform-card">
             <div class="download-header">
               <span class="p-touch-label" id="releaseBadge">Windows</span>
+              <span class="status-pill" id="releaseVersionLabel">v1.2.2</span>
             </div>
-            <h3>Windows VST3</h3>
-            <p>REAPER, Cubase, Studio One, Ableton Live, FL Studio, Bitwig, and any VST3 host.</p>
-            <p class="platform-callout">
-              <strong>Windows download temporarily unavailable.</strong> Windows Smart App Control has begun blocking unsigned VST3s, as reported by Steinberg. I'll post a signed version shortly.
+            <h3>Windows Standalone &amp; VST3</h3>
+            <p>Play right on your desktop with <code>SnickSound Workbench.exe</code>, or load the VST3 inside REAPER, Cubase, Studio One, Ableton Live, FL Studio, or Bitwig.</p>
+            <div class="platform-cta-row">
+              <a class="btn btn-primary" id="primaryDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-win64-v1.2.2.zip" target="_blank" rel="noopener">
+                Download Windows VST3 + App
+              </a>
+            </div>
+            <p class="platform-card-note">
+              Signed with Azure Trusted Signing. For standalone, select your interface and buffer size under <strong>Options &gt; Audio/MIDI Settings...</strong>; for VST3, copy <code>SnickSound Workbench.vst3</code> into <code>C:\Program Files\Common Files\VST3\</code> and rescan (if updating from a previous version, delete the old <code>.vst3</code> folder first so Windows replaces every file cleanly).
             </p>
           </article>
 
@@ -190,7 +337,7 @@
             <span id="mac-beta" class="sr-only" aria-hidden="true"></span>
             <div class="download-header">
               <span class="p-touch-label">macOS · Universal</span>
-              <span class="status-pill mac-version-label">v1.2.0</span>
+              <span class="status-pill mac-version-label">v1.2.2</span>
             </div>
             <h3>macOS AU &amp; VST3</h3>
             <p>Apple Silicon &amp; Intel. Use AU for Logic Pro / GarageBand, or VST3 for other DAWs.</p>
@@ -198,10 +345,10 @@
               <strong>Unsigned build:</strong> Requires a one-time Terminal command after unzipping—see <a href="#macos-install">macOS install steps below</a>.
             </p>
             <div class="platform-cta-row">
-              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-AU-v1.2.0.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-AU-v1.2.2.zip" target="_blank" rel="noopener">
                 Download macOS AU
               </a>
-              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/V1.2.0/SnickSound-Workbench-mac-VST3-v1.2.0.zip" target="_blank" rel="noopener">
+              <a class="btn btn-primary" id="macVst3DownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-VST3-v1.2.2.zip" target="_blank" rel="noopener">
                 Download macOS VST3
               </a>
             </div>
@@ -222,15 +369,15 @@
 
         <div class="download-proof-row">
           <span>On your phone—or want to try a circuit with zero install?</span>
-          <a href="../tone-stack/index.html">Try Tone Stack Lab in your browser -&gt;</a>
+          <a href="/tone-stack/">Try Tone Stack Lab in your browser -&gt;</a>
         </div>
 
         <div class="workbench-accordions">
-          <div class="accordion-item" id="macos-install">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="macInstallBody">
+          <details class="accordion-item" id="macos-install">
+            <summary class="accordion-trigger">
               <span>macOS Install &amp; One-Time Unsigned Setup</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="macInstallBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -265,13 +412,13 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item" id="quickstart-calibration">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="quickstartBody">
+          <details class="accordion-item" id="quickstart-calibration">
+            <summary class="accordion-trigger">
               <span>First 5 Minutes — Quick Tone Guide</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="quickstartBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -292,41 +439,35 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="changelogBody">
-              <span>Release Notes (<span data-release-version>v1.2.0</span>)</span>
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
+              <span>Release Notes (<span data-release-version>v1.2.2</span> · <time datetime="2026-12-18">Dec 18, 2026</time>)</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="changelogBody">
               <p id="changelogSummary">
-                SnickSound Amp Workbench v1.2.0 — adds 6 built-in cabinet IRs (on by default), Long-Tail Pair phase inverter with Classic &amp; Modern Presence control, NFB tap and resistor additions, +12.2 dBu input calibration, resizable UI (85%–200%), optional Ultra offline oversampling, and circuit/session fixes.
+                SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.
               </p>
-              <h4 class="changelog-section-title">What's New</h4>
+              <h3 class="changelog-section-title">What's New</h3>
               <ul>
-                <li><strong>Built-In Cabinet IRs (On by Default)</strong>: New instances now open with the cabinet section enabled and a 1x8 Combo IR loaded, so you get a mic'd speaker signal out of the box instead of a raw output-transformer feed. Six synthetic built-in cabs are included (1x8 Combo, 1x12 Combo, 2x12 Combo, 4x10 Combo, 4x12 Green, 4x12 Vin30), and custom .wav/.aif/.flac IR loading works as before. Sessions saved before cab IR support keep the cab off.</li>
-                <li><strong>Long-Tail Pair Phase Inverter</strong>: Added Long-Tail Pair alongside Ideal Splitter and Cathodyne in Push-Pull mode, with configurable plate loads, bias and tail resistors, coupling and high-frequency capacitors, and live DC plate voltage readouts (PA and PB).</li>
-                <li><strong>Presence Control (Classic &amp; Modern)</strong>: Added a Presence network at the bottom of the Long-Tail Pair's tail inside the negative feedback loop, with a selectable Presence capacitor.<ul><li>Classic (5F6-A / JTM45 wiring): The Presence pot replaces the tail-bottom resistor. DC tail current runs through the pot track, so quick turns recharge the capacitor and thump.</li><li>Modern (JCM800 wiring): Keeps the tail-bottom resistor and puts the Presence pot in series with the capacitor, with no DC across the pot.</li></ul></li>
-                <li><strong>Negative Feedback Additions</strong>:<ul><li>NFB Tap selector: Pull feedback from the active speaker tap or another secondary tap sharing the same primary winding.</li><li>Expanded feedback resistor options: Added intermediate values to the NFB resistor list.</li></ul></li>
-                <li><strong>Input Calibrated to +12.2 dBu</strong>: 0 dBFS at the plugin input now equals +12.2 dBu (4.46 V peak) at the amp's input jack instead of 1.0 V peak, matching typical guitar amp plugins with Input Trim at 0 dB. This gives a more realistic starting point with your interface's input gain backed off for loud strums on high-output pickups, or when using an overdrive pedal in front, while Input Trim remains available to tailor to your setup. (Note: Because the input sees ~13 dB more signal, existing sessions will break up earlier than in v1.1.1.)</li>
-                <li><strong>Resizable Window (85%–200%)</strong>: Drag the bottom-right corner protector (or window edges) to resize with locked proportions, double-click the corner to fit your monitor, or step in 5% increments (− / +, FIT, 100%) in Preferences. Windows with no saved size automatically scale to fit the screen on open.</li>
-                <li><strong>Ultra Oversampling for Offline Renders</strong>: Added an optional Ultra oversampling tier (running at 8× at 44.1/48 kHz, 4× at 88.2/96 kHz, or 2× at 176.4/192 kHz) for offline DAW renders (bounce, export, and track freeze).<ul><li>Preferences toggle: Enable "Use Ultra for offline rendering" under Preferences -&gt; Oversampling (off by default, so renders run at High as before). The setting is saved globally across instances.</li><li>No effect on live playing: Real-time playing (including real-time bounces) continues to use your Standard or High setting.</li><li>What changes in the bounce: Reduces high-frequency aliasing on hard-driven high notes and retains slightly more top end near 20 kHz compared to High, at the cost of roughly up to twice the offline render time.</li></ul></li>
-              </ul>
-              <h4 class="changelog-section-title">Circuit &amp; Session Fixes</h4>
-              <ul>
-                <li>Removed high-frequency ringing on small inter-electrode and phase-inverter capacitors.</li>
-                <li>Fixed negative-feedback tracking errors on hard picking transients at Standard oversampling.</li>
-                <li>Older saved sessions now reset newly added v1.2 controls to their defaults instead of keeping values from a previously loaded patch.</li>
-                <li>Update checks and About links now read directly from the SnickSound GitHub repository feed (reducing dependency on a domain name).</li>
+                <li><strong>Lower CPU usage on Long-Tail Pair amps</strong>: Optimized the phase inverter solver for roughly 5–7% lower average CPU (and 4–6% lower peak load), including with Presence enabled — with zero change to tone or feel.</li>
+                <li><strong>Windows Standalone app included</strong>: The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it directly without a DAW—select your audio interface and buffer size under Options &gt; Audio/MIDI Settings....</li>
+                <li><strong>Code-signed Windows builds</strong>: Windows VST3 and Standalone binaries are now signed with Azure Trusted Signing.</li>
+                <li><strong>App icon polish</strong>: Adjusted icon scaling so it renders cleanly across Windows and macOS.</li>
               </ul>
             </div>
-          </div>
+          </details>
         </div>
 
         <div class="builder-trust-card">
           <a class="builder-trust-thumb" href="../about.html" aria-label="Meet Snick and see the real prototyping rig">
-            <img src="../assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's 400V+ benchtop tube amplifier prototyping rig" />
+            <picture>
+              <source srcset="../assets/prototyping-rig.avif" type="image/avif" />
+              <source srcset="../assets/prototyping-rig.webp" type="image/webp" />
+              <img src="../assets/prototyping-rig.jpg" width="1024" height="576" loading="lazy" decoding="async" alt="Snick's 400V+ benchtop tube amplifier prototyping rig" />
+            </picture>
           </a>
           <div class="builder-trust-body">
             <div class="section-kicker">Built by a Real Amp Builder</div>
@@ -356,11 +497,11 @@
         </div>
 
         <div class="workbench-accordions">
-          <div class="accordion-item" id="factory-presets-summary">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="presetsAccordionBody">
+          <details class="accordion-item" id="factory-presets-summary">
+            <summary class="accordion-trigger">
               <span>9 Included Factory Presets (Stock Classics &amp; Modded Builds)</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="presetsAccordionBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -387,13 +528,13 @@
                 Want full tonal notes on every preset? <a href="support.html#factory-presets">Read the full Factory Presets Guide on the Support page -&gt;</a>
               </p>
             </div>
-          </div>
+          </details>
 
-          <div class="accordion-item">
-            <button class="accordion-trigger" type="button" aria-expanded="false" aria-controls="modsAccordionBody">
+          <details class="accordion-item">
+            <summary class="accordion-trigger">
               <span>Mod Ideas to Try on the Bench</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
-            </button>
+            </summary>
             <div class="accordion-body" id="modsAccordionBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
@@ -414,7 +555,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </details>
         </div>
 
         <div class="coupling-panel" id="accuracy">
@@ -480,15 +621,38 @@
     </section>
   </main>
 
-  <footer class="site-footer" data-site-footer></footer>
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size plugin screenshot">
     <div class="lightbox-content">
       <button class="lightbox-close" id="closeLightbox" type="button">Close [Esc]</button>
-      <img id="lightboxImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench v1.2 full-resolution interface with the 5E3 Splitfire factory preset loaded" />
+      <picture>
+        <source srcset="../assets/demos/5e3-splitfire.avif" type="image/avif" />
+        <source srcset="../assets/demos/5e3-splitfire.webp" type="image/webp" />
+        <img id="lightboxImage" src="../assets/demos/5e3-splitfire.png" width="1628" height="852" loading="lazy" decoding="async" alt="SnickSound Amp Workbench v1.2 full-resolution interface with the 5E3 Splitfire factory preset loaded" />
+      </picture>
     </div>
   </div>
 
-  <script type="module" src="../src/pages/workbench.js?v=20261216h"></script>
+  <script type="module" src="../src/pages/workbench.js?v=20261218b"></script>
 </body>
 </html>

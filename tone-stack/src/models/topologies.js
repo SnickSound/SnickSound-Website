@@ -1,6 +1,8 @@
 /**
  * Tone stack topologies as netlists, plus the mapping from circuit
  * parameters (component values and pot fractions) onto element values.
+ * Topologies: "tmb" (below) and "skyliner" (topology-skyliner.js), chosen
+ * by the preset's `topology`.
  *
  * Part naming:
  *   R1 treble pot, R2 bass pot, R3 mid pot, R4 slope resistor,
@@ -59,6 +61,7 @@
  */
 
 import { Circuit } from "../dsp/mna.js";
+import { SKYLINER } from "./topology-skyliner.js";
 
 /**
  * Residual resistance at a pot's end stop (wiper contact + termination), in
@@ -137,16 +140,16 @@ function tmbNetlist({ midWiring, output, bright, parallelLoad, wiperLoad, miller
  * @property {number} [RL2] parallel load Ω
  * @property {number} [RW]  wiper load Ω ("resistor" wiper load)
  * @property {number} [CM]  Miller capacitance F (at the output node)
+ * Other topologies read more values (topology-skyliner.js).
  */
 
-export function topologyKey(options) {
-  const o = normalizeOptions(options);
+function tmbKey(o) {
   if (o.output === "load") return `tmb/${o.midWiring}/load${o.miller ? "+miller" : ""}`;
   return `tmb/${o.midWiring}/volume/${o.wiperLoad}`
     + `${o.bright ? "+bright" : ""}${o.parallelLoad ? "+rl2" : ""}${o.miller ? "+miller" : ""}`;
 }
 
-function normalizeOptions(options = {}) {
+function normalizeTmb(options = {}) {
   const output = options.output ?? "load";
   return {
     midWiring: options.midWiring ?? "vr",
@@ -158,56 +161,111 @@ function normalizeOptions(options = {}) {
   };
 }
 
+function tmbRequired(o) {
+  const ids = ["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS"];
+  if (o.output === "load") ids.push("RL");
+  else {
+    ids.push("RV");
+    if (o.bright) ids.push("CB");
+    if (o.parallelLoad) ids.push("RL2");
+    if (o.wiperLoad === "resistor") ids.push("RW");
+  }
+  if (o.miller) ids.push("CM");
+  return ids;
+}
+
+/** @param {ToneStackCircuit} s  @param {StackParams} p */
+function applyTmb(s, p) {
+  const r = s.circuit.resistance, c = s.circuit.capacitance, i = s._i, e = s.potEnd;
+  r[i.R4] = p.R4;
+  r[i.R1u] = (1 - p.t) * p.R1 + e;
+  r[i.R1l] = p.t * p.R1 + e;
+  r[i.R2] = p.l * p.R2 + e;
+  if (s.midWiring === "vr") {
+    r[i.R3] = p.m * p.R3 + e;
+  } else {
+    r[i.R3u] = (1 - p.m) * p.R3 + e;
+    r[i.R3l] = p.m * p.R3 + e;
+  }
+  if (s.output === "load") {
+    r[i.RL] = p.RL;
+  } else {
+    r[i.RVu] = (1 - p.v) * p.RV + e;
+    r[i.RVl] = p.v * p.RV + e;
+    if (s.bright) c[i.CB] = p.CB;
+    if (s.parallelLoad) r[i.RL2] = p.RL2;
+    if (s.wiperLoad === "resistor") r[i.RW] = p.RW;
+  }
+  if (s.miller) c[i.CM] = p.CM;
+  c[i.C1] = p.C1;
+  c[i.C2] = p.C2;
+  c[i.C3] = p.C3;
+  s.circuit.sourceResistance = p.RS;
+}
+
+const TMB = Object.freeze({
+  normalize: normalizeTmb,
+  key: tmbKey,
+  netlist: tmbNetlist,
+  required: tmbRequired,
+  apply: applyTmb,
+  elements: Object.freeze(["R4", "R1u", "R1l", "R2", "R3", "R3u", "R3l", "RL", "RVu", "RVl", "RL2", "RW",
+    "C1", "C2", "C3", "CB", "CM"]),
+  values: Object.freeze(["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS", "RL", "RV", "CB", "RL2", "RW", "CM"]),
+});
+
+/**
+ * Each topology: `normalize(options)`, `key(normalized)`, `netlist(normalized)`,
+ * `required(normalized)` (the values `apply` reads), `apply(stack, params)`,
+ * and the ids of its elements and values.
+ */
+const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER });
+
+function topologyDef(topology) {
+  const def = Object.hasOwn(TOPOLOGIES, topology) ? TOPOLOGIES[topology] : undefined;
+  if (!def) throw new RangeError(`Unknown topology "${topology}"`);
+  return def;
+}
+
+/** Component values a stack may read, over every topology (the engine's smoothed values). */
+export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+
+export function topologyKey(topology, options) {
+  const def = topologyDef(topology);
+  return def.key(def.normalize(options));
+}
+
+/** Component values the stack reads with these options (each must be set). */
+export function requiredValues(topology, options) {
+  const def = topologyDef(topology);
+  return def.required(def.normalize(options));
+}
+
 /**
  * A compiled tone stack: a Circuit plus an allocation-free `apply(params)`
  * that writes parameter values into the circuit's element slots.
  */
 export class ToneStackCircuit {
   /**
-   * @param {"tmb"} topology
-   * @param {TmbOptions & { potEndResistance?: number }} [options]
+   * @param {"tmb"|"skyliner"} topology
+   * @param {Object & { potEndResistance?: number }} [options]  the topology's options
+   *        (`TmbOptions` for "tmb")
    */
   constructor(topology, options = {}) {
-    if (topology !== "tmb") throw new RangeError(`Unknown topology "${topology}"`);
+    const def = topologyDef(topology);
+    const o = def.normalize(options);
     this.topology = topology;
-    Object.assign(this, normalizeOptions(options));
-    this.key = topologyKey(options);
+    Object.assign(this, o);
+    this.key = def.key(o);
     this.potEnd = options.potEndResistance ?? POT_END_RESISTANCE;
-    this.circuit = new Circuit(tmbNetlist(this));
+    this.circuit = new Circuit(def.netlist(o));
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
-    this._i = Object.fromEntries(
-      ["R4", "R1u", "R1l", "R2", "R3", "R3u", "R3l", "RL", "RVu", "RVl", "RL2", "RW",
-        "C1", "C2", "C3", "CB", "CM"]
-        .map((id) => [id, slot(id)]),
-    );
+    this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
+    this._apply = def.apply;
   }
 
   /** @param {StackParams} p */
   apply(p) {
-    const r = this.circuit.resistance, c = this.circuit.capacitance, i = this._i, e = this.potEnd;
-    r[i.R4] = p.R4;
-    r[i.R1u] = (1 - p.t) * p.R1 + e;
-    r[i.R1l] = p.t * p.R1 + e;
-    r[i.R2] = p.l * p.R2 + e;
-    if (this.midWiring === "vr") {
-      r[i.R3] = p.m * p.R3 + e;
-    } else {
-      r[i.R3u] = (1 - p.m) * p.R3 + e;
-      r[i.R3l] = p.m * p.R3 + e;
-    }
-    if (this.output === "load") {
-      r[i.RL] = p.RL;
-    } else {
-      r[i.RVu] = (1 - p.v) * p.RV + e;
-      r[i.RVl] = p.v * p.RV + e;
-      if (this.bright) c[i.CB] = p.CB;
-      if (this.parallelLoad) r[i.RL2] = p.RL2;
-      if (this.wiperLoad === "resistor") r[i.RW] = p.RW;
-    }
-    if (this.miller) c[i.CM] = p.CM;
-    c[i.C1] = p.C1;
-    c[i.C2] = p.C2;
-    c[i.C3] = p.C3;
-    this.circuit.sourceResistance = p.RS;
+    this._apply(this, p);
   }
 }

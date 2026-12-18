@@ -162,6 +162,7 @@
 }
 
 .accordion-item[hidden],
+.inspector-panel[hidden],
 .preset-ref-card[hidden],
 .preset-ref-group[hidden],
 .faq-empty-state[hidden] {
@@ -368,6 +369,7 @@ body[data-nav-section="workbench"] main > section:not(.workbench-hero) {
   margin-bottom: 6px;
 }
 
+.inspector-detail h2,
 .inspector-detail h3 {
   font-family: var(--font-display);
   font-size: 22px;

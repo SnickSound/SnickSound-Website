@@ -8,6 +8,9 @@
  * snapshot or family switches load the idle lane, run a silent `leadMs` lead-in,
  * and crossfade over `crossfadeMs` (raised-cosine) with old-lane knobs held.
  * `bypassSpec` runs without snapshot stages using fixed makeup; AudioWorklet-safe.
+ * Each lane applies its spec's `makeupTrimDb` last (after the makeup and the
+ * tap), smoothed within a lane and switched with it, so an A/B level match
+ * changes with the sound.
  */
 
 import { StackEngine, ENGINE_DEFAULTS } from "./stack-engine.js";
@@ -25,6 +28,8 @@ export const AMP_DEFAULTS = Object.freeze({
    */
   leadMs: 100,
   crossfadeMs: 30,
+  /** Makeup trim changes within a lane: one-pole, as the stack's own part changes. */
+  trimSmoothingMs: ENGINE_DEFAULTS.smoothingMs,
   maxBlock: ENGINE_DEFAULTS.maxBlock,
   /** Verification only: run stack alone without snapshot stages/makeup (`bypassSpec` is user bypass). */
   bypassSnapshot: false,
@@ -60,8 +65,45 @@ class Lane {
     this.id = null;
     /** Playback gain of a bypass lane (after the tap); 1 otherwise. */
     this.gain = 1;
+    /** Makeup trim (linear): the spec's target and the gain applied now. */
+    this.trim = 1;
+    this.trimGain = 1;
+    this.trimCoef = 1 - Math.exp(-1 / (o.trimSmoothingMs * 1e-3 * fs));
     this._alloc(o.maxBlock);
   }
+
+  /** The verification-only bypass is the exact stack: no makeup, no trim. */
+  _trimOf(spec) {
+    const db = spec.makeupTrimDb ?? 0;
+    return this.bypass || !Number.isFinite(db) ? 1 : 10 ** (db / 20);
+  }
+
+  /**
+   * A spec for the circuit this lane already runs: the stack smooths to it,
+   * and so does the trim (`snap`: at once, for a lane not heard yet).
+   */
+  retarget(spec, snap = false) {
+    this.stack.setSpec(spec);
+    this.trim = this._trimOf(spec);
+    if (snap) this.trimGain = this.trim;
+  }
+
+  _applyTrim(out, n) {
+    const t = this.trim;
+    let g = this.trimGain;
+    if (g === t) {
+      if (t !== 1) for (let i = 0; i < n; i++) out[i] *= t;
+      return;
+    }
+    const a = this.trimCoef;
+    for (let i = 0; i < n; i++) {
+      g += a * (t - g);
+      out[i] *= g;
+    }
+    // Settled within −120 dB: hold the target exactly (1 skips the loop).
+    this.trimGain = Math.abs(t - g) <= 1e-6 * t ? t : g;
+  }
+
   _alloc(n) {
     this.block = n;
     this._in = new Float64Array(this.factor * n);    // oversampled DI → stack input
@@ -75,6 +117,7 @@ class Lane {
     this.os.reset();
     this.osTap.reset();
     this.gain = 1;
+    this.trim = this.trimGain = this._trimOf(spec);
     if (this.bypass) {
       this.snapshot = null;
       this.id = "bypass";
@@ -100,7 +143,7 @@ class Lane {
    * @param input  DI block (full scale)
    * @param out    playback output
    * @param tap    stack output, volts / TAP_VOLTS_FS (or exact when bypassed,
-   *               before the bypass makeup)
+   *               before the bypass makeup); never trimmed
    * @param knobs  AudioParam arrays by name; HOLD (no arrays) keeps the knob targets
    */
   process(input, out, tap, n, knobs) {
@@ -113,6 +156,7 @@ class Lane {
       for (let i = 0; i < n; i++) tap[i] = out[i];
       const g = this.gain;
       if (g !== 1) for (let i = 0; i < n; i++) out[i] *= g;
+      this._applyTrim(out, n);
       return;
     }
     snap.processPre(x, m);
@@ -123,6 +167,7 @@ class Lane {
     snap.processPost(st, m);
     this.os.down(st, out, n);
     snap.finish(out, n);
+    this._applyTrim(out, n);
   }
 }
 
@@ -213,9 +258,9 @@ export class AmpEngine {
       const nx = this.lanes[this.next];
       if (id === cur.id) {
         this.next = -1;
-        cur.stack.setSpec(spec);
+        cur.retarget(spec);
       } else if (id === nx.id) {
-        nx.stack.setSpec(spec);
+        nx.retarget(spec, true);
       } else {
         nx.load(spec);
         this.leadPos = 0;
@@ -225,12 +270,12 @@ export class AmpEngine {
     if (this.fadePos >= 0) {
       // During a fade only the incoming lane takes changes; another switch
       // waits for the fade, and then only the latest spec counts.
-      if (id === cur.id && !this.pending) cur.stack.setSpec(spec);
+      if (id === cur.id && !this.pending) cur.retarget(spec);
       else this.pending = spec;
       return;
     }
     if (id === cur.id) {
-      cur.stack.setSpec(spec);
+      cur.retarget(spec);
       return;
     }
     this.next = 1 - this.active;

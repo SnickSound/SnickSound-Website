@@ -7,22 +7,24 @@ import {
   analogDirect, logFrequencies, toDb, toPhaseDeg,
 } from "./dsp/response.js";
 import {
-  configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, audioSpec,
+  configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, resetSource, audioSpec,
   isModified, isWiringModified, isSourceModified,
-  isBrightModified, isMillerModified, partsFor, knobsFor, topologyOptions, topologyKeyFor,
+  isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
-import { FAMILIES } from "./models/presets.js";
+import { FAMILIES, fullName } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
-  ampBrightOf, setAmpBright,
+  ampBrightOf, setAmpBright, setMakeupTrim,
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
 } from "./models/units.js";
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
+import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
 import { createKnob } from "./ui/knobs.js";
+import { createMakeupTrim } from "./ui/makeup-trim.js";
 import { createBodePlot } from "./ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
 import { createChipEditor } from "./ui/chip-editor.js";
@@ -50,7 +52,7 @@ const engines = new Map();
 function engineFor(cfg) {
   const key = topologyKeyFor(cfg);
   if (!engines.has(key)) {
-    const stack = new ToneStackCircuit("tmb", topologyOptions(cfg));
+    const stack = new ToneStackCircuit(topologyOf(cfg), topologyOptions(cfg));
     engines.set(key, { stack, model: new StateSpaceModel(stack.circuit) });
   }
   return engines.get(key);
@@ -106,13 +108,14 @@ for (const fam of FAMILIES) {
   group.label = fam.name;
   for (const id of fam.presets) {
     const p = PRESETS[id];
-    group.append(new Option(`${p.maker} ${p.name} (${p.year})`, id));
+    group.append(new Option(`${fullName(p)} (${p.year})`, id));
   }
   presetSelect.append(group);
 }
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
   setConfig(configFromPreset(presetSelect.value));
+  setMakeupTrim(side(), 0);   // a level match made for the old amp means nothing here
   syncKnobs();
   selectCab(PRESETS[config.preset].cab ?? DEFAULT_CAB);
   update();
@@ -433,12 +436,14 @@ function startFftLoop() {
   tick();
 }
 
-const FIXED_BLOCKS = new Set(["VOL", "GAIN"]);
+const FIXED_BLOCKS = new Set(["VOL", "GAIN", "LEVEL", "RATIO", "MASTER"]);
+/** The readout's note on what the drive level sets: per amp, or per level (a function of the level). */
 const DRIVE_CONTROL_NOTE = {
   "5f6a": "Volume set by drive selection",
   "1959": "Volume set by drive selection",
   jcm800: "Gain set by drive selection",
   slo100: "Gain set by drive selection",
+  ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
 };
 let chainKey = "";
 let syncDrive = () => {};
@@ -459,6 +464,23 @@ function syncAmpBright() {
 }
 let driveLeds = new Map();
 
+/** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
+const makeup = createMakeupTrim({
+  onInput: (db) => {
+    setMakeupTrim(side(), db);
+    syncMakeup();
+    pushAudioSpec();
+    writeUrl(lab);
+  },
+});
+function syncMakeup() {
+  const id = config.preset, o = otherSide();
+  makeup.setValue(side().makeupTrimDb);
+  makeup.setDiffers(o !== side() && o.makeupTrimDb !== side().makeupTrimDb && otherOf(lab.active).toUpperCase());
+  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelOf(id, levelOfSide(side())).makeupDb;
+  makeup.setCalibrated(calibrated, lab.bypass);
+}
+
 /** Volume/master knob label: drive-level override (e.g. SLO-100 Normal) or preset default. */
 function masterLabel() {
   return levelOf(config.preset, drive[familyOf(config.preset).id]).masterLabel ?? PRESETS[config.preset].output.label;
@@ -470,6 +492,7 @@ function schematicMasterLabel() {
 
 function renderChain() {
   syncAmpBright();
+  syncMakeup();
   const fam = familyOf(config.preset);
   const snap = SNAPSHOTS[config.preset];
   const preset = PRESETS[config.preset];
@@ -525,6 +548,7 @@ function renderChain() {
     else if (FIXED_BLOCKS.has(b)) block("fixed", b, "");
     else block("stage", b, "");
   }
+  strip.append(makeup.element);   // the same element each time: its state carries over
   const cab = block("cab", "CAB", "");
   cab.dataset.on = String(cabOn);
 
@@ -543,10 +567,11 @@ function renderChain() {
   const items = [
     lab.bypass
       ? item("Amp bypassed", "tone stack only")
-      : item("Amp snapshot", `${preset.maker} ${preset.name} · ${level.label}`),
+      : item("Amp snapshot", `${fullName(preset)} · ${level.label}`),
     item("Cab", cabLabel),
   ];
-  if (!lab.bypass && DRIVE_CONTROL_NOTE[config.preset]) items.push(item(DRIVE_CONTROL_NOTE[config.preset]));
+  const note = DRIVE_CONTROL_NOTE[config.preset];
+  if (!lab.bypass && note) items.push(item(typeof note === "function" ? note(level) : note));
   $("chain-readout").replaceChildren(...items);
 }
 
@@ -580,7 +605,7 @@ function openEditor(id, anchor) {
       options: Object.values(SOURCES).map((s) => ({
         label: `${s.short} ${formatResistance(s.RS)}`, value: s.id,
         pressed: config.rs === undefined && config.source === s.id,
-        stock: PRESETS[config.preset].source === s.id,
+        stock: PRESETS[config.preset].rs === undefined && PRESETS[config.preset].source === s.id,
       })),
       onPick: (v) => { setSourcePreset(config, v); update(); },
       custom: {
@@ -596,7 +621,7 @@ function openEditor(id, anchor) {
           return null;
         },
       },
-      onReset: () => { setSourcePreset(config, PRESETS[config.preset].source); update(); },
+      onReset: () => { resetSource(config); update(); },
       isModified: isSourceModified(config),
     });
   } else if (id === "MW") {
@@ -638,6 +663,8 @@ function openEditor(id, anchor) {
       onReset: () => { config.miller = stockOn; update(); },
       isModified: isMillerModified(config),
     });
+  } else if (switchOfChip(id)) {
+    editor.open({ ...common, ...switchEditor(config, switchOfChip(id), update) });
   } else {
     const part = PARTS.find((p) => p.id === id);
     const isPot = part.kind === "pot";
@@ -753,15 +780,18 @@ function update({ knobsOnly = false } = {}) {
           : `${SOURCES[config.source].short} ${formatResistance(params.RS)}`,
         modified: isSourceModified(config),
       },
-      MW: { text: MID_WIRINGS[config.midWiring].short, modified: isWiringModified(config) },
       BR: { text: config.bright ? "ON" : "OFF", modified: isBrightModified(config) },
       ML: { text: config.miller ? "ON" : "OFF", modified: isMillerModified(config) },
+      ...switchChipLabels(config),
     };
+    // Only the TMB stack has a mid wiring.
+    if (config.midWiring) labels.MW = { text: MID_WIRINGS[config.midWiring].short, modified: isWiringModified(config) };
     for (const p of partsFor(config.preset)) labels[p.id] = { text: partLabel(p.id), modified: isModified(config, p.id) };
     for (const [id, l] of Object.entries(labels)) l.differs = diff.chips.has(id) && otherName;
   }
   schematic.render({
     layout: {
+      topology: topologyOf(config),
       midWiring: config.midWiring,
       output: out.kind,
       outputLabel: schematicMasterLabel(),
@@ -772,6 +802,7 @@ function update({ knobsOnly = false } = {}) {
     },
     brightOn: config.bright,
     millerOn: config.miller,
+    switches: { midBoost: !!config.midBoost, jazz: !!config.jazz, pab: !!config.pab },
     params,
     labels,
   });
@@ -797,6 +828,7 @@ function update({ knobsOnly = false } = {}) {
   for (const k of KNOBS) knobs[k].setModified(isModified(config, KNOB_PART[k]));
 
   presetSelect.value = config.preset;
+  $("schem-title").textContent = `Schematic // ${topologyOf(config) === "skyliner" ? "Skyliner" : "TMB"}`;
 
   renderChain();
   pushAudioSpec();
@@ -804,9 +836,10 @@ function update({ knobsOnly = false } = {}) {
 
 /** Push active and standby A/B specs to the audio engine. */
 function pushAudioSpec() {
-  audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, { bypass: lab.bypass, ampBright: ampBrightOf(side()) }));
+  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), makeupTrimDb: s.makeupTrimDb });
+  audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
-  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, { bypass: lab.bypass, ampBright: ampBrightOf(o) }));
+  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)));
 }
 
 initSiteShell({ activeSection: "tone-stack" });

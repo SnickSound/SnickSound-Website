@@ -58,7 +58,7 @@ export function initReleaseInfo() {
       primaryBtn.href = downloadTarget;
       primaryBtn.target = '_blank';
       primaryBtn.rel = 'noopener';
-      primaryBtn.textContent = 'Download Windows VST3';
+      primaryBtn.textContent = 'Download Windows VST3 + App';
       primaryBtn.classList.remove('btn-disabled');
       primaryBtn.removeAttribute('aria-disabled');
       primaryBtn.removeAttribute('tabindex');
@@ -121,7 +121,7 @@ export function initReleaseInfo() {
     }
     RELEASE_CONFIG.changelogSections.forEach((section) => {
       if (section.heading) {
-        const heading = document.createElement('h4');
+        const heading = document.createElement('h3');
         heading.className = 'changelog-section-title';
         heading.textContent = section.heading;
         changelogBody.appendChild(heading);
@@ -187,6 +187,14 @@ export function initChecksumCopy() {
 export function initAccordions() {
   const triggers = document.querySelectorAll('.accordion-trigger');
   triggers.forEach((trigger) => {
+    const item = trigger.closest('.accordion-item');
+    if (item && item.tagName === 'DETAILS') {
+      trigger.addEventListener('click', () => {
+        item.dataset.manualOpen = String(!item.open);
+      });
+      return;
+    }
+
     trigger.addEventListener('click', () => {
       const targetId = trigger.getAttribute('aria-controls');
       const body = document.getElementById(targetId);
@@ -195,7 +203,6 @@ export function initAccordions() {
       const nextExpanded = !expanded;
       trigger.setAttribute('aria-expanded', String(nextExpanded));
       body.classList.toggle('open', nextExpanded);
-      const item = trigger.closest('.accordion-item');
       if (item) {
         item.dataset.manualOpen = String(nextExpanded);
       }
@@ -218,6 +225,11 @@ export function initAccordions() {
     }
 
     if (!target.classList.contains('accordion-item')) return;
+    if (target.tagName === 'DETAILS') {
+      target.open = true;
+      target.dataset.manualOpen = 'true';
+      return;
+    }
     const trigger = target.querySelector('.accordion-trigger');
     const body = target.querySelector('.accordion-body');
     if (trigger && body) {
@@ -229,6 +241,18 @@ export function initAccordions() {
 
   window.addEventListener('hashchange', openAccordionFromHash);
   openAccordionFromHash();
+}
+
+export function setPictureSources(imgEl, src) {
+  if (!imgEl || !src) return;
+  const picture = imgEl.parentElement;
+  if (picture && picture.tagName === 'PICTURE') {
+    const avifSource = picture.querySelector('source[type="image/avif"]');
+    const webpSource = picture.querySelector('source[type="image/webp"]');
+    if (avifSource) avifSource.srcset = src.replace(/\.(png|jpe?g)$/i, '.avif');
+    if (webpSource) webpSource.srcset = src.replace(/\.(png|jpe?g)$/i, '.webp');
+  }
+  imgEl.src = src;
 }
 
 export function initLightbox() {
@@ -252,7 +276,7 @@ export function initLightbox() {
 
   const openModal = (src, alt, triggerEl) => {
     if (lightboxImg) {
-      lightboxImg.src = src || defaultSrc;
+      setPictureSources(lightboxImg, src || defaultSrc);
       lightboxImg.alt = alt || defaultAlt;
     }
     returnFocusEl = triggerEl || openBtn || null;

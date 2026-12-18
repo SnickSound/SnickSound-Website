@@ -2,24 +2,28 @@
  * URL query-string serialization (`v=1` single config, `v=2` A/B lab state).
  *
  * v=2 (`encodeLab`/`decodeLab`): writes Side A with v=1 keys plus `d` (drive),
- * `bright=0` (amp Bright when off), `cab` (if non-default built-in); Side B with
- * `b.` prefix when A/B is engaged and B differs; `ab=b` and `bp=1` (bypass).
+ * `bright=0` (amp Bright when off), `cab` (if non-default built-in), `mk`
+ * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
+ * and B differs; `ab=b` and `bp=1` (bypass).
  *
  * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
- * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`), tapers (`r*t`), switches
- * (`br,ml,mw`), `src`/`rs`. Decoding clamps/validates all values to safe defaults.
+ * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's), tapers
+ * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb,jz,pab`),
+ * `src`/`rs`. Decoding clamps/validates all values to safe defaults.
  */
 
 import {
-  configFromPreset, isModified, partsFor, knobsFor, hasBright, hasMiller,
-  setSourcePreset, setSourceResistance, familyOf,
-  PRESETS, SOURCES, MID_WIRINGS, TAPERS,
+  configFromPreset, isModified, isSourceModified, partsFor, knobsFor, hasBright, hasMiller,
+  hasSwitch, isSwitchModified, setSourcePreset, setSourceResistance, familyOf, isLivePreset,
+  PRESETS, SOURCES, MID_WIRINGS, TAPERS, SWITCH_CONTROLS,
 } from "../models/config.js";
 import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../models/units.js";
 import { SNAPSHOTS } from "../models/snapshots.js";
 import { CABS, USER_IR_ID } from "../models/cabs.js";
-import { newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright } from "../models/ab.js";
+import {
+  newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setMakeupTrim,
+} from "../models/ab.js";
 
 export const URL_FORMAT_VERSION = 1;
 export const LAB_FORMAT_VERSION = 2;
@@ -48,9 +52,15 @@ export function encodeConfig(config) {
   }
   if (hasBright(config) && config.bright !== !!preset.output.brightOn) q.set("br", config.bright ? "1" : "0");
   if (hasMiller(config) && config.miller !== !!preset.output.millerOn) q.set("ml", config.miller ? "1" : "0");
+  for (const [id, { key }] of Object.entries(SWITCH_CONTROLS)) {
+    if (isSwitchModified(config, id)) q.set(key, config[id] ? "1" : "0");
+  }
   if (config.midWiring !== preset.midWiring) q.set("mw", config.midWiring);
-  if (config.rs !== undefined) q.set("rs", encodeValue(config.rs));
-  else if (config.source !== preset.source) q.set("src", config.source);
+  // A preset's own source impedance (`preset.rs`) is stock: written only when
+  // changed, and `src` when a source type replaces it.
+  if (config.rs !== undefined) {
+    if (isSourceModified(config)) q.set("rs", encodeValue(config.rs));
+  } else if (config.source !== preset.source || preset.rs !== undefined) q.set("src", config.source);
   return q.toString();
 }
 
@@ -60,7 +70,9 @@ export function encodeConfig(config) {
  */
 export function decodeConfig(search) {
   const q = typeof search === "string" ? new URLSearchParams(search) : search;
-  const presetId = Object.hasOwn(PRESETS, q.get("p") ?? "") ? q.get("p") : DEFAULT_PRESET;
+  // Only amps in the menu: a preset still being built has no snapshot.
+  const asked = q.get("p") ?? "";
+  const presetId = Object.hasOwn(PRESETS, asked) && isLivePreset(asked) ? asked : DEFAULT_PRESET;
   const config = configFromPreset(presetId);
 
   for (const k of knobsFor(presetId)) {
@@ -88,8 +100,14 @@ export function decodeConfig(search) {
   if (hasBright(config) && (br === "1" || br === "0")) config.bright = br === "1";
   const ml = q.get("ml");
   if (hasMiller(config) && (ml === "1" || ml === "0")) config.miller = ml === "1";
+  // A stack switch only on a preset that has it.
+  for (const [id, { key }] of Object.entries(SWITCH_CONTROLS)) {
+    const v = q.get(key);
+    if (hasSwitch(config, id) && (v === "1" || v === "0")) config[id] = v === "1";
+  }
+  // Only a TMB stack has a mid wiring: the key is ignored on the others.
   const mw = q.get("mw");
-  if (mw !== null && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
+  if (mw !== null && config.midWiring !== undefined && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
   const src = q.get("src");
   if (src !== null && Object.hasOwn(SOURCES, src)) setSourcePreset(config, src);
   const rs = q.get("rs");
@@ -110,6 +128,7 @@ function appendSide(q, prefix, side) {
   q.append(`${prefix}d`, levelOfSide(side));
   if (!ampBrightOf(side)) q.append(`${prefix}bright`, "0");
   if (side.cab !== presetCab(side.config.preset) && side.cab !== USER_IR_ID) q.append(`${prefix}cab`, side.cab);
+  if (side.makeupTrimDb) q.append(`${prefix}mk`, String(side.makeupTrimDb));
 }
 
 /** @param {import('../models/ab.js').LabState} lab */
@@ -137,6 +156,8 @@ function decodeSide(q, prefix, fallbackPreset) {
   if (bright === "0" || bright === "1") setAmpBright(side, bright === "1");
   const cab = sub.get("cab");
   if (cab !== null && cab !== USER_IR_ID && CABS.some((c) => c.id === cab)) side.cab = cab;
+  const mk = sub.get("mk");
+  if (mk !== null && mk.trim() !== "") setMakeupTrim(side, Number(mk));
   return side;
 }
 

@@ -1,9 +1,9 @@
 import { RELEASE_CONFIG, SUPPORT_CONFIG, rootHref } from '../config/release-config.js';
 
 const NAV_ITEMS = [
-  { id: 'hub', label: 'Hub', path: 'index.html' },
-  { id: 'tone-stack', label: 'Tone Stack Lab', path: 'tone-stack/index.html' },
-  { id: 'workbench', label: 'Amp Workbench', path: 'workbench/index.html' },
+  { id: 'hub', label: 'Hub', path: './' },
+  { id: 'tone-stack', label: 'Tone Stack Lab', path: 'tone-stack/' },
+  { id: 'workbench', label: 'Amp Workbench', path: 'workbench/' },
   { id: 'about', label: 'About', path: 'about.html' }
 ];
 
@@ -37,7 +37,7 @@ function renderHeader(headerEl, activeSection, ctaHref) {
 
   headerEl.innerHTML = `
     <div class="container nav-inner">
-      <a class="brand-link" href="${rootHref('index.html')}" aria-label="SnickSound DIY Tube Hub Home">
+      <a class="brand-link" href="${rootHref('./')}" aria-label="SnickSound DIY Tube Hub Home">
         ${buildBrandSvg()}
       </a>
 
@@ -62,8 +62,8 @@ function renderFooter(footerEl) {
         <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
       </div>
       <div class="footer-links">
-        <a href="${rootHref('tone-stack/index.html')}">Tone Stack Lab</a>
-        <a href="${rootHref('workbench/index.html')}">Amp Workbench</a>
+        <a href="${rootHref('tone-stack/')}">Tone Stack Lab</a>
+        <a href="${rootHref('workbench/')}">Amp Workbench</a>
         <a href="${rootHref('workbench/support.html')}">Workbench FAQ</a>
         <a href="${rootHref('about.html')}">About</a>
         <a href="mailto:info@snicksound.com">Contact</a>
@@ -120,17 +120,17 @@ function ensureSkipLink() {
 export function initSiteShell(options = {}) {
   const activeSection = options.activeSection || document.body.dataset.navSection || 'hub';
   const isWorkbench = activeSection === 'workbench';
-  const downloadHref = options.downloadHref || (isWorkbench ? rootHref('workbench/index.html#download') : rootHref('workbench/index.html'));
+  const downloadHref = options.downloadHref || (isWorkbench ? rootHref('workbench/#download') : rootHref('workbench/'));
 
   ensureSkipLink();
 
   const headerEl = document.querySelector('[data-site-header]');
-  if (headerEl) {
+  if (headerEl && !headerEl.querySelector('.nav-inner')) {
     renderHeader(headerEl, activeSection, downloadHref);
   }
 
   const footerEl = document.querySelector('[data-site-footer]');
-  if (footerEl) {
+  if (footerEl && !footerEl.querySelector('.footer-inner')) {
     renderFooter(footerEl);
   }
 
