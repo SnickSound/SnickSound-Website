@@ -434,13 +434,14 @@ function startFftLoop() {
   tick();
 }
 
-const FIXED_BLOCKS = new Set(["VOL", "GAIN", "MASTER"]);
+const FIXED_BLOCKS = new Set(["VOL", "GAIN", "LEVEL", "RATIO", "MASTER"]);
+/** The readout's note on what the drive level sets: per amp, or per level (a function of the level). */
 const DRIVE_CONTROL_NOTE = {
   "5f6a": "Volume set by drive selection",
   "1959": "Volume set by drive selection",
   jcm800: "Gain set by drive selection",
   slo100: "Gain set by drive selection",
-  ods124: "Master and presence set by drive selection",
+  ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
 };
 let chainKey = "";
 let syncDrive = () => {};
@@ -548,7 +549,8 @@ function renderChain() {
       : item("Amp snapshot", `${preset.maker} ${preset.name} · ${level.label}`),
     item("Cab", cabLabel),
   ];
-  if (!lab.bypass && DRIVE_CONTROL_NOTE[config.preset]) items.push(item(DRIVE_CONTROL_NOTE[config.preset]));
+  const note = DRIVE_CONTROL_NOTE[config.preset];
+  if (!lab.bypass && note) items.push(item(typeof note === "function" ? note(level) : note));
   $("chain-readout").replaceChildren(...items);
 }
 

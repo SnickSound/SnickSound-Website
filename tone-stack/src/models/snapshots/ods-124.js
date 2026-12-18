@@ -23,13 +23,24 @@
  * load V1B nor feed the master. With nothing in the FX jacks the loop is a
  * wire: the 220k ∥ 250 pF only feeds the Send jack.
  *
- * From the sheet: every part below. Estimated: the PI's balance trimmer
- * centred; the PT's and choke's resistances (as the AB763's, the same Fender
- * Twin PT); the preamp draw; the PI's Miller capacitance (as the other amps').
- * Computed from the stack (planning/ODS/calcs/ods4/stack-impedances.mjs): its
- * input impedance (V1A's load) and the impedance at V1B's grid. Bias: 60 % of
- * 30 W at 440 V. Generic, as the other amps: the plate and transformer
- * low-passes. Tuned by ear: the level's master and presence (fixed: not
+ * The OD channel (the OD relay energized; ODS-7 step 1, approved):
+ *   V1B → 0.05 µF → 220k → OD trimmer 345.5k (top lug to ground) → its wiper →
+ *   68k → OD1 → 0.01 µF → 100k → Level 250k audio → 180k → OD2 → 0.005 µF →
+ *   150k → Ratio 100k linear → its wiper → the master's top → as CLEAN.
+ * OD1 and OD2 (V2): 12AX7 (7025), 100k plate at 200 V, 1.5k / 4.7 µF, 270 pF
+ * from plate to cathode: to ground in the audio band, the cathode bypassed.
+ * V1B no longer feeds the master; its plate sees the 220k and the trimmer.
+ *
+ * From the sheet: every part below. Estimated: the PI's balance trimmer and
+ * the OD trimmer centred; the PT's and choke's resistances (as the AB763's,
+ * the same Fender Twin PT); the preamp draw; the PI's Miller capacitance (as
+ * the other amps'). Computed from the stack (planning/ODS/calcs/ods4/
+ * stack-impedances.mjs): its input impedance (V1A's load) and the impedance
+ * at V1B's grid. Each supply node solved for its stage's plate volts on the
+ * sheet. Bias: 60 % of 30 W at 440 V. Generic, as the other amps: V1A's and
+ * V1B's plate low-passes, the transformer low-pass. Left out: the shielded
+ * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz at Level 5).
+ * Tuned by ear: each level's master, presence, Level and Ratio (fixed: not
  * stack parts, so no knobs).
  */
 
@@ -38,9 +49,9 @@ import { RECT_SILICON } from "../../dsp/supply.js";
 import { taper } from "../tapers.js";
 import {
   DI_VOLTS_PER_FS, tubeTriode, feedbackGridLoad, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, powerSection,
-  CAPS_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
+  CAPS_12AX7, GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
 } from "./stages.js";
-import { rcDivider } from "./rc-networks.js";
+import { rcDivider, rcLadder, Z } from "./rc-networks.js";
 
 /** V1A's and V1B's own parts (the schematic gives both the same). */
 const V1_STAGE = Object.freeze({
@@ -60,6 +71,25 @@ export const ODS_V1B = Object.freeze({
   /** Its plate's load: the 1M master (clean), or 220k + the 345.5k trimmer (OD). */
   loads: Object.freeze({ clean: 1e6, od: 220e3 + 345.5e3 }),
 });
+
+/** OD1's and OD2's own parts (the schematic gives both the same). */
+export const ODS_OD_STAGE = Object.freeze({
+  tube: TUBE_12AX7,
+  rPlate: 100e3,
+  rk: 1.5e3,
+  ck: 4.7e-6,
+  /** Plate volts at idle (the schematic). */
+  plateV: 200,
+  /** Plate to cathode; the cathode bypassed, so to ground in the audio band. */
+  plateCap: 270e-12,
+});
+
+/** A triode's Miller capacitance at its AC plate load: Cgk + (1 + A)·Cgp, as V1B's `CM`. */
+function millerCap({ tube, bPlus, rPlate, rk }, rLoad) {
+  const { mu, rp } = triodeSmallSignal({ tube, bPlus, rPlate, rk });
+  const rl = par(rPlate, rLoad);
+  return CAPS_12AX7.cgk + (1 + (mu * rl) / (rl + rp)) * CAPS_12AX7.cgp;
+}
 
 /** Supply volts that put a triode's plate at `plateV` at idle. */
 export function bPlusForPlate({ tube, rPlate, rk, plateV }) {
@@ -115,16 +145,96 @@ const ODS_PARTS = {
   // unmarked: linear) in series with 1 µF across the 390 Ω.
   feedback: { rSeries: 4.7e3, rShunt: 390, tapOhm: 4 },
   presence: { track: 2e3, taper: "B", cap: 1e-6 },
+  // The OD channel: V1B's 0.05 µF → feed → trimmer → stopper → OD1 →
+  // coupling → feed → Level → stopper → OD2 → coupling → feed → Ratio.
+  od: {
+    feed: 220e3, trimmer: 345.5e3, od1Stopper: 68e3,
+    od1Coupling: 0.01e-6, levelFeed: 100e3, level: { track: 250e3, taper: "A" }, od2Stopper: 180e3,
+    od2Coupling: 0.005e-6, ratioFeed: 150e3, ratio: { track: 100e3, taper: "B" },
+  },
 };
 
 const ODS_ESTIMATES = {
   stackLoad: 150e3,    // the stack's input impedance at 1 kHz (185k at 100 Hz)
   gridSource: 200e3,   // at V1B's grid, volume 5: 183k at 1 kHz, 213k at 100 Hz
   millerPi: 50e-12,    // the PI's grid, as the other amps'
+  odTrimmer: 0.5,      // the OD trimmer's wiper (not on the sheet): centred
 };
+
+const ODS_OD_BLOCKS = ["V1A", "STACK", "V1B", "OD1", "LEVEL", "OD2", "RATIO", "MASTER", "PI", "POWER"];
 
 /** Volts rounded to 1 mV: a solved B+ is part of shipped tube-curve keys (engines differ in the last bits). */
 const mV = (v) => Math.round(v * 1e3) / 1e3;
+
+/** A coupling cap `c` against the resistance `r` it sees, as a first-order high-pass. */
+const hp = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
+
+/**
+ * The OD channel, from V1B's plate (its impedance `rsV1b`) to the master:
+ * `rRatio`, the Ratio wiper's resistance (what drives the master's top), and
+ * `stages(master)`, the chain from V1B's plate to the PI's grid, through the
+ * master `{ upper, load, input }` (its upper track, its wiper's load, the
+ * resistance into its top). Each network exact (`rcLadder`), each coupling
+ * cap its own high-pass, each grid's Miller cap from its stage's gain. OD1
+ * and OD2 block on the coupling cap ahead of them (as the JCM800's V2A).
+ * ADAA on both: every clipper here follows the stack, and without it the PI
+ * and power stage re-clip their harmonics into the band (measured with
+ * planning/ODS/calcs/ods7/adaa-trial.mjs). Neither alone is enough.
+ */
+function odChannel(lv, rsV1b) {
+  const P = ODS_PARTS, O = P.od, S = ODS_OD_STAGE;
+  const bPlus = mV(bPlusForPlate(S));
+  const pot = (track, share) => ({ upper: (1 - share) * track, lower: Math.max(share * track, 1) });
+  const trim = pot(O.trimmer, ODS_ESTIMATES.odTrimmer);
+  const level = pot(O.level.track, taper(O.level.taper, lv.odLevel / 10));
+  const ratio = pot(O.ratio.track, taper(O.ratio.taper, lv.ratio / 10));
+  const odStage = (label, rLoad, rSource) => ({ label, tube: S.tube, bPlus, rPlate: S.rPlate, rk: S.rk, ck: S.ck, rLoad, rSource });
+  // OD1 and OD2 have the same parts and B+: the same plate impedance.
+  const rsOd = plateImpedance(odStage("OD", Infinity, 0));
+  // OD1's plate: the 100k into the Level's track (OD2's grid draws nothing).
+  const od1 = odStage("OD1", O.levelFeed + O.level.track, par(trim.lower, trim.upper + O.feed + rsV1b) + O.od1Stopper);
+  const rRatio = par(ratio.lower, ratio.upper + O.ratioFeed + rsOd);
+  const stages = ({ upper, load, input }) => {
+    const od2Load = O.ratioFeed + ratio.upper + par(ratio.lower, input);
+    const od2 = odStage("OD2", od2Load, par(level.lower, level.upper + O.levelFeed + rsOd) + O.od2Stopper);
+    return [
+      hp(P.v1bCoupling, rsV1b + O.feed + O.trimmer),
+      ...rcLadder([
+        { series: Z.r(rsV1b + O.feed + trim.upper) }, { shunt: Z.r(trim.lower) },
+        { series: Z.r(O.od1Stopper) }, { shunt: Z.c(millerCap(od1, od1.rLoad)) },
+      ]),
+      ...tubeTriode({
+        ...od1, adaa: true,
+        block: {
+          c: P.v1bCoupling,
+          rCharge: rsV1b + O.feed + trim.upper + par(trim.lower, O.od1Stopper + GRID_R_12AX7),
+          rRelease: rsV1b + O.feed + O.trimmer,
+        },
+      }),
+      hp(O.od1Coupling, rsOd + O.levelFeed + O.level.track),
+      ...rcLadder([
+        { series: Z.r(rsOd) }, { shunt: Z.c(S.plateCap) },
+        { series: Z.r(O.levelFeed + level.upper) }, { shunt: Z.r(level.lower) },
+        { series: Z.r(O.od2Stopper) }, { shunt: Z.c(millerCap(od2, od2Load)) },
+      ]),
+      ...tubeTriode({
+        ...od2, adaa: true,
+        block: {
+          c: O.od1Coupling,
+          rCharge: rsOd + O.levelFeed + level.upper + par(level.lower, O.od2Stopper + GRID_R_12AX7),
+          rRelease: rsOd + O.levelFeed + O.level.track,
+        },
+      }),
+      hp(O.od2Coupling, rsOd + od2Load),
+      ...rcLadder([
+        { series: Z.r(rsOd) }, { shunt: Z.c(S.plateCap) },
+        { series: Z.r(O.ratioFeed + ratio.upper) }, { shunt: Z.r(ratio.lower) },
+        { series: Z.par(Z.r(upper), Z.c(P.master.bright)) }, { shunt: Z.par(Z.r(load), Z.c(ODS_ESTIMATES.millerPi)) },
+      ]),
+    ];
+  };
+  return { rRatio, stages };
+}
 
 /** The PI's B+ that puts its 110k side's plate at the sheet's 280 V. */
 function piBPlus() {
@@ -134,27 +244,33 @@ function piBPlus() {
 
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
-  caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master into the phase inverter",
+  caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
   bypassMakeupDb: 38.4,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
+  // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
+  // knobs (0–10). The master stays at 5 on every level (one knob on the amp).
   levels: [
     { id: "clean", label: "CLEAN", master: 5, presence: 5, perSide: 2, default: true, makeupDb: -3.0 },
+    { id: "od", label: "OD", channel: "od", odLevel: 5, ratio: 5, master: 5, presence: 5, perSide: 2, makeupDb: -7.6, blocks: ODS_OD_BLOCKS },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;
+    const od = lv.channel === "od";
     const bPlus = mV(bPlusForPlate(ODS_V1A));
     const stage = (label, v, rLoad, rSource) => ({
       label, tube: v.tube, bPlus, rPlate: v.rPlate, rk: v.rk, ck: v.ck, rLoad, rSource,
     });
     const v1a = stage("V1A", ODS_V1A, E.stackLoad, P.inputStopper);
-    const v1b = stage("V1B", ODS_V1B, P.master.track, E.gridSource);
+    const v1b = stage("V1B", ODS_V1B, od ? ODS_V1B.loads.od : P.master.track, E.gridSource);
     const rsV1b = plateImpedance(v1b);
 
-    // The master: V1B's plate → its upper track (15 pF across it) → wiper,
-    // loaded by its lower track, the PI's input and the PI's Miller cap.
+    // The master: its top fed from V1B's plate (CLEAN) or the Ratio's wiper
+    // (OD), its upper track with the 15 pF across it, its wiper loaded by its
+    // lower track, the PI's input and the PI's Miller cap.
     const lower = taper(P.master.taper, lv.master / 10) * P.master.track;
     const upper = P.master.track - lower;
-    const rWiper = par(lower, upper + rsV1b);
+    const odc = od ? odChannel(lv, rsV1b) : null;
+    const rWiper = par(lower, upper + (od ? odc.rRatio : rsV1b));
 
     // The PI, driven from the wiper; its input impedance is the grid leak
     // bootstrapped by the tail.
@@ -162,11 +278,17 @@ export const ODS_124 = {
     const tail = wholeTail(pi, P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });
-    const master = rcDivider([
-      { r: rsV1b },
-      { r: Math.max(upper, 1), c: P.master.bright },
-      { r: par(Math.max(lower, 1), zin), c: E.millerPi },
-    ]);
+    const masterLoad = par(Math.max(lower, 1), zin);
+    const toPi = od
+      ? odc.stages({ upper: Math.max(upper, 1), load: masterLoad, input: upper + masterLoad })
+      : [
+        hp(P.v1bCoupling, rsV1b + P.master.track),
+        ...rcDivider([
+          { r: rsV1b },
+          { r: Math.max(upper, 1), c: P.master.bright },
+          { r: masterLoad, c: E.millerPi },
+        ]),
+      ];
     const presence = (1 - taper(P.presence.taper, lv.presence / 10)) * P.presence.track;
     return {
       pre: [
@@ -175,9 +297,8 @@ export const ODS_124 = {
       ],
       post: [
         ...tubeTriode({ ...v1b, lpHz: 16000 }),
-        { type: "hp", hz: 1 / (2 * Math.PI * P.v1bCoupling * (rsV1b + P.master.track)) },
-        ...master,
-        { type: "hp", hz: 1 / (2 * Math.PI * P.piCoupling * (rWiper + zin)) },
+        ...toPi,
+        hp(P.piCoupling, rWiper + zin),
         ...powerSection({
           pi,
           couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
