@@ -18,14 +18,14 @@ const EDITORS = Object.freeze({
     title: "ROCK/JAZZ",
     subtitle: "Jazz throws both poles: the treble pot's bottom lug goes to CJ (5nF to ground) instead of the bass pot, "
       + "and the bass pot becomes a divider whose wiper feeds the treble wiper through RJ (100k). "
-      + "Thinner and quieter than Rock: at the knobs at 5, −14 dB at 100 Hz and −6 dB at 1 kHz. Turn the bass up to bring the lows back.",
+      + "Thinner and quieter than Rock: at the knobs at 5, −14 dB at 100 Hz and −9 dB at 1 kHz. Turn the bass up to bring the lows back.",
     positions: Object.freeze([[false, "ROCK"], [true, "JAZZ"]]),
   }),
   pab: Object.freeze({
     title: "PAB",
     subtitle: "The relay opens its two contacts, at the treble pot's bottom lug and at the bass wiper, and the bass and mid network drops out: "
       + "the signal reaches the volume through C1 and the treble pot's upper section, the treble knob setting a series resistance. "
-      + "At the knobs at 5, about +13 dB in the mids and less bass (−11 dB at 50 Hz). "
+      + "At the knobs at 5, about +12 dB in the mids and less bass (−13 dB at 50 Hz). "
       + "Bass, mid and Rock/Jazz barely act with it on: about 1 dB at most above 300 Hz, through V1A's load and the 22M across each contact.",
     positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
   }),

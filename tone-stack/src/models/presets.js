@@ -214,12 +214,12 @@ export const PRESETS = Object.freeze({
     cab: "twin-2x12",
     output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
     parts: {
-      R1: { value: 250e3, taper: "A30" },
-      R2: { value: 500e3, taper: "A" },
-      R3: { value: 250e3, taper: "A" },
+      R1: { value: 250e3, taper: "A15" },
+      R2: { value: 500e3, taper: "A15" },
+      R3: { value: 250e3, taper: "A15" },
       R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
       CJ: 5e-9, RJ: 100e3,
-      RV: { value: 1e6, taper: "A" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
+      RV: { value: 1e6, taper: "A15" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
       CM: 103.8e-12,
     },
     // Fixed parts (no editor): the bleed between the two treble caps, the
@@ -244,7 +244,7 @@ export const PRESETS = Object.freeze({
     sources: ["Dumble Overdrive Special #124 schematic, 1988 Skyliner version (sheet 1.6)"],
     notes: [
       "The 1988 Skyliner stack, at its stock switch positions: Rock, PAB off, Mid Boost off, Bright off.",
-      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 30A chosen.",
+      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 15A, as every audio pot on this amp.",
       "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
       "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src = 100k ∥ rp ≈ 34k, rp ≈ 51k from the 12AX7 model at that operating point (the generic plate source is 38k).",
       "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",

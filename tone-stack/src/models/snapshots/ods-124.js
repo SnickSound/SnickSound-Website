@@ -39,7 +39,7 @@
  * at V1B's grid. Each supply node solved for its stage's plate volts on the
  * sheet. Bias: 60 % of 30 W at 440 V. Generic, as the other amps: V1A's and
  * V1B's plate low-passes, the transformer low-pass. Left out: the shielded
- * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz at Levels 3 and 5).
+ * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz on the OD level).
  * Tuned by ear: each level's master, presence, Level and Ratio (fixed: not
  * stack parts, so no knobs).
  */
@@ -130,7 +130,8 @@ const ODS_SUPPLY = {
 const ODS_PARTS = {
   inputStopper: 33e3,
   v1bCoupling: 0.05e-6,
-  master: { track: 1e6, taper: "A", bright: 15e-12 },
+  // Audio pots: 15A, as the stack's (not marked on the sheet).
+  master: { track: 1e6, taper: "A15", bright: 15e-12 },
   piCoupling: 0.02e-6,
   // PI: 7025, 820 Ω shared cathode, 24k tail to the feedback node, 1M grid
   // leaks; plates 110k / 120k with the 5k balance trimmer between them
@@ -149,19 +150,22 @@ const ODS_PARTS = {
   // coupling → feed → Level → stopper → OD2 → coupling → feed → Ratio.
   od: {
     feed: 220e3, trimmer: 345.5e3, od1Stopper: 68e3,
-    od1Coupling: 0.01e-6, levelFeed: 100e3, level: { track: 250e3, taper: "A" }, od2Stopper: 180e3,
+    od1Coupling: 0.01e-6, levelFeed: 100e3, level: { track: 250e3, taper: "A15" }, od2Stopper: 180e3,
     od2Coupling: 0.005e-6, ratioFeed: 150e3, ratio: { track: 100e3, taper: "B" },
   },
 };
 
 const ODS_ESTIMATES = {
-  stackLoad: 150e3,    // the stack's input impedance at 1 kHz (185k at 100 Hz)
-  gridSource: 200e3,   // at V1B's grid, volume 5: 183k at 1 kHz, 213k at 100 Hz
+  stackLoad: 156e3,    // the stack's input impedance at 1 kHz (197k at 100 Hz)
+  gridSource: 215e3,   // at V1B's grid, volume 5: 200k at 1 kHz, 230k at 100 Hz
   millerPi: 50e-12,    // the PI's grid, as the other amps'
   odTrimmer: 0.5,      // the OD trimmer's wiper (not on the sheet): centred
 };
 
 const ODS_OD_BLOCKS = ["V1A", "STACK", "V1B", "OD1", "LEVEL", "OD2", "RATIO", "MASTER", "PI", "POWER"];
+
+/** The master's knob (8/3: its wiper at 8 % of the track on 15A), to the last digit so the shipped tube curves match. */
+const ODS_MASTER = 2.666666666666667;
 
 /** Volts rounded to 1 mV: a solved B+ is part of shipped tube-curve keys (engines differ in the last bits). */
 const mV = (v) => Math.round(v * 1e3) / 1e3;
@@ -245,13 +249,13 @@ function piBPlus() {
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
   caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
-  bypassMakeupDb: 38.4,
+  bypassMakeupDb: 34.5,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
   // knobs (0–10). The master is the same on every level (one knob on the amp).
   levels: [
-    { id: "clean", label: "CLEAN", master: 4, presence: 4, perSide: 2, default: true, makeupDb: -1.6 },
-    { id: "od", label: "OD", channel: "od", odLevel: 3, ratio: 4, master: 4, presence: 4, perSide: 2, makeupDb: -2.6, blocks: ODS_OD_BLOCKS },
+    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -3.3 },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -3.8, blocks: ODS_OD_BLOCKS },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;
