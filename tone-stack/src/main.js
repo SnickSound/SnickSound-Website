@@ -12,7 +12,7 @@ import {
   isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
-import { FAMILIES } from "./models/presets.js";
+import { FAMILIES, fullName } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
@@ -108,7 +108,7 @@ for (const fam of FAMILIES) {
   group.label = fam.name;
   for (const id of fam.presets) {
     const p = PRESETS[id];
-    group.append(new Option(`${p.maker} ${p.name} (${p.year})`, id));
+    group.append(new Option(`${fullName(p)} (${p.year})`, id));
   }
   presetSelect.append(group);
 }
@@ -567,7 +567,7 @@ function renderChain() {
   const items = [
     lab.bypass
       ? item("Amp bypassed", "tone stack only")
-      : item("Amp snapshot", `${preset.maker} ${preset.name} · ${level.label}`),
+      : item("Amp snapshot", `${fullName(preset)} · ${level.label}`),
     item("Cab", cabLabel),
   ];
   const note = DRIVE_CONTROL_NOTE[config.preset];

@@ -10,7 +10,7 @@ import {
   configFromPreset, cloneConfig, partsFor, knobsFor, familyOf, resolveSourceRS,
   hasBright, hasMiller, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
-import { FAMILIES } from "./presets.js";
+import { FAMILIES, fullName } from "./presets.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
 import { DEFAULT_CAB } from "./cabs.js";
 
@@ -181,7 +181,7 @@ export function sideLabel(id, side) {
   const mods = n ? ` · ${n} mod${n > 1 ? "s" : ""}` : "";
   const letter = id.toUpperCase();
   return {
-    label: `${letter} · ${p.maker} ${p.name}${mods}`,
+    label: `${letter} · ${fullName(p)}${mods}`,
     short: `${letter} · ${p.name}${mods}`,
     side: `${letter} · `, name: p.name, mods,
   };

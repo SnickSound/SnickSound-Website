@@ -206,7 +206,6 @@ export const PRESETS = Object.freeze({
   ods124: {
     id: "ods124",
     name: "Overdrive Special #124 (Skyliner)",
-    maker: "Dumble",
     year: "1988",
     topology: "skyliner",
     source: "plate",
@@ -268,3 +267,8 @@ export const FAMILIES = Object.freeze([
 ]);
 
 export const DEFAULT_PRESET = "5f6a";
+
+/** A preset's full name: its maker (when it has one) and its name. */
+export function fullName(preset) {
+  return preset.maker ? `${preset.maker} ${preset.name}` : preset.name;
+}
