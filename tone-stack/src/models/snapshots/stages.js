@@ -8,7 +8,7 @@
  */
 
 import { taper } from "../tapers.js";
-import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, sideCurrent, TUBE_EL34, TUBE_6L6GC } from "../../dsp/tubes.js";
+import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "../../dsp/tubes.js";
 import { supplySpec, screenRatio } from "../../dsp/supply.js";
 
 
@@ -208,32 +208,50 @@ export function mixingNetwork({ r, caps, miller }) {
 }
 
 /**
- * Long-tail-pair PI + push-pull power stage inside global NFB:
+ * Long-tail-pair PI + push-pull power stage, inside global NFB or not:
  *   pi, piLpHz, couplingHz, otLpHz, load ({ speaker, zOpen }), supply, adaa,
- *   blocking ({ rLeak, rStopper }), tubes, feedback ({ rSeries, rShunt, tapOhm, presence? }).
+ *   blocking ({ rLeak, rStopper }), tubes, feedback ({ rSeries, rShunt, tapOhm, presence? }),
+ *   cut ({ r, c }, optional).
  *
  * `wholeTail` includes the feedback node in the PI tail; `solvedFeedback` returns
  * the static `nfb` stage, `loopGain` (for `speakerLoad` damping), and optional
- * presence `lift`. Power grid clipping precedes `speakerLoad`, followed by the
- * open-loop `plateKnee` so impedance peaks compress sooner. Output is ±1 at
- * full power into a resistive load.
+ * presence `lift`. Without `feedback` the tail returns to ground, there is no
+ * `nfb` stage, and the speaker sees the open-loop output impedance. Power grid
+ * clipping precedes `speakerLoad`, followed by the open-loop `plateKnee` so
+ * impedance peaks compress sooner. Output is ±1 at full power into a resistive load.
  */
-export function powerSection({ pi, piLpHz, couplingHz, otLpHz, load, supply, adaa, blocking: grids, tubes, feedback }) {
-  const curve = ltpCurve(wholeTail(pi, feedback), grids.rLeak), op = tubePoint(curve);
+export function powerSection({ pi, piLpHz, couplingHz, otLpHz, load, supply, adaa, blocking: grids, tubes, feedback, cut }) {
+  const curve = ltpCurve(feedback ? wholeTail(pi, feedback) : pi, grids.rLeak), op = tubePoint(curve);
   const blocking = { ...grids, rSource: ltpOutputImpedance({ rp: op.rp, rl1: pi.rl1, rl2: pi.rl2 }) };
   const pp = tubePushPull({ ...tubes, couplingHz, blocking, supply });
-  const { nfb, loopGain, lift } = solvedFeedback({ pi: curve, pp, load, tubes, feedback });
+  const { nfb, loopGain, lift } = feedback ? solvedFeedback({ pi: curve, pp, load, tubes, feedback }) : { loopGain: 0 };
   const knee = plateKnee(pp.side, { ...load, loopGain: 0 });
   return [
     ...(piLpHz ? [{ type: "lp", hz: piLpHz }] : []),
     ...(lift ? [lift] : []),
-    nfb,
+    ...(nfb ? [nfb] : []),
     { type: "shape", label: "PI", pos: op.pos, neg: op.neg, curve, ...(adaa && { adaa: true }) },
     { type: "gain", g: op.gain },
     { type: "hp", hz: couplingHz },
+    ...(cut ? [cutTilt(cut, pi, op.rp, grids.rLeak)] : []),
     powerGridLowPass(pp.side, blocking), pp, ...speakerLoad({ ...load, loopGain }), pp.supply ? { ...knee, supply: true } : knee,
     { type: "lp", hz: otLpHz },
   ];
+}
+
+/**
+ * A tone cut across the power grids (the AC30's Cut): `r` (its rheostat)
+ * in series with `c`, from one grid line to the other, after the coupling
+ * caps. In the differential half-circuit each side drives r/2 and 2c from
+ * Rs, its plate (rl ∥ rp) in parallel with its grid leak, so
+ *   H(s) = (1 + s·r·c) / (1 + s·(r + 2·Rs)·c),
+ * r / (r + 2·Rs) above both corners. Rs is the mean of the two sides'.
+ * The PI's curve is solved on its grid leaks alone: the cut loads its
+ * plates only above its corners, and that loading is taken as linear.
+ */
+export function cutTilt({ r, c }, { rl1, rl2 }, rp, rLeak) {
+  const rs = (par(par(rl1, rp), rLeak) + par(par(rl2, rp), rLeak)) / 2;
+  return { type: "tilt", zeroHz: 1 / (2 * Math.PI * r * c), poleHz: 1 / (2 * Math.PI * (r + 2 * rs) * c) };
 }
 
 /**
@@ -286,15 +304,25 @@ export const PUSH_PULL_ROUND = 1;
 /**
  * Push-pull power stage grid side (`pushPull` with `pentodeSide` curves, `supplySpec`,
  * and coupling-cap grid blocking), normalized to ±1 at full power into rated load.
+ * Biased for `idleMa` (a fixed bias), or by `cathode` ({ rk, ck }): one bypassed
+ * resistor under every tube, the idle point solved on it (`pentodeCathodeBias`),
+ * and its drift under drive in `PushPull` (it needs the `supply`). `bPlus` and
+ * `screenV` are to ground; the side's are to its cathode.
  */
-function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, mismatch, round, couplingHz, blocking, supply }) {
+function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, cathode, mismatch, round, couplingHz, blocking, supply }) {
+  if (cathode && !supply) throw new Error("a cathode-biased power stage needs its supply");
   // Rounded to 1 µV: the bias is part of the curve's key in the shipped tube
   // data, and the solve's last bits differ between JS engines (the pentode
   // model's Math.atan): unrounded, a browser missed the shipped power-stage
-  // tables and solved them at startup.
-  const bias = Math.round(pentodeBiasFor(tube, { bPlus, screenV }, idleMa * 1e-3) * 1e6) / 1e6;
+  // tables and solved them at startup. The plate and screen voltages below
+  // follow from it by subtraction alone.
+  const round6 = (v) => Math.round(v * 1e6) / 1e6;
+  const vk = cathode
+    ? round6(pentodeCathodeBias(tube, { bPlus, screenV, rk: cathode.rk, tubes: 2 * count, screenRatio: screenRatio(tube) }))
+    : 0;
+  const bias = cathode ? -vk : round6(pentodeBiasFor(tube, { bPlus, screenV }, idleMa * 1e-3));
   const side = {
-    kind: "pentodeSide", tube, count, bPlus, screenV, raa, bias,
+    kind: "pentodeSide", tube, count, bPlus: bPlus - vk, screenV: screenV - vk, raa, bias,
     rSource: blocking.rSource + blocking.rStopper / count,
     ...(supply && { rScreen: supply.rScreen, screenRatio: screenRatio(tube) }),
     ...(round && { round }),
@@ -303,7 +331,8 @@ function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, mismatch, roun
   const c = 1 / (2 * Math.PI * couplingHz * blocking.rLeak);
   return {
     type: "pushPull", label: "POWER", pos: op.pos, neg: op.neg, side, mismatch, adaa: true,
-    ...(supply && { supply: supplySpec(supply, side, op) }),
+    ...(supply && { supply: supplySpec(supply, side, op, vk) }),
+    ...(cathode && { cathode: { v0: vk, rk: cathode.rk, ms: cathode.rk * cathode.ck * 1e3 } }),
     block: {
       chargeMs: c * (blocking.rSource + blocking.rStopper + GRID_R_POWER) * 1e3,
       releaseMs: c * (blocking.rSource + blocking.rLeak) * 1e3,
@@ -318,6 +347,7 @@ function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, mismatch, roun
 const POWER_GRID_C = new Map([
   [TUBE_EL34, { cin: 15.2e-12, cga: 1.1e-12 }],
   [TUBE_6L6GC, { cin: 10e-12, cga: 0.6e-12 }],
+  [TUBE_EL84, { cin: 10.8e-12, cga: 0.5e-12 }],
 ]);
 /** Wiring at each side's grids (an estimate). */
 const POWER_GRID_WIRING = 10e-12;
