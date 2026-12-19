@@ -40,13 +40,15 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *    `miller` (either kind): the next grid's switchable Miller capacitance
  *      CM at the output node, default state `millerOn`
  *  parts.RL / RV / CB / RL2 / RW / CM: present only when used
- *  topology: "tmb" | "skyliner" (topologies.js). A Skyliner preset has no
- *    `midWiring`, and more parts (topology-skyliner.js)
+ *  topology: "tmb" | "skyliner" | "topboost" (topologies.js). A Skyliner or
+ *    Top Boost preset has no `midWiring`, and more parts
+ *    (topology-skyliner.js, topology-topboost.js). A Top Boost preset has no
+ *    mid pot (R3) and no mid knob
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
  *    config.js) at their stock positions; a preset has only those it lists
  *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
- *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
+ *  knobs: { treble[, mid], bass[, volume] } on the 0..10 dial scale
  */
 export const PRESETS = Object.freeze({
   "5f6a": {
@@ -249,6 +251,47 @@ export const PRESETS = Object.freeze({
       "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
       "V1B's grid load is its own: the plate-to-grid feedback (4 × 10M + 0.05µF, fixed as on the schematic), divided by 1 + A as the grid sees it, and its Miller capacitance, all from V1B's gain A (12AX7 model, 190 V plate, 1M master as the clean load). The feedback's load follows the cathode bypass: 1.30M below it, 666k above. The 0.05µF is a short in the audio band (0.08 Hz against 40M). On the OD channel V1B's plate load is lower (A = 57.6), so its grid's load is lighter. The stack keeps the clean values: on OD the grid would sit 0.04 to 0.16 dB higher, the curve's shape within 0.07 dB.",
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
+    ],
+  },
+  // Not in FAMILIES yet: its snapshot comes later (planning/AC30 Top Boost).
+  ac30tb: {
+    id: "ac30tb",
+    name: "AC30/6 Top Boost",
+    maker: "Vox",
+    year: "1965",
+    topology: "topboost",
+    source: "cf",
+    rs: 324,
+    output: { kind: "load", miller: true, millerOn: true },
+    parts: {
+      R1: { value: 1e6, taper: "A30" },
+      R2: { value: 1e6, taper: "A30" },
+      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3,
+      RX: 220e3, RN: 220e3, CC: 47e-9, RL: 1.91e6, CM: 34.8e-12,
+    },
+    partNotes: {
+      RM: "In the mid control's place: from the bass pot's wiper to ground.",
+      RX: "R9, this channel's mixing resistor: from the treble wiper to the mixing node.",
+      RN: "R7, the Normal channel's mixing resistor, at the same node. The Normal volume is held at 0, so it goes to ground.",
+      CC: "C5, the coupling cap from the mixing node to the phase inverter's grid.",
+      RL: "The phase inverter's 1M grid resistor (R8), bootstrapped from the top of its tail: 1.91M at its operating point (230 V plates). Computed from the 12AX7 model.",
+      CM: "The phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp at A = 19.0 and Ak = 0.489: the Cut control, at its least cut, loads its plates. Computed from the 12AX7 model.",
+    },
+    knobs: { treble: 5, bass: 5 },
+    sources: [
+      "JMI drawing OS/010 issue 3 (15-2-65): optional brilliance unit and connections to AC30/6",
+      "JMI drawing OS/065 issue 4 (11-9-64): AC30/36 Normal",
+    ],
+    notes: [
+      "The Top Boost on the Brilliant channel: a 12AX7 gain stage drives a cathode follower, whose cathode drives the network directly.",
+      "Treble: 50pF into a 1M audio pot, whose wiper is the output. Bass: a 100k into two 0.022µF caps, one to the bass pot's top lug (also the treble pot's bottom lug), the other to its wiper. The bass pot is 1M audio, its bottom lug grounded. A fixed 10k from the bass wiper to ground takes a mid control's place: there's no Mid knob.",
+      "Both pots are marked only \"1M LOG\" on every sheet: 30A taper (chosen).",
+      "The Brilliant volume comes before the Top Boost stage, so it isn't part of the stack: the amp sets it per drive level.",
+      "The treble wiper drives the phase inverter's grid through the channel's 220k mixing resistor (RX) and a 0.047µF coupling cap (CC). The Normal channel's 220k mixing resistor (RN) joins at the same node, its volume held at 0. The Vib-Trem channel feeds the phase inverter's other grid, so it doesn't load the stack.",
+      "Source: the cathode follower's output impedance, 324 Ω, from the 12AX7 model with its 56k cathode resistor at the sheet's 180 V (the generic cathode follower is 1.3k).",
+      "Load: the phase inverter's bootstrapped 1M grid resistor, 1.91M (RL), and its input capacitance, 34.8pF (CM), both computed from the 12AX7 model at the sheet's voltages.",
+      "Miller switch (on, as in the amp): the phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp ≈ 1.6 × 0.51 + 20 × 1.7 ≈ 35pF. The Cut control loads its plates, so its gain is lower than on the other amps (A ≈ 19 at the least cut).",
+      "Earlier and later units: OS/010 issue 1 drew 0.02µF bass caps (C2, C3); the 1971 Vox Sound sheet has a 47pF treble cap (C1). Mod them to compare.",
     ],
   },
 });
