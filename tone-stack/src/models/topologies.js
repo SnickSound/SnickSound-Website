@@ -206,6 +206,7 @@ function applyTmb(s, p) {
 }
 
 const TMB = Object.freeze({
+  label: "TMB",
   normalize: normalizeTmb,
   key: tmbKey,
   netlist: tmbNetlist,
@@ -217,9 +218,9 @@ const TMB = Object.freeze({
 });
 
 /**
- * Each topology: `normalize(options)`, `key(normalized)`, `netlist(normalized)`,
- * `required(normalized)` (the values `apply` reads), `apply(stack, params)`,
- * and the ids of its elements and values.
+ * Each topology: its `label` (the schematic panel's title), `normalize(options)`,
+ * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
+ * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
  */
 const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST });
 
@@ -231,6 +232,11 @@ function topologyDef(topology) {
 
 /** Component values a stack may read, over every topology (the engine's smoothed values). */
 export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+
+/** The topology's name, for the schematic panel's title. */
+export function topologyLabel(topology) {
+  return topologyDef(topology).label;
+}
 
 export function topologyKey(topology, options) {
   const def = topologyDef(topology);

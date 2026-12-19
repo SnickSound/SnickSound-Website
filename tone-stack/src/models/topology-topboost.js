@@ -89,4 +89,6 @@ function apply(s, p) {
   s.circuit.sourceResistance = p.RS;
 }
 
-export const TOPBOOST = Object.freeze({ normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES });
+export const TOPBOOST = Object.freeze({
+  label: "Top Boost", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES,
+});

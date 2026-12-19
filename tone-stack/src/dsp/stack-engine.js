@@ -24,8 +24,9 @@ import { StateSpaceModel } from "./statespace.js";
  *           lab leaves it out: playback makeup belongs to the snapshot, after
  *           the post-stack stages (`AmpEngine`)
  * @property {Object<string, number>} values  component values (SI units)
- * @property {{t:string,l:string,m:string,v?:string}} tapers  pot tapers
- * @property {{treble:number,mid:number,bass:number,volume?:number}} knobs
+ * @property {{t:string,l:string,m?:string,v?:string}} tapers  pot tapers: m and v
+ *           only for a stack with a mid or volume pot (the others' knobs are held)
+ * @property {{treble:number,mid?:number,bass:number,volume?:number}} knobs
  *           dial positions to start a new circuit at (0..10)
  */
 
@@ -79,7 +80,9 @@ class Slot {
     this.dial = new Float64Array(KNOB_IDS.length);
     this.dialTarget = new Float64Array(KNOB_IDS.length);
     this.tapers = ["B", "B", "B", "B"];
-    this.hasVolume = false;
+    // Knobs the stack has (a taper in its spec). The others are held: their
+    // params may move (the worklet has all four), but the stack doesn't read them.
+    this.hasKnob = new Uint8Array(KNOB_IDS.length);
   }
 
   load(spec) {
@@ -93,9 +96,9 @@ class Slot {
     this.model = entry.model;
     this.spec = spec;
     this.gain = 10 ** ((spec.makeupDb ?? 0) / 20);
-    this.hasVolume = spec.tapers.v !== undefined;
     for (let j = 0; j < KNOB_IDS.length; j++) {
       const id = FRACTION_OF[j];
+      this.hasKnob[j] = spec.tapers[id] !== undefined ? 1 : 0;
       this.tapers[j] = spec.tapers[id] ?? "B";
       const d = clampDial(spec.knobs[KNOB_IDS[j]] ?? 10);
       this.dial[j] = d;
@@ -121,6 +124,7 @@ class Slot {
   smooth(a) {
     let moved = false;
     for (let j = 0; j < KNOB_IDS.length; j++) {
+      if (!this.hasKnob[j]) continue;
       const d = this.dialTarget[j] - this.dial[j];
       if (d === 0) continue;
       moved = true;
@@ -143,7 +147,7 @@ class Slot {
     const p = this.params;
     for (let i = 0; i < VALUE_IDS.length; i++) if (this.has[i]) p[VALUE_IDS[i]] = this.value[i];
     for (let j = 0; j < KNOB_IDS.length; j++) {
-      if (j === 3 && !this.hasVolume) continue;
+      if (!this.hasKnob[j]) continue;
       p[FRACTION_OF[j]] = taper(this.tapers[j], this.dial[j] / 10);
     }
     this.stack.apply(p);

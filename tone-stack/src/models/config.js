@@ -39,11 +39,8 @@ export const PARTS = Object.freeze([
   Object.freeze({ id: "CG", kind: "C", name: "Grid stopper cap", values: STANDARD_VALUES.brightCap }),
   Object.freeze({ id: "CJ", kind: "C", name: "Jazz cap", values: STANDARD_VALUES.jazzCap }),
   Object.freeze({ id: "RJ", kind: "R", name: "Jazz resistor", values: STANDARD_VALUES.jazzResistor }),
-  // Top Boost stack (topology-topboost.js).
+  // Top Boost stack (topology-topboost.js). Its mixing resistors and coupling cap are fixed (no editor).
   Object.freeze({ id: "RM", kind: "R", name: "Mid resistor", values: STANDARD_VALUES.tail }),
-  Object.freeze({ id: "RX", kind: "R", name: "Mixing resistor", values: STANDARD_VALUES.load }),
-  Object.freeze({ id: "RN", kind: "R", name: "Normal mixing resistor", values: STANDARD_VALUES.load }),
-  Object.freeze({ id: "CC", kind: "C", name: "Coupling cap", values: STANDARD_VALUES.bassMidCap }),
 ]);
 
 /**
@@ -68,11 +65,27 @@ export function partsFor(presetId) {
   return PARTS.filter((p) => stock[p.id] !== undefined);
 }
 
-export const TONE_KNOBS = Object.freeze(["treble", "mid", "bass"]);
+/** Every knob, in panel order. */
 export const KNOBS = Object.freeze(["treble", "mid", "bass", "volume"]);
 
+/** Each knob's pot (R1, R3, R2, RV). */
+export const KNOB_PART = Object.freeze(Object.fromEntries(PARTS.filter((p) => p.knob).map((p) => [p.knob, p.id])));
+
+const knobSets = new Map();
+
+/**
+ * The preset's knobs, in panel order: one for each pot it has, so a Mid
+ * only with a mid pot (the Top Boost has none) and a Volume only with a
+ * volume pot.
+ */
 export function knobsFor(presetId) {
-  return PRESETS[presetId].output.kind === "volume" ? KNOBS : TONE_KNOBS;
+  let set = knobSets.get(presetId);
+  if (!set) {
+    const stock = PRESETS[presetId].parts;
+    set = Object.freeze(KNOBS.filter((k) => stock[KNOB_PART[k]] !== undefined));
+    knobSets.set(presetId, set);
+  }
+  return set;
 }
 
 /**
