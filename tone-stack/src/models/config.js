@@ -39,8 +39,9 @@ export const PARTS = Object.freeze([
   Object.freeze({ id: "CG", kind: "C", name: "Grid stopper cap", values: STANDARD_VALUES.brightCap }),
   Object.freeze({ id: "CJ", kind: "C", name: "Jazz cap", values: STANDARD_VALUES.jazzCap }),
   Object.freeze({ id: "RJ", kind: "R", name: "Jazz resistor", values: STANDARD_VALUES.jazzResistor }),
-  // Top Boost stack (topology-topboost.js). Its mixing resistors and coupling cap are fixed (no editor).
+  // Top Boost stack (topology-topboost.js).
   Object.freeze({ id: "RM", kind: "R", name: "Mid resistor", values: STANDARD_VALUES.tail }),
+  Object.freeze({ id: "RX", kind: "R", name: "Mixing resistor", values: STANDARD_VALUES.load }),
 ]);
 
 /**

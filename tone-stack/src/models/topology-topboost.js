@@ -1,6 +1,6 @@
 /**
  * Top Boost tone stack (Vox AC30/6, JMI drawing OS/010 issue 3, 1965), with
- * what it drives: the mixing node and the phase inverter's grid (OS/065
+ * what it drives: its mixing resistor into the phase inverter's grid (OS/065
  * issue 4). Registered in topologies.js as "topboost".
  *
  * Nodes and parts:
@@ -11,10 +11,13 @@
  *   m    R4 (in–m), C2 and C3
  *   w    bass wiper: C3 (m–w); R2u z–w, R2l w–0; RM to ground in the mid
  *        control's place
- *   x    the mixing node: RX (out–x, this channel's mixing resistor), RN
- *        to ground (the Normal channel's, its volume at 0)
- *   g    the phase inverter's grid, the output: CC (x–g), its bootstrapped
- *        grid resistor RL, and its Miller capacitance CM
+ *   g    the phase inverter's grid, the output: RX (out–g, this channel's
+ *        mixing resistor); RL to ground, the grid's bootstrapped 1M in
+ *        parallel with the Normal channel's mixing resistor (its volume at
+ *        0); the grid's Miller capacitance CM
+ *
+ * The coupling cap between the mixing resistors and the grid (C5, 0.047µF)
+ * is left out: with the grid's 1.91M its corner is under 2 Hz.
  *
  * Pot sense: treble 10 puts the wiper at the 50pF lug (t measured from z,
  * as on the TMB stack). Bass 10 puts the wiper at the grounded lug: the
@@ -22,17 +25,16 @@
  * section would short the bass at 0, and the knob would cut bass as it
  * turns up.
  *
- * No capacitor loop: 5 states, 4 with Miller off.
+ * No capacitor loop: 4 states, 3 with Miller off.
  *
  * Options: `miller` (CM).
  *
  * No DOM access (AudioWorklet-safe).
  */
 
-const ELEMENTS = Object.freeze(["R1u", "R1l", "R4", "R2u", "R2l", "RM", "RX", "RN", "RL",
-  "C1", "C2", "C3", "CC", "CM"]);
+const ELEMENTS = Object.freeze(["R1u", "R1l", "R4", "R2u", "R2l", "RM", "RX", "RL", "C1", "C2", "C3", "CM"]);
 
-const VALUES = Object.freeze(["R1", "R2", "R4", "RM", "RX", "RN", "RL", "C1", "C2", "C3", "CC", "CM", "RS"]);
+const VALUES = Object.freeze(["R1", "R2", "R4", "RM", "RX", "RL", "C1", "C2", "C3", "CM", "RS"]);
 
 function normalize(options = {}) {
   return { miller: !!options.miller };
@@ -43,7 +45,7 @@ function key(o) {
 }
 
 function netlist({ miller }) {
-  const nodes = ["in", "a", "out", "z", "m", "w", "x", "g"];
+  const nodes = ["in", "a", "out", "z", "m", "w", "g"];
   const resistors = [
     { id: "R1u", a: "a", b: "out" },
     { id: "R1l", a: "out", b: "z" },
@@ -51,15 +53,13 @@ function netlist({ miller }) {
     { id: "R2u", a: "z", b: "w" },
     { id: "R2l", a: "w", b: "0" },
     { id: "RM", a: "w", b: "0" },
-    { id: "RX", a: "out", b: "x" },
-    { id: "RN", a: "x", b: "0" },
+    { id: "RX", a: "out", b: "g" },
     { id: "RL", a: "g", b: "0" },
   ];
   const capacitors = [
     { id: "C1", a: "in", b: "a" },
     { id: "C2", a: "m", b: "z" },
     { id: "C3", a: "m", b: "w" },
-    { id: "CC", a: "x", b: "g" },
     ...(miller ? [{ id: "CM", a: "g", b: "0" }] : []),
   ];
   return { nodes, resistors, capacitors, input: "in", output: "g" };
@@ -79,12 +79,10 @@ function apply(s, p) {
   r[i.R2l] = (1 - p.l) * p.R2 + e;
   r[i.RM] = p.RM;
   r[i.RX] = p.RX;
-  r[i.RN] = p.RN;
   r[i.RL] = p.RL;
   c[i.C1] = p.C1;
   c[i.C2] = p.C2;
   c[i.C3] = p.C3;
-  c[i.CC] = p.CC;
   if (s.miller) c[i.CM] = p.CM;
   s.circuit.sourceResistance = p.RS;
 }

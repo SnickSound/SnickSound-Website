@@ -266,15 +266,12 @@ export const PRESETS = Object.freeze({
     parts: {
       R1: { value: 1e6, taper: "A30" },
       R2: { value: 1e6, taper: "A30" },
-      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3, RL: 1.91e6, CM: 34.8e-12,
+      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3, RX: 220e3, RL: 197e3, CM: 34.8e-12,
     },
-    // Fixed parts (no editor, not drawn): the treble wiper's mixing resistor
-    // R9 (RX) into the mixing node, the Normal channel's R7 (RN) from it to
-    // ground (its volume at 0), and C5 (CC) from it to the phase inverter's grid.
-    fixed: { RX: 220e3, RN: 220e3, CC: 47e-9 },
     partNotes: {
       RM: "In the mid control's place: from the bass pot's wiper to ground.",
-      RL: "The phase inverter's 1M grid resistor (R8), bootstrapped from the top of its tail: 1.91M at its operating point (230 V plates). Computed from the 12AX7 model.",
+      RX: "R9, this channel's mixing resistor: from the treble wiper to the phase inverter's grid.",
+      RL: "The long-tail-pair phase inverter's input (its bootstrapped 1M grid resistor, 1.91M) in parallel with the Normal channel's 220k mixing resistor, its volume at 0: 197k. With the Normal volume up, R7's path to ground grows (about 138k more at 7.5, so RL ≈ 301k).",
       CM: "The phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp at A = 19.0 and Ak = 0.489: the Cut control, at its least cut, loads its plates. Computed from the 12AX7 model.",
     },
     knobs: { treble: 5, bass: 5 },
@@ -287,9 +284,9 @@ export const PRESETS = Object.freeze({
       "Treble: 50pF into a 1M audio pot, whose wiper is the output. Bass: a 100k into two 0.022µF caps, one to the bass pot's top lug (also the treble pot's bottom lug), the other to its wiper. The bass pot is 1M audio, its bottom lug grounded. A fixed 10k from the bass wiper to ground takes a mid control's place: there's no Mid knob.",
       "Both pots are marked only \"1M LOG\" on every sheet: 30A taper (chosen).",
       "The Brilliant volume comes before the Top Boost stage, so it isn't part of the stack: the amp sets it per drive level.",
-      "The treble wiper drives the phase inverter's grid through the channel's 220k mixing resistor and a 0.047µF coupling cap. The Normal channel's 220k mixing resistor joins at the same node, its volume held at 0. These three are part of the model, fixed. The Vib-Trem channel feeds the phase inverter's other grid, so it doesn't load the stack.",
+      "The treble wiper drives the phase inverter's grid through the channel's 220k mixing resistor (RX). The Normal channel's 220k mixing resistor joins at the grid, its volume held at 0; it's part of RL. The Vib-Trem channel feeds the phase inverter's other grid, so it doesn't load the stack.",
       "Source: the cathode follower's output impedance, 324 Ω, from the 12AX7 model with its 56k cathode resistor at the sheet's 180 V (the generic cathode follower is 1.3k).",
-      "Load: the phase inverter's bootstrapped 1M grid resistor, 1.91M (RL), and its input capacitance, 34.8pF (CM), both computed from the 12AX7 model at the sheet's voltages.",
+      "Load: the phase inverter's bootstrapped 1M grid resistor (1.91M) in parallel with the Normal channel's 220k, 197k (RL), and its input capacitance, 34.8pF (CM). The 1.91M and the 34.8pF are computed from the 12AX7 model at the sheet's voltages.",
       "Miller switch (on, as in the amp): the phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp ≈ 1.6 × 0.51 + 20 × 1.7 ≈ 35pF. The Cut control loads its plates, so its gain is lower than on the other amps (A ≈ 19 at the least cut).",
       "Earlier and later units: OS/010 issue 1 drew 0.02µF bass caps (C2, C3); the 1971 Vox Sound sheet has a 47pF treble cap (C1). Mod them to compare.",
     ],

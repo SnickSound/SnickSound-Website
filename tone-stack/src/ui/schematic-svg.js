@@ -1,6 +1,6 @@
 /**
  * Drawing primitives and value chips shared by the schematic drawings
- * (schematic.js: TMB; schematic-skyliner.js).
+ * (schematic.js: TMB; schematic-skyliner.js; schematic-topboost.js).
  */
 
 const NS = "http://www.w3.org/2000/svg";

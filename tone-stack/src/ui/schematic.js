@@ -1,7 +1,8 @@
 /**
  * Interactive SVG schematic with clickable value chips and live wiper
  * positions. Each stack topology has its own drawing (TMB here, the
- * Skyliner in schematic-skyliner.js). A drawing is rebuilt only when its
+ * Skyliner in schematic-skyliner.js, the Top Boost in schematic-topboost.js).
+ * A drawing is rebuilt only when its
  * layout changes; knobs and switches only update wipers and blades.
  */
 
@@ -9,6 +10,7 @@ import {
   s, resistorV, resistorH, groundAt, nodeDot, capH, capV, leader, arrowPath, createChips,
 } from "./schematic-svg.js";
 import { drawSkyliner } from "./schematic-skyliner.js";
+import { drawTopBoost } from "./schematic-topboost.js";
 
 const VIEW_H = 510;
 
@@ -250,7 +252,7 @@ function drawTmb(g, chip, next) {
   return { width: viewW, height: VIEW_H, knobs: tmbKnobs(layout), render };
 }
 
-const DRAWINGS = Object.freeze({ tmb: drawTmb, skyliner: drawSkyliner });
+const DRAWINGS = Object.freeze({ tmb: drawTmb, skyliner: drawSkyliner, topboost: drawTopBoost });
 
 /**
  * @param {HTMLElement} host
