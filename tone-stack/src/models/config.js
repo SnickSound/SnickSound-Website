@@ -164,6 +164,11 @@ export function isWiringModified(config) {
   return config.midWiring !== PRESETS[config.preset].midWiring;
 }
 
+/** Whether the preset has a source ahead of its stack (the 5E3's is inside it): an RS chip, `src` and `rs` in links. */
+export function hasSource(config) {
+  return PRESETS[config.preset].source !== undefined;
+}
+
 /** The stack's source impedance; undefined for a preset without a source (the 5E3's is inside its stack). */
 export function resolveSourceRS(config) {
   return config.rs ?? SOURCES[config.source]?.RS;

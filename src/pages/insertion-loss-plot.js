@@ -130,6 +130,33 @@ const SOURCE_IMPEDANCE_SERIES = [
   },
 ];
 
+const MILLER_SERIES_META = [
+  {
+    id: 'ab763',
+    label: 'AB763 Twin Reverb',
+    color: '#f26b6b',
+    hasBright: true,
+    driver: 'Plate-driven (38k)',
+    after: '1M Vol, CM = 100 pF',
+  },
+  {
+    id: 'ods124',
+    label: 'ODS #124 (Skyliner)',
+    color: '#9d86f5',
+    hasBright: true,
+    driver: 'Plate V1A (34k)',
+    after: '1M Vol, CM = 103.8 pF + 220k // 500pF',
+  },
+  {
+    id: 'jcm800',
+    label: 'JCM800 2203',
+    color: '#4fd18b',
+    hasBright: false,
+    driver: 'Cathode follower (1.3k)',
+    after: '1M Master, RW = 2.2M, CM = 50 pF',
+  },
+];
+
 function fmtHz(f) {
   return f >= 1000 ? `${+(f / 1000).toFixed(f >= 10000 ? 1 : 2)}k` : `${Math.round(f)}`;
 }
@@ -187,16 +214,24 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-function mountMultiTracePlot(root, { metaList, defaultDetail, minFloor = -35, pairCompare = false }) {
+function mountMultiTracePlot(root, {
+  freqs = logFrequencies(F_MIN, F_MAX, POINT_COUNT),
+  series: initialSeries,
+  metaList,
+  defaultDetail,
+  minFloor = -35,
+  fixedYRange = null,
+  yStepOverride = null,
+  pairCompare = false,
+}) {
   const canvas = root.querySelector('[data-plot-canvas]');
   const legendEl = root.querySelector('[data-plot-legend]');
   const detailEl = root.querySelector('[data-plot-detail]');
-  if (!canvas || !legendEl) return;
+  if (!canvas || !legendEl) return null;
 
-  const freqs = logFrequencies(F_MIN, F_MAX, POINT_COUNT);
-  const series = computeSeries(metaList, freqs);
-  const byId = new Map(series.map((s) => [s.id, s]));
-  const yRange = computeYRange(series, minFloor);
+  let series = initialSeries || computeSeries(metaList, freqs);
+  let byId = new Map(series.map((s) => [s.id, s]));
+  let yRange = fixedYRange || computeYRange(series, minFloor);
 
   let pinnedId = null;
   let legendHoverId = null;
@@ -299,7 +334,7 @@ function mountMultiTracePlot(root, { metaList, defaultDetail, minFloor = -35, pa
   }
 
   function drawFrame(ctx, w, h) {
-    const yStep = yRange.max - yRange.min > 60 ? 10 : 5;
+    const yStep = yStepOverride || (yRange.max - yRange.min > 60 ? 10 : 5);
     ctx.fillStyle = COLORS.field;
     ctx.fillRect(PAD.left, PAD.top, w - PAD.left - PAD.right, h - PAD.top - PAD.bottom);
 
@@ -552,6 +587,15 @@ function mountMultiTracePlot(root, { metaList, defaultDetail, minFloor = -35, pa
   }
 
   syncState();
+
+  return {
+    setSeries(nextSeries) {
+      series = nextSeries;
+      byId = new Map(series.map((s) => [s.id, s]));
+      if (!fixedYRange) yRange = computeYRange(series, minFloor);
+      syncState();
+    },
+  };
 }
 
 export function initInsertionLossPlot() {
@@ -573,4 +617,93 @@ export function initSourceImpedancePlot() {
     minFloor: -20,
     pairCompare: true,
   });
+}
+
+export function initMillerPlot() {
+  const root = document.querySelector('[data-miller-plot]');
+  if (!root) return;
+
+  const slider = root.querySelector('[data-miller-volume]');
+  const readout = root.querySelector('[data-miller-volume-value]');
+  const jumpButtons = Array.from(root.querySelectorAll('[data-miller-jump]'));
+  const brightToggle = root.querySelector('[data-miller-bright]');
+  const freqs = logFrequencies(F_MIN, F_MAX, 160);
+
+  let brightOn = false;
+
+  const circuitCache = new Map();
+  function getPair(meta, bright) {
+    const key = `${meta.id}:${bright ? '1' : '0'}`;
+    let entry = circuitCache.get(key);
+    if (!entry) {
+      const cfgOn = configFromPreset(meta.id);
+      cfgOn.bright = bright;
+      cfgOn.miller = true;
+      const cfgOff = configFromPreset(meta.id);
+      cfgOff.bright = bright;
+      cfgOff.miller = false;
+      entry = {
+        cfgOn,
+        cfgOff,
+        stackOn: new ToneStackCircuit(topologyOf(cfgOn), topologyOptions(cfgOn)),
+        stackOff: new ToneStackCircuit(topologyOf(cfgOff), topologyOptions(cfgOff)),
+      };
+      circuitCache.set(key, entry);
+    }
+    return entry;
+  }
+
+  function computeAt(vol) {
+    return MILLER_SERIES_META.map((meta) => {
+      const useBright = meta.hasBright && brightOn;
+      const { cfgOn, cfgOff, stackOn, stackOff } = getPair(meta, useBright);
+      cfgOn.knobs.volume = vol;
+      cfgOff.knobs.volume = vol;
+      stackOn.apply(resolveParams(cfgOn));
+      stackOff.apply(resolveParams(cfgOff));
+      const dbOn = toDb(analogDirect(stackOn.circuit, freqs));
+      const dbOff = toDb(analogDirect(stackOff.circuit, freqs));
+      const db = new Float64Array(freqs.length);
+      for (let i = 0; i < freqs.length; i++) db[i] = dbOn[i] - dbOff[i];
+      const brightLabel = meta.hasBright ? (useBright ? ', Bright ON' : ', Bright OFF') : '';
+      return { ...meta, after: `${meta.after}${brightLabel}`, db };
+    });
+  }
+
+  const initialVol = slider ? Number(slider.value) : 7;
+  const plot = mountMultiTracePlot(root, {
+    freqs,
+    series: computeAt(initialVol),
+    defaultDetail: 'Drag Volume / Master from 1 to 10 to see Miller loss peak near the middle of the track.',
+    fixedYRange: { min: -12, max: 0 },
+    yStepOverride: 2,
+  });
+  if (!plot || !slider) return;
+
+  function render(vol) {
+    const clamped = Math.min(10, Math.max(1, vol));
+    slider.value = String(clamped);
+    if (readout) readout.textContent = Number.isInteger(clamped) ? `${clamped}.0` : clamped.toFixed(1);
+    for (const btn of jumpButtons) {
+      btn.classList.toggle('is-active', Math.abs(Number(btn.dataset.millerJump) - clamped) < 0.05);
+    }
+    if (brightToggle) {
+      brightToggle.setAttribute('aria-pressed', String(brightOn));
+      brightToggle.classList.toggle('is-active', brightOn);
+      brightToggle.textContent = brightOn ? 'Bright: ON' : 'Bright: OFF';
+    }
+    plot.setSeries(computeAt(clamped));
+  }
+
+  slider.addEventListener('input', () => render(Number(slider.value)));
+  for (const btn of jumpButtons) {
+    btn.addEventListener('click', () => render(Number(btn.dataset.millerJump)));
+  }
+  if (brightToggle) {
+    brightToggle.addEventListener('click', () => {
+      brightOn = !brightOn;
+      render(Number(slider.value));
+    });
+  }
+  render(initialVol);
 }

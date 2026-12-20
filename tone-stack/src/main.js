@@ -9,7 +9,7 @@ import {
 import {
   configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, resetSource, audioSpec,
   isModified, isWiringModified, isSourceModified,
-  isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
+  isBrightModified, isMillerModified, hasSource, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, KNOB_PART, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
 import { MENU_GROUPS, fullName } from "./models/presets.js";
@@ -24,6 +24,7 @@ import {
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
 import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
 import { createKnob } from "./ui/knobs.js";
+import { knobSubLabels } from "./ui/knob-subs.js";
 import { createMakeupTrim } from "./ui/makeup-trim.js";
 import { createBodePlot } from "./ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
@@ -83,7 +84,8 @@ for (const k of KNOBS) {
     getStock: () => PRESETS[config.preset].knobs[k] ?? 5,
   });
 }
-$("knob-bank").append(knobs.treble.element, knobs.mid.element, knobs.bass.element, knobs.volume.element);
+// Every knob, in panel order; update() hides those the preset lacks.
+$("knob-bank").append(...KNOBS.map((k) => knobs[k].element));
 /** Each knob at its drawing's anchor (a drawing has anchors only for its stack's knobs). */
 function positionKnobs() {
   const anchors = schematic.knobAnchors();
@@ -779,12 +781,15 @@ function update({ knobsOnly = false } = {}) {
   let labels = null;
   if (!knobsOnly) {
     labels = {
-      RS: {
-        text: config.rs !== undefined
-          ? formatResistance(params.RS)
-          : `${SOURCES[config.source].short} ${formatResistance(params.RS)}`,
-        modified: isSourceModified(config),
-      },
+      // No RS chip without a source: the 5E3's is inside its stack.
+      ...(hasSource(config) && {
+        RS: {
+          text: config.rs !== undefined
+            ? formatResistance(params.RS)
+            : `${SOURCES[config.source].short} ${formatResistance(params.RS)}`,
+          modified: isSourceModified(config),
+        },
+      }),
       BR: { text: config.bright ? "ON" : "OFF", modified: isBrightModified(config) },
       ML: { text: config.miller ? "ON" : "OFF", modified: isMillerModified(config) },
       ...switchChipLabels(config),
@@ -814,10 +819,7 @@ function update({ knobsOnly = false } = {}) {
 
   const shown = knobsFor(config.preset);
   const hasVolume = shown.includes("volume");
-  knobs.treble.setSub(`wiper ${(params.t * 100).toFixed(params.t < 0.1 ? 1 : 0)}%`);
-  knobs.bass.setSub(`R ${formatResistance(params.l * params.R2)}`);
-  if (shown.includes("mid")) knobs.mid.setSub(`R ${formatResistance(params.m * params.R3)}`);
-  if (hasVolume) knobs.volume.setSub(`wiper ${(params.v * 100).toFixed(params.v < 0.1 ? 1 : 0)}%`);
+  for (const [k, text] of Object.entries(knobSubLabels(config.preset, params))) knobs[k].setSub(text);
 
   syncKnobDiffers(diff);
   writeUrl(lab);
