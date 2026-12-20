@@ -8,7 +8,7 @@
  */
 
 import { taper } from "../tapers.js";
-import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "../../dsp/tubes.js";
+import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "../../dsp/tubes.js";
 import { supplySpec, screenRatio } from "../../dsp/supply.js";
 
 
@@ -354,6 +354,7 @@ const POWER_GRID_C = new Map([
   [TUBE_EL34, { cin: 15.2e-12, cga: 1.1e-12 }],
   [TUBE_6L6GC, { cin: 10e-12, cga: 0.6e-12 }],
   [TUBE_EL84, { cin: 10.8e-12, cga: 0.5e-12 }],
+  [TUBE_6V6GT, { cin: 9.0e-12, cga: 0.7e-12 }],
 ]);
 /** Wiring at each side's grids (an estimate). */
 const POWER_GRID_WIRING = 10e-12;

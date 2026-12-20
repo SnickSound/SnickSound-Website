@@ -7,12 +7,12 @@
  *   C1·dV1/dt = ich(V1) − Iplates − (V1 − V2)/Rch
  *   C2·dV2/dt = (V1 − V2)/Rch − Iscreens − iPre
  *
- * Amp parts: `rectifier` (`RECT_SILICON` | `RECT_GZ34`), `bridge`, `mainsV`,
+ * Amp parts: `rectifier` (`RECT_SILICON` | `RECT_GZ34` | `RECT_5Y3`), `bridge`, `mainsV`,
  * `mainsHz`, optional `hvAc` (else solved for idle B+), `rSec`, `rPri`, `c1`,
  * `rChoke`, `c2`, `rScreen`, `iPre`.
  */
 
-import { pentodeKnee, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "./tubes.js";
+import { pentodeKnee, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "./tubes.js";
 
 export const RECT_SILICON = Object.freeze({ kind: "silicon", vf: 0.8 });
 
@@ -23,14 +23,26 @@ export const RECT_SILICON = Object.freeze({ kind: "silicon", vf: 0.8 });
 export const RECT_GZ34 = Object.freeze({ kind: "vacuum", k: 0.25 / 17 ** 1.5 });
 
 /**
+ * 5Y3GT, the same law: 50 V drop at 125 mA per plate (the ratings of GE
+ * ET-T965 1955, Tung-Sol 1959 and RCA 1961). GE's plate characteristic gives
+ * 49.8 V (Child's law within 3 % rms up to 115 V); RCA's 1951 chart draws
+ * ≈ 20 % less current (57 V at 125 mA).
+ */
+export const RECT_5Y3 = Object.freeze({ kind: "vacuum", k: 0.125 / 50 ** 1.5 });
+
+/**
  * Screen current against plate current with the plate well above the
  * knee, from the datasheets: EL34 14.9 mA against 100 mA (Philips, class
  * A at 250 V); 6L6GC (and the 5881) ≈ 5 % (RCA, push-pull class AB1 at
  * zero signal); EL84 0.11 (Philips: 5.5 mA against 48 mA in class A, and
- * 0.10–0.11 along its transfer curves at 250 V). As the plate nears its
- * knee, what the plate cannot take goes to the screen (`PushPull`).
+ * 0.10–0.11 along its transfer curves at 250 V); 6V6GT 0.07 (GE: 0.057–0.071
+ * in its class AB1 pairs' idle, as its 250 V screen transfer curve reads at
+ * that bias; 0.10 in class A. With it, the pairs' screens through the plate
+ * knee: 5.0 mA idle and 13.7 mA at 14 W, against the sheet's 4 and 13.5 at
+ * 285 V). As the plate nears its knee, what the plate cannot take goes to the
+ * screen (`PushPull`).
  */
-const SCREEN_RATIO = new Map([[TUBE_EL34, 0.15], [TUBE_6L6GC, 0.05], [TUBE_EL84, 0.11]]);
+const SCREEN_RATIO = new Map([[TUBE_EL34, 0.15], [TUBE_6L6GC, 0.05], [TUBE_EL84, 0.11], [TUBE_6V6GT, 0.07]]);
 
 export function screenRatio(tube) {
   const r = SCREEN_RATIO.get(tube);
