@@ -12,7 +12,7 @@ import {
   isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
   familyOf, PARTS, KNOBS, KNOB_PART, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
-import { FAMILIES, fullName } from "./models/presets.js";
+import { MENU_GROUPS, fullName } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
@@ -104,10 +104,10 @@ new ResizeObserver(syncSchematicScroll).observe(schematicWrap);
 new ResizeObserver(syncSchematicScroll).observe($("schematic-host"));
 
 const presetSelect = $("preset-select");
-for (const fam of FAMILIES) {
+for (const menuGroup of MENU_GROUPS) {
   const group = document.createElement("optgroup");
-  group.label = fam.name;
-  for (const id of fam.presets) {
+  group.label = menuGroup.name;
+  for (const id of menuGroup.presets) {
     const p = PRESETS[id];
     group.append(new Option(`${fullName(p)} (${p.year})`, id));
   }

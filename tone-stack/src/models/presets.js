@@ -294,7 +294,7 @@ export const PRESETS = Object.freeze({
 });
 
 /**
- * The amp menu. A preset is live (menu, links, audio) once listed here,
+ * Amp families: each keeps its own drive level. A preset is live (menu, links, audio) once listed here,
  * which needs its snapshot (models/snapshots.js); until then only its
  * stack exists.
  */
@@ -305,6 +305,17 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
   Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
   Object.freeze({ id: "top-boost", name: "Top Boost", presets: Object.freeze(["ac30tb"]) }),
+]);
+
+/**
+ * Amp menu headings, by maker. Display only: drive state stays keyed by
+ * `FAMILIES`. Must list the same presets as `FAMILIES`.
+ */
+export const MENU_GROUPS = Object.freeze([
+  Object.freeze({ name: "Fender", presets: Object.freeze(["5f6a", "ab763"]) }),
+  Object.freeze({ name: "Marshall", presets: Object.freeze(["1959", "jcm800"]) }),
+  Object.freeze({ name: "Vox", presets: Object.freeze(["ac30tb"]) }),
+  Object.freeze({ name: "Boutique", presets: Object.freeze(["slo100", "ods124"]) }),
 ]);
 
 export const DEFAULT_PRESET = "5f6a";
