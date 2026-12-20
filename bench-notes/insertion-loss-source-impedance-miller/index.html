@@ -246,18 +246,21 @@
           <p class="article-table-caption">T/M/B = 5, Volume/Master = 10 where present. Curves are computed live from Tone Stack Lab's solver.</p>
 
           <p>
-            Three things stand out on that plot:
+            Four things stand out on that plot:
           </p>
 
           <ul>
             <li>
-              <strong>The 5F6-A and 1959 sit way higher than everything else at noon.</strong> That's mostly because they feed straight into the long-tail-pair phase inverter (<code>2.2M</code>) with no Volume or Master pot sitting between them. On the JCM800, turning the Master up from 5 to <strong>10</strong> brings it right back up to <strong>-4.53 dB at 100 Hz</strong> and <strong>-8.94 dB at 1 kHz</strong>.
+              <strong>The 1959 sits slightly above the JCM800 even at Master 10.</strong> It's essentially the same tone stack—the <code>470 pF</code> vs. <code>500 pF</code> treble cap (&lt;0.3 dB) and pot taper differences (0.7 dB at 82 Hz low E, negligible above 200 Hz) come down to parts available in different eras, not a retuning. Most of the gap across the guitar band comes from the JCM800's <code>1M</code> Master pot still loading the output in parallel with <code>2.2M</code> (<code>1M ∥ 2.2M ≈ 688k</code>). The SLO-100 drops another step below it from its <code>47k</code> slope resistor and second parallel <code>1M</code> Master.
             </li>
             <li>
-              <strong>Small changes after the stack add up fast.</strong> The SLO-100 uses nearly the same cathode-follower stack as the JCM800, except it swaps the <code>33k</code> slope resistor for <code>47k</code> and puts a second <code>1M</code> Master pot in parallel across the output. With the Master wide open at 10, the SLO-100 sits <strong>2.29 dB lower at 100 Hz</strong>, <strong>1.66 dB lower at 1 kHz</strong>, and <strong>0.88 dB lower at 5 kHz</strong>. When I toggled each change one at a time in the solver, the extra slope resistor and the parallel <code>1M</code> Master split that loss almost dead 50/50.
+              <strong>The AC30/6 Top Boost has the lowest driving impedance here (<code>324 Ω</code>), yet sits lowest overall</strong> because its <code>220k</code> mixing resistor meets the Normal channel's <code>220k</code> at the phase inverter (<code>RL = 197k</code>). Take the mixing resistors out (dashed line) and you recover ~9–10.5 dB, though the <code>1M</code> pots and fixed <code>10k</code> mid shunt still leave it below the other cathode-follower stacks above ~150 Hz.
             </li>
             <li>
-              <strong>The AC30/6 Top Boost surprises people.</strong> It has the lowest driving impedance on the list (<code>324 Ω</code>), yet its 1 kHz point sits down at <strong>-29.54 dB</strong> at noon. That drop happens <em>after</em> the tone knobs: its <code>220k</code> mixing resistor (<code>RX</code>) feeds the phase inverter's bootstrapped <code>1.91M</code> input in parallel with the Normal channel's <code>220k</code> mixing resistor held at ground (<code>RL = 197k</code>). Two nearly equal resistors in series cut the signal roughly in half (-6 dB) before the phase inverter even sees it.
+              <strong>Without the AC30/6's mixing resistors, the plate-fed stacks (ODS #124 and AB763) take the deepest insertion-loss hit</strong>—especially the AB763 around 500 Hz, dipping near <strong>-26 dB</strong> even with the Volume pot wide open.
+            </li>
+            <li>
+              <strong>PAB flips the ODS #124's curve on its head.</strong> Opening the relay contacts lifts the tone stack off ground, recovering up to ~8 dB in the mids and highs (<strong>+8.2 dB at 1 kHz</strong>, <strong>+5.4 dB at 5 kHz</strong>). The tradeoff is a steep low-end roll-off (<strong>-26.9 dB at 100 Hz</strong>) because the bass/mid path is lifted out of the circuit.
             </li>
           </ul>
 

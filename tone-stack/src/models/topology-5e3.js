@@ -50,6 +50,16 @@
 /** R_src: any value gives the same response, since nothing else is on `in`. */
 const SOURCE_RESISTANCE = 1;
 
+/**
+ * Its own warm-up for a switch into it (StackEngine): its slow modes grow
+ * with the volumes (the coupling caps into V2A's 500k grid return: 57 ms at
+ * Bright 10, 108 ms at both volumes at 10) and outlast the engine's 100 ms
+ * preroll. So 350 ms of input is replayed, over 40 ms: each block then runs
+ * 9.75 blocks' worth of this 6-state stack, less work than the ODS's stock
+ * stack at the engine's 6 (9 states).
+ */
+const WARMUP = Object.freeze({ prerollMs: 350, warmupMs: 40 });
+
 const ELEMENTS = Object.freeze(["RAB", "RAA", "rpB", "rpA", "RK1", "RVBl", "RVBu", "RVNl", "RVNu", "RTNl", "RTNu",
   "CCB", "CCN", "CB", "CT", "CK1", "CM", "GB", "GBk", "GAk"]);
 
@@ -126,5 +136,5 @@ function apply(s, p) {
 }
 
 export const TWEED5E3 = Object.freeze({
-  label: "5E3", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES,
+  label: "5E3", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES, warmup: WARMUP,
 });

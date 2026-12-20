@@ -224,6 +224,9 @@ const TMB = Object.freeze({
  * Each topology: its `label` (the schematic panel's title), `normalize(options)`,
  * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
  * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
+ * Optional `warmup: { prerollMs, warmupMs }`: its own warm-up for a switch into
+ * it (StackEngine), in place of the engine's, for slow modes the engine's
+ * preroll would leave unsettled.
  */
 const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
@@ -235,6 +238,12 @@ function topologyDef(topology) {
 
 /** Component values a stack may read, over every topology (the engine's smoothed values). */
 export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+
+/** The longest own preroll and warm-up over every topology (0 without any): the engine sizes its buffers for them. */
+export const LONGEST_WARMUP = Object.freeze({
+  prerollMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.prerollMs ?? 0)),
+  warmupMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.warmupMs ?? 0)),
+});
 
 /** The topology's name, for the schematic panel's title. */
 export function topologyLabel(topology) {
@@ -268,6 +277,8 @@ export class ToneStackCircuit {
     this.topology = topology;
     Object.assign(this, o);
     this.key = def.key(o);
+    /** Its own warm-up (`{ prerollMs, warmupMs }`), or null for the engine's. */
+    this.warmup = def.warmup ?? null;
     this.potEnd = options.potEndResistance ?? POT_END_RESISTANCE;
     this.circuit = new Circuit(def.netlist(o));
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
