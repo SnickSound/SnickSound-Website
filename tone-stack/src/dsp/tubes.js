@@ -12,6 +12,8 @@
  *   triode       common-cathode stage along AC load line (norm. to small-signal gain)
  *   follower     cathode follower driven from `gridV` (norm. to small-signal gain)
  *   ltp          long-tail-pair PI; half plate-swing difference (norm. to small-signal gain)
+ *   cathodyne    split-load PI (`rPlate` up, `rBias` + `rTail` down, the grid leak bootstrapped to
+ *                their junction); half the outputs' swing difference (norm. to small-signal gain)
  *   pentodeSide  one push-pull grid side (`count` tubes, optional `rScreen`/`round`), norm. to `vFull`
  *   pentodePlate push-pull plate knee V = u·P(Ep)/P(B+) at `load`
  *   nfb          closed-loop output Y = C(x − beta·Y) over `pi`, `side`, `pentodePlate`
@@ -342,6 +344,17 @@ export function ltpBias(c) {
   return { vk0, vt0: (vk0 * c.rTail) / rt, ia0, ib0, vpa0: c.bPlus - ia0 * c.rl1, vpb0: c.bPlus - ib0 * c.rl2 };
 }
 
+/**
+ * A cathodyne's DC operating point: its one current through `rPlate`, `rBias`
+ * and `rTail`, the grid leak returned to the junction of the last two, so the
+ * grid sits `rBias`'s drop under the cathode.
+ */
+export function cathodyneBias(c) {
+  const rDc = c.rPlate + c.rBias + c.rTail;
+  const i0 = solveIncreasing((i) => i - triodeCurrent(c.tube, -i * c.rBias, c.bPlus - i * rDc), 0, c.bPlus / rDc);
+  return { i0, vgk0: -i0 * c.rBias, vk0: i0 * (c.rBias + c.rTail), vp0: c.bPlus - i0 * c.rPlate };
+}
+
 export function triodeSmallSignal(c) {
   const t = c.tube, { vk0, vp0 } = triodeBias(c), h = 1e-4;
   const gm = (triodeCurrent(t, -vk0 + h, vp0 - vk0) - triodeCurrent(t, -vk0 - h, vp0 - vk0)) / (2 * h);
@@ -503,6 +516,19 @@ function sweep(c) {
         y: ((ga - op.ia0) * ra - (gb - op.ib0) * rb) / 2,
       };
     };
+  } else if (c.kind === "cathodyne") {
+    // One current through both outputs: the cathode follows it on rBias + rTail, the plate falls
+    // on rPlate, each in parallel with `rLoad` (the next grids' leaks, through their caps).
+    const t = c.tube, op = cathodyneBias(c);
+    const rp = par(c.rPlate, c.rLoad), rk = par(c.rBias + c.rTail, c.rLoad), vpk0 = op.vp0 - op.vk0;
+    i0 = op.i0;
+    iTop = i0 + vpk0 / (rp + rk);   // the plate down at the cathode
+    scale = 0.25 * vpk0;            // it clips tens of volts out, either way
+    point = (vg, guess) => {
+      const i = solveIncreasing((i) => i - triodeCurrent(t, op.vgk0 + vg - (i - i0) * rk, vpk0 - (i - i0) * (rp + rk)), 0, iTop, guess);
+      const vgk = op.vgk0 + vg - (i - i0) * rk;
+      return { i, vgk, x: vg + c.rSource * gridCurrent(t.grid, vgk), y: ((i - i0) * (rp + rk)) / 2 };
+    };
   } else if (c.kind === "pentodeSide") {
     const t = c.tube;
     const side = (eg1) => sideCurrent(c, eg1);
@@ -564,7 +590,7 @@ export function ignoreShippedTubePoints() {
 
 /**
  * Solve and cache a tube curve: returns { f, df, hi, lo, pos, neg } plus kind-specific
- * operating metrics (triode: gain/mu/rp; ltp: gain/mu/rp/idle; follower: gain/zout;
+ * operating metrics (triode: gain/mu/rp; ltp, cathodyne: gain/mu/rp/idle; follower: gain/zout;
  * pentodeSide: idle/full/vFull; pentodePlate: uFull/vFull; nfb: feedback).
  */
 export function tubeCurve(c) {
@@ -611,6 +637,16 @@ export function tubeCurve(c) {
       f: curve.f, df: curve.df, hi: F[N - 1], lo: F[0], pos: Math.min(pos, bOff), neg, gain,
       rp: 1 / gp, mu: gm / gp, idle: op.ia0,
     };
+  } else if (c.kind === "cathodyne") {
+    const raw = monotoneCubic(X, Y);
+    const gain = raw.df(0), y0 = raw.f(0);
+    const F = Float64Array.from(Y, (y) => (y - y0) / gain);
+    const curve = monotoneCubic(X, F);
+    // Its knee up is the grid conducting, once the plate has come down to the cathode.
+    const op = cathodyneBias(c), t = c.tube, vpk0 = op.vp0 - op.vk0, h = 1e-4;
+    const gm = (triodeCurrent(t, op.vgk0 + h, vpk0) - triodeCurrent(t, op.vgk0 - h, vpk0)) / (2 * h);
+    const gp = (triodeCurrent(t, op.vgk0, vpk0 + h) - triodeCurrent(t, op.vgk0, vpk0 - h)) / (2 * h);
+    out = { f: curve.f, df: curve.df, hi: F[N - 1], lo: F[0], pos, neg, gain, rp: 1 / gp, mu: gm / gp, idle: op.i0 };
   } else if (c.kind === "follower") {
     const raw = monotoneCubic(X, Y);
     const gain = raw.df(0), y0 = raw.f(0);

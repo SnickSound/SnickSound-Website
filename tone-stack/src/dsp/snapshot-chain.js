@@ -587,7 +587,8 @@ const SCREEN_FLOOR = 0.2;
 
 
 /**
- * `pushPull` stage: dual ADAA `pentodeSide` curves with per-side grid blocking:
+ * `pushPull` stage: dual ADAA `pentodeSide` curves with per-side grid blocking
+ * (side B at its own rates with `block.b`, as a cathodyne's plate side):
  *   uA = x − vA, uB = −x − vB, y = fA(uA) − (1 − mismatch)·fB(uB).
  * With `supply` (`supplySpec`), tracks reservoir C1, screen node C2, and screen
  * resistor drops (`screenRatio` + knee diversion), scaling pentode current as
@@ -612,9 +613,12 @@ class PushPull extends AdaaShaper {
     this.kB = 1 - (def.mismatch ?? 0);
     this.pos = def.pos;
     this.limit = def.pos;
-    const b = def.block;
+    // Side B blocks at its own rates when the block gives them (`b`: a cathodyne's plate side).
+    const b = def.block, bB = b?.b ?? b;
     this.charge = b ? 1 - Math.exp(-1 / (b.chargeMs * 1e-3 * fs)) : 0;
     this.release = b ? Math.exp(-1 / (b.releaseMs * 1e-3 * fs)) : 1;
+    this.chargeB = bB ? 1 - Math.exp(-1 / (bB.chargeMs * 1e-3 * fs)) : 0;
+    this.releaseB = bB ? Math.exp(-1 / (bB.releaseMs * 1e-3 * fs)) : 1;
     this.sa = new Float64Array(3);
     this.sb = new Float64Array(3);
     this.supplied = !!def.supply;
@@ -694,7 +698,8 @@ class PushPull extends AdaaShaper {
   }
   process(buf, n) {
     if (this.supplied) { this.processSupply(buf, n); return; }
-    const pos = this.pos, charge = this.charge, release = this.release, kB = this.kB, sa = this.sa, sb = this.sb;
+    const pos = this.pos, charge = this.charge, release = this.release, chargeB = this.chargeB, releaseB = this.releaseB;
+    const kB = this.kB, sa = this.sa, sb = this.sb;
     let va = this.va, vb = this.vb, peak = this.drive * this.limit;
     for (let i = 0; i < n; i++) {
       let x = buf[i];
@@ -706,8 +711,8 @@ class PushPull extends AdaaShaper {
       const oa = ua - pos;
       if (oa > 0) va += charge * oa;
       const ob = ub - pos;
-      if (ob > 0) vb += charge * ob;
-      va *= release; vb *= release;
+      if (ob > 0) vb += chargeB * ob;
+      va *= release; vb *= releaseB;
     }
     this.va = va < 1e-30 ? 0 : va;
     this.vb = vb < 1e-30 ? 0 : vb;
@@ -719,7 +724,8 @@ class PushPull extends AdaaShaper {
    */
   processSupply(buf, n) {
     if (this.sp.length < n) this.alloc(n);
-    const pos = this.pos, charge = this.charge, release = this.release, kB = this.kB, sa = this.sa, sb = this.sb;
+    const pos = this.pos, charge = this.charge, release = this.release, chargeB = this.chargeB, releaseB = this.releaseB;
+    const kB = this.kB, sa = this.sa, sb = this.sb;
     const e1 = this.e1, e2 = this.e2, e3 = this.e3, bias = this.biasV, i0q = this.i0q, invQ = this.invQ;
     const ratio = this.ratio, rg2 = this.rg2, invVg2 = this.invVg2, g2Off = this.g2Off, k1 = this.k1, k2 = this.k2, gCh = this.gCh;
     const iPre = this.iPre, v1Idle = this.v1Idle, invB = this.invB, iMax = this.iMax, vMin = 0.1 * v1Idle;
@@ -759,8 +765,8 @@ class PushPull extends AdaaShaper {
         const oa = xa - pos;
         if (oa > 0) va += charge * oa;
         const ob = xb - pos;
-        if (ob > 0) vb += charge * ob;
-        va *= release; vb *= release;
+        if (ob > 0) vb += chargeB * ob;
+        va *= release; vb *= releaseB;
       }
       // The rectifier's charge and the knee's scale, once a chunk (the
       // reservoir moves a fraction of a volt in one).
