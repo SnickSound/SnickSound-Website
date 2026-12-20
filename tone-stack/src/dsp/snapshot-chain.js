@@ -7,7 +7,8 @@
  *   gain, hp, lp, shelf (low shelf), tilt (zero/pole pair), resonance (2nd-order peak)
  *   shape     static curve (`pos`/`neg`, knees, `bias`, or tube `curve`), optional `adaa`,
  *             `cathode` drift, or `supply` sag tracking (`label`/`led` for drive metering)
- *   pushPull  dual tube curves (`side`) with ADAA, optional grid `block` & power `supply`
+ *   pushPull  dual tube curves (`side`) with ADAA, optional grid `block`, power `supply`
+ *             and, with the supply, a bypassed `cathode` resistor's drift
  *   block     coupling-cap grid-conduction bias shift (`chargeMs`/`releaseMs`)
  *   nfb       static closed-loop feedback error x − beta·Y(x) with ADAA
  *   split     parallel `branches` summed (must share polarity)
@@ -312,8 +313,16 @@ export function tubeTableKeys(defs, out = new Set()) {
     if (d.type === "split") d.branches.forEach((b) => tubeTableKeys(b, out));
     const curve = d.curve ?? (d.type === "pushPull" ? d.side : null);
     if (curve) out.add(tableKey({ pos: d.pos, neg: d.neg, curve }));
+    // A cathode-biased pushPull also reads its side's current unrounded.
+    if (d.type === "pushPull" && d.cathode && d.side.round) out.add(tableKey({ pos: d.pos, neg: d.neg, curve: bareSide(d.side) }));
   }
   return out;
+}
+
+/** A `pentodeSide` curve without its rounding. */
+function bareSide(side) {
+  const { round, ...bare } = side;
+  return bare;
 }
 
 function shapeTable(def) {
@@ -584,6 +593,18 @@ const SCREEN_FLOOR = 0.2;
  * resistor drops (`screenRatio` + knee diversion), scaling pentode current as
  * I(eg1) at s·Eg2 = s^ex·I(eg1 / s) delayed by `SUPPLY_CHUNK` (`processSupply`),
  * and exporting normalized reservoir `sp` for a trailing plate-knee stage.
+ *
+ * With `cathode` ({ v0, rk, ms }: one bypassed resistor under every tube, its
+ * idle volts and its rk·ck), the cathode rises by v above v0 as the tubes'
+ * current Ik (plates and screens, both sides) leaves its idle Ik0:
+ *   τ·dv/dt = rk·(Ik − Ik0) − v,  τ = rk·ck,
+ * integrated once a chunk on the chunk's mean current; v comes off both grids
+ * (a chunk late, as the screens' scales), the screens and the plates.
+ * The sides' push-pull currents cancel in it; what remains is their sum's rise
+ * under drive, which biases the stage colder. It needs the supply. The cathode
+ * and the supply then read the sides' currents from their curve without its
+ * rounding (`round`: a voicing of the knees, which rescales the current away
+ * from rest); the output keeps it.
  */
 class PushPull extends AdaaShaper {
   constructor(def, fs) {
@@ -597,10 +618,12 @@ class PushPull extends AdaaShaper {
     this.sa = new Float64Array(3);
     this.sb = new Float64Array(3);
     this.supplied = !!def.supply;
-    if (def.supply) this.initSupply(def.supply, fs);
+    if (def.cathode && !def.supply) throw new Error("a pushPull with `cathode` needs its `supply`");
+    if (def.supply) this.initSupply(def, fs);
     this.reset();
   }
-  initSupply(s, fs) {
+  initSupply(def, fs) {
+    const s = def.supply, cathode = def.cathode;
     // s^ex = s·s^p, p = ex − 1: its cubic about s = 1 (0.5 % off at s = 0.5).
     const p = s.ex - 1;
     this.e1 = p; this.e2 = (p * (p - 1)) / 2; this.e3 = (p * (p - 1) * (p - 2)) / 6;
@@ -617,7 +640,21 @@ class PushPull extends AdaaShaper {
     this.gCh = 1 / s.rChoke;
     this.iPre = s.iPre;
     this.v1Idle = s.v1; this.v2Idle = s.v2;
-    this.invB = 1 / s.v1;
+    // The cathode, in one field (null at fixed bias): its idle volts `v0`, `rk`, rk·ck in
+    // samples `tau`, a whole chunk's step `coef`, its idle current `ik0`, its rise `v`, and the
+    // sides' currents (`curA`, `curB`) from the curve without its rounding (`ky`, `km`).
+    // One field, because a stage holds 57 already: at 66, V8 (Node 26) keeps it as a
+    // dictionary, and every amp ran ≈ 45 % slower.
+    this.cath = null;
+    if (cathode) {
+      const tau = cathode.ms * 1e-3 * fs;
+      const t = def.side.round ? shapeTable({ pos: def.pos, neg: def.neg, curve: bareSide(def.side) }) : { y: this.ty, m: this.tm };
+      this.cath = {
+        v0: cathode.v0, rk: cathode.rk, tau, coef: 1 - Math.exp(-SUPPLY_CHUNK / tau), ik0: 2 * s.i0 * (1 + s.screenRatio),
+        v: 0, ky: t.y, km: t.m, curA: new Float64Array(0), curB: new Float64Array(0),
+      };
+    }
+    this.invB = 1 / (s.v1 - (cathode ? cathode.v0 : 0));
     this.ich = Float64Array.from(s.ich.table);
     this.vLo = s.ich.vLo;
     this.invDv = (s.ich.table.length - 1) / (s.ich.vHi - s.ich.vLo);
@@ -629,6 +666,7 @@ class PushPull extends AdaaShaper {
   alloc(n) {
     if (this.supplied && this.sp.length < n) {
       this.sp = new Float64Array(n); this.fA = new Float64Array(n); this.fB = new Float64Array(n);
+      if (this.cath) { this.cath.curA = new Float64Array(n); this.cath.curB = new Float64Array(n); }
     }
   }
   reset() {
@@ -639,8 +677,11 @@ class PushPull extends AdaaShaper {
     if (this.supplied) {
       this.gA = this.gB = 1; this.v1 = this.v1Idle; this.v2 = this.v2Idle; this.t = 0;
       for (const h of [this.hiA, this.hiB, this.hpA, this.hpB]) h.fill(1);
+      if (this.cath) this.cath.v = 0;
     }
   }
+  /** The cathode's rise above its idle volts (0 at fixed bias): for reports and tests. */
+  get vk() { return this.cath ? this.cath.v : 0; }
   /** One side's ADAA output for input u; st holds its previous [u, R(u), √(u² + c²)]. */
   side(u, st) {
     const c = this.c, r = hermiteAt(this.rr, this.rm, ADAA_TABLE_SIZE, c, u);
@@ -685,22 +726,35 @@ class PushPull extends AdaaShaper {
     const ich = this.ich, nI = ich.length, vLo = this.vLo, invDv = this.invDv;
     const kneeT = this.kneeT, nK = kneeT.length, kneeScale = this.kneeScale, sp = this.sp, fA = this.fA, fB = this.fB;
     const hiA = this.hiA, hiB = this.hiB, hpA = this.hpA, hpB = this.hpB;
-    let va = this.va, vb = this.vb, gA = this.gA, gB = this.gB, v1 = this.v1, v2 = this.v2, t = this.t;
+    const cath = this.cath, cathodic = cath !== null, vk0 = cathodic ? cath.v0 : 0, kRatio = 1 + ratio;
+    const ky = cathodic ? cath.ky : null, km = cathodic ? cath.km : null, curA = cathodic ? cath.curA : null, curB = cathodic ? cath.curB : null;
+    const size = this.size, c = this.c;
+    let va = this.va, vb = this.vb, gA = this.gA, gB = this.gB, v1 = this.v1, v2 = this.v2, t = this.t, vk = cathodic ? cath.v : 0;
     let peak = this.drive * this.limit;
     for (let i0 = 0; i0 < n; i0 += SUPPLY_CHUNK) {
       const end = Math.min(n, i0 + SUPPLY_CHUNK);
       // Each side at its screen: I = s^ex·I(eg1 / s), in the curve's units
-      // (grid volts from the bias; current from idle).
+      // (grid volts from the bias; current from idle). The cathode's rise
+      // (as the last chunk left it) comes off both grids.
+      const vkc = vk;
       for (let i = i0, h = t; i < end; i++, h = (h + 1) & SUPPLY_MASK) {
         let x = buf[i];
         const ax = x < 0 ? -x : x;
         if (!(ax < 1e15)) x = x > 0 ? 1e15 : x < 0 ? -1e15 : 0;
         else if (ax > peak) peak = ax;
-        const xa = x - va, xb = -x - vb, ia = hiA[h], ib = hiB[h];
-        const fa = hpA[h] * (this.side(xa * ia + bias * (ia - 1), sa) + i0q) - i0q;
-        const fb = hpB[h] * (this.side(xb * ib + bias * (ib - 1), sb) + i0q) - i0q;
+        const xa = x - va - vkc, xb = -x - vb - vkc, ia = hiA[h], ib = hiB[h];
+        const ua = xa * ia + bias * (ia - 1), ub = xb * ib + bias * (ib - 1);
+        const fa = hpA[h] * (this.side(ua, sa) + i0q) - i0q;
+        const fb = hpB[h] * (this.side(ub, sb) + i0q) - i0q;
         buf[i] = fa - kB * fb;
         fA[i] = fa; fB[i] = fb;
+        if (cathodic) {
+          // Each side's plate current at B+ (A) from the unrounded curve: `cA` and `cB` below.
+          const ka = hpA[h] * (hermiteAt(ky, km, size, c, ua) + i0q) * invQ;
+          const kb = hpB[h] * (hermiteAt(ky, km, size, c, ub) + i0q) * invQ;
+          curA[i] = ka > iMax ? iMax : ka > 0 ? ka : 0;
+          curB[i] = kb > iMax ? iMax : kb > 0 ? kb : 0;
+        }
         // Blocking: on the grids' own voltage.
         const oa = xa - pos;
         if (oa > 0) va += charge * oa;
@@ -715,24 +769,30 @@ class PushPull extends AdaaShaper {
       if (p >= nI - 1) iCharge = 0;
       else if (p < 0) iCharge = ich[0] + p * (ich[1] - ich[0]);
       else { const k = p | 0; iCharge = ich[k] + (p - k) * (ich[k + 1] - ich[k]); }
-      const kneeK = (v1Idle / v1) * kneeScale;
+      const kneeK = ((v1Idle - vk0) / (v1 - vk0 - vk)) * kneeScale;
+      // The screens' and the plates' offsets from the cathode's rise.
+      const g2c = g2Off - vk, spOff = vk0 + vk;
       for (let i = i0; i < end; i++, t = (t + 1) & SUPPLY_MASK) {
         // Each side's plate current with its plate at B+ (A), and its
         // screen current; the side swinging its plate down gives its
         // screen what the plate cannot take near the knee (sooner as the
         // reservoir sags).
         const y = buf[i];
-        let cA = (fA[i] + i0q) * invQ, cB = (fB[i] + i0q) * invQ;
-        cA = cA > iMax ? iMax : cA > 0 ? cA : 0;
-        cB = cB > iMax ? iMax : cB > 0 ? cB : 0;
+        let cA, cB;
+        if (cathodic) { cA = curA[i]; cB = curB[i]; }
+        else {
+          cA = (fA[i] + i0q) * invQ; cB = (fB[i] + i0q) * invQ;
+          cA = cA > iMax ? iMax : cA > 0 ? cA : 0;
+          cB = cB > iMax ? iMax : cB > 0 ? cB : 0;
+        }
         const w = (y < 0 ? -y : y) * kneeK;
         const kw = w < nK - 1 ? w | 0 : nK - 1;
         const div = kw < nK - 1 ? kneeT[kw] + (w - kw) * (kneeT[kw + 1] - kneeT[kw]) : kneeT[nK - 1];
         const dA = y > 0 ? div * cA : 0, dB = y > 0 ? 0 : div * cB;
-        // The screens, as a share of their idle voltage: the node's sag,
-        // and the diverted current's drop in their resistors.
-        gA += SCREEN_RELAX * ((v2 + g2Off - rg2 * dA) * invVg2 - gA);
-        gB += SCREEN_RELAX * ((v2 + g2Off - rg2 * dB) * invVg2 - gB);
+        // The screens, as a share of their idle voltage (to the cathode): the
+        // node's sag, the cathode's rise, the diverted current's drop in their resistors.
+        gA += SCREEN_RELAX * ((v2 + g2c - rg2 * dA) * invVg2 - gA);
+        gB += SCREEN_RELAX * ((v2 + g2c - rg2 * dB) * invVg2 - gB);
         const sA = gA > SCREEN_FLOOR ? gA : SCREEN_FLOOR, sB = gB > SCREEN_FLOOR ? gB : SCREEN_FLOOR;
         const ta = sA - 1, tb = sB - 1;
         hiA[t] = 1 / sA; hpA[t] = sA * (1 + ta * (e1 + ta * (e2 + ta * e3)));
@@ -743,12 +803,22 @@ class PushPull extends AdaaShaper {
         v2 += k2 * (iChoke - ratio * (cA + cB) - dA - dB - iPre);
         if (v1 < vMin) v1 = vMin;
         if (v2 < vMin) v2 = vMin;
-        sp[i] = v1 * invB;
+        // The plates' headroom to the cathode, against idle.
+        sp[i] = (v1 - spOff) * invB;
+      }
+      if (cathodic) {
+        // The cathode: both sides' plates and screens through its resistor and cap, on the
+        // chunk's mean current (it moves over milliseconds; a chunk is ≈ 85 µs).
+        let sum = 0;
+        for (let i = i0; i < end; i++) sum += curA[i] + curB[i];
+        const len = end - i0, a = len === SUPPLY_CHUNK ? cath.coef : 1 - Math.exp(-len / cath.tau);
+        vk += a * (cath.rk * ((kRatio * sum) / len - cath.ik0) - vk);
       }
     }
     this.va = va < 1e-30 ? 0 : va;
     this.vb = vb < 1e-30 ? 0 : vb;
     this.gA = gA; this.gB = gB; this.v1 = v1; this.v2 = v2; this.t = t;
+    if (cathodic) cath.v = vk;
     this.drive = peak / this.limit;
   }
 }

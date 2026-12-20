@@ -4,7 +4,8 @@
  * Plate & grid models (analytic fits or datasheet tables):
  *   triode   E1 = (Ep/kp)·ln(1 + e^(kp·(1/μ + Eg/√(kvb + Ep²)))),  Ip = 2·E1^ex / kg1
  *   pentode  E1 = (Eg2/kp)·ln(1 + e^(kp·(1/μ + Eg1/Eg2))),  Ip = 2·E1^ex / kg1 · atan(Ep/kvb)
- *   datasheet pentode (EL34, 6L6GC)  Ip = G(Eg1/Eg2) · Eg2^ex · atan(Ep/kvb)
+ *   datasheet pentode (EL34, 6L6GC, EL84)  Ip = G(Eg1/Eg2) · Eg2^ex · P(Ep)
+ *            P(Ep) = atan(Ep/kvb), or the tube's `plate` table (its datasheet knee)
  *   grid     Ig = Gg·(ln(1 + e^(Cg·Vgk)) / Cg)^ξ
  *
  * Curve kinds (plain data):
@@ -12,7 +13,7 @@
  *   follower     cathode follower driven from `gridV` (norm. to small-signal gain)
  *   ltp          long-tail-pair PI; half plate-swing difference (norm. to small-signal gain)
  *   pentodeSide  one push-pull grid side (`count` tubes, optional `rScreen`/`round`), norm. to `vFull`
- *   pentodePlate push-pull plate knee V = u·atan(Ep/kvb)/atan(B+/kvb) at `load`
+ *   pentodePlate push-pull plate knee V = u·P(Ep)/P(B+) at `load`
  *   nfb          closed-loop output Y = C(x − beta·Y) over `pi`, `side`, `pentodePlate`
  *
  * Solver: sweeps grid voltage on a non-uniform grid; each point is one monotone 1-D
@@ -103,6 +104,48 @@ export const TUBE_EL34 = Object.freeze({
   grid: Object.freeze({ gg: 5e-4, cg: 13.9, xi: 1.5 }),
 });
 
+/**
+ * EL84 from its datasheet (Philips 1955/57): plate current against grid
+ * voltage at a 250 V plate with 250 / 210 V screens, and plate families
+ * at 250 and 300 V screens.
+ *   table   ln G at grid / screen voltage u (−0.08 … 0, step 0.0025):
+ *           smoothed as the EL34's (penalty λ 30); data from u ≈ −0.068
+ *   ex, kvb from a fit to the same points (the knee's at half weight)
+ *   plate   the knee from the 250 V screen family (its 0, −2, −4 V curves,
+ *           against their own current at 250 V) below 200 V; atan(Ep / kvb)
+ *           from 200 V, where the grid table was fitted. Sharper than atan's:
+ *           at 20 / 40 / 60 V, 0.66 / 0.80 / 0.86 of the current at 250 V
+ *           (atan 0.46 / 0.69 / 0.80)
+ * Against the charts: the transfer curves within ≈ 2 % rms above 30 mA,
+ * the 300 V plate family within ≈ 6 % from 150 V; the class A table points
+ * within +2 to +4 %. Below 100 V the knee follows the 250 V family (mean
+ * −1 %; atan −13 %) and runs above the 300 V family (+16 %; atan +2 %):
+ * the two charts disagree there, and the push-pull sheet sides with the
+ * 250 V one. In push-pull (two at 300 V, 8k, 130 Ω, sheet J), 17 W on the
+ * sheet's 9.9 V rms drive within ≈ 1 %, its screens ≈ 27 % high (atan's
+ * knee: 20 % more drive, screens 76 % high). Grid current as the EL34's
+ * (an estimate).
+ */
+export const TUBE_EL84 = Object.freeze({
+  ex: 1.145, kvb: 25.3,
+  table: Object.freeze({
+    u: Object.freeze([-0.08, -0.0775, -0.075, -0.0725, -0.07, -0.0675, -0.065, -0.0625, -0.06, -0.0575, -0.055, -0.0525,
+      -0.05, -0.0475, -0.045, -0.0425, -0.04, -0.0375, -0.035, -0.0325, -0.03, -0.0275, -0.025, -0.0225,
+      -0.02, -0.0175, -0.015, -0.0125, -0.01, -0.0075, -0.005, -0.0025, 0]),
+    lnG: Object.freeze([-15.602589, -15.273107, -14.943626, -14.614145, -14.284663, -13.955182, -13.6257, -13.296219,
+      -12.966738, -12.637608, -12.310172, -11.987051, -11.671644, -11.36784, -11.078965, -10.808724,
+      -10.559651, -10.332223, -10.124221, -9.934471, -9.762546, -9.607911, -9.468826, -9.342375,
+      -9.226609, -9.120715, -9.022793, -8.930762, -8.844521, -8.763165, -8.684753, -8.608887,
+      -8.53446]),
+  }),
+  plate: Object.freeze({
+    ep: Object.freeze([0, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200, 250, 300, 400, 600, 1000, 2000]),
+    p: Object.freeze([0, 0.964658, 1.03941, 1.095425, 1.172073, 1.225606, 1.263081, 1.29234, 1.315276, 1.350353,
+      1.381723, 1.405654, 1.444965, 1.46994, 1.486662, 1.50763, 1.528655, 1.545502, 1.558147]),
+  }),
+  grid: TUBE_EL34.grid,
+});
+
 /** ln(1 + e^z), without overflow. */
 const softplus = (z) => (z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)));
 
@@ -114,9 +157,23 @@ export function triodeCurrent(t, eg, ep) {
 
 export function pentodeCurrent(t, eg1, eg2, ep) {
   if (!(ep > 0)) return 0;
-  if (t.table) return tableG(t.table, eg1 / eg2) * eg2 ** t.ex * Math.atan(ep / t.kvb);
+  if (t.table) return tableG(t.table, eg1 / eg2) * eg2 ** t.ex * plateTerm(t, ep);
   const e1 = (eg2 / t.kp) * softplus(t.kp * (1 / t.mu + eg1 / eg2));
-  return ((2 * e1 ** t.ex) / t.kg1) * Math.atan(ep / t.kvb);
+  return ((2 * e1 ** t.ex) / t.kg1) * plateTerm(t, ep);
+}
+
+const PLATE_CURVES = new WeakMap();
+
+/**
+ * A pentode's plate term P(Ep): atan(Ep / kvb), or its `plate` table
+ * ({ ep, p }: P at plate volts, through the knots as a monotone cubic, held
+ * at its ends), which draws the datasheet's knee.
+ */
+function plateTerm(t, ep) {
+  if (!t.plate) return Math.atan(ep / t.kvb);
+  let c = PLATE_CURVES.get(t.plate);
+  if (!c) { c = monotoneCubic(t.plate.ep, t.plate.p); PLATE_CURVES.set(t.plate, c); }
+  return c.f(ep);
 }
 
 const TABLE_SLOPES = new WeakMap();
@@ -276,6 +333,17 @@ export function pentodeBiasFor(tube, { bPlus, screenV }, idleA) {
 }
 
 /**
+ * Cathode volts of `tubes` pentodes sharing one cathode resistor `rk`, grids
+ * at ground: each draws its plate current plus `screenRatio` of it for its
+ * screen, with its plate and screen at bPlus and screenV (to ground) less
+ * the cathode's rise.
+ */
+export function pentodeCathodeBias(tube, { bPlus, screenV, rk, tubes, screenRatio }) {
+  const ik = (vk) => tubes * (1 + screenRatio) * pentodeCurrent(tube, -vk, screenV - vk, bPlus - vk);
+  return solveIncreasing((vk) => vk - rk * ik(vk), 0, screenV);
+}
+
+/**
  * A push-pull side's plate knee (`pentodePlate`): `ratio(V)`, the plate
  * term g at a swing V (|V| < B+) against its value at B+; and `vFull`, the
  * plate swing at full power on the rated load, where an unclipped swing
@@ -283,8 +351,8 @@ export function pentodeBiasFor(tube, { bPlus, screenV }, idleA) {
  * of raa) meets the knee: V = uFull·g(B+ − V).
  */
 export function pentodeKnee(side) {
-  const t = side.tube, b = side.bPlus, top = Math.atan(b / t.kvb);
-  const ratio = (v) => Math.atan((b - Math.abs(v)) / t.kvb) / top;
+  const t = side.tube, b = side.bPlus, top = plateTerm(t, b);
+  const ratio = (v) => plateTerm(t, b - Math.abs(v)) / top;
   const current = (eg1) => sideCurrent(side, eg1);
   const uFull = ((current(0) - current(2 * side.bias)) * side.raa) / 4;
   const vFull = solveIncreasing((v) => v - uFull * ratio(v), 0, b);

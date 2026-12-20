@@ -98,27 +98,38 @@ export const zAtDc = (z) => z.n[0] / z.d[0];
 /**
  * Exact solver for an unloaded RC ladder of `{ series: Z }` and `{ shunt: Z }`
  * steps from an ideal source: H = 1/A from the chain matrix, with real negative
- * zeros (branch open/short roots) and poles (A's roots). Series capacitors are
- * disallowed (use a separate high-pass stage).
+ * zeros (branch open/short roots) and poles (A's roots). A branch open at DC
+ * in series (a series capacitor) puts a zero at DC: each such zero is a
+ * first-order high-pass on one of the lowest poles, ahead of the other stages.
  */
 export function rcLadder(steps) {
-  let A = [1], B = [0], num = [1];
+  let A = [1], B = [0], num = [1], dcZeros = 0;
   const zeros = [];
   const rootsHz = (p) => (polyTrim(p).length > 1 ? negativeRealRoots(polyTrim(p)).map((x) => (-x * LADDER_W0) / (2 * Math.PI)) : []);
+  // A branch polynomial's roots as zeros of H; its roots at DC counted apart.
+  const branchZeros = (p) => {
+    let q = polyTrim(p);
+    while (q.length > 1 && q[0] === 0) { q = q.slice(1); dcZeros++; }
+    zeros.push(...rootsHz(q));
+  };
   for (const st of steps) {
     if (st.series) {
       const { n, d } = st.series;
-      if (d[0] === 0) throw new Error("rcLadder: a series capacitor; give it as a high-pass");
       [A, B] = [polyMul(A, d), polyAdd(polyMul(A, n), polyMul(B, d))];
       num = polyMul(num, d);
-      zeros.push(...rootsHz(d));
+      branchZeros(d);
     } else {
       const { n, d } = st.shunt;
       [A, B] = [polyAdd(polyMul(A, n), polyMul(B, d)), polyMul(B, n)];
       num = polyMul(num, n);
-      zeros.push(...rootsHz(n));
+      branchZeros(n);
     }
   }
+  if (A[0] === 0) throw new Error("rcLadder: no path from the source at DC");
   const poles = rootsHz(A).sort((a, b) => a - b);
-  return poleZeroStages(num[0] / A[0], zeros.sort((a, b) => a - b), poles);
+  // H = x^m·N(x) / A(x), m zeros at DC: (x/a)/(1 + x/a) for each of the m lowest poles a
+  // (in x = s/ω0), and the rest at DC gain N(0)/A(0)·Πa.
+  const hps = poles.slice(0, dcZeros);
+  const g = (num[dcZeros] / A[0]) * hps.reduce((prod, hz) => prod * ((2 * Math.PI * hz) / LADDER_W0), 1);
+  return [...hps.map((hz) => ({ type: "hp", hz })), ...poleZeroStages(g, zeros.sort((a, b) => a - b), poles.slice(dcZeros))];
 }

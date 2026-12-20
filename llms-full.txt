@@ -1,9 +1,9 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-18 (Amp Workbench `v1.2.2`)  
+> **Updated:** 2026-12-19 (Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)  
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
-> **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
+> **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
 ---
 
@@ -25,17 +25,17 @@
 - **Verification:** Reference curves verified against `ngspice` AC sweeps within `±0.0001 dB` (`1e-4 dB`) magnitude and `±0.001°` (`1e-3°`) phase.
 - **What It Models Accurately:**
   - True in-circuit insertion loss (overall amplitude differences between topologies are preserved on the Bode plot).
-  - Source driving impedance `R_src` (`1.3k Ω` cathode follower, `38k Ω` plate-driven, or custom values).
+  - Source driving impedance `R_src` (`1.3k Ω` cathode follower, `324 Ω` AC30/6 cathode follower, `38k Ω` plate-driven, or custom values).
   - Mid-pot wiring (`POT` potentiometer with `C3` on wiper vs. `VR` variable resistor).
   - Potentiometer resistance values and tapers (`A` Audio, `B` Linear, `30A`).
   - Output loading (`RL` fixed load, or interactive `Volume`/`Master` pot `RV`, optional `Bright` cap `CB`, second parallel `Master` pot `RL2`, wiper load `RW`, and switchable next-stage Miller input capacitance `CM`).
 - **Audio & Comparison Features:**
   - Live magnitude and optional phase Bode plots (`20 Hz – 20 kHz`).
   - Real-time `AudioWorklet` listening inside lightweight amp snapshots and speaker cabinet IRs (or `Amp bypass` to hear the passive tone stack + cab alone).
-  - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; zero server uploads.
+  - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; nothing is uploaded.
   - Full A/B comparison (independent presets, knobs, component mods, drive levels, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
 
-### Live Stock Presets (TMB & Skyliner Stock Values)
+### Live Stock Presets (TMB, Skyliner & Top Boost Stock Values)
 
 | Preset | Maker & Era | Driver (`R_src`) | Mid Wiring | Slope (`R4`) | Treble Cap (`C1`) | Bass Cap (`C2`) | Mid Cap (`C3`) | Pots (`R1` / `R2` / `R3`) | Output Load & Miller (`CM`) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -45,6 +45,7 @@
 | **JCM800 2203** | Marshall (1981–89) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `MASTER RV = 1M A`, `RW = 2.2M` (LTP PI input), `CM = 50 pF` |
 | **SLO-100** | Soldano (1987+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `47k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `OD MASTER RV = 1M A`, parallel `RL2 = 1M` (2nd master), `RW = 2.2M`, `CM = 50 pF` |
 | **ODS #124 (Skyliner)** | D-style (1988) | Plate-driven V1A (`34k`) | Skyliner (`Rock`/`Jazz`, `Mid Boost`, `PAB`) | `150k` | `2 nF + 300 pF` (`261 pF` series) | `100 nF` (`1 nF` across pot, `10k` tail) | `10 nF` | `250k A30` / `500k A` / `250k A` | `VOLUME RV = 1M A`, `CB = 300 pF` (off), `220k // 500 pF` stopper, `CM = 103.8 pF` |
+| **AC30/6 Top Boost** | Vox (1965) | Cathode follower (`324 Ω`) | None (fixed `RM = 10k`) | `100k` | `50 pF` | `22 nF` | `22 nF` | `1M A30` / `1M A30` / — | `RX = 220k`, `RL = 197k` (`1.91M` PI ∥ `220k` Normal), `CM = 30 pF` |
 
 ---
 
@@ -62,7 +63,7 @@
     - macOS Terminal: `shasum -a 256 SnickSound-Workbench-mac-AU-v1.2.2.zip`
 
 ### Modular Circuit Architecture
-- **Physics Solver:** Modular per-block nonlinear tube solver across oversampled samples, exchanging real voltages, impedances, and currents across coupled ports (not a freehand point-to-point schematic canvas; structured blocks eliminate boilerplate).
+- **Physics Solver:** Modular per-block nonlinear tube solver across oversampled samples, exchanging real voltages, impedances, and currents across coupled ports (not a freehand point-to-point schematic canvas; you start from working amps instead of blank wiring).
 - **Preamp (6 Modular Slots):** Single Triode Stage (optional interstage voltage divider `R1`/`R2` + bright cap), Volume (+/- bright cap), Tweed Volume & Tone, Tweed Dual Input (2 slots, shared or split cathode, interactive Bright/Normal channels), or Empty. Tubes: `12AX7`, `12AY7`, `12AT7`. Per-slot `BYPASS` keeps bypassed tube stages drawing idle B+ current.
 - **Phase Inverter (Push-Pull Mode):** `Ideal Splitter`, `Cathodyne`, or `Long-Tail Pair` (configurable plate loads, bias/tail resistors, coupling/HF caps, live `PA`/`PB` plate voltages, **Classic** 5F6-A/JTM45 or **Modern** JCM800 **Presence** control in the NFB loop, selectable NFB tap, expanded NFB resistor values).
 - **Power Section & Load:** `Single-Ended`, `Push-Pull`, or bypassed (`Preamp-Only`). Tubes: `5881`, `6V6GT`, `6L6GC`, `EL34`, `EL84`, `KT88` in `Cathode Bias` or `Fixed Bias` (`BIAS` panel with input mute and per-tube current/dissipation meters). Independently selectable Output Transformer, impedance tap, and electrical speaker load (or `Resistive`).
@@ -71,7 +72,7 @@
 - **Calibration, UI & Oversampling:** `0 dBFS = +12.2 dBu` (`4.46 V` peak) at `IN trim = 0 dB`. Resizable UI (`85%–200%` or `FIT`), Dark/Light theme & chassis wraps. Real-time oversampling defaults to `Standard` (or `High`); offline DAW renders default to `High` with optional `Ultra` (`8×` at 44.1/48 kHz, `4×` at 88.2/96 kHz, `2×` at 176.4/192 kHz).
 
 ### What's New in `v1.2.2` (`2026-12-18`)
-- Lower CPU usage on Long-Tail Pair amps: optimized phase inverter solver for ~5–7% lower average CPU (4–6% lower peak load), including with Presence enabled, with zero change to tone or feel.
+- Lower CPU usage on Long-Tail Pair amps: optimized phase inverter solver for ~5–7% lower average CPU (4–6% lower peak), including with Presence enabled. Same tone and feel.
 - Windows Standalone app included: `SnickSound Workbench.exe` bundled alongside the VST3 plugin in the Windows 64-bit zip (`Options > Audio/MIDI Settings...`).
 - Code-signed Windows builds: Windows VST3 and Standalone binaries signed with Azure Trusted Signing.
 - App icon polish: adjusted icon scaling for clean rendering across Windows and macOS.
@@ -88,8 +89,8 @@
 ### Planned Roadmap (Subject to Change)
 - Cathode Follower stage & BMT (Bass/Middle/Treble) tone stack.
 - High-Power Tweed & Plexi blocks (Dual Input covering `5F6a` to `1959 Plexi Superlead`, parallel output tubes for 80–100W `5F6a` & `5F8a` Twin).
-- Classic Marshall territory (`JCM800` Hi/Lo input, stacked 100W power caps, matching PT/OT, 4x12 cabs, improved `EL34`).
-- Modded Marshall territory (diode clipping, Depth/Resonance) + future dedicated boost/OD pedal block (`v1.4`–`v1.5` TBD) and true amp effects (bias tremolo, spring reverb).
+- Classic Marshall blocks (`JCM800` Hi/Lo input, stacked 100W power caps, matching PT/OT, 4x12 cabs, improved `EL34`).
+- Modded Marshall blocks (diode clipping, Depth/Resonance) + future dedicated boost/OD pedal block (`v1.4`–`v1.5` TBD) and true amp effects (bias tremolo, spring reverb).
 
 ---
 
@@ -101,9 +102,9 @@
 3. **5E3 The Luxe:** Classic late-50s Tweed Deluxe-inspired — `12AY7` Tweed Dual Input (shared cathode, Bright Hi), `12AX7` gain stage, `12AX7` Cathodyne PI (NFB off), cathode-biased PP `6V6GT`s (`250R/22uF`), 12W PP OT/PT, `5Y3GT`, `16uF` PSU caps, `1x12` Alnico load, built-in `1x12 Combo` IR.
 
 ### Tweed Mods (Modded Builds)
-4. **5F1 Brawler:** Rowdier, earlier-breakup 5F1 Champ mod — lifts NFB, bypasses `V1B` cathode (`22uF`), adds `100pF` bright cap on Volume, keeps 5W SE `6V6GT` (`5k : 4 Ohm` tap) / `5Y3GT` / `1x8` Alnico / `1x8 Combo` IR.
+4. **5F1 Brawler:** Higher-gain, earlier-breakup 5F1 Champ mod — lifts NFB, bypasses `V1B` cathode (`22uF`), adds `100pF` bright cap on Volume, keeps 5W SE `6V6GT` (`5k : 4 Ohm` tap) / `5Y3GT` / `1x8` Alnico / `1x8 Combo` IR.
 5. **5F1 Heavyweight:** High-headroom single-ended 5F1 mod — upgrades output to cathode-biased `6L6GC` (`330R/100uF`, `470R` screen, `5.6k` `Rgs`) on 15W SE OT (`5k : 8 Ohm`) + 12W PT with `GZ34`, `33uF` caps, 117V mains, NFB off, `100pF` bright cap, `47nF` `V1B` coupling / `100k` grid stopper, `1x12` Alnico / `1x12 Combo` IR.
-6. **5E3 Splitfire:** Hot-rodded, British-voiced 5E3 lead amp — bypassed `12AX7` input boost in Slot 1 (`2k7/0.68uF`, `2n2` coupling, `470k/100k` divider) into split-cathode `12AX7` Tweed Dual Input (jumped Bright-to-Normal, `2k7/0.68uF` & `820R/22uF`), `12AX7` gain stage, Cathodyne PI (NFB off), cathode-biased `6V6GT`s (`270R/22uF`, `470R` screen), 12W PP OT/PT, `5Y3GT`, `1x12` Alnico / `1x12 Combo` IR.
+6. **5E3 Splitfire:** Split-cathode, British-voiced 5E3 lead amp — bypassed `12AX7` input boost in Slot 1 (`2k7/0.68uF`, `2n2` coupling, `470k/100k` divider) into split-cathode `12AX7` Tweed Dual Input (jumped Bright-to-Normal, `2k7/0.68uF` & `820R/22uF`), `12AX7` gain stage, Cathodyne PI (NFB off), cathode-biased `6V6GT`s (`270R/22uF`, `470R` screen), 12W PP OT/PT, `5Y3GT`, `1x12` Alnico / `1x12 Combo` IR.
 7. **5E3 Tempest 45:** 45W Bassman-iron sibling to Splitfire — bypassed `12AX7` boost in Slot 1 (`B+4`, `Ck` off, `4n7` coupling, `470k/100k` divider) into split-cathode `12AX7` Tweed Dual Input (`22nF` coupling), `12AX7` Long-Tail Pair PI (`82k/100k` plates, `470R/10k`, `Rtb` off, `47pF Cpp`, `47nF` legs, NFB off), fixed-bias `5881`s (`-44.1V`), 45W `5F6-A` PT/OT (`4k : 2 Ohm`), `GZ34`, `33uF` caps with `B+2` choke, `4x10` Alnico load, built-in `2x12 Combo` IR.
 8. **5E3 Tweedle The Luxe:** Dumble "Tweedle Dee"-inspired 5E3 mod — `12AX7` split-cathode Tweed Dual Input (`1k/22uF` & `22nF` coupling, `B+4`), `12AX7` stage, balanced-tap `12AX7` Cathodyne (`100k/4k7/100k`, NFB off), cathode-biased `6V6GT`s (`250R/22uF`), 12W PP OT/PT, `GZ34`, `33uF` caps, 117V mains, `1x12` Alnico / `1x12 Combo` IR.
 9. **5F10 Magna:** Fixed-bias 5F10 Tweed Harvard mod — `12AT7` input (`22k` grid stopper) into Tweed Volume & Tone, `12AX7` 2nd stage with `68k` NFB, stock Cathodyne PI, fixed-bias `6V6GT`s (`-34V`), 12W PP OT/PT, `5Y3GT`, `16uF` caps, 117V mains, `1x12` Alnico / `1x12 Combo` IR.

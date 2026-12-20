@@ -6,8 +6,9 @@
  * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
  * and B differs; `ab=b` and `bp=1` (bypass).
  *
- * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`),
- * modified parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's), tapers
+ * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`:
+ * those the preset has, so no `m` on a Top Boost), modified parts
+ * (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's and the Top Boost's), tapers
  * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb,jz,pab`),
  * `src`/`rs`. Decoding clamps/validates all values to safe defaults.
  */

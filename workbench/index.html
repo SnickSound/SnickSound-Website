@@ -55,7 +55,7 @@
           "priceCurrency": "USD"
         },
         "downloadUrl": "https://github.com/SnickSound/SnickSound-Website/releases",
-        "releaseNotes": "SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5-7% lower average CPU (4-6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.",
+        "releaseNotes": "SnickSound Amp Workbench v1.2.2 adds a Windows Standalone app (SnickSound Workbench.exe), Azure Trusted Signing on Windows builds, ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with the same tone, and cleaner app icon scaling on Windows and macOS.",
         "screenshot": [
           "https://www.snicksound.com/assets/demos/5e3-splitfire.png",
           "https://www.snicksound.com/assets/workbench-ui-dark.png"
@@ -145,7 +145,7 @@
           <h1>SnickSound <span>Amp Workbench</span></h1>
           <p class="hero-slogan">SnickSound — The amp sim for DIY amp builds and mods.</p>
           <p class="hero-lead">
-            Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time—play classic circuits, mod them on the fly, or build your own. Free macOS Universal AU/VST3; signed Windows VST3 coming shortly.
+            Pick ready-to-play preamp, power amp, and power supply blocks and tweak nearly every resistor, capacitor, tube, and transformer in real time. Play classic circuits, mod them as you go, or build your own. Free for Windows (signed VST3 + Standalone) and macOS Universal (AU/VST3).
           </p>
           <div class="hero-cta-row">
             <a class="btn btn-primary" id="heroDownloadBtn" href="#download">Download v1.2.2</a>
@@ -234,7 +234,7 @@
           <div class="section-kicker">Sound Demos</div>
           <h2>Hear all 9 Factory Presets</h2>
           <p>
-            Same 18-second Strat neck DI through each stock preset and its built-in synthetic cab—level-matched, with no post-EQ or effects (switch mid-riff or toggle Dry DI). Built-in cabs are practical out of the box, but for best results we recommend loading a high-quality third-party IR.
+            Same 18-second Strat neck DI through each stock preset and its built-in synthetic cab, level-matched with no post-EQ or effects (switch mid-riff or toggle Dry DI). Built-in cabs are ready out of the box, though for best results I recommend loading a good third-party IR.
           </p>
         </div>
 
@@ -306,11 +306,11 @@
     <section id="download">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker" id="downloadKicker">Download // Free Release</div>
+          <div class="section-kicker" id="downloadKicker">Download</div>
           <h2 id="downloadHeading">Download SnickSound Amp Workbench</h2>
           <p>
-            <span id="downloadLead">Free macOS version—no sign-up, no DRM, no usage telemetry.</span>
-            <span>Includes a daily update check (Auto by default)<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does the daily update check do?" aria-expanded="false" aria-controls="updateTipLead">?</button><span class="info-tip-bubble" id="updateTipLead" role="tooltip"><strong>Daily update check (Auto by default):</strong> Reads a static <code>version.json</code> file at most once a day to show an update badge—no personal, system, or usage data is sent. You can switch it to <code>Off</code> anytime in Preferences.</span></span></span>
+            <span id="downloadLead">Free for Windows and macOS. No sign-up, DRM, or usage telemetry.</span>
+            <span>Includes a daily update check (Auto by default)<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does the daily update check do?" aria-expanded="false" aria-controls="updateTipLead">?</button><span class="info-tip-bubble" id="updateTipLead" role="tooltip"><strong>Daily update check (Auto by default):</strong> Reads a static <code>version.json</code> file at most once a day to show an update badge. No personal, system, or usage data is sent. You can switch it to <code>Off</code> anytime in Preferences.</span></span></span>
             <span>with code-signed Windows binaries and unsigned macOS builds.<span class="info-tip"><button class="info-tip-btn" type="button" aria-label="What does signed vs. unsigned mean?" aria-expanded="false" aria-controls="unsignedTipLead">?</button><span class="info-tip-bubble" id="unsignedTipLead" role="tooltip"><strong>Signed vs. unsigned:</strong> Windows VST3 and Standalone binaries are signed with Azure Trusted Signing. Apple notarization requires a paid developer certificate, so macOS builds remain unsigned for now and ask for a one-time Terminal confirmation.</span></span></span>
           </p>
         </div>
@@ -342,7 +342,7 @@
             <h3>macOS AU &amp; VST3</h3>
             <p>Apple Silicon &amp; Intel. Use AU for Logic Pro / GarageBand, or VST3 for other DAWs.</p>
             <p class="platform-callout">
-              <strong>Unsigned build:</strong> Requires a one-time Terminal command after unzipping—see <a href="#macos-install">macOS install steps below</a>.
+              <strong>Unsigned build:</strong> Requires a one-time Terminal command after unzipping. See <a href="#macos-install">macOS install steps below</a>.
             </p>
             <div class="platform-cta-row">
               <a class="btn btn-primary" id="macAuDownloadBtn" href="https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-AU-v1.2.2.zip" target="_blank" rel="noopener">
@@ -368,7 +368,7 @@
         </div>
 
         <div class="download-proof-row">
-          <span>On your phone—or want to try a circuit with zero install?</span>
+          <span>On your phone, or want to try a circuit without installing anything?</span>
           <a href="/tone-stack/">Try Tone Stack Lab in your browser -&gt;</a>
         </div>
 
@@ -416,14 +416,14 @@
 
           <details class="accordion-item" id="quickstart-calibration">
             <summary class="accordion-trigger">
-              <span>First 5 Minutes — Quick Tone Guide</span>
+              <span>First 5 Minutes: Quick Tone Guide</span>
               <span class="accordion-icon" aria-hidden="true">+</span>
             </summary>
             <div class="accordion-body" id="quickstartBody">
               <div class="coupling-grid">
                 <div class="coupling-item">
                   <strong>1. Load a Factory Preset</strong>
-                  <p>Insert Workbench on a <strong>mono</strong> guitar track, switch <code>STANDBY</code> off, and pick a preset from <strong>Factory Presets</strong>—just turn Volume and Tone to play.</p>
+                  <p>Insert Workbench on a <strong>mono</strong> guitar track, switch <code>STANDBY</code> off, and pick a preset from <strong>Factory Presets</strong>, then turn Volume and Tone to play.</p>
                 </div>
                 <div class="coupling-item">
                   <strong>2. Pick a Built-In Cab or Load Your Own IR (CAB)</strong>
@@ -431,7 +431,7 @@
                 </div>
                 <div class="coupling-item">
                   <strong>3. Check Input Level (IN Trim)</strong>
-                  <p>Input is calibrated to <code>0 dBFS = +12.2 dBu</code> at <code>0 dB</code> trim—keep your interface Hi-Z input clean, start <code>IN</code> at <code>0 dB</code>, and fine-tune by ear for your pickups or pedals before setting playback level with <code>OUT</code> (<a href="support.html#faq-input">Input Calibration FAQ</a>).</p>
+                  <p>Input is calibrated to <code>0 dBFS = +12.2 dBu</code> at <code>0 dB</code> trim. Keep your interface Hi-Z input clean, start <code>IN</code> at <code>0 dB</code>, and fine-tune by ear for your pickups or pedals before setting playback level with <code>OUT</code> (<a href="support.html#faq-input">Input Calibration FAQ</a>).</p>
                 </div>
                 <div class="coupling-item">
                   <strong>4. Mod &amp; Save in Your DAW</strong>
@@ -448,12 +448,12 @@
             </summary>
             <div class="accordion-body" id="changelogBody">
               <p id="changelogSummary">
-                SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.
+                SnickSound Amp Workbench v1.2.2 adds a Windows Standalone app (SnickSound Workbench.exe), Azure Trusted Signing on Windows builds, ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with the same tone, and cleaner app icon scaling on Windows and macOS.
               </p>
               <h3 class="changelog-section-title">What's New</h3>
               <ul>
-                <li><strong>Lower CPU usage on Long-Tail Pair amps</strong>: Optimized the phase inverter solver for roughly 5–7% lower average CPU (and 4–6% lower peak load), including with Presence enabled — with zero change to tone or feel.</li>
-                <li><strong>Windows Standalone app included</strong>: The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it directly without a DAW—select your audio interface and buffer size under Options &gt; Audio/MIDI Settings....</li>
+                <li><strong>Lower CPU usage on Long-Tail Pair amps</strong>: Optimized the phase inverter solver for roughly 5–7% lower average CPU (4–6% lower peak), including with Presence enabled. Same tone and feel.</li>
+                <li><strong>Windows Standalone app included</strong>: The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it without a DAW and pick your audio interface and buffer size under Options &gt; Audio/MIDI Settings....</li>
                 <li><strong>Code-signed Windows builds</strong>: Windows VST3 and Standalone binaries are now signed with Azure Trusted Signing.</li>
                 <li><strong>App icon polish</strong>: Adjusted icon scaling so it renders cleanly across Windows and macOS.</li>
               </ul>
@@ -473,7 +473,7 @@
             <div class="section-kicker">Built by a Real Amp Builder</div>
             <h3>Built from nearly 20 years on a real amp bench</h3>
             <p>
-              Built by Snick, a gigging guitarist and DIY amp builder with a 400V+ benchtop prototyping rig—shared free so you can test circuit ideas in seconds.
+              Built by Snick, a gigging guitarist and DIY amp builder with a 400V+ benchtop rig. Shared free so you can test circuit ideas in seconds.
             </p>
             <div>
               <a class="btn btn-ghost btn-sm" href="../about.html">Read Builder Story -&gt;</a>
@@ -486,10 +486,10 @@
     <section id="architecture">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Under the Hood // Building Blocks &amp; Philosophy</div>
-          <h2>Classic circuits out of the box—or wire your own</h2>
+          <div class="section-kicker">Under the Hood</div>
+          <h2>Start from classic circuits or build your own</h2>
           <p>
-            Start from classic <strong>Tweed</strong> (<code>5F1</code>, <code>5F2a</code>, <code>5E3</code>)* and hot-rodded presets, or combine the growing bench of building blocks—6 preamp slots, Cathodyne or Long-Tail Pair phase inverters with Presence, cathode- or fixed-bias SE/PP power stages, coupled B+ supplies, and built-in cabs—into your own hybrid designs.
+            Start from classic <strong>Tweed</strong> (<code>5F1</code>, <code>5F2a</code>, <code>5E3</code>)* and modded presets, or mix the building blocks (6 preamp slots, Cathodyne or Long-Tail Pair phase inverters with Presence, cathode- or fixed-bias SE/PP power stages, coupled B+ supplies, and built-in cabs) into your own designs.
           </p>
           <p style="font-size: 12.5px; line-height: 1.5; margin-top: 10px; opacity: 0.85;">
             *SnickSound Amp Workbench is an independent project and is not affiliated with or endorsed by the Fender Musical Instruments Corporation or any of its affiliates. Included circuits are based on generic, publicly available schematic interpretations rather than any specific commercially available product.
@@ -507,20 +507,20 @@
                 <div class="coupling-item">
                   <strong>Tweed Classic (Stock Amps)</strong>
                   <ul class="preset-summary-list">
-                    <li><span class="preset-summary-name">5F1 Featherweight</span> — Late-50s 5W Tweed Champ-inspired; warm, boxy, smooth breakup.</li>
-                    <li><span class="preset-summary-name">5F2a Ivy League</span> — Late-50s Tweed Princeton-inspired; 5W single-ended with single tone control.</li>
-                    <li><span class="preset-summary-name">5E3 The Luxe</span> — Late-50s Tweed Deluxe-inspired; woody, chewy midrange crunch.</li>
+                    <li><span class="preset-summary-name">5F1 Featherweight</span> — Late-50s 5W Tweed Champ-inspired. Single-knob, smooth breakup.</li>
+                    <li><span class="preset-summary-name">5F2a Ivy League</span> — Late-50s 5W Tweed Princeton-inspired. Adds a single tone knob.</li>
+                    <li><span class="preset-summary-name">5E3 The Luxe</span> — Late-50s Tweed Deluxe-inspired. Push-pull 6V6GTs, interactive dual inputs, no NFB.</li>
                   </ul>
                 </div>
                 <div class="coupling-item">
                   <strong>Tweed Mods (Modded Amps)</strong>
                   <ul class="preset-summary-list">
-                    <li><span class="preset-summary-name">5F1 Brawler</span> — Rowdier, looser 5F1 take with earlier breakup, punch, and bite.</li>
-                    <li><span class="preset-summary-name">5F1 Heavyweight</span> — Bigger, cleaner single-ended 5F1 with higher headroom and chime.</li>
-                    <li><span class="preset-summary-name">5E3 Splitfire</span> — Hot-rodded, British-voiced 5E3 lead amp with optional input boost.</li>
-                    <li><span class="preset-summary-name">5E3 Tempest 45</span> — Higher-wattage Splitfire sibling with huge headroom and sustain.</li>
-                    <li><span class="preset-summary-name">5E3 Tweedle The Luxe</span> — Boutique Dumble-inspired Deluxe mod; vocal midrange and smooth compression.</li>
-                    <li><span class="preset-summary-name">5F10 Magna</span> — Stepped-up, tighter Tweed Harvard-inspired circuit with firmer lows.</li>
+                    <li><span class="preset-summary-name">5F1 Brawler</span> — Modified 5F1 with NFB lifted, bypassed V1B cathode, and bright cap. Breaks up earlier.</li>
+                    <li><span class="preset-summary-name">5F1 Heavyweight</span> — Single-ended 5F1 upgraded to a 6L6GC, GZ34, and 1x12 load for more headroom.</li>
+                    <li><span class="preset-summary-name">5E3 Splitfire</span> — Split-cathode 5E3 mod with British-style voicing and an optional Slot 1 boost.</li>
+                    <li><span class="preset-summary-name">5E3 Tempest 45</span> — 45W Bassman-iron version of Splitfire with Long-Tail Pair PI and fixed-bias 5881s.</li>
+                    <li><span class="preset-summary-name">5E3 Tweedle The Luxe</span> — Dumble "Tweedle Dee"-inspired 5E3 mod with GZ34 and stiffer 33uF filtering.</li>
+                    <li><span class="preset-summary-name">5F10 Magna</span> — Fixed-bias 5F10 Harvard mod with 12AT7 input and 68k NFB for a firmer low end.</li>
                   </ul>
                 </div>
               </div>
@@ -547,11 +547,11 @@
                 </div>
                 <div class="coupling-item">
                   <strong>Swap 6V6 to EL84 or EL34 On the Fly</strong>
-                  <p>Compare power tubes, output transformers, chokes, and rectifiers (5Y3GT, GZ34, solid-state) in seconds—zero socket rewiring.</p>
+                  <p>Compare power tubes, output transformers, chokes, and rectifiers (5Y3GT, GZ34, solid-state) in seconds without rewiring a socket.</p>
                 </div>
                 <div class="coupling-item">
                   <strong>Zero-Risk Over-Spec Experiments</strong>
-                  <p>Push tubes past spec, mismatch speaker loads, or run a 120V amp at 240VAC with zero smoke—or recall a preset anytime.</p>
+                  <p>Push tubes past spec, mismatch speaker loads, or run a 120V amp at 240VAC without smoking a transformer. You can recall a preset anytime.</p>
                 </div>
               </div>
             </div>
@@ -560,21 +560,21 @@
 
         <div class="coupling-panel" id="accuracy">
           <div class="coupling-head">
-            <span class="panel-card-code">Design Boundaries // Architecture &amp; Tradeoffs</span>
-            <h3>Per-block tube physics in real time—without blank-canvas friction</h3>
+            <span class="panel-card-code">Design Boundaries</span>
+            <h3>Per-block tube physics in real time</h3>
           </div>
           <div class="coupling-grid coupling-grid-3">
             <div class="coupling-item">
               <strong>Modular Circuit-Block Solver</strong>
-              <p>Solving an entire freehand tube-amp SPICE netlist at real-time audio rates remains very challenging. Instead, Workbench breaks the amp into modular, physically modeled blocks (preamp stages, tone/volume networks, phase inverter, power section, and a live B+ power supply) that each solve their own nonlinear tube equations per oversampled sample while exchanging real voltages, impedances, and currents across a shared port interface.</p>
+              <p>Solving a full freehand tube-amp SPICE netlist in real time isn't practical on a typical CPU. Workbench instead splits the amp into modular, physically modeled blocks (preamp stages, tone/volume networks, phase inverter, power section, and a live B+ power supply) that each solve their own nonlinear tube equations per oversampled sample while exchanging real voltages, impedances, and currents across a shared port interface.</p>
             </div>
             <div class="coupling-item">
               <strong>Guided Blocks, Not a Freehand Schematic</strong>
-              <p>You can't wire an arbitrary point-to-point schematic from scratch—routing stays within Workbench's structured slots and blocks, and chassis layout parasitics aren't modeled. Because classic tube amps share most of the same core stages, those guardrails turn into a feature: you skip building boilerplate from zero and jump straight into working circuits you can tweak safely.</p>
+              <p>You can't wire an arbitrary point-to-point schematic from scratch. Routing stays inside Workbench's structured slots and blocks, and chassis layout parasitics aren't modeled. Since most classic tube amps share the same core stages, you still start from working amps instead of wiring basics from blank space.</p>
             </div>
             <div class="coupling-item">
               <strong>Built-In Cabs &amp; Custom IR Loader</strong>
-              <p>Power-amp to speaker impedance interaction is modeled electrically inside the plugin, while <code>CAB</code> handles IR convolution—shipping with 6 built-in synthetic cabs (on by default) so you can play right out of the box. You can also load any custom <code>.wav</code>, <code>.aif</code>, or <code>.flac</code> IR (flat solid-state captures work best) or turn <code>CAB</code> off for an external loader.</p>
+              <p>Power-amp to speaker impedance interaction is modeled electrically inside the plugin, while <code>CAB</code> handles IR convolution. It ships with 6 built-in synthetic cabs (on by default) so you can play right away. You can also load any custom <code>.wav</code>, <code>.aif</code>, or <code>.flac</code> IR (flat solid-state captures work best) or turn <code>CAB</code> off for an external loader.</p>
             </div>
           </div>
         </div>
@@ -584,7 +584,7 @@
     <section id="feedback">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">Feedback // Comments &amp; Suggestions</div>
+          <div class="section-kicker">Feedback</div>
           <h2>Help shape SnickSound Amp Workbench</h2>
           <p>
             Found a bug, have a tube/circuit topology suggestion, or want to share how it feels under your guitar? Reach out directly below.
@@ -607,10 +607,10 @@
 
         <div class="support-panel">
           <div>
-            <div class="section-kicker">Optional Tip Jar // Voluntary Support</div>
-            <h3>Free to use — optional support via Ko-fi</h3>
+            <div class="section-kicker">Optional Tip Jar</div>
+            <h3>Free to use, optional support on Ko-fi</h3>
             <p>
-              If Amp Workbench earns a spot in your rig and you'd like to help fund future tube/amp models, macOS hardware, and Apple code-signing, tips are gratefully welcome.
+              If you find Amp Workbench useful and want to help cover future tube/amp models, macOS hardware, and Apple code-signing, tips are welcome on Ko-fi.
             </p>
           </div>
           <div>

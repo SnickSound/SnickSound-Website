@@ -2,7 +2,8 @@
  * Power supply and sag spec builder (`supply` on `PushPull` in snapshot-chain.js).
  * Runs once per spec (not per sample). Models reservoir C1 (fed by averaged
  * rectifier `ich(V)`), choke DC resistance `rChoke` into screen node C2 (plus
- * fixed `iPre`), and per-tube `rScreen`; bias supply is fixed:
+ * fixed `iPre`), and per-tube `rScreen`; the bias is fixed, or a bypassed
+ * cathode resistor's (`PushPull`'s `cathode`):
  *   C1·dV1/dt = ich(V1) − Iplates − (V1 − V2)/Rch
  *   C2·dV2/dt = (V1 − V2)/Rch − Iscreens − iPre
  *
@@ -11,7 +12,7 @@
  * `rChoke`, `c2`, `rScreen`, `iPre`.
  */
 
-import { pentodeKnee, solveIncreasing, TUBE_EL34, TUBE_6L6GC } from "./tubes.js";
+import { pentodeKnee, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "./tubes.js";
 
 export const RECT_SILICON = Object.freeze({ kind: "silicon", vf: 0.8 });
 
@@ -25,10 +26,11 @@ export const RECT_GZ34 = Object.freeze({ kind: "vacuum", k: 0.25 / 17 ** 1.5 });
  * Screen current against plate current with the plate well above the
  * knee, from the datasheets: EL34 14.9 mA against 100 mA (Philips, class
  * A at 250 V); 6L6GC (and the 5881) ≈ 5 % (RCA, push-pull class AB1 at
- * zero signal). As the plate nears its knee, what the plate cannot take
- * goes to the screen (`PushPull`).
+ * zero signal); EL84 0.11 (Philips: 5.5 mA against 48 mA in class A, and
+ * 0.10–0.11 along its transfer curves at 250 V). As the plate nears its
+ * knee, what the plate cannot take goes to the screen (`PushPull`).
  */
-const SCREEN_RATIO = new Map([[TUBE_EL34, 0.15], [TUBE_6L6GC, 0.05]]);
+const SCREEN_RATIO = new Map([[TUBE_EL34, 0.15], [TUBE_6L6GC, 0.05], [TUBE_EL84, 0.11]]);
 
 export function screenRatio(tube) {
   const r = SCREEN_RATIO.get(tube);
@@ -129,7 +131,7 @@ const KNEE_SPAN = 4;
 
 /**
  * What the plate cannot take as it nears its knee (on the rated load, as
- * `pentodePlate`'s: g = atan(Ep / kvb) / atan(B+ / kvb)), as a share of
+ * `pentodePlate`'s: g = P(Ep) / P(B+)), as a share of
  * its current: 1 − g at the plate swing V where V = u·g(B+ − V), against
  * the unclipped swing u in units of the full-power swing vFull. In the
  * tube, that current goes to the screen. { wMax, table }.
@@ -151,24 +153,27 @@ const SPECS = new Map();
  * supply, `side` the stage's `pentodeSide` curve (with the screen resistor
  * in it: its static drop is the curve's), `op` its point (`tubePoint`:
  * idle, full, vFull). The reservoir sits at the side's B+ at idle, each
- * screen at the side's screenV. Cached by its inputs: every level of an
- * amp shares one.
+ * screen at the side's screenV. A cathode-biased side's B+ and screenV are
+ * to its cathode, `cathodeV` above ground at idle: the reservoir and the
+ * screen node (`v1`, `v2`) are to ground. Cached by its inputs: every
+ * level of an amp shares one.
  */
-export function supplySpec(parts, side, op) {
-  const key = JSON.stringify([parts, side, op.idle, op.full, op.vFull]);
+export function supplySpec(parts, side, op, cathodeV = 0) {
+  const key = JSON.stringify([parts, side, op.idle, op.full, op.vFull, cathodeV]);
   let spec = SPECS.get(key);
   if (spec) return spec;
   const r = screenRatio(side.tube);
   const i0 = op.idle;   // a side's idle plate current (all its tubes)
   const iIdle = 2 * i0 * (1 + r) + parts.iPre;
-  const rect = rectifierFor(parts, iIdle, side.bPlus);
+  const v1 = side.bPlus + cathodeV;
+  const rect = rectifierFor(parts, iIdle, v1);
   // Both sides at full current, screens included: more than the stage can draw on average.
   const ich = chargeTable(rect, 2 * op.full * (1 + r) + parts.iPre);
-  const v2 = side.bPlus - parts.rChoke * (2 * r * i0 + parts.iPre);
+  const v2 = v1 - parts.rChoke * (2 * r * i0 + parts.iPre);
   spec = {
     c1: parts.c1, c2: parts.c2, rChoke: parts.rChoke, rScreen: parts.rScreen, iPre: parts.iPre,
     screenRatio: r, count: side.count, ex: side.tube.ex, bias: side.bias,
-    v1: side.bPlus, v2, vg2: side.screenV,
+    v1, v2, vg2: side.screenV,
     i0, q: side.raa / 4 / op.vFull,
     iMax: 1.5 * op.full,   // a side's current past this is far into grid conduction (bad input): held here
     ich, knee: diversionTable(side, op.vFull),

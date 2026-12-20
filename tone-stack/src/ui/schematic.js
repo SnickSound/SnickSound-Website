@@ -1,7 +1,8 @@
 /**
  * Interactive SVG schematic with clickable value chips and live wiper
  * positions. Each stack topology has its own drawing (TMB here, the
- * Skyliner in schematic-skyliner.js). A drawing is rebuilt only when its
+ * Skyliner in schematic-skyliner.js, the Top Boost in schematic-topboost.js).
+ * A drawing is rebuilt only when its
  * layout changes; knobs and switches only update wipers and blades.
  */
 
@@ -9,6 +10,7 @@ import {
   s, resistorV, resistorH, groundAt, nodeDot, capH, capV, leader, arrowPath, createChips,
 } from "./schematic-svg.js";
 import { drawSkyliner } from "./schematic-skyliner.js";
+import { drawTopBoost } from "./schematic-topboost.js";
 
 const VIEW_H = 510;
 
@@ -47,6 +49,7 @@ function drawTmb(g, chip, next) {
   const refs = {};
   let viewW = 950;
   const wire = (d, signal = false) => s("path", { class: signal ? "wire signal" : "wire", d }, g);
+  const wiper = (pot) => s("path", { class: "wiper", "data-wiper": pot }, g);
 
   function millerBranch(g, x, yTop) {
     nodeDot(g, x, yTop, true);
@@ -78,7 +81,7 @@ function drawTmb(g, chip, next) {
   wire("M 300 84 L 300 108", true);
   s("path", { class: "part signal", d: resistorV(300, 108, 204) }, g);
   wire("M 300 204 L 300 250");
-  refs.trebleArrow = s("path", { class: "wiper" }, g);
+  refs.trebleArrow = wiper("treble");
   refs.outWire = wire("", true);
   chip(g, "R1", 454, 176, "R1 TREBLE", "Treble pot R1");
 
@@ -111,7 +114,7 @@ function drawTmb(g, chip, next) {
     s("path", { class: "part signal", d: resistorV(xV, 144, 224, 6) }, g);
     wire(`M ${xV} 224 L ${xV} 242`);
     groundAt(g, xV, 252);
-    refs.volArrow = s("path", { class: "wiper" }, g);
+    refs.volArrow = wiper("volume");
     refs.volWire = wire("", true);
     if (next.bright) {
       leader(g, `M ${xV} 266 L ${xV} 282`);
@@ -172,7 +175,7 @@ function drawTmb(g, chip, next) {
   wire("M 300 250 L 300 274");
   s("path", { class: "part", d: resistorV(300, 274, 350, 5) }, g);
   wire("M 300 350 L 300 378");
-  refs.bassArrow = s("path", { class: "wiper" }, g);
+  refs.bassArrow = wiper("bass");
   refs.bassTie = wire("");
   nodeDot(g, 300, 378);
   chip(g, "R2", 454, 316, "R2 BASS", "Bass pot R2");
@@ -185,14 +188,14 @@ function drawTmb(g, chip, next) {
     s("path", { class: "part", d: resistorV(300, 396, 458, 4) }, g);
     wire("M 300 458 L 300 478");
     groundAt(g, 300, 488);
-    refs.midArrow = s("path", { class: "wiper" }, g);
+    refs.midArrow = wiper("mid");
     refs.midTie = wire("");
   } else {
     wire("M 300 378 L 300 396");
     s("path", { class: "part", d: resistorV(300, 396, 464, 5) }, g);
     wire("M 300 464 L 300 478");
     groundAt(g, 300, 488);
-    refs.midArrow = s("path", { class: "wiper" }, g);
+    refs.midArrow = wiper("mid");
     refs.midTie = wire("");
   }
   chip(g, "C3", 72, 326, "C3 MID CAP", "Mid capacitor C3");
@@ -231,15 +234,16 @@ function drawTmb(g, chip, next) {
     }
     if (refs.millerGroup) refs.millerGroup.setAttribute("opacity", view.millerOn ? "1" : "0.28");
 
-    // Bass rheostat: wiper tied to the bottom end (mt).
+    // Rheostats: the wiper rises with the knob and is tied to the top lug's
+    // lead, so the section from the wiper down is in circuit (l·R2, m·R3).
     const yB = 350 - l * 76;
     refs.bassArrow.setAttribute("d", arrowPath(308, yB, true));
-    refs.bassTie.setAttribute("d", `M 319 ${yB} L 334 ${yB} L 334 368 L 300 368`);
+    refs.bassTie.setAttribute("d", `M 319 ${yB} L 334 ${yB} L 334 262 L 300 262`);
 
     if (wiring === "vr") {
       const yM = 458 - m * 62;
       refs.midArrow.setAttribute("d", arrowPath(308, yM, true));
-      refs.midTie.setAttribute("d", `M 319 ${yM} L 334 ${yM} L 334 472 L 300 472`);
+      refs.midTie.setAttribute("d", `M 319 ${yM} L 334 ${yM} L 334 387 L 300 387`);
     } else {
       const yM = 464 - m * 68;
       refs.midArrow.setAttribute("d", arrowPath(292, yM, false));
@@ -250,7 +254,7 @@ function drawTmb(g, chip, next) {
   return { width: viewW, height: VIEW_H, knobs: tmbKnobs(layout), render };
 }
 
-const DRAWINGS = Object.freeze({ tmb: drawTmb, skyliner: drawSkyliner });
+const DRAWINGS = Object.freeze({ tmb: drawTmb, skyliner: drawSkyliner, topboost: drawTopBoost });
 
 /**
  * @param {HTMLElement} host

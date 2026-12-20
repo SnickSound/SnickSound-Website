@@ -326,7 +326,7 @@
 
 .lab-whats-new {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px 12px;
   padding: 7px 12px;
   background: var(--navy);
@@ -340,6 +340,7 @@
 
 .lab-whats-new-tag {
   flex: none;
+  margin-top: 1px;
   padding: 2px 6px;
   background: rgba(230, 138, 62, 0.14);
   border: 1px solid rgba(230, 138, 62, 0.55);
@@ -350,6 +351,13 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1.2;
+}
+
+.lab-whats-new-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
 }
 
 .lab-whats-new-text {
@@ -1205,6 +1213,10 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--vellum);
+}
+
+.lab-preset-card-featured {
+  grid-column: 1 / -1;
 }
 
 .lab-solver-panel {

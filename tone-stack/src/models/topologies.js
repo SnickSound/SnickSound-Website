@@ -1,8 +1,8 @@
 /**
  * Tone stack topologies as netlists, plus the mapping from circuit
  * parameters (component values and pot fractions) onto element values.
- * Topologies: "tmb" (below) and "skyliner" (topology-skyliner.js), chosen
- * by the preset's `topology`.
+ * Topologies: "tmb" (below), "skyliner" (topology-skyliner.js) and
+ * "topboost" (topology-topboost.js), chosen by the preset's `topology`.
  *
  * Part naming:
  *   R1 treble pot, R2 bass pot, R3 mid pot, R4 slope resistor,
@@ -62,6 +62,7 @@
 
 import { Circuit } from "../dsp/mna.js";
 import { SKYLINER } from "./topology-skyliner.js";
+import { TOPBOOST } from "./topology-topboost.js";
 
 /**
  * Residual resistance at a pot's end stop (wiper contact + termination), in
@@ -140,7 +141,8 @@ function tmbNetlist({ midWiring, output, bright, parallelLoad, wiperLoad, miller
  * @property {number} [RL2] parallel load Ω
  * @property {number} [RW]  wiper load Ω ("resistor" wiper load)
  * @property {number} [CM]  Miller capacitance F (at the output node)
- * Other topologies read more values (topology-skyliner.js).
+ * Other topologies read more values (topology-skyliner.js,
+ * topology-topboost.js); the Top Boost has no mid pot, so it reads no R3 or m.
  */
 
 function tmbKey(o) {
@@ -204,6 +206,7 @@ function applyTmb(s, p) {
 }
 
 const TMB = Object.freeze({
+  label: "TMB",
   normalize: normalizeTmb,
   key: tmbKey,
   netlist: tmbNetlist,
@@ -215,11 +218,11 @@ const TMB = Object.freeze({
 });
 
 /**
- * Each topology: `normalize(options)`, `key(normalized)`, `netlist(normalized)`,
- * `required(normalized)` (the values `apply` reads), `apply(stack, params)`,
- * and the ids of its elements and values.
+ * Each topology: its `label` (the schematic panel's title), `normalize(options)`,
+ * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
+ * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
  */
-const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER });
+const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST });
 
 function topologyDef(topology) {
   const def = Object.hasOwn(TOPOLOGIES, topology) ? TOPOLOGIES[topology] : undefined;
@@ -229,6 +232,11 @@ function topologyDef(topology) {
 
 /** Component values a stack may read, over every topology (the engine's smoothed values). */
 export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+
+/** The topology's name, for the schematic panel's title. */
+export function topologyLabel(topology) {
+  return topologyDef(topology).label;
+}
 
 export function topologyKey(topology, options) {
   const def = topologyDef(topology);
@@ -247,7 +255,7 @@ export function requiredValues(topology, options) {
  */
 export class ToneStackCircuit {
   /**
-   * @param {"tmb"|"skyliner"} topology
+   * @param {"tmb"|"skyliner"|"topboost"} topology
    * @param {Object & { potEndResistance?: number }} [options]  the topology's options
    *        (`TmbOptions` for "tmb")
    */

@@ -77,7 +77,7 @@ export const SUPER_LEAD_1959 = {
   // lead: the Lead channel's share of the mix (0.5 = as wired).
   levels: [
     { id: "clean", label: "CLEAN", vol: 0.015, lead: 0.2, makeupDb: -9.3 },
-    { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, makeupDb: -13.3 },
+    { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, default: true, makeupDb: -13.4 },
     { id: "cranked", label: "CRANKED", vol: 0.35, lead: 0.5, makeupDb: -15.4 },
   ],
   build: (lv, speaker) => {

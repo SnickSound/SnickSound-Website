@@ -16,18 +16,18 @@ export const RELEASE_CONFIG = {
     auUrl: 'https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-AU-v1.2.2.zip',
     vst3Url: 'https://github.com/SnickSound/SnickSound-Website/releases/download/v1.2.2/SnickSound-Workbench-mac-VST3-v1.2.2.zip'
   },
-  changelogSummary: 'SnickSound Amp Workbench v1.2.2 — run standalone on Windows without a DAW (SnickSound Workbench.exe), enjoy Azure Trusted Signing on Windows VST3 and Standalone builds, get ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with unchanged tone, and cleaner Windows/macOS app icon scaling.',
+  changelogSummary: 'SnickSound Amp Workbench v1.2.2 adds a Windows Standalone app (SnickSound Workbench.exe), Azure Trusted Signing on Windows builds, ~5–7% lower average CPU (4–6% peak) on Long-Tail Pair amps with the same tone, and cleaner app icon scaling on Windows and macOS.',
   changelogSections: [
     {
       heading: "What's New",
       items: [
         {
           title: 'Lower CPU usage on Long-Tail Pair amps',
-          body: 'Optimized the phase inverter solver for roughly 5–7% lower average CPU (and 4–6% lower peak load), including with Presence enabled — with zero change to tone or feel.'
+          body: 'Optimized the phase inverter solver for roughly 5–7% lower average CPU (4–6% lower peak), including with Presence enabled. Same tone and feel.'
         },
         {
           title: 'Windows Standalone app included',
-          body: 'The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it directly without a DAW—select your audio interface and buffer size under Options > Audio/MIDI Settings....'
+          body: 'The Windows 64-bit zip now includes SnickSound Workbench.exe alongside the VST3 plugin. Run it without a DAW and pick your audio interface and buffer size under Options > Audio/MIDI Settings....'
         },
         {
           title: 'Code-signed Windows builds',

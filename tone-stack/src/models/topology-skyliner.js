@@ -160,4 +160,6 @@ function apply(s, p) {
   s.circuit.sourceResistance = p.RS;
 }
 
-export const SKYLINER = Object.freeze({ normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES });
+export const SKYLINER = Object.freeze({
+  label: "Skyliner", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES,
+});

@@ -1,7 +1,7 @@
 /** Tone Stack Lab UI wiring: A/B state in models/ab.js, MNA/state-space plot, schematic, URL sync, and AudioWorklet engine. */
 
 import { initSiteShell } from "../../src/components/site-shell.js";
-import { ToneStackCircuit } from "./models/topologies.js";
+import { ToneStackCircuit, topologyLabel } from "./models/topologies.js";
 import { StateSpaceModel } from "./dsp/statespace.js";
 import {
   analogDirect, logFrequencies, toDb, toPhaseDeg,
@@ -10,9 +10,9 @@ import {
   configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, resetSource, audioSpec,
   isModified, isWiringModified, isSourceModified,
   isBrightModified, isMillerModified, partsFor, knobsFor, topologyOf, topologyOptions, topologyKeyFor,
-  familyOf, PARTS, KNOBS, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
+  familyOf, PARTS, KNOBS, KNOB_PART, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
-import { FAMILIES, fullName } from "./models/presets.js";
+import { MENU_GROUPS, fullName } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
@@ -66,7 +66,6 @@ function partLabel(id) {
 }
 
 const KNOB_LABEL = { treble: "TREBLE", mid: "MIDDLE", bass: "BASS", volume: "VOLUME" };
-const KNOB_PART = { treble: "R1", mid: "R3", bass: "R2", volume: "RV" };
 
 const plot = createBodePlot({ magCanvas: $("mag-canvas"), phaseCanvas: $("phase-canvas") });
 const editor = createChipEditor($("chip-editor"));
@@ -82,9 +81,11 @@ for (const k of KNOBS) {
   });
 }
 $("knob-bank").append(knobs.treble.element, knobs.mid.element, knobs.bass.element, knobs.volume.element);
+/** Each knob at its drawing's anchor (a drawing has anchors only for its stack's knobs). */
 function positionKnobs() {
   const anchors = schematic.knobAnchors();
   for (const k of KNOBS) {
+    if (!anchors[k]) continue;
     knobs[k].element.style.left = `${anchors[k].x.toFixed(3)}%`;
     knobs[k].element.style.top = `${anchors[k].y.toFixed(3)}%`;
   }
@@ -103,10 +104,10 @@ new ResizeObserver(syncSchematicScroll).observe(schematicWrap);
 new ResizeObserver(syncSchematicScroll).observe($("schematic-host"));
 
 const presetSelect = $("preset-select");
-for (const fam of FAMILIES) {
+for (const menuGroup of MENU_GROUPS) {
   const group = document.createElement("optgroup");
-  group.label = fam.name;
-  for (const id of fam.presets) {
+  group.label = menuGroup.name;
+  for (const id of menuGroup.presets) {
     const p = PRESETS[id];
     group.append(new Option(`${fullName(p)} (${p.year})`, id));
   }
@@ -444,6 +445,7 @@ const DRIVE_CONTROL_NOTE = {
   jcm800: "Gain set by drive selection",
   slo100: "Gain set by drive selection",
   ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
+  ac30tb: "Volume and cut set by drive selection",
 };
 let chainKey = "";
 let syncDrive = () => {};
@@ -807,10 +809,11 @@ function update({ knobsOnly = false } = {}) {
     labels,
   });
 
-  const hasVolume = out.kind === "volume";
+  const shown = knobsFor(config.preset);
+  const hasVolume = shown.includes("volume");
   knobs.treble.setSub(`wiper ${(params.t * 100).toFixed(params.t < 0.1 ? 1 : 0)}%`);
   knobs.bass.setSub(`R ${formatResistance(params.l * params.R2)}`);
-  knobs.mid.setSub(`R ${formatResistance(params.m * params.R3)}`);
+  if (shown.includes("mid")) knobs.mid.setSub(`R ${formatResistance(params.m * params.R3)}`);
   if (hasVolume) knobs.volume.setSub(`wiper ${(params.v * 100).toFixed(params.v < 0.1 ? 1 : 0)}%`);
 
   syncKnobDiffers(diff);
@@ -823,12 +826,12 @@ function update({ knobsOnly = false } = {}) {
   if (editor.openId) editor.reanchor(schematic.chip(editor.openId));
   positionKnobs();
   syncSchematicScroll();
-  knobs.volume.element.hidden = !hasVolume;
+  for (const k of KNOBS) knobs[k].element.hidden = !shown.includes(k);
   if (hasVolume) knobs.volume.setLabel(schematicMasterLabel());
   for (const k of KNOBS) knobs[k].setModified(isModified(config, KNOB_PART[k]));
 
   presetSelect.value = config.preset;
-  $("schem-title").textContent = `Schematic // ${topologyOf(config) === "skyliner" ? "Skyliner" : "TMB"}`;
+  $("schem-title").textContent = `Schematic // ${topologyLabel(topologyOf(config))}`;
 
   renderChain();
   pushAudioSpec();

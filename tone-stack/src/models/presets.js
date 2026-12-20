@@ -40,13 +40,15 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *    `miller` (either kind): the next grid's switchable Miller capacitance
  *      CM at the output node, default state `millerOn`
  *  parts.RL / RV / CB / RL2 / RW / CM: present only when used
- *  topology: "tmb" | "skyliner" (topologies.js). A Skyliner preset has no
- *    `midWiring`, and more parts (topology-skyliner.js)
+ *  topology: "tmb" | "skyliner" | "topboost" (topologies.js). A Skyliner or
+ *    Top Boost preset has no `midWiring`, and more parts
+ *    (topology-skyliner.js, topology-topboost.js). A Top Boost preset has no
+ *    mid pot (R3) and no mid knob
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
  *    config.js) at their stock positions; a preset has only those it lists
  *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
- *  knobs: { treble, mid, bass[, volume] } on the 0..10 dial scale
+ *  knobs: { treble[, mid], bass[, volume] } on the 0..10 dial scale
  */
 export const PRESETS = Object.freeze({
   "5f6a": {
@@ -62,7 +64,7 @@ export const PRESETS = Object.freeze({
     output: { kind: "load", miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "B" },
-      R2: { value: 1e6, taper: "A" },
+      R2: { value: 1e6, taper: "A30" },
       R3: { value: 25e3, taper: "B" },
       R4: 56e3, C1: 250e-12, C2: 20e-9, C3: 20e-9, RL: 2.2e6, CM: 50e-12,
     },
@@ -72,7 +74,7 @@ export const PRESETS = Object.freeze({
     notes: [
       "Schematic values. Many production units used a 100k slope resistor and a 0.1µF bass cap. Mod R4 and C2 to compare.",
       "Early Marshall JTM45 amps copied this stack (56k / 250pF, 20nF caps).",
-      "Treble and mid pots linear, bass audio taper. Mid pot wired as a potentiometer with C3 on the wiper.",
+      "Treble and mid pots linear, bass audio taper (30A, chosen). Mid pot wired as a potentiometer with C3 on the wiper.",
       "Load RL defaults to 2.2M (estimated bootstrapped input impedance of the long-tail-pair phase inverter; mod RL to 1M to compare against a 1M load).",
       "Cathode-follower source ≈ 1.3k.",
       "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
@@ -91,7 +93,7 @@ export const PRESETS = Object.freeze({
     output: { kind: "load", miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "B" },
-      R2: { value: 1e6, taper: "A" },
+      R2: { value: 1e6, taper: "A25" },
       R3: { value: 25e3, taper: "B" },
       R4: 33e3, C1: 500e-12, C2: 22e-9, C3: 22e-9, RL: 2.2e6, CM: 50e-12,
     },
@@ -101,7 +103,7 @@ export const PRESETS = Object.freeze({
     notes: [
       "1968 change from 56k/250pF to 33k/500pF; 0.022µF bass/mid caps as in the JMP 1987.",
       "Treble pot 250k linear (chosen for this lab's 1959; some units used 220k audio taper).",
-      "Bass and mid pot values and tapers, mid wiring and load are typical.",
+      "Bass pot taper 25A (chosen). Bass and mid pot values, mid taper, mid wiring and load are typical.",
       "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
     ],
   },
@@ -120,11 +122,11 @@ export const PRESETS = Object.freeze({
       wiperLoad: "grid", miller: true, millerOn: true,
     },
     parts: {
-      R1: { value: 250e3, taper: "A" },
-      R2: { value: 250e3, taper: "A" },
+      R1: { value: 250e3, taper: "A30" },
+      R2: { value: 250e3, taper: "A30" },
       R3: { value: 10e3, taper: "B" },
       R4: 100e3, C1: 250e-12, C2: 100e-9, C3: 47e-9,
-      RV: { value: 1e6, taper: "A" }, CB: 120e-12, CM: 100e-12,
+      RV: { value: 1e6, taper: "A30" }, CB: 120e-12, CM: 100e-12,
     },
     knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
     sources: ["Fender AB763 Twin Reverb schematic (1963)"],
@@ -132,7 +134,7 @@ export const PRESETS = Object.freeze({
       "Plate-driven stack, Z_src ≈ 38k. Twin Reverb has a real mid pot.",
       "Mid at 6.8 on a linear 10k pot equals the Deluxe Reverb's fixed 6.8k mid resistor. Super Reverb/Concert use a 22nF mid cap.",
       "The stack feeds a 1M audio-taper volume pot; the output is its wiper. Bright switch: a cap from the volume pot's top lug to its wiper, which passes treble around the pot at low volume settings. Its effect fades as volume rises and vanishes at 10. On by default.",
-      "120pF bright cap (the Twin Reverb value); the Deluxe Reverb vibrato channel uses 47pF. Pot values and tapers are typical.",
+      "120pF bright cap (the Twin Reverb value); the Deluxe Reverb vibrato channel uses 47pF. Pot values are typical; treble, bass and volume tapers 30A (chosen).",
       "The volume wiper drives the second gain stage's grid (V1B) directly: the pot is that grid's return. The 220k channel mixing resistors come after V1B, at the phase inverter input, so they are in the amp snapshot, not here.",
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 56 × 1.7 ≈ 100pF for a 12AX7 at a gain of about 55, the wiper's only load. With the wiper's source impedance it rolls off the top end, most around the middle of the volume's travel; the bright cap works against it at low settings.",
     ],
@@ -153,10 +155,10 @@ export const PRESETS = Object.freeze({
     },
     parts: {
       R1: { value: 250e3, taper: "B" },
-      R2: { value: 1e6, taper: "A" },
+      R2: { value: 1e6, taper: "A15" },
       R3: { value: 25e3, taper: "B" },
       R4: 33e3, C1: 470e-12, C2: 22e-9, C3: 22e-9,
-      RV: { value: 1e6, taper: "A" }, RW: 2.2e6, CM: 50e-12,
+      RV: { value: 1e6, taper: "A15" }, RW: 2.2e6, CM: 50e-12,
     },
     partNotes: { RW: PI_LOAD_NOTE },
     knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
@@ -166,7 +168,7 @@ export const PRESETS = Object.freeze({
       "The wiper drives the long-tail-pair phase inverter, whose bootstrapped input looks like about 2.2M (RW), in parallel with its Miller capacitance (CM).",
       "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
       "Treble pot 250k linear (chosen for this lab's 1959; some units used 220k audio taper).",
-      "Treble cap, bass/mid caps, other pot values and tapers, mid wiring and load are typical.",
+      "Bass and master tapers 15A (chosen). Treble cap, bass/mid caps, other pot values and tapers, mid wiring and load are typical.",
     ],
   },
   slo100: {
@@ -185,10 +187,10 @@ export const PRESETS = Object.freeze({
     },
     parts: {
       R1: { value: 250e3, taper: "B" },
-      R2: { value: 1e6, taper: "A" },
+      R2: { value: 1e6, taper: "A15" },
       R3: { value: 25e3, taper: "B" },
       R4: 47e3, C1: 470e-12, C2: 22e-9, C3: 22e-9,
-      RV: { value: 1e6, taper: "A" }, RL2: 1e6, RW: 2.2e6, CM: 50e-12,
+      RV: { value: 1e6, taper: "A15" }, RL2: 1e6, RW: 2.2e6, CM: 50e-12,
     },
     partNotes: {
       RL2: "Represents the load of the SLO-100's 2nd parallel Master Volume pot (the inactive channel's full track to ground across the tone stack output).",
@@ -211,14 +213,14 @@ export const PRESETS = Object.freeze({
     source: "plate",
     rs: 34e3,
     cab: "evm12l-1x12",
-    output: { kind: "volume", label: "VOLUME", bright: true, brightOn: false, miller: true, millerOn: true },
+    output: { kind: "volume", label: "VOLUME", bright: true, brightOn: true, miller: true, millerOn: true },
     parts: {
-      R1: { value: 250e3, taper: "A15" },
-      R2: { value: 500e3, taper: "A15" },
+      R1: { value: 250e3, taper: "A30" },
+      R2: { value: 500e3, taper: "A30" },
       R3: { value: 250e3, taper: "A15" },
       R4: 150e3, C1: 2e-9, C1B: 300e-12, C2: 100e-9, CX: 1e-9, RT: 10e3, C3: 10e-9,
       CJ: 5e-9, RJ: 100e3,
-      RV: { value: 1e6, taper: "A15" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
+      RV: { value: 1e6, taper: "A30" }, CB: 300e-12, CW: 25e-12, RG: 220e3, CG: 500e-12,
       CM: 103.8e-12,
     },
     // Fixed parts (no editor): the bleed between the two treble caps, the
@@ -242,8 +244,8 @@ export const PRESETS = Object.freeze({
     knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
     sources: ["Dumble Overdrive Special #124 schematic, 1988 Skyliner version (sheet 1.6)"],
     notes: [
-      "The 1988 Skyliner stack, at its stock switch positions: Rock, PAB off, Mid Boost off, Bright off.",
-      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. Its taper isn't marked: 15A, as every audio pot on this amp.",
+      "The 1988 Skyliner stack, at its default switch positions: Rock, PAB off, Mid Boost off, Bright on.",
+      "Treble: 0.002µF in series with 300pF (261pF), a 4.7M bleed between them, into a 250k pot. No taper is marked on this amp: 30A for treble, bass and volume, 15A for mid (chosen).",
       "Bass: 150k slope resistor, 0.1µF cap into a 500k audio pot with 0.001µF across it and a 10k tail to ground. On Rock the pot works as a variable resistor. Mid: 0.01µF cap into a 250k audio pot wired as a variable resistor.",
       "Plate-driven from V1A (100k plate, 1.5k / 10µF cathode, 190 V): Z_src = 100k ∥ rp ≈ 34k, rp ≈ 51k from the 12AX7 model at that operating point (the generic plate source is 38k).",
       "The treble wiper drives the 1M audio volume pot. Its wiper feeds V1B's grid through a 220k stopper with 500pF across it. The shielded lead between them adds an estimated 25pF to ground.",
@@ -251,10 +253,48 @@ export const PRESETS = Object.freeze({
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
     ],
   },
+  ac30tb: {
+    id: "ac30tb",
+    name: "AC30/6 Top Boost",
+    maker: "Vox",
+    year: "1965",
+    topology: "topboost",
+    source: "cf",
+    rs: 324,
+    cab: "blue-2x12",                  // its own: two Celestion Alnico Blues in the open-back combo
+    output: { kind: "load", miller: true, millerOn: true },
+    parts: {
+      R1: { value: 1e6, taper: "A30" },
+      R2: { value: 1e6, taper: "A30" },
+      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3, RX: 220e3, RL: 197e3, CM: 30e-12,
+    },
+    partNotes: {
+      RM: "In the mid control's place: from the bass pot's wiper to ground.",
+      RX: "R9, this channel's mixing resistor: from the treble wiper to the phase inverter's grid.",
+      RL: "The long-tail-pair phase inverter's input (its bootstrapped 1M grid resistor, 1.91M) in parallel with the Normal channel's 220k mixing resistor, its volume at 0: 197k. With the Normal volume up, R7's path to ground grows (about 138k more at 7.5, so RL ≈ 301k).",
+      CM: "The phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp at A = 15.7 and Ak = 0.489: the Cut control loads its plates, its 250k rheostat at 124k on every drive level (about half its resistance, near the least cut). Computed from the 12AX7 model (29.1pF), rounded to 30pF.",
+    },
+    knobs: { treble: 5, bass: 5 },
+    sources: [
+      "JMI drawing OS/010 issue 3 (15-2-65): optional brilliance unit and connections to AC30/6",
+      "JMI drawing OS/065 issue 4 (11-9-64): AC30/36 Normal",
+    ],
+    notes: [
+      "The Top Boost on the Brilliant channel: a 12AX7 gain stage drives a cathode follower, whose cathode drives the network directly.",
+      "Treble: 50pF into a 1M audio pot, whose wiper is the output. Bass: a 100k into two 0.022µF caps, one to the bass pot's top lug (also the treble pot's bottom lug), the other to its wiper. The bass pot is 1M audio, its bottom lug grounded. A fixed 10k from the bass wiper to ground takes a mid control's place: there's no Mid knob.",
+      "Both pots are marked only \"1M LOG\" on every sheet: 30A taper (chosen).",
+      "The Brilliant volume comes before the Top Boost stage, so it isn't part of the stack: the amp sets it per drive level.",
+      "The treble wiper drives the phase inverter's grid through the channel's 220k mixing resistor (RX). The Normal channel's 220k mixing resistor joins at the grid, its volume held at 0; it's part of RL. The Vib-Trem channel feeds the phase inverter's other grid, so it doesn't load the stack.",
+      "Source: the cathode follower's output impedance, 324 Ω, from the 12AX7 model with its 56k cathode resistor at the sheet's 180 V (the generic cathode follower is 1.3k).",
+      "Load: the phase inverter's bootstrapped 1M grid resistor (1.91M) in parallel with the Normal channel's 220k, 197k (RL), and its input capacitance, 30pF (CM). Both are computed from the 12AX7 model at the sheet's voltages, with the Cut as the drive levels set it.",
+      "Miller switch (on, as in the amp): the phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp ≈ 1.6 × 0.51 + 16.7 × 1.7 ≈ 29pF, rounded to 30pF. The Cut control loads its plates, so its gain is lower than on the other amps (A ≈ 16 with its rheostat at 124k, as the drive levels set it; 19 at its least cut, 35pF).",
+      "Earlier and later units: OS/010 issue 1 drew 0.02µF bass caps (C2, C3); the 1971 Vox Sound sheet has a 47pF treble cap (C1). Mod them to compare.",
+    ],
+  },
 });
 
 /**
- * The amp menu. A preset is live (menu, links, audio) once listed here,
+ * Amp families: each keeps its own drive level. A preset is live (menu, links, audio) once listed here,
  * which needs its snapshot (models/snapshots.js); until then only its
  * stack exists.
  */
@@ -264,6 +304,18 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "british-crunch", name: "Cascaded British crunch", presets: Object.freeze(["jcm800"]) }),
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
   Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
+  Object.freeze({ id: "top-boost", name: "Top Boost", presets: Object.freeze(["ac30tb"]) }),
+]);
+
+/**
+ * Amp menu headings, by maker. Display only: drive state stays keyed by
+ * `FAMILIES`. Must list the same presets as `FAMILIES`.
+ */
+export const MENU_GROUPS = Object.freeze([
+  Object.freeze({ name: "Fender", presets: Object.freeze(["5f6a", "ab763"]) }),
+  Object.freeze({ name: "Marshall", presets: Object.freeze(["1959", "jcm800"]) }),
+  Object.freeze({ name: "Vox", presets: Object.freeze(["ac30tb"]) }),
+  Object.freeze({ name: "Boutique", presets: Object.freeze(["slo100", "ods124"]) }),
 ]);
 
 export const DEFAULT_PRESET = "5f6a";
