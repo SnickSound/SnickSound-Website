@@ -46,6 +46,38 @@ export function tubeTriode({ label, led, tube, bPlus, rPlate, rLoad, rk, ck, rSo
 }
 
 /**
+ * A triode whose curve follows its plate's AC load (a curve `family`, as its stack
+ * probes the load): the tube on each load in `loads` (ascending; each the plate
+ * resistor ∥ the network, so each above nothing and under `rPlate`), its cathode
+ * bypassed, every curve normalised to slope 1 at rest, then the open-circuit gain
+ * once. So a load change moves only the harmonics, never the level: the loaded
+ * gain is the stack's, and so is the cathode's shelf. Each member's drift as
+ * `tubeTriode`'s, on the cathode node's own resistance `rkNode` (the bias
+ * resistance `rk` sets the operating point; a node shared with an idle triode is
+ * lower). `load`: where it starts until the stack reports one; `smoothMs`: the
+ * glide. Output: the plate's open-circuit voltage.
+ */
+export function triodeFamily({ label, led, tube, bPlus, rPlate, rk, ck, rkNode = rk, rSource, loads, load, smoothMs, lpHz }) {
+  const curves = loads.map((rac) => triodeCurve({ tube, bPlus, rPlate, rLoad: 1 / (1 / rac - 1 / rPlate), rk, ck, rSource }));
+  const ops = curves.map(tubePoint);
+  const cathodes = ops.map((op, j) => {
+    const rkEff = par(rkNode, (op.rp + loads[j]) / (op.mu + 1));
+    return { ms: ck * rkEff * 1e3, k: (op.gain * rkEff) / loads[j] };
+  });
+  // One axis for all: the middle member's.
+  const axis = ops[ops.length >> 1];
+  const { mu, rp } = triodeSmallSignal({ tube, bPlus, rPlate, rk });
+  return [
+    {
+      type: "shape", label, ...(led && { led }), pos: axis.pos, neg: axis.neg,
+      family: { loads: [...loads], curves, cathodes, load, smoothMs },
+    },
+    { type: "gain", g: -(mu * rPlate) / (rp + rPlate) },
+    ...(lpHz ? [{ type: "lp", hz: lpHz }] : []),
+  ];
+}
+
+/**
  * Cathode follower DC-coupled to triode `from` (`bPlus`, `rk`, `rLoad`).
  * Outputs the cathode's open-circuit (Thevenin) voltage scaled by `1 + Zout / rLoad`.
  */

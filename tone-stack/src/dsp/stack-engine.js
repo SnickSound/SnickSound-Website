@@ -85,6 +85,8 @@ class Slot {
     // Knobs the stack has (a taper in its spec). The others are held: their
     // params may move (the worklet has one per knob), but the stack doesn't read them.
     this.hasKnob = new Uint8Array(KNOB_IDS.length);
+    /** The load at its topology's probe (ohms), solved on each rebuild; NaN without one. */
+    this.probed = NaN;
   }
 
   load(spec) {
@@ -97,6 +99,7 @@ class Slot {
     this.stack = entry.stack;
     this.model = entry.model;
     this.spec = spec;
+    this.probed = NaN;
     this.gain = 10 ** ((spec.makeupDb ?? 0) / 20);
     for (let j = 0; j < KNOB_IDS.length; j++) {
       const id = FRACTION_OF[j];
@@ -153,6 +156,11 @@ class Slot {
       p[FRACTION_OF[j]] = taper(this.tapers[j], this.dial[j] / 10);
     }
     this.stack.apply(p);
+    if (this.stack.probe) {
+      // A failed solve keeps the last load.
+      const z = this.stack.probe.solve();
+      if (z > 0 && z < Infinity) this.probed = z;
+    }
     const m = this.model;
     if (rampSamples > 0) m.snapshot();
     if (m.update() && m.discretize(this.fs)) {
@@ -272,6 +280,12 @@ export class StackEngine {
   get fading() { return this.fadePos >= 0; }
 
   get current() { return this.slots[this.active]; }
+
+  /**
+   * The load at the playing stack's probe (ohms; NaN without one): through a
+   * crossfade, the incoming stack's; while a new one warms, the one heard.
+   */
+  get probedLoad() { return this.current.probed; }
 
   _applySpec(spec) {
     const cur = this.current;

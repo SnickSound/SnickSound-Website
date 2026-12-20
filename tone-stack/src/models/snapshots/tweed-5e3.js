@@ -4,7 +4,8 @@
  *   grid leak to their junction) → 0.1µF from its cathode and from its plate / 220K grid leaks →
  *   1.5K → 2 × 6V6GT (one 250Ω ∥ 25µF, screens straight on B+2) → about 8k plate to plate → 8Ω.
  *   No global feedback.
- * Not registered in snapshots.js yet: the stages before the stack come with the snapshot (TD-8).
+ * Not registered in snapshots.js yet: the stages before the stack come with the snapshot (TD-8);
+ * V1B's curve family is built (`tweed5e3V1`).
  *
  * The supply: a 5Y3GT into 16µF (B+1, the plates), 5K into 16µF (B+2, the screens), 22K into
  * 16µF (B+3, the preamp and the cathodyne). B+1 is the published 370 V; B+2 follows from it
@@ -17,15 +18,36 @@
  * `PENTODE_Z_OPEN`.
  */
 
-import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing } from "../../dsp/tubes.js";
+import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing } from "../../dsp/tubes.js";
 import { RECT_5Y3, screenRatio } from "../../dsp/supply.js";
-import { plateImpedance, powerSection, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
+import { plateImpedance, powerSection, triodeFamily, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
 
 /** B+3 (published 250 V): V1, V2A and the cathodyne, as the stack's operating points. */
 export const TWEED_5E3_B3 = 250;
 
 /** V1, both triodes (12AY7): 100K plates, one 820Ω under both (1640Ω each at DC). */
 export const TWEED_5E3_V1 = Object.freeze({ tube: TUBE_12AY7, bPlus: TWEED_5E3_B3, rPlate: 100e3, rk: 1640 });
+
+/**
+ * V1B's curve family: the 12AY7 on these AC loads, |Z| at its plate at 1 kHz (the 100K ∥ the
+ * network, as the stack probes it: 66.6k at the stock knobs, 16.9k with both volumes at 10, 22k
+ * at Bright 0.5), ×1.5 apart. Literals: they key the shipped tables.
+ */
+export const TWEED_5E3_V1_LOADS = Object.freeze([16e3, 24e3, 36e3, 54e3, 81e3]);
+
+/**
+ * V1B, its curve following the knobs (`triodeFamily`, gliding over 20 ms): the Hi input's 34K
+ * before its grid; its share of the 820Ω (1640 Ω) for its bias; its drift on the whole cathode,
+ * 820Ω ∥ 25µF with the idle V1A across it, (rp + 100K) / (μ + 1). It starts at the stock load
+ * until its stack reports one. The stack holds the loaded gain and the cathode's shelf.
+ */
+export function tweed5e3V1() {
+  const v = TWEED_5E3_V1, { mu, rp } = triodeSmallSignal(v);
+  return triodeFamily({
+    label: "V1", ...v, ck: 25e-6, rkNode: par(820, (rp + v.rPlate) / (mu + 1)), rSource: 34e3,
+    loads: TWEED_5E3_V1_LOADS, load: 66.6e3, smoothMs: 20,
+  });
+}
 
 /** V2A (12AX7): 100K plate, 1.5K ∥ 25µF. */
 export const TWEED_5E3_V2A = Object.freeze({ tube: TUBE_12AX7, bPlus: TWEED_5E3_B3, rPlate: 100e3, rk: 1.5e3, ck: 25e-6 });

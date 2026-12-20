@@ -143,7 +143,7 @@ export class Circuit {
   }
 }
 
-function stampAdmittance(m, stride, a, b, y) {
+export function stampAdmittance(m, stride, a, b, y) {
   if (a > 0) m[(a - 1) * stride + (a - 1)] += y;
   if (b > 0) m[(b - 1) * stride + (b - 1)] += y;
   if (a > 0 && b > 0) {
@@ -153,7 +153,7 @@ function stampAdmittance(m, stride, a, b, y) {
 }
 
 /** Current gm·(v_c − v_d) leaves node a (row a) and enters node b (row b). */
-function stampTransconductance(m, stride, a, b, c, d, gm) {
+export function stampTransconductance(m, stride, a, b, c, d, gm) {
   if (a > 0) {
     const row = (a - 1) * stride;
     if (c > 0) m[row + c - 1] += gm;

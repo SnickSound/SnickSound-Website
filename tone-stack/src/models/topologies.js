@@ -62,6 +62,7 @@
  */
 
 import { Circuit } from "../dsp/mna.js";
+import { LoadProbe } from "../dsp/load-probe.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
 import { TWEED5E3 } from "./topology-5e3.js";
@@ -284,6 +285,8 @@ export class ToneStackCircuit {
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
     this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
     this._apply = def.apply;
+    /** The load at the node its topology probes (`LoadProbe`), or null. */
+    this.probe = def.probe ? new LoadProbe(this.circuit, def.probe) : null;
   }
 
   /** @param {StackParams} p */

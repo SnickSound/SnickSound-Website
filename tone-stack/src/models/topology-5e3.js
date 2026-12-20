@@ -60,6 +60,13 @@ const SOURCE_RESISTANCE = 1;
  */
 const WARMUP = Object.freeze({ prerollMs: 350, warmupMs: 40 });
 
+/**
+ * V1B's AC load, for its curve in the snapshot (it follows the knobs): |Z| at
+ * its plate at 1 kHz, the 100K plate resistor ∥ the network, V1B itself (its
+ * rp and both its transconductances) left out.
+ */
+const PROBE = Object.freeze({ node: "pB", open: Object.freeze(["rpB"]), off: Object.freeze(["GB", "GBk"]), hz: 1000 });
+
 const ELEMENTS = Object.freeze(["RAB", "RAA", "rpB", "rpA", "RK1", "RVBl", "RVBu", "RVNl", "RVNu", "RTNl", "RTNu",
   "CCB", "CCN", "CB", "CT", "CK1", "CM", "GB", "GBk", "GAk"]);
 
@@ -136,5 +143,5 @@ function apply(s, p) {
 }
 
 export const TWEED5E3 = Object.freeze({
-  label: "5E3", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES, warmup: WARMUP,
+  label: "5E3", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES, warmup: WARMUP, probe: PROBE,
 });
