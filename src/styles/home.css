@@ -35,11 +35,16 @@
 }
 
 .hub-download-section {
-  padding: 36px 0 48px;
+  padding: 36px 0 36px;
+}
+
+.hub-notes-section {
+  padding: 28px 0 48px;
 }
 
 .hub-tools-section .section-head,
-.hub-download-section .section-head {
+.hub-download-section .section-head,
+.hub-notes-section .section-head {
   margin-bottom: 20px;
 }
 
@@ -174,7 +179,11 @@
   }
 
   .hub-download-section {
-    padding: 28px 0 36px;
+    padding: 28px 0 28px;
+  }
+
+  .hub-notes-section {
+    padding: 22px 0 36px;
   }
 
   .visual-tool-card {

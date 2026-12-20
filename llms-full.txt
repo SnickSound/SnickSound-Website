@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-19 (Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)  
+> **Updated:** 2026-12-20 (Bench Notes: Insertion Loss, Source Impedance & Miller Capacitance; Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)  
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -13,6 +13,8 @@
 - **Tone Stack Lab (Web App):** https://www.snicksound.com/tone-stack/
 - **SnickSound Amp Workbench (VST3/AU Plugin):** https://www.snicksound.com/workbench/
 - **Amp Workbench FAQ & Factory Presets Guide:** https://www.snicksound.com/workbench/support.html
+- **Bench Notes (Articles Index):** https://www.snicksound.com/bench-notes/
+- **Bench Note — Insertion Loss, Source Impedance & Miller Capacitance:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/
 - **About Snick:** https://www.snicksound.com/about.html
 - **Concise Index:** https://www.snicksound.com/llms.txt
 
@@ -121,7 +123,23 @@
 
 ---
 
-## 5. About Snick & Official Channels
+## 5. Bench Notes — Published Articles
+
+### Passive Tone Stack Insertion Loss, Source Impedance & Miller Capacitance Explained
+- **URL:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/
+- **Published / Updated:** `2026-12-20`
+- **Summary:** Compares all seven stock Tone Stack Lab presets (excluding 5E3 Tweed Deluxe) using the `ngspice`-verified solver (`±0.0001 dB` / `±0.001°`), with interactive plots for insertion loss, source impedance, and Miller capacitance across Volume/Master travel.
+- **Key Measured Findings:**
+  - **5F6-A cathode follower (`1.3k`) vs. plate drive (`38k`):** `2.12 dB` lost at `100 Hz` vs. `4.15 dB` at `10 kHz` (~2 dB darker purely from higher driving impedance).
+  - **ODS #124 PAB (Preamp Boost):** Lifting the tone stack off ground recovers `+8.2 dB` at `1 kHz` and `+5.4 dB` at `5 kHz`, with a `-26.9 dB` drop at `100 Hz`.
+  - **Effective next-stage Miller capacitance (`CM`):** `100 pF` (AB763 V1B, `A ≈ 55`), `103.8 pF` (ODS #124 V1B, `A = 59.1`), `50 pF` (LTP PI in 5F6-A, 1959, JCM800, SLO-100; `A ≈ 25`, `Ak ≈ 0.5`), `30 pF` (AC30/6 Top Boost Cut-loaded LTP PI; `A = 15.7`, `Ak = 0.489`).
+  - **JCM800 Master 7 (worst-case Miller loss):** `-0.60 dB` at `5 kHz` and `-1.93 dB` at `10 kHz`.
+  - **AB763 Volume 7 (`20 kHz`):** Bright OFF `-10.74 dB` vs. Bright ON `-5.43 dB` (`120 pF` bright cap vs. `100 pF` Miller cap).
+  - **ODS #124 Volume 10 (`10 kHz`):** `220k // 500 pF` grid stopper cuts loss from `-4.33 dB` (no bypass cap) to `-2.27 dB` (`500 / (500 + 103.8) ≈ -1.64 dB` capacitive divider plus stack output impedance).
+
+---
+
+## 6. About Snick & Official Channels
 
 - **Builder:** Snick — gigging guitarist since the 1990s and DIY tube amplifier builder with nearly 20 years of hands-on chassis and 400V+ benchtop prototyping experience.
 - **Contact:** `info@snicksound.com`
