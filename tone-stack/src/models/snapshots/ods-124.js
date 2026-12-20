@@ -44,11 +44,11 @@
  * stack parts, so no knobs).
  */
 
-import { TUBE_12AX7, TUBE_6L6GC, triodeBias, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../dsp/tubes.js";
+import { TUBE_12AX7, TUBE_6L6GC, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../dsp/tubes.js";
 import { RECT_SILICON } from "../../dsp/supply.js";
 import { taper } from "../tapers.js";
 import {
-  DI_VOLTS_PER_FS, tubeTriode, feedbackGridLoad, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, powerSection,
+  DI_VOLTS_PER_FS, tubeTriode, feedbackGridLoad, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, powerSection, bPlusForPlate,
   CAPS_12AX7, GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
 } from "./stages.js";
 import { rcDivider, rcLadder, Z } from "./rc-networks.js";
@@ -91,11 +91,7 @@ function millerCap({ tube, bPlus, rPlate, rk }, rLoad) {
   return CAPS_12AX7.cgk + (1 + (mu * rl) / (rl + rp)) * CAPS_12AX7.cgp;
 }
 
-/** Supply volts that put a triode's plate at `plateV` at idle. */
-export function bPlusForPlate({ tube, rPlate, rk, plateV }) {
-  const vp = (bPlus) => triodeBias({ tube, bPlus, rPlate, rk }).vp0;
-  return solveIncreasing((b) => vp(b) - plateV, plateV, 4 * plateV);
-}
+export { bPlusForPlate };
 
 /**
  * V1A's plate output impedance at its operating point, its cathode bypassed

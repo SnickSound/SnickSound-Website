@@ -253,7 +253,6 @@ export const PRESETS = Object.freeze({
       "Miller switch (on, as in the amp): V1B's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 60.1 × 1.7 ≈ 104pF. The feedback load and the shielded lead stay in either way.",
     ],
   },
-  // Not in FAMILIES yet: its snapshot comes later (planning/AC30 Top Boost).
   ac30tb: {
     id: "ac30tb",
     name: "AC30/6 Top Boost",
@@ -262,17 +261,18 @@ export const PRESETS = Object.freeze({
     topology: "topboost",
     source: "cf",
     rs: 324,
+    cab: "blue-2x12",                  // its own: two Celestion Alnico Blues in the open-back combo
     output: { kind: "load", miller: true, millerOn: true },
     parts: {
       R1: { value: 1e6, taper: "A30" },
       R2: { value: 1e6, taper: "A30" },
-      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3, RX: 220e3, RL: 197e3, CM: 34.8e-12,
+      R4: 100e3, C1: 50e-12, C2: 22e-9, C3: 22e-9, RM: 10e3, RX: 220e3, RL: 197e3, CM: 30e-12,
     },
     partNotes: {
       RM: "In the mid control's place: from the bass pot's wiper to ground.",
       RX: "R9, this channel's mixing resistor: from the treble wiper to the phase inverter's grid.",
       RL: "The long-tail-pair phase inverter's input (its bootstrapped 1M grid resistor, 1.91M) in parallel with the Normal channel's 220k mixing resistor, its volume at 0: 197k. With the Normal volume up, R7's path to ground grows (about 138k more at 7.5, so RL ≈ 301k).",
-      CM: "The phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp at A = 19.0 and Ak = 0.489: the Cut control, at its least cut, loads its plates. Computed from the 12AX7 model.",
+      CM: "The phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp at A = 15.7 and Ak = 0.489: the Cut control loads its plates, its 250k rheostat at 124k on every drive level (about half its resistance, near the least cut). Computed from the 12AX7 model (29.1pF), rounded to 30pF.",
     },
     knobs: { treble: 5, bass: 5 },
     sources: [
@@ -286,8 +286,8 @@ export const PRESETS = Object.freeze({
       "The Brilliant volume comes before the Top Boost stage, so it isn't part of the stack: the amp sets it per drive level.",
       "The treble wiper drives the phase inverter's grid through the channel's 220k mixing resistor (RX). The Normal channel's 220k mixing resistor joins at the grid, its volume held at 0; it's part of RL. The Vib-Trem channel feeds the phase inverter's other grid, so it doesn't load the stack.",
       "Source: the cathode follower's output impedance, 324 Ω, from the 12AX7 model with its 56k cathode resistor at the sheet's 180 V (the generic cathode follower is 1.3k).",
-      "Load: the phase inverter's bootstrapped 1M grid resistor (1.91M) in parallel with the Normal channel's 220k, 197k (RL), and its input capacitance, 34.8pF (CM). The 1.91M and the 34.8pF are computed from the 12AX7 model at the sheet's voltages.",
-      "Miller switch (on, as in the amp): the phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp ≈ 1.6 × 0.51 + 20 × 1.7 ≈ 35pF. The Cut control loads its plates, so its gain is lower than on the other amps (A ≈ 19 at the least cut).",
+      "Load: the phase inverter's bootstrapped 1M grid resistor (1.91M) in parallel with the Normal channel's 220k, 197k (RL), and its input capacitance, 30pF (CM). Both are computed from the 12AX7 model at the sheet's voltages, with the Cut as the drive levels set it.",
+      "Miller switch (on, as in the amp): the phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp ≈ 1.6 × 0.51 + 16.7 × 1.7 ≈ 29pF, rounded to 30pF. The Cut control loads its plates, so its gain is lower than on the other amps (A ≈ 16 with its rheostat at 124k, as the drive levels set it; 19 at its least cut, 35pF).",
       "Earlier and later units: OS/010 issue 1 drew 0.02µF bass caps (C2, C3); the 1971 Vox Sound sheet has a 47pF treble cap (C1). Mod them to compare.",
     ],
   },
@@ -304,6 +304,7 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "british-crunch", name: "Cascaded British crunch", presets: Object.freeze(["jcm800"]) }),
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
   Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
+  Object.freeze({ id: "top-boost", name: "Top Boost", presets: Object.freeze(["ac30tb"]) }),
 ]);
 
 export const DEFAULT_PRESET = "5f6a";

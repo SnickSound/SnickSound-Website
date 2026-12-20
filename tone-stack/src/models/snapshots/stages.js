@@ -8,7 +8,7 @@
  */
 
 import { taper } from "../tapers.js";
-import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "../../dsp/tubes.js";
+import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84 } from "../../dsp/tubes.js";
 import { supplySpec, screenRatio } from "../../dsp/supply.js";
 
 
@@ -67,6 +67,12 @@ function triodeCurve({ tube, bPlus, rPlate, rLoad, rk, ck, rSource }) {
 }
 
 const acLoad = (rPlate, rLoad) => (Number.isFinite(rLoad) ? par(rPlate, rLoad) : rPlate);
+
+/** Supply volts that put a triode's plate at `plateV` at idle. */
+export function bPlusForPlate({ tube, rPlate, rk, plateV }) {
+  const vp = (bPlus) => triodeBias({ tube, bPlus, rPlate, rk }).vp0;
+  return solveIncreasing((b) => vp(b) - plateV, plateV, 4 * plateV);
+}
 
 /**
  * A `tubeTriode`'s plate output impedance at its operating point: the

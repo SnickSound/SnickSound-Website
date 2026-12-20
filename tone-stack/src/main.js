@@ -445,6 +445,7 @@ const DRIVE_CONTROL_NOTE = {
   jcm800: "Gain set by drive selection",
   slo100: "Gain set by drive selection",
   ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
+  ac30tb: "Volume and cut set by drive selection",
 };
 let chainKey = "";
 let syncDrive = () => {};

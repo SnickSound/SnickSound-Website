@@ -88,6 +88,17 @@ const G1265_DRIVER = {
 };
 
 /*
+ * Alnico Blue (the AC30's T530; from 1964 the same speaker sprayed grey, the T1088):
+ * Celestion publishes Fs 75 Hz, Re 6.4 Ω (8 Ω), 100 dB and a 1.75" copper coil, not
+ * its Qts or Vas. Qts 0.53 from Celestion's two published curves, read as the
+ * G12-65's (a closed box's high-pass over the low end): 0.51–0.62 and 0.47–0.55.
+ * Qms 5 as the lab's other paper cones; the inductance and its shunt the G12M-25's
+ * (the same coil). The AC30 has no feedback, so the impedance peak (60 Ω) reaches the
+ * plates, but over Qts 0.45–0.6 and Qms 4–6 its levels' peak drive moves under 0.6 dB.
+ */
+const BLUE_DRIVER = { fsHz: 75, qts: 0.53, qms: 5, reOhm: 6.4, nominalOhm: 8, leH: G12M_DRIVER.leH, rlOhm: G12M_DRIVER.rlOhm };
+
+/*
  * D-style ported cabs: ¾" shell, ⅝" baffle set 1" in, ½" back cut with a
  * centred oval port (two half-circles joined by a rectangle). Net volume:
  * inside, less the baffle's and back's cleat frames (1 × ¾") and the drivers
@@ -471,6 +482,67 @@ export const CAB_SPECS = Object.freeze({
     lengthMs: 42,
     fadeMs: 8,
   }),
+  "blue-2x12": Object.freeze({
+    // 2x Celestion Alnico Blue (12" alnico, 15 W, fs = 75 Hz) in the AC30/6's open-back
+    // combo (≈ 700 x 560 x 265 mm, upper and lower back boards).
+    //   Low end: a close-miked AC30's direct sound (its IR gated before the room's first
+    //     echo), fitted through this IR's own reflections and tail: the high-pass at the
+    //     driver's Fs with a bloom near 135 Hz (as the other open backs), the open back's
+    //     dip near 205 Hz (on the fit's −3 dB bound: under 250 Hz the gated IR resolves little).
+    //   Above 450 Hz: Celestion's two published curves (their mean), on axis: 0.3 dB rms at
+    //     1/6 octave to 10 kHz, worst 0.6. Chosen by ear over the close mic's top, which runs
+    //     ≈ 5 dB darker at 2–3 kHz (as the other close-mic'd cabs).
+    hpHz: BLUE_DRIVER.fsHz,
+    hpQ: 1.15,
+    subHpHz: 40,
+    speaker: speakerImpedance(BLUE_DRIVER),   // free air: open back
+    enclosure: Object.freeze({
+      type: "open",
+      dimsMm: Object.freeze([700, 560, 265]),
+      dipoleHz: 204,
+      dipoleDepthDb: -3,
+      dipoleQ: 1.2,
+      boxDb: 0.5,
+    }),
+    bands: Object.freeze([
+      Object.freeze({ hz: 135, db: 5.7, q: 2.72 }),   // open-back low-end bloom
+      Object.freeze({ hz: 607, db: 2.7, q: 4 }),      // 0.6 kHz lift
+      Object.freeze({ hz: 1384, db: -6.5, q: 3.99 }), // 1.4 kHz dip
+      Object.freeze({ hz: 2386, db: 4.0, q: 2.65 }),  // 2.4 kHz presence peak
+      Object.freeze({ hz: 2918, db: -2.8, q: 4 }),    // and the 2.9 kHz notch after it
+      Object.freeze({ hz: 3361, db: 4.4, q: 0.9 }),   // broad 2–5 kHz presence
+      Object.freeze({ hz: 5384, db: 2.9, q: 2.65 }),  // 5.4 kHz edge before the cliff
+      Object.freeze({ hz: 7260, db: -7.1, q: 3.53 }), // the 7 kHz drop
+    ]),
+    lp1Hz: 3859,
+    lp1Q: 1.2,
+    lp2Hz: 11956,
+    lp2Q: 0.57,
+    coneRipple: Object.freeze({
+      seed: 530,
+      count: 16,
+      minHz: 520,
+      maxHz: 5000,
+      maxDb: 1.0,     // the fit already holds the measured detail
+    }),
+    // The Twin 2×12's (the open-back 2×12 of nearly the same size); the tail's seed among
+    // the best five of 200 against both curves (the gated IR's, Celestion's).
+    reflections: Object.freeze([
+      Object.freeze({ ms: 0.98, db: -21, lpHz: 3400 }),
+      Object.freeze({ ms: 1.80, db: -22, lpHz: 3000, invert: true }),
+    ]),
+    diffuseTail: Object.freeze({
+      seed: 90,
+      onsetMs: 2.1,
+      endMs: 36,
+      decayMs: 11,
+      db: -14.0,
+      hpHz: 240,
+      lpHz: 4000,
+    }),
+    lengthMs: 42,
+    fadeMs: 8,
+  }),
 });
 
 export const CABS = Object.freeze([
@@ -481,6 +553,7 @@ export const CABS = Object.freeze([
   Object.freeze({ id: "deluxe-1x12", label: "Deluxe 1×12", synth: CAB_SPECS["deluxe-1x12"] }),
   Object.freeze({ id: "evm12l-1x12", label: "EVM12L 1×12", synth: CAB_SPECS["evm12l-1x12"] }),
   Object.freeze({ id: "g1265-2x12", label: "G12-65 2×12", synth: CAB_SPECS["g1265-2x12"] }),
+  Object.freeze({ id: "blue-2x12", label: "Alnico Blue 2×12", synth: CAB_SPECS["blue-2x12"] }),
   Object.freeze({ id: "off", label: "Cab off", synth: null }),
 ]);
 
