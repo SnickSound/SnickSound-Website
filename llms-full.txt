@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-20 (Bench Notes: Insertion Loss, Source Impedance & Miller Capacitance; Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)  
+> **Updated:** 2026-12-20 (Bench Notes: Insertion Loss, Source Impedance & Miller Capacitance; Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
