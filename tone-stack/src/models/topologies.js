@@ -1,8 +1,9 @@
 /**
  * Tone stack topologies as netlists, plus the mapping from circuit
  * parameters (component values and pot fractions) onto element values.
- * Topologies: "tmb" (below), "skyliner" (topology-skyliner.js) and
- * "topboost" (topology-topboost.js), chosen by the preset's `topology`.
+ * Topologies: "tmb" (below), "skyliner" (topology-skyliner.js), "topboost"
+ * (topology-topboost.js) and "tweed5e3" (topology-5e3.js), chosen by the
+ * preset's `topology`.
  *
  * Part naming:
  *   R1 treble pot, R2 bass pot, R3 mid pot, R4 slope resistor,
@@ -63,6 +64,7 @@
 import { Circuit } from "../dsp/mna.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
+import { TWEED5E3 } from "./topology-5e3.js";
 
 /**
  * Residual resistance at a pot's end stop (wiper contact + termination), in
@@ -142,7 +144,8 @@ function tmbNetlist({ midWiring, output, bright, parallelLoad, wiperLoad, miller
  * @property {number} [RW]  wiper load Ω ("resistor" wiper load)
  * @property {number} [CM]  Miller capacitance F (at the output node)
  * Other topologies read more values (topology-skyliner.js,
- * topology-topboost.js); the Top Boost has no mid pot, so it reads no R3 or m.
+ * topology-topboost.js, topology-5e3.js); the Top Boost has no mid pot, so it
+ * reads no R3 or m, and the 5E3 none of these pots (vb, vn, tn instead).
  */
 
 function tmbKey(o) {
@@ -222,7 +225,7 @@ const TMB = Object.freeze({
  * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
  * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
  */
-const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST });
+const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
 function topologyDef(topology) {
   const def = Object.hasOwn(TOPOLOGIES, topology) ? TOPOLOGIES[topology] : undefined;
@@ -255,7 +258,7 @@ export function requiredValues(topology, options) {
  */
 export class ToneStackCircuit {
   /**
-   * @param {"tmb"|"skyliner"|"topboost"} topology
+   * @param {"tmb"|"skyliner"|"topboost"|"tweed5e3"} topology
    * @param {Object & { potEndResistance?: number }} [options]  the topology's options
    *        (`TmbOptions` for "tmb")
    */

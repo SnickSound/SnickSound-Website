@@ -24,16 +24,16 @@ import { StateSpaceModel } from "./statespace.js";
  *           lab leaves it out: playback makeup belongs to the snapshot, after
  *           the post-stack stages (`AmpEngine`)
  * @property {Object<string, number>} values  component values (SI units)
- * @property {{t:string,l:string,m?:string,v?:string}} tapers  pot tapers: m and v
- *           only for a stack with a mid or volume pot (the others' knobs are held)
- * @property {{treble:number,mid?:number,bass:number,volume?:number}} knobs
- *           dial positions to start a new circuit at (0..10)
+ * @property {Object<string, string>} tapers  pot tapers by fraction key (`FRACTION_OF`),
+ *           only for the pots the stack has (the other knobs are held)
+ * @property {Object<string, number>} knobs  dial positions by knob (`KNOB_IDS`) to
+ *           start a new circuit at (0..10)
  */
 
 const VALUE_IDS = STACK_VALUE_IDS;
-/** Knobs in AudioParam order and their pot-fraction keys. */
-export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume"]);
-const FRACTION_OF = Object.freeze(["t", "m", "l", "v"]);
+/** Knobs in AudioParam order and their pot-fraction keys (the 5E3's last). */
+export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume", "brightVolume", "normalVolume", "tone"]);
+export const FRACTION_OF = Object.freeze(["t", "m", "l", "v", "vb", "vn", "tn"]);
 
 export const ENGINE_DEFAULTS = Object.freeze({
   smoothingMs: 25,
@@ -72,16 +72,16 @@ class Slot {
     this.gain = 1;
     // Engine parameters handed to `apply`. All keys exist from the start so
     // the object keeps one shape.
-    this.params = { t: 0, l: 0, m: 0, v: 0 };
+    this.params = { t: 0, l: 0, m: 0, v: 0, vb: 0, vn: 0, tn: 0 };
     for (const id of VALUE_IDS) this.params[id] = 0;
     this.has = new Uint8Array(VALUE_IDS.length);
     this.value = new Float64Array(VALUE_IDS.length);
     this.valueTarget = new Float64Array(VALUE_IDS.length);
     this.dial = new Float64Array(KNOB_IDS.length);
     this.dialTarget = new Float64Array(KNOB_IDS.length);
-    this.tapers = ["B", "B", "B", "B"];
+    this.tapers = KNOB_IDS.map(() => "B");
     // Knobs the stack has (a taper in its spec). The others are held: their
-    // params may move (the worklet has all four), but the stack doesn't read them.
+    // params may move (the worklet has one per knob), but the stack doesn't read them.
     this.hasKnob = new Uint8Array(KNOB_IDS.length);
   }
 
@@ -167,7 +167,8 @@ function clampDial(v) {
 }
 
 function sameTapers(a, b) {
-  return a.t === b.t && a.l === b.l && a.m === b.m && a.v === b.v;
+  for (let j = 0; j < FRACTION_OF.length; j++) if (a[FRACTION_OF[j]] !== b[FRACTION_OF[j]]) return false;
+  return true;
 }
 
 /** Same compiled circuit: a change of key, preset or tapers needs a new slot. */

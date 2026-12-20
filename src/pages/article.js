@@ -1,10 +1,12 @@
 import { initSiteShell } from '../components/site-shell.js';
 import { initReleaseInfo, initSupportLinks } from './release-ui.js';
+import { initInsertionLossPlot } from './insertion-loss-plot.js';
 
 function boot() {
   initSiteShell({ activeSection: document.body.dataset.navSection || 'bench-notes' });
   initReleaseInfo();
   initSupportLinks();
+  initInsertionLossPlot();
 }
 
 if (document.readyState === 'loading') {

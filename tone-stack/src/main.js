@@ -65,7 +65,10 @@ function partLabel(id) {
   return part.kind === "C" ? formatCapacitance(v) : formatResistance(v);
 }
 
-const KNOB_LABEL = { treble: "TREBLE", mid: "MIDDLE", bass: "BASS", volume: "VOLUME" };
+const KNOB_LABEL = {
+  treble: "TREBLE", mid: "MIDDLE", bass: "BASS", volume: "VOLUME",
+  brightVolume: "BRIGHT VOL", normalVolume: "NORMAL VOL", tone: "TONE",
+};
 
 const plot = createBodePlot({ magCanvas: $("mag-canvas"), phaseCanvas: $("phase-canvas") });
 const editor = createChipEditor($("chip-editor"));
