@@ -7,14 +7,20 @@
  * through CB to the Bright wiper, its bottom end through CT to ground.
  *
  * The Bright Hi input reaches V1B's grid through 34K; the Normal jacks are
- * empty, so V1A's grid goes to ground through 34K. Neither 34K is in the
- * stack (the input is V1B's drive). Fixed parts carry plain labels, their
- * values from the preset; editable ones carry chips. CM is fixed: a label,
- * switched by the Miller chip.
+ * empty, so V1A's grid goes to ground through 34K: each is the channel's two
+ * 68K grid resistors in parallel, and neither is in the stack (the input is
+ * V1B's drive). Fixed parts carry plain labels, their values from the
+ * preset; editable ones carry chips. A note says what 0 dB is: V1B's plate,
+ * unloaded.
  *
  * Wipers: the Bright volume's falls as it turns up (10: at the grid end, on
  * the bottom lug). The Normal volume's and the Tone's rise (10: at the grid
  * end; at CB's end).
+ *
+ * Each drawn part carries its netlist id (`data-el`), each triode's leads
+ * their pin (`data-pin`), and the plate resistors' B+ ends `data-rail`
+ * (AC ground in the stack): the browser checks rebuild the drawn nets from
+ * them and compare them with the stack's netlist.
  */
 
 import {
@@ -46,10 +52,12 @@ const X_TW = 540;
 // Normal's at the bottom; each wiper's lead from its coupling cap's line.
 const X_V = 700, VB_TOP = 70, VB_BOT = 170, VN_TOP = 390, VN_BOT = 490;
 const X_VW = 660;
-// V2A's grid: its line, the Miller switch and CM, the output.
+// V2A's grid: its line, the Miller switch and CM, the output; the note on
+// the plot's 0 dB (first line, line spacing).
 const Y_G = 280;
 const X_ML = 860, X_OUT = 980;
 const ML = Object.freeze({ c0: Y_G + 26, c1: Y_G + 54, cap: Y_G + 94, gnd: Y_G + 142 });
+const NOTE = Object.freeze({ x: 736, y: 548, dy: 18 });
 
 const KNOBS = Object.freeze({
   brightVolume: Object.freeze({ x: 770, y: 120 }),
@@ -73,10 +81,10 @@ function triode(g, x, y, { flip = false, signal = false, name }) {
   const sig = signal ? "part signal" : "part";
   const grp = s("g", { "data-tube": name }, g);
   s("circle", { class: "part", cx: x, cy: y, r: R_TUBE }, grp);
-  s("path", { class: sig, d: `M ${x - 12} ${yP} L ${x + 12} ${yP} M ${x} ${yP} L ${x} ${y - R_TUBE * d}` }, grp);
-  s("path", { class: sig, d: `M ${x - R_TUBE} ${y} L ${x - 15} ${y}` }, grp);
+  s("path", { class: sig, d: `M ${x - 12} ${yP} L ${x + 12} ${yP} M ${x} ${yP} L ${x} ${y - R_TUBE * d}`, "data-pin": "plate" }, grp);
+  s("path", { class: sig, d: `M ${x - R_TUBE} ${y} L ${x - 15} ${y}`, "data-pin": "grid" }, grp);
   s("path", { class: sig, d: `M ${x - 13} ${y} L ${x + 13} ${y}`, "stroke-dasharray": "4 3" }, grp);
-  s("path", { class: "part", d: `M ${x - 12} ${yC + 4 * d} L ${x - 12} ${yC} L ${x + 12} ${yC} L ${x + 12} ${yC + 4 * d} M ${x} ${yC} L ${x} ${y + R_TUBE * d}` }, grp);
+  s("path", { class: "part", d: `M ${x - 12} ${yC + 4 * d} L ${x - 12} ${yC} L ${x + 12} ${yC} L ${x + 12} ${yC + 4 * d} M ${x} ${yC} L ${x} ${y + R_TUBE * d}`, "data-pin": "cathode" }, grp);
 }
 
 /**
@@ -95,12 +103,14 @@ export function drawTweed5e3(g, chip, layout) {
     return t;
   };
   // A fixed part's value, set from the preset on render.
-  const fixedLabel = (id, x, y, anchor, parent = g) => {
-    const t = label(x, y, "", anchor, parent);
+  const fixedLabel = (id, x, y, anchor) => {
+    const t = label(x, y, "", anchor);
     t.dataset.fixed = id;
     return t;
   };
   const wiper = (pot) => s("path", { class: "wiper", "data-wiper": pot }, g);
+  // A drawn part's element id in the stack's netlist (a pot: its own id).
+  const tag = (e, id) => { e.dataset.el = id; return e; };
 
   // --- The Bright Hi input, its 34K, V1B ---------------------------------------
   s("text", { class: "lbl-term", x: 14, y: Y_V1B + 26 }, g).textContent = "IN";
@@ -108,7 +118,7 @@ export function drawTweed5e3(g, chip, layout) {
   s("circle", { cx: 22, cy: Y_V1B, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
   wire(`M 27 ${Y_V1B} L ${R_IN.x0} ${Y_V1B}`, true);
   part(resistorH(R_IN.x0, R_IN.x1, Y_V1B), true);
-  label((R_IN.x0 + R_IN.x1) / 2, Y_V1B - 14, "34k", "middle");
+  label((R_IN.x0 + R_IN.x1) / 2, Y_V1B - 14, "68k ∥ 68k", "middle");
   wire(`M ${R_IN.x1} ${Y_V1B} L ${X_TUBE - R_TUBE} ${Y_V1B}`, true);
   triode(g, X_TUBE, Y_V1B, { signal: true, name: "V1B" });
   label(X_TUBE + R_TUBE + 8, Y_V1B - 4, "V1B");
@@ -122,7 +132,7 @@ export function drawTweed5e3(g, chip, layout) {
   part(resistorV(X_GA, Y_V1A + 16, Y_V1A + 66, 4));
   wire(`M ${X_GA} ${Y_V1A + 66} L ${X_GA} ${Y_V1A + 76}`);
   groundAt(g, X_GA, Y_V1A + 86);
-  label(X_GA - 14, Y_V1A + 45, "34k", "end");
+  label(X_GA - 14, Y_V1A + 45, "68k ∥ 68k", "end");
   label(X_TUBE - 12, Y_K + 4, "12AY7", "end");
 
   // --- The shared cathode: RK1 ∥ CK1 -----------------------------------------------
@@ -133,11 +143,11 @@ export function drawTweed5e3(g, chip, layout) {
   wire(`M ${K.x0} ${K.yR} L ${K.x0} ${K.yC}`);
   const xKm = (K.x0 + K.x1) / 2;
   wire(`M ${K.x0} ${K.yR} L ${K.x0 + 14} ${K.yR}`);
-  part(resistorH(K.x0 + 14, K.x1 - 14, K.yR, 4, 6));
+  tag(part(resistorH(K.x0 + 14, K.x1 - 14, K.yR, 4, 6)), "RK1");
   wire(`M ${K.x1 - 14} ${K.yR} L ${K.x1} ${K.yR} L ${K.x1} ${K.yC + 16}`);
   fixedLabel("RK1", xKm, K.yR - 14, "middle");
   wire(`M ${K.x0} ${K.yC} L ${xKm - 5} ${K.yC}`);
-  capH(g, xKm, K.yC, false);
+  tag(capH(g, xKm, K.yC, false), "CK1");
   wire(`M ${xKm + 5} ${K.yC} L ${K.x1} ${K.yC}`);
   nodeDot(g, K.x1, K.yC);
   groundAt(g, K.x1, K.yC + 26);
@@ -147,52 +157,53 @@ export function drawTweed5e3(g, chip, layout) {
   wire(`M ${X_TUBE} ${Y_V1B - R_TUBE} L ${X_TUBE} ${Y_PB}`, true);
   nodeDot(g, X_TUBE, Y_PB, true);
   wire(`M ${X_TUBE} ${Y_PB} L ${X_TUBE} ${RA.b0}`);
-  part(resistorV(X_TUBE, RA.b0, RA.b1, 4));
-  wire(`M ${X_TUBE} ${RA.b1} L ${X_TUBE} ${RA.b1 - 10}`);
+  tag(part(resistorV(X_TUBE, RA.b0, RA.b1, 4)), "RAB");
+  wire(`M ${X_TUBE} ${RA.b1} L ${X_TUBE} ${RA.b1 - 10}`).dataset.rail = "B+";
   label(X_TUBE, RA.b1 - 16, "B+", "middle");
   fixedLabel("RA1", X_TUBE - 14, (RA.b0 + RA.b1) / 2 + 4, "end");
 
   wire(`M ${X_TUBE} ${Y_V1A + R_TUBE} L ${X_TUBE} ${Y_PA}`);
   nodeDot(g, X_TUBE, Y_PA);
   wire(`M ${X_TUBE} ${Y_PA} L ${X_TUBE} ${RA.a0}`);
-  part(resistorV(X_TUBE, RA.a0, RA.a1, 4));
-  wire(`M ${X_TUBE} ${RA.a1} L ${X_TUBE} ${RA.a1 + 10}`);
+  tag(part(resistorV(X_TUBE, RA.a0, RA.a1, 4)), "RAA");
+  wire(`M ${X_TUBE} ${RA.a1} L ${X_TUBE} ${RA.a1 + 10}`).dataset.rail = "B+";
   label(X_TUBE, RA.a1 + 26, "B+", "middle");
   fixedLabel("RA1", X_TUBE - 14, (RA.a0 + RA.a1) / 2 + 4, "end");
 
   // --- The coupling caps; the Bright wiper's line (xB), CB's tap on it --------------
   wire(`M ${X_TUBE} ${Y_PB} L ${X_CC - 5} ${Y_PB}`, true);
-  capH(g, X_CC, Y_PB, true);
+  tag(capH(g, X_CC, Y_PB, true), "CCB");
   wire(`M ${X_CC + 5} ${Y_PB} L ${X_VW} ${Y_PB}`, true);
-  chip(g, "CCB", X_CC, 72, "CCB COUPLING CAP", "Bright coupling capacitor CCB");
+  chip(g, "CCB", X_CC, 72, "CCB BRIGHT COUPLING", "Bright coupling capacitor CCB");
 
   wire(`M ${X_TUBE} ${Y_PA} L ${X_CC - 5} ${Y_PA}`);
-  capH(g, X_CC, Y_PA, false);
+  tag(capH(g, X_CC, Y_PA, false), "CCN");
   wire(`M ${X_CC + 5} ${Y_PA} L ${X_VW} ${Y_PA}`);
-  chip(g, "CCN", X_CC, 534, "CCN COUPLING CAP", "Normal coupling capacitor CCN");
+  chip(g, "CCN", X_CC, 534, "CCN NORMAL COUPLING", "Normal coupling capacitor CCN");
 
   // --- The Tone network: CB from xB to tt, the pot, CT from tb to ground --------------
   nodeDot(g, X_TN, Y_PB, true);
   wire(`M ${X_TN} ${Y_PB} L ${X_TN} ${Y_CB - 5}`);
-  capV(g, X_TN, Y_CB);
+  tag(capV(g, X_TN, Y_CB), "CB");
   wire(`M ${X_TN} ${Y_CB + 5} L ${X_TN} ${TN_TOP}`);
   chip(g, "CB", 420, Y_CB, "CB BRIGHT CAP", "Bright capacitor CB");
 
-  part(resistorV(X_TN, TN_TOP, TN_BOT, 5));
+  tag(part(resistorV(X_TN, TN_TOP, TN_BOT, 5)), "RTN");
   refs.toneArrow = wiper("tone");
   refs.toneLead = wire("");
   wire(`M ${X_TW} ${Y_G} L ${X_V} ${Y_G}`);
   chip(g, "RTN", 614, 336, "RTN TONE", "Tone pot RTN");
 
   wire(`M ${X_TN} ${TN_BOT} L ${X_TN} ${Y_CT - 5}`);
-  capV(g, X_TN, Y_CT);
+  tag(capV(g, X_TN, Y_CT), "CT");
   wire(`M ${X_TN} ${Y_CT + 5} L ${X_TN} ${Y_CT + 22}`);
   groundAt(g, X_TN, Y_CT + 32);
   chip(g, "CT", 420, 380, "CT SHUNT CAP", "Tone shunt capacitor CT");
 
   // --- The volumes on V2A's grid line ----------------------------------------------
-  groundUp(g, X_V, VB_TOP - 10);
-  part(resistorV(X_V, VB_TOP, VB_BOT, 6), true);
+  wire(`M ${X_V} ${VB_TOP} L ${X_V} ${VB_TOP - 8}`);
+  groundUp(g, X_V, VB_TOP - 18);
+  tag(part(resistorV(X_V, VB_TOP, VB_BOT, 6), true), "RVB");
   refs.brightArrow = wiper("brightVolume");
   refs.brightLead = wire("", true);
   chip(g, "RVB", 590, 150, "RVB BRIGHT VOL", "Bright volume pot RVB");
@@ -201,7 +212,7 @@ export function drawTweed5e3(g, chip, layout) {
   nodeDot(g, X_V, Y_G, true);
   wire(`M ${X_V} ${Y_G} L ${X_V} ${VN_TOP}`);
 
-  part(resistorV(X_V, VN_TOP, VN_BOT, 6));
+  tag(part(resistorV(X_V, VN_TOP, VN_BOT, 6)), "RVN");
   wire(`M ${X_V} ${VN_BOT} L ${X_V} ${VN_BOT + 12}`);
   groundAt(g, X_V, VN_BOT + 22);
   refs.normalArrow = wiper("normalVolume");
@@ -214,7 +225,7 @@ export function drawTweed5e3(g, chip, layout) {
   s("circle", { cx: X_OUT, cy: Y_G, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
   label(X_OUT - 37, Y_G - 14, "V2A grid", "end");
 
-  // --- Its Miller capacitance (fixed: a label) --------------------------------------
+  // --- Its Miller capacitance -------------------------------------------------------
   if (layout.miller) {
     nodeDot(g, X_ML, Y_G, true);
     wire(`M ${X_ML} ${Y_G} L ${X_ML} ${ML.c0 - 3}`);
@@ -223,12 +234,16 @@ export function drawTweed5e3(g, chip, layout) {
     refs.millerBlade = s("path", { class: "part", "data-blade": "miller" }, g);
     refs.miller = s("g", { "data-switched": "miller" }, g);
     wire(`M ${X_ML} ${ML.c1 + 3} L ${X_ML} ${ML.cap - 5}`, false, refs.miller);
-    capV(refs.miller, X_ML, ML.cap);
+    tag(capV(refs.miller, X_ML, ML.cap), "CM");
     wire(`M ${X_ML} ${ML.cap + 5} L ${X_ML} ${ML.gnd - 10}`, false, refs.miller);
     groundAt(refs.miller, X_ML, ML.gnd);
-    fixedLabel("CM", X_ML + 22, ML.cap + 4, "start", refs.miller);
     chip(g, "ML", X_ML + 56, (ML.c0 + ML.c1) / 2, "MILLER", "Miller capacitance switch");
+    chip(g, "CM", X_ML + 56, ML.cap + 2, "CM MILLER", "Miller capacitance CM");
   }
+
+  // --- What 0 dB is on the plot ----------------------------------------------------
+  ["0 dB on the plot is V1B's", "plate, unloaded: about 30 dB", "above its grid."]
+    .forEach((line, i) => label(NOTE.x, NOTE.y + i * NOTE.dy, line).setAttribute("data-note", "level"));
 
   const fixed = [...g.querySelectorAll("[data-fixed]")];
 
@@ -257,8 +272,7 @@ export function drawTweed5e3(g, chip, layout) {
 
     for (const t of fixed) {
       const id = t.dataset.fixed;
-      const text = id === "CK1" || id === "CM" ? formatCapacitance(p[id]) : formatResistance(p[id]);
-      t.textContent = id === "CM" ? `CM ${text}` : text;
+      t.textContent = id === "CK1" ? formatCapacitance(p[id]) : formatResistance(p[id]);
     }
 
     if (refs.millerBlade) {

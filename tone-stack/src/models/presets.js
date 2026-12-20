@@ -45,7 +45,7 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *    (topology-skyliner.js, topology-topboost.js, topology-5e3.js). A Top
  *    Boost preset has no mid pot (R3) and no mid knob. A 5E3 preset has none
  *    of the tone pots and no source (its input triodes are in its stack); its
- *    `output` has only `miller`, and its CM is fixed
+ *    `output` has only `miller`
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
  *    config.js) at their stock positions; a preset has only those it lists
@@ -305,11 +305,11 @@ export const PRESETS = Object.freeze({
       RVB: { value: 1e6, taper: "A30" },
       RVN: { value: 1e6, taper: "A30" },
       RTN: { value: 1e6, taper: "A30" },
-      CCB: 0.1e-6, CCN: 0.1e-6, CB: 500e-12, CT: 5e-9,
+      CCB: 0.1e-6, CCN: 0.1e-6, CB: 500e-12, CT: 5e-9, CM: 106e-12,
     },
-    // V1's plate resistors, its shared cathode, its μ and rp, and V2A's Miller
-    // capacitance: each moves an operating point, so none is editable.
-    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3, CM: 106e-12 },
+    // V1's plate resistors, its shared cathode, its μ and rp: each moves an
+    // operating point, so none is editable.
+    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3 },
     partNotes: {
       RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end.",
       RVN: "The Normal channel's volume, wired as the Bright's. The Normal channel isn't played, but its volume still loads V2A's grid, and V1 through the shared cathode.",
@@ -318,6 +318,7 @@ export const PRESETS = Object.freeze({
       CCN: "From V1A's plate (the Normal channel) to the Normal volume's wiper.",
       CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end.",
       CT: "The Tone control's shunt cap (.005): from the Tone pot's other end to ground.",
+      CM: "V2A's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model (106.2pF), rounded to 106pF.",
     },
     knobs: { brightVolume: 5, normalVolume: 5, tone: 5 },
     sources: ["Fender Deluxe model 5E3 schematic (factory drawing, 1957)"],
@@ -327,7 +328,7 @@ export const PRESETS = Object.freeze({
       "Tone: a 1M pot with its wiper on V2A's grid, 500pF from the Bright volume's wiper to one end, 5nF from the other end to ground. Tone 10 puts the wiper at the 500pF's end.",
       "All three pots are 1M audio: 30A taper (chosen).",
       "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V.",
-      "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model; not editable.",
+      "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model.",
       "Schematic values. Many builds use modern substitutes: a 470pF bright cap (CB) and a 4.7nF shunt cap (CT). Mod them to compare.",
       "Not modelled: the Lo inputs (6 dB lower, from a 136k source in place of 34k), and the Normal channel or both channels jumped.",
     ],

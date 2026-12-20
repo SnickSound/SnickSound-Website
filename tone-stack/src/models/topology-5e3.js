@@ -35,8 +35,8 @@
  * the bright cap's end (the taper's share is the section from the shunt
  * cap's end); at 0 the 5nF sits on the grid.
  *
- * Values: RVB, RVN, RTN (pots, fractions vb, vn, tn), CCB, CCN, CB, CT;
- * fixed: RA1 (both plate resistors), RK1, CK1, MU1, RP1, CM. The
+ * Values: RVB, RVN, RTN (pots, fractions vb, vn, tn), CCB, CCN, CB, CT, CM;
+ * fixed: RA1 (both plate resistors), RK1, CK1, MU1, RP1. The
  * transconductances are derived from MU1, RP1 and RA1, never smoothed
  * themselves (the engine smooths only positive values).
  *
