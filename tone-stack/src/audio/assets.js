@@ -5,6 +5,8 @@ export { CABS, DEFAULT_CAB, USER_IR_ID } from "../models/cabs.js";
 
 export const CLIPS = Object.freeze([
   Object.freeze({ id: "strat-neck", label: "Strat neck DI", url: "../assets/demos/strat-neck-di.mp3" }),
+  Object.freeze({ id: "lp-bridge-rhythm", label: "Les Paul bridge rhythm DI", url: "../assets/demos/les-paul-bridge-rhythm-di.mp3" }),
+  Object.freeze({ id: "lp-neck-slow", label: "Les Paul neck slow DI", url: "../assets/demos/les-paul-neck-slow-di.mp3" }),
 ]);
 
 export const DEFAULT_CLIP = "strat-neck";
