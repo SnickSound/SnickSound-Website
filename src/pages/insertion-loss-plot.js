@@ -1,6 +1,6 @@
 /**
- * Interactive multi-trace insertion-loss Bode plot for the Bench Notes article.
- * Evaluates all seven stock Tone Stack Lab presets live via the MNA solver.
+ * Interactive multi-trace Bode plots for the Bench Notes article.
+ * Evaluates Tone Stack Lab presets live via the MNA solver.
  */
 
 import {
@@ -32,7 +32,7 @@ const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
 const PAD = { left: 48, right: 14, top: 14, bottom: 26 };
 const FREQ_LABELS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
-const SERIES_META = [
+const INSERTION_LOSS_SERIES = [
   {
     id: '5f6a',
     label: '5F6-A Bassman',
@@ -107,7 +107,28 @@ const SERIES_META = [
   },
 ];
 
-const DEFAULT_DETAIL = 'Hover or tap a legend button to highlight an amp.';
+const SOURCE_IMPEDANCE_SERIES = [
+  {
+    id: 'cf',
+    presetId: '5f6a',
+    rs: 1.3e3,
+    label: 'Cathode follower (1.3k)',
+    shortLabel: 'CF (1.3k)',
+    color: '#e68a3e',
+    driver: '5F6-A Bassman stack',
+    after: 'R_src = 1.3k Ω, RL = 2.2M, CM = 50 pF',
+  },
+  {
+    id: 'plate',
+    presetId: '5f6a',
+    rs: 38e3,
+    label: 'Plate-driven (38k)',
+    shortLabel: 'Plate (38k)',
+    color: '#7fb4e0',
+    driver: '5F6-A Bassman stack',
+    after: 'R_src = 38k Ω, RL = 2.2M, CM = 50 pF',
+  },
+];
 
 function fmtHz(f) {
   return f >= 1000 ? `${+(f / 1000).toFixed(f >= 10000 ? 1 : 2)}k` : `${Math.round(f)}`;
@@ -128,11 +149,12 @@ function valueAt(freqs, values, f) {
   return values[values.length - 1];
 }
 
-function computeSeries(freqs) {
-  return SERIES_META.map((meta) => {
+function computeSeries(metaList, freqs) {
+  return metaList.map((meta) => {
     const cfg = configFromPreset(meta.presetId || meta.id);
     if (cfg.knobs.volume !== undefined) cfg.knobs.volume = 10;
     if (meta.pab) cfg.pab = true;
+    if (meta.rs !== undefined) cfg.rs = meta.rs;
     if (meta.parts) Object.assign(cfg.parts, meta.parts);
     const stack = new ToneStackCircuit(topologyOf(cfg), topologyOptions(cfg));
     stack.apply(resolveParams(cfg));
@@ -141,7 +163,7 @@ function computeSeries(freqs) {
   });
 }
 
-function computeYRange(series) {
+function computeYRange(series, minFloor) {
   let lo = Infinity;
   let hi = -Infinity;
   for (const s of series) {
@@ -152,7 +174,7 @@ function computeYRange(series) {
       if (v > hi) hi = v;
     }
   }
-  const min = Math.min(-35, Math.floor((lo - 2) / 5) * 5);
+  const min = Math.min(minFloor, Math.floor((lo - 2) / 5) * 5);
   const max = Math.max(0, Math.ceil((hi + 2) / 5) * 5);
   return { min, max };
 }
@@ -165,25 +187,21 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-export function initInsertionLossPlot() {
-  const root = document.querySelector('[data-insertion-loss-plot]');
-  if (!root) return;
-
+function mountMultiTracePlot(root, { metaList, defaultDetail, minFloor = -35, pairCompare = false }) {
   const canvas = root.querySelector('[data-plot-canvas]');
   const legendEl = root.querySelector('[data-plot-legend]');
   const detailEl = root.querySelector('[data-plot-detail]');
   if (!canvas || !legendEl) return;
 
   const freqs = logFrequencies(F_MIN, F_MAX, POINT_COUNT);
-  const series = computeSeries(freqs);
+  const series = computeSeries(metaList, freqs);
   const byId = new Map(series.map((s) => [s.id, s]));
-  const yRange = computeYRange(series);
+  const yRange = computeYRange(series, minFloor);
 
   let pinnedId = null;
   let legendHoverId = null;
   let canvasHoverId = null;
   let hoverX = null;
-  let hoverY = null;
 
   const legendButtons = new Map();
   for (const s of series) {
@@ -274,7 +292,7 @@ export function initInsertionLossPlot() {
       if (s) {
         detailEl.innerHTML = `<span class="plot-detail-dot" style="background:${s.color}"></span><strong>${s.label}</strong> &middot; ${s.driver} &middot; ${s.after}`;
       } else {
-        detailEl.textContent = DEFAULT_DETAIL;
+        detailEl.textContent = defaultDetail;
       }
     }
     draw();
@@ -350,6 +368,26 @@ export function initInsertionLossPlot() {
     }
   }
 
+  function drawTooltip(ctx, w, x, rows, borderColor) {
+    ctx.font = FONT;
+    const lineH = 16;
+    const width = Math.max(...rows.map((r) => ctx.measureText(r[0]).width)) + 16;
+    const boxH = rows.length * lineH + 8;
+    let bx = x + 10;
+    if (bx + width > w - PAD.right) bx = x - 10 - width;
+    const by = PAD.top + 8;
+    ctx.fillStyle = COLORS.tipBg;
+    ctx.strokeStyle = borderColor;
+    ctx.fillRect(bx, by, width, boxH);
+    ctx.strokeRect(bx + 0.5, by + 0.5, width - 1, boxH - 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    rows.forEach((r, i) => {
+      ctx.fillStyle = r[1];
+      ctx.fillText(r[0], bx + 8, by + 5 + i * lineH);
+    });
+  }
+
   function draw() {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -377,12 +415,15 @@ export function initInsertionLossPlot() {
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
+    const idleAlpha = pairCompare ? 0.85 : 0.48;
+    const idleWidth = pairCompare ? 2.1 : 1.8;
+
     for (const s of series) {
       if (s.id === current) continue;
       tracePath(ctx, w, h, s.db);
       ctx.setLineDash(s.dash ?? []);
-      ctx.strokeStyle = hexToRgba(s.color, current ? 0.16 : 0.48);
-      ctx.lineWidth = current ? 1.3 : 1.8;
+      ctx.strokeStyle = hexToRgba(s.color, current ? 0.18 : idleAlpha);
+      ctx.lineWidth = current ? 1.3 : idleWidth;
       ctx.stroke();
     }
 
@@ -413,38 +454,53 @@ export function initInsertionLossPlot() {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      const target = current ? byId.get(current) : null;
-      if (target) {
-        const val = valueAt(freqs, target.db, f);
-        const dotY = yOf(val, h);
-        if (dotY >= PAD.top && dotY <= h - PAD.bottom) {
-          ctx.fillStyle = target.color;
-          ctx.beginPath();
-          ctx.arc(hoverX, dotY, 4, 0, Math.PI * 2);
-          ctx.fill();
+      if (pairCompare && !current && series.length === 2) {
+        const [a, b] = series;
+        const va = valueAt(freqs, a.db, f);
+        const vb = valueAt(freqs, b.db, f);
+        for (const [s, v] of [[a, va], [b, vb]]) {
+          const dotY = yOf(v, h);
+          if (dotY >= PAD.top && dotY <= h - PAD.bottom) {
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(hoverX, dotY, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
-
-        const rows = [
-          [`${fmtHz(f)} Hz`, COLORS.tipText],
-          [`${target.label}: ${fmtDb(val)}`, target.color],
-        ];
-        ctx.font = FONT;
-        const lineH = 16;
-        const width = Math.max(...rows.map((r) => ctx.measureText(r[0]).width)) + 16;
-        const boxH = rows.length * lineH + 8;
-        let bx = x + 10;
-        if (bx + width > w - PAD.right) bx = x - 10 - width;
-        const by = PAD.top + 8;
-        ctx.fillStyle = COLORS.tipBg;
-        ctx.strokeStyle = target.color;
-        ctx.fillRect(bx, by, width, boxH);
-        ctx.strokeRect(bx + 0.5, by + 0.5, width - 1, boxH - 1);
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'top';
-        rows.forEach((r, i) => {
-          ctx.fillStyle = r[1];
-          ctx.fillText(r[0], bx + 8, by + 5 + i * lineH);
-        });
+        drawTooltip(
+          ctx,
+          w,
+          x,
+          [
+            [`${fmtHz(f)} Hz`, COLORS.tipText],
+            [`${a.shortLabel || a.label}: ${fmtDb(va)}`, a.color],
+            [`${b.shortLabel || b.label}: ${fmtDb(vb)}`, b.color],
+            [`Diff: ${fmtDb(vb - va)}`, COLORS.tipText],
+          ],
+          COLORS.border
+        );
+      } else if (current) {
+        const target = byId.get(current);
+        if (target) {
+          const val = valueAt(freqs, target.db, f);
+          const dotY = yOf(val, h);
+          if (dotY >= PAD.top && dotY <= h - PAD.bottom) {
+            ctx.fillStyle = target.color;
+            ctx.beginPath();
+            ctx.arc(hoverX, dotY, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          drawTooltip(
+            ctx,
+            w,
+            x,
+            [
+              [`${fmtHz(f)} Hz`, COLORS.tipText],
+              [`${target.label}: ${fmtDb(val)}`, target.color],
+            ],
+            target.color
+          );
+        }
       }
     }
   }
@@ -455,14 +511,12 @@ export function initInsertionLossPlot() {
     const y = e.clientY - rect.top;
     if (x < PAD.left || x > rect.width - PAD.right || y < PAD.top || y > rect.height - PAD.bottom) {
       hoverX = null;
-      hoverY = null;
       canvasHoverId = null;
       syncState();
       return;
     }
     hoverX = x;
-    hoverY = y;
-    canvasHoverId = pinnedId ? null : nearestSeries(x, y, rect.width, rect.height);
+    canvasHoverId = pairCompare || pinnedId ? null : nearestSeries(x, y, rect.width, rect.height);
     syncState();
   }
 
@@ -472,7 +526,7 @@ export function initInsertionLossPlot() {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     if (x < PAD.left || x > rect.width - PAD.right || y < PAD.top || y > rect.height - PAD.bottom) return;
-    if (e.pointerType !== 'mouse') {
+    if (!pairCompare && e.pointerType !== 'mouse') {
       const hit = nearestSeries(x, y, rect.width, rect.height);
       if (hit) pinnedId = hit;
     }
@@ -480,7 +534,6 @@ export function initInsertionLossPlot() {
   });
   canvas.addEventListener('pointerleave', () => {
     hoverX = null;
-    hoverY = null;
     canvasHoverId = null;
     syncState();
   });
@@ -499,4 +552,25 @@ export function initInsertionLossPlot() {
   }
 
   syncState();
+}
+
+export function initInsertionLossPlot() {
+  const root = document.querySelector('[data-insertion-loss-plot]');
+  if (!root) return;
+  mountMultiTracePlot(root, {
+    metaList: INSERTION_LOSS_SERIES,
+    defaultDetail: 'Hover or tap a legend button to highlight an amp.',
+    minFloor: -35,
+  });
+}
+
+export function initSourceImpedancePlot() {
+  const root = document.querySelector('[data-source-impedance-plot]');
+  if (!root) return;
+  mountMultiTracePlot(root, {
+    metaList: SOURCE_IMPEDANCE_SERIES,
+    defaultDetail: 'Hover the graph to read both levels and the difference, or tap a legend button to isolate one trace.',
+    minFloor: -20,
+    pairCompare: true,
+  });
 }
