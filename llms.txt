@@ -13,7 +13,7 @@
 ## Tone Stack Lab — Key Facts
 
 - **Solver & Verification:** Modified Nodal Analysis (MNA) and trapezoidal state-space discretization verified against `ngspice` within `±0.0001 dB` and `±0.001°`.
-- **Live Presets (TMB & Skyliner):** Fender `5F6-A Bassman` (1958–60), Marshall `1959 Super Lead (Plexi)` (1968+), Fender `AB763 Twin Reverb` (1963–67), Marshall `JCM800 2203` (1981–89), Soldano `SLO-100` (1987+), and D-style `ODS #124 (1988 Skyliner)`.
+- **Live Presets (TMB, Skyliner & Top Boost):** Fender `5F6-A Bassman` (1958–60), Marshall `1959 Super Lead (Plexi)` (1968+), Fender `AB763 Twin Reverb` (1963–67), Marshall `JCM800 2203` (1981–89), Soldano `SLO-100` (1987+), D-style `ODS #124 (1988 Skyliner)`, and Vox `AC30/6 Top Boost` (1965).
 - **In-Circuit Accuracy:** Models source driving impedance (`R_src`), real insertion loss, mid-pot wiring (`Pot` vs. `VR`), pot tapers, Volume/Master loading, Bright cap, and next-stage Miller capacitance (`CM`).
 - **Browser Audio & Sharing:** Runs live inside lightweight amp snapshots + cabinet IRs via Web Audio `AudioWorklet` with built-in or user-loaded guitar DI & IR files (nothing uploaded), A/B comparison, and shareable URL state.
 
