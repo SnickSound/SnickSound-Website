@@ -6,15 +6,16 @@
  * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
  * and B differs; `ab=b` and `bp=1` (bypass).
  *
- * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`:
- * those the preset has, so no `m` on a Top Boost), modified parts
- * (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's and the Top Boost's), tapers
- * (`r*t`), switches (`br,ml,mw`, and the stack's own in `SWITCH_CONTROLS`: `mb,jz,pab`),
- * `src`/`rs`. Decoding clamps/validates all values to safe defaults.
+ * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`,
+ * the 5E3's `vb,vn,tn`: those the preset has, so no `m` on a Top Boost), modified
+ * parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's, the Top Boost's and the
+ * 5E3's), tapers (`r*t`), switches (`br,ml,mw`, and the stack's own in
+ * `SWITCH_CONTROLS`: `mb,jz,pab`), `src`/`rs` (only with a source: none on the 5E3).
+ * Decoding clamps/validates all values to safe defaults.
  */
 
 import {
-  configFromPreset, isModified, isSourceModified, partsFor, knobsFor, hasBright, hasMiller,
+  configFromPreset, isModified, isSourceModified, partsFor, knobsFor, hasBright, hasMiller, hasSource,
   hasSwitch, isSwitchModified, setSourcePreset, setSourceResistance, familyOf, isLivePreset,
   PRESETS, SOURCES, MID_WIRINGS, TAPERS, SWITCH_CONTROLS,
 } from "../models/config.js";
@@ -29,7 +30,10 @@ import {
 export const URL_FORMAT_VERSION = 1;
 export const LAB_FORMAT_VERSION = 2;
 const B_PREFIX = "b.";
-const KNOB_KEYS = { treble: "t", mid: "m", bass: "b", volume: "vol" };
+/** Each knob's link key. */
+export const KNOB_KEYS = Object.freeze({
+  treble: "t", mid: "m", bass: "b", volume: "vol", brightVolume: "vb", normalVolume: "vn", tone: "tn",
+});
 
 /** @param {import('../models/config.js').LabConfig} config */
 export function encodeConfig(config) {
@@ -109,10 +113,11 @@ export function decodeConfig(search) {
   // Only a TMB stack has a mid wiring: the key is ignored on the others.
   const mw = q.get("mw");
   if (mw !== null && config.midWiring !== undefined && Object.hasOwn(MID_WIRINGS, mw)) config.midWiring = mw;
+  // A source only on a preset that has one: the 5E3's is inside its stack.
   const src = q.get("src");
-  if (src !== null && Object.hasOwn(SOURCES, src)) setSourcePreset(config, src);
+  if (src !== null && hasSource(config) && Object.hasOwn(SOURCES, src)) setSourcePreset(config, src);
   const rs = q.get("rs");
-  if (rs !== null) {
+  if (rs !== null && hasSource(config)) {
     const v = clampValue(parseValue(rs), "R");
     if (Number.isFinite(v)) setSourceResistance(config, v);
   }

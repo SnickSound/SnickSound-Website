@@ -4,7 +4,7 @@
  * Plate & grid models (analytic fits or datasheet tables):
  *   triode   E1 = (Ep/kp)·ln(1 + e^(kp·(1/μ + Eg/√(kvb + Ep²)))),  Ip = 2·E1^ex / kg1
  *   pentode  E1 = (Eg2/kp)·ln(1 + e^(kp·(1/μ + Eg1/Eg2))),  Ip = 2·E1^ex / kg1 · atan(Ep/kvb)
- *   datasheet pentode (EL34, 6L6GC, EL84)  Ip = G(Eg1/Eg2) · Eg2^ex · P(Ep)
+ *   datasheet pentode (EL34, 6L6GC, EL84, 6V6GT)  Ip = G(Eg1/Eg2) · Eg2^ex · P(Ep)
  *            P(Ep) = atan(Ep/kvb), or the tube's `plate` table (its datasheet knee)
  *   grid     Ig = Gg·(ln(1 + e^(Cg·Vgk)) / Cg)^ξ
  *
@@ -144,6 +144,43 @@ export const TUBE_EL84 = Object.freeze({
       1.381723, 1.405654, 1.444965, 1.46994, 1.486662, 1.50763, 1.528655, 1.545502, 1.558147]),
   }),
   grid: TUBE_EL34.grid,
+});
+
+/**
+ * 6V6GT from its datasheet (GE ET-T914, 3-55): plate current against grid
+ * voltage at a 250 V plate with 250 / 200 / 150 / 100 V screens, and plate
+ * families at a 250 V screen (grids +15 … −30 V) and at grid 0 V with those
+ * four screens.
+ *   table   ln G at grid / screen voltage u (−0.14 … +0.06, step 0.005):
+ *           smoothed as the EL34's (penalty λ 30); data from u ≈ −0.134, the
+ *           positive end from the +5 … +15 V curves
+ *   ex, kvb from a fit to the same points (the knee's at half weight)
+ * Against the charts: the transfer curves within 1 % rms above 30 mA, the
+ * plate families within 2 % from 150 V; the table's class A and class AB1
+ * idle points within −3 to +7 % (285 V, −19 V: 35.5 mA, table 35), its
+ * transconductance within −3 to +4 %. Screens near 300 V are beyond the
+ * charts: the triode connection (screen tied to the plate, up to 460 V)
+ * agrees within +0.7 % mean (4.3 % rms) above 20 mA. The positive grids'
+ * knees move up with their current (+15 V turns near 45 V); this form draws
+ * one knee for every current. Grid current: the +5 / +10 / +15 V curves
+ * with the plate near its knee (≈ 30 V), where a conducting grid goes
+ * positive (3.8 / 9.3 / 15.7 mA against the chart's ≈ 3.7 / 10 / 15); with
+ * the plate above 100 V they read 3.0 / 7.5 / 11.2, and 2–3 × more with the
+ * plate bottomed. Its softness near 0 V is the EL34's (not charted).
+ */
+export const TUBE_6V6GT = Object.freeze({
+  ex: 1.284, kvb: 14,
+  table: Object.freeze({
+    u: Object.freeze([-0.14, -0.135, -0.13, -0.125, -0.12, -0.115, -0.11, -0.105, -0.1, -0.095, -0.09, -0.085, -0.08, -0.075,
+      -0.07, -0.065, -0.06, -0.055, -0.05, -0.045, -0.04, -0.035, -0.03, -0.025, -0.02, -0.015, -0.01, -0.005, 0, 0.005,
+      0.01, 0.015, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06]),
+    lnG: Object.freeze([-14.197141, -13.940989, -13.684837, -13.428686, -13.173504, -12.924807, -12.683964, -12.453083,
+      -12.232072, -12.016284, -11.809695, -11.615139, -11.432896, -11.264457, -11.110641, -10.971523, -10.841827,
+      -10.718376, -10.600585, -10.488798, -10.382144, -10.280675, -10.183483, -10.090629, -10.001874, -9.918114,
+      -9.839576, -9.767526, -9.699943, -9.634864, -9.572131, -9.511584, -9.453063, -9.396409, -9.341568, -9.288482,
+      -9.237097, -9.187356, -9.13885, -9.091165, -9.043892]),
+  }),
+  grid: Object.freeze({ gg: 4.75e-4, cg: 13.9, xi: 1.292 }),
 });
 
 /** ln(1 + e^z), without overflow. */

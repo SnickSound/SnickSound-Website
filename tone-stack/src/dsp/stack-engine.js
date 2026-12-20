@@ -6,11 +6,13 @@
  *   carrying over physical capacitor-voltage state.
  * - Topology, preset, or taper changes load a second slot and warm its state
  *   on the last 100 ms of input, spread over the next `warmupMs` (the old
- *   circuit plays on, knobs held), then crossfade with unity-sum gains.
+ *   circuit plays on, knobs held), then crossfade with unity-sum gains. A
+ *   stack with slower modes sets its own preroll and warm-up (its topology's
+ *   `warmup`).
  * - Buffers preallocated; circuits compile on first use per topology key.
  */
 
-import { ToneStackCircuit, STACK_VALUE_IDS } from "../models/topologies.js";
+import { ToneStackCircuit, STACK_VALUE_IDS, LONGEST_WARMUP } from "../models/topologies.js";
 import { taper } from "../models/tapers.js";
 import { StateSpaceModel } from "./statespace.js";
 
@@ -24,16 +26,16 @@ import { StateSpaceModel } from "./statespace.js";
  *           lab leaves it out: playback makeup belongs to the snapshot, after
  *           the post-stack stages (`AmpEngine`)
  * @property {Object<string, number>} values  component values (SI units)
- * @property {{t:string,l:string,m?:string,v?:string}} tapers  pot tapers: m and v
- *           only for a stack with a mid or volume pot (the others' knobs are held)
- * @property {{treble:number,mid?:number,bass:number,volume?:number}} knobs
- *           dial positions to start a new circuit at (0..10)
+ * @property {Object<string, string>} tapers  pot tapers by fraction key (`FRACTION_OF`),
+ *           only for the pots the stack has (the other knobs are held)
+ * @property {Object<string, number>} knobs  dial positions by knob (`KNOB_IDS`) to
+ *           start a new circuit at (0..10)
  */
 
 const VALUE_IDS = STACK_VALUE_IDS;
-/** Knobs in AudioParam order and their pot-fraction keys. */
-export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume"]);
-const FRACTION_OF = Object.freeze(["t", "m", "l", "v"]);
+/** Knobs in AudioParam order and their pot-fraction keys (the 5E3's last). */
+export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume", "brightVolume", "normalVolume", "tone"]);
+export const FRACTION_OF = Object.freeze(["t", "m", "l", "v", "vb", "vn", "tn"]);
 
 export const ENGINE_DEFAULTS = Object.freeze({
   smoothingMs: 25,
@@ -72,16 +74,16 @@ class Slot {
     this.gain = 1;
     // Engine parameters handed to `apply`. All keys exist from the start so
     // the object keeps one shape.
-    this.params = { t: 0, l: 0, m: 0, v: 0 };
+    this.params = { t: 0, l: 0, m: 0, v: 0, vb: 0, vn: 0, tn: 0 };
     for (const id of VALUE_IDS) this.params[id] = 0;
     this.has = new Uint8Array(VALUE_IDS.length);
     this.value = new Float64Array(VALUE_IDS.length);
     this.valueTarget = new Float64Array(VALUE_IDS.length);
     this.dial = new Float64Array(KNOB_IDS.length);
     this.dialTarget = new Float64Array(KNOB_IDS.length);
-    this.tapers = ["B", "B", "B", "B"];
+    this.tapers = KNOB_IDS.map(() => "B");
     // Knobs the stack has (a taper in its spec). The others are held: their
-    // params may move (the worklet has all four), but the stack doesn't read them.
+    // params may move (the worklet has one per knob), but the stack doesn't read them.
     this.hasKnob = new Uint8Array(KNOB_IDS.length);
   }
 
@@ -167,7 +169,8 @@ function clampDial(v) {
 }
 
 function sameTapers(a, b) {
-  return a.t === b.t && a.l === b.l && a.m === b.m && a.v === b.v;
+  for (let j = 0; j < FRACTION_OF.length; j++) if (a[FRACTION_OF[j]] !== b[FRACTION_OF[j]]) return false;
+  return true;
 }
 
 /** Same compiled circuit: a change of key, preset or tapers needs a new slot. */
@@ -199,14 +202,21 @@ export class StackEngine {
     this.untilControl = 0;
 
     const preroll = Math.max(1, Math.round(o.prerollMs * 1e-3 * fs));
-    this.history = new Float64Array(preroll);
+    const warmup = Math.max(1, Math.round(o.warmupMs * 1e-3 * fs));
+    this._preroll0 = preroll;
+    this._warmup0 = warmup;
+    // The input history holds the longest preroll any stack asks for.
+    this.history = new Float64Array(Math.max(preroll, Math.round(LONGEST_WARMUP.prerollMs * 1e-3 * fs)));
     this.historyPos = 0;
-    this._prerollOut = new Float64Array(preroll);
+    this._warmupMax = Math.max(warmup, Math.round(LONGEST_WARMUP.warmupMs * 1e-3 * fs));
 
-    // Warm-up of a new circuit: the history, oldest first, then each block's
-    // input as it arrives; `warmPos` samples of it already run through.
-    this.warmupLength = Math.max(1, Math.round(o.warmupMs * 1e-3 * fs));
-    this.warmRatio = preroll / this.warmupLength;
+    // Warm-up of a new circuit: the last `prerollLength` samples of input,
+    // oldest first, then each block's input as it arrives; `warmPos` samples
+    // of it already run through. The lengths are the last switch's: the
+    // engine's, or the incoming stack's own (`_useWarmup`).
+    this.prerollLength = preroll;
+    this.warmupLength = warmup;
+    this.warmRatio = preroll / warmup;
     this.warming = false;
     this.warmPos = 0;
     this.warmEnd = 0;
@@ -220,8 +230,8 @@ export class StackEngine {
     this._bufA = new Float64Array(n);
     this._bufB = new Float64Array(n);
     this._zeros = new Float32Array(n);
-    // The warm-up catches up within warmupLength + one block of input.
-    const warm = new Float64Array(this.history.length + this.warmupLength + 2 * n);
+    // The warm-up catches up within its warm-up length + one block of input.
+    const warm = new Float64Array(this.history.length + this._warmupMax + 2 * n);
     if (this.warming) warm.set(this._warmBuf.subarray(0, this.warmEnd));
     this._warmBuf = warm;
   }
@@ -306,12 +316,31 @@ export class StackEngine {
     this._syncKnobs(spec);
     // A circuit without valid matrices has nothing to warm: it fades in silent.
     if (!next.ok) { this._fadeToNext(); return; }
-    const h = this.history, p = this.historyPos, w = this._warmBuf;
-    w.set(h.subarray(p), 0);
-    w.set(h.subarray(0, p), h.length - p);
+    this._useWarmup(next);
+    this._recent(this._warmBuf, this.prerollLength);
     this.warmPos = 0;
-    this.warmEnd = h.length;
+    this.warmEnd = this.prerollLength;
     this.warming = true;
+  }
+
+  /** The preroll and warm-up for a switch into `slot`: its stack's own, or the engine's. */
+  _useWarmup(slot) {
+    const own = slot.stack.warmup;
+    this.prerollLength = own ? Math.max(1, Math.round(own.prerollMs * 1e-3 * this.fs)) : this._preroll0;
+    this.warmupLength = own ? Math.max(1, Math.round(own.warmupMs * 1e-3 * this.fs)) : this._warmup0;
+    this.warmRatio = this.prerollLength / this.warmupLength;
+  }
+
+  /** The last `len` samples of input, oldest first, into `dst` from 0. */
+  _recent(dst, len) {
+    const h = this.history, p = this.historyPos;
+    if (len <= p) {
+      dst.set(h.subarray(p - len, p), 0);
+    } else {
+      const older = len - p;
+      dst.set(h.subarray(h.length - older), 0);
+      dst.set(h.subarray(0, p), older);
+    }
   }
 
   /**
@@ -345,11 +374,13 @@ export class StackEngine {
     }
   }
 
+  /** The first circuit, at once: run its preroll of the history through it (in place: the output isn't heard). */
   _prime(slot) {
     if (!slot.ok) return;
-    const h = this.history, out = this._prerollOut, p = this.historyPos;
-    slot.model.process(h, out, p, h.length);
-    slot.model.process(h, out, 0, p);
+    this._useWarmup(slot);
+    const w = this._warmBuf, len = this.prerollLength;
+    this._recent(w, len);
+    slot.model.process(w, w, 0, len);
   }
 
   _control(knobs, i) {

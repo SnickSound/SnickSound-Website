@@ -29,7 +29,7 @@
   <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
-  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261216b" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="styles.css?v=20261219a" />
   <script type="application/ld+json">
@@ -189,6 +189,7 @@
         <a href="/">Hub</a>
         <a href="/tone-stack/" aria-current="page">Tone Stack Lab</a>
         <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/">Bench Notes</a>
         <a href="/about.html">About</a>
       </nav>
 
@@ -418,7 +419,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
             <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
           </div>
-          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded.</p>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded. For a closer look at passive insertion loss, cathode-follower vs. plate drive, and how Volume pots turn Miller capacitance into a moving treble roll-off, read the <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note on tone stack loading</a>.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -513,6 +514,7 @@
         <a href="/tone-stack/">Tone Stack Lab</a>
         <a href="/workbench/">Amp Workbench</a>
         <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
         <a href="/about.html">About</a>
         <a href="mailto:info@snicksound.com">Contact</a>
         <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
@@ -527,6 +529,6 @@
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261219a"></script>
+  <script type="module" src="src/main.js?v=20261220a"></script>
 </body>
 </html>

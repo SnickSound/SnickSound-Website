@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { id: 'hub', label: 'Hub', path: './' },
   { id: 'tone-stack', label: 'Tone Stack Lab', path: 'tone-stack/' },
   { id: 'workbench', label: 'Amp Workbench', path: 'workbench/' },
+  { id: 'bench-notes', label: 'Bench Notes', path: 'bench-notes/' },
   { id: 'about', label: 'About', path: 'about.html' }
 ];
 
@@ -65,6 +66,7 @@ function renderFooter(footerEl) {
         <a href="${rootHref('tone-stack/')}">Tone Stack Lab</a>
         <a href="${rootHref('workbench/')}">Amp Workbench</a>
         <a href="${rootHref('workbench/support.html')}">Workbench FAQ</a>
+        <a href="${rootHref('bench-notes/')}">Bench Notes</a>
         <a href="${rootHref('about.html')}">About</a>
         <a href="mailto:info@snicksound.com">Contact</a>
         <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>

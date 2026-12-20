@@ -42,6 +42,13 @@ export const PARTS = Object.freeze([
   // Top Boost stack (topology-topboost.js).
   Object.freeze({ id: "RM", kind: "R", name: "Mid resistor", values: STANDARD_VALUES.tail }),
   Object.freeze({ id: "RX", kind: "R", name: "Mixing resistor", values: STANDARD_VALUES.load }),
+  // 5E3 stack (topology-5e3.js); its bright cap is CB.
+  Object.freeze({ id: "RVB", kind: "pot", name: "Bright volume pot", knob: "brightVolume", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "RVN", kind: "pot", name: "Normal volume pot", knob: "normalVolume", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "RTN", kind: "pot", name: "Tone pot", knob: "tone", values: STANDARD_VALUES.pot }),
+  Object.freeze({ id: "CCB", kind: "C", name: "Bright coupling cap", values: STANDARD_VALUES.bassMidCap }),
+  Object.freeze({ id: "CCN", kind: "C", name: "Normal coupling cap", values: STANDARD_VALUES.bassMidCap }),
+  Object.freeze({ id: "CT", kind: "C", name: "Tone shunt cap", values: STANDARD_VALUES.jazzCap }),
 ]);
 
 /**
@@ -66,11 +73,20 @@ export function partsFor(presetId) {
   return PARTS.filter((p) => stock[p.id] !== undefined);
 }
 
-/** Every knob, in panel order. */
-export const KNOBS = Object.freeze(["treble", "mid", "bass", "volume"]);
+/** Every knob, in panel order (the 5E3's Bright Volume, Normal Volume and Tone after the others). */
+export const KNOBS = Object.freeze(["treble", "mid", "bass", "volume", "brightVolume", "normalVolume", "tone"]);
 
-/** Each knob's pot (R1, R3, R2, RV). */
+/** Each knob's pot (R1, R3, R2, RV, …). */
 export const KNOB_PART = Object.freeze(Object.fromEntries(PARTS.filter((p) => p.knob).map((p) => [p.knob, p.id])));
+
+/**
+ * Each knob's pot-fraction key, as the engine pairs them (`KNOB_IDS`,
+ * `FRACTION_OF` in stack-engine.js), in the order specs list them.
+ */
+export const KNOB_FRACTIONS = Object.freeze([
+  ["treble", "t"], ["bass", "l"], ["mid", "m"], ["volume", "v"],
+  ["brightVolume", "vb"], ["normalVolume", "vn"], ["tone", "tn"],
+].map((pair) => Object.freeze(pair)));
 
 const knobSets = new Map();
 
@@ -101,7 +117,7 @@ export function knobsFor(presetId) {
  * @property {boolean} [midBoost]  Mid Boost, Rock/Jazz on Jazz, PAB: the stack's own
  * @property {boolean} [jazz]      switches (`STACK_SWITCHES`), present only on a
  * @property {boolean} [pab]       preset that has them
- * @property {{treble:number,mid?:number,bass:number,volume?:number}} knobs  0..10 (mid only with a mid pot)
+ * @property {Object<string, number>} knobs  0..10, one per knob the preset has (`knobsFor`)
  */
 
 const copyPart = (v) => (typeof v === "object" ? { ...v } : v);
@@ -148,8 +164,14 @@ export function isWiringModified(config) {
   return config.midWiring !== PRESETS[config.preset].midWiring;
 }
 
+/** Whether the preset has a source ahead of its stack (the 5E3's is inside it): an RS chip, `src` and `rs` in links. */
+export function hasSource(config) {
+  return PRESETS[config.preset].source !== undefined;
+}
+
+/** The stack's source impedance; undefined for a preset without a source (the 5E3's is inside its stack). */
 export function resolveSourceRS(config) {
-  return config.rs ?? SOURCES[config.source].RS;
+  return config.rs ?? SOURCES[config.source]?.RS;
 }
 
 export function setSourcePreset(config, sourceId) {
@@ -219,14 +241,14 @@ function sameValue(a, b) {
   return Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 }
 
-/** The preset's stack topology ("tmb", "skyliner" or "topboost", models/topologies.js). */
+/** The preset's stack topology ("tmb", "skyliner", "topboost" or "tweed5e3", models/topologies.js). */
 export function topologyOf(config) {
   return PRESETS[config.preset].topology;
 }
 
 export function topologyOptions(config) {
   const out = PRESETS[config.preset].output;
-  if (topologyOf(config) === "topboost") return { miller: !!out.miller && config.miller };
+  if (topologyOf(config) === "topboost" || topologyOf(config) === "tweed5e3") return { miller: !!out.miller && config.miller };
   if (topologyOf(config) === "skyliner") {
     const on = (id) => hasSwitch(config, id) && !!config[id];
     return {
@@ -248,12 +270,13 @@ export function topologyKeyFor(config) {
   return topologyKey(topologyOf(config), topologyOptions(config));
 }
 
-/** Component values (SI units): every part (pots by value), the fixed parts, and RS. */
+/** Component values (SI units): every part (pots by value), the fixed parts, and RS (with a source). */
 export function resolveValues(config) {
   const values = {};
   for (const [id, v] of Object.entries(config.parts)) values[id] = typeof v === "object" ? v.value : v;
   Object.assign(values, PRESETS[config.preset].fixed);
-  values.RS = resolveSourceRS(config);
+  const rs = resolveSourceRS(config);
+  if (rs !== undefined) values.RS = rs;
   return values;
 }
 
@@ -263,11 +286,13 @@ export function missingValues(config) {
   return requiredValues(topologyOf(config), topologyOptions(config)).filter((id) => !(values[id] > 0));
 }
 
-/** Each pot's taper by its fraction key: m and v only where the preset has a mid pot (R3) or a volume (RV). */
+/** Each pot's taper by its fraction key, for the knobs' pots the preset has (no m without R3, no v without RV). */
 export function resolveTapers(config) {
-  const tapers = { t: config.parts.R1.taper, l: config.parts.R2.taper };
-  if (config.parts.R3) tapers.m = config.parts.R3.taper;
-  if (config.parts.RV) tapers.v = config.parts.RV.taper;
+  const tapers = {};
+  for (const [knob, key] of KNOB_FRACTIONS) {
+    const pot = config.parts[KNOB_PART[knob]];
+    if (pot) tapers[key] = pot.taper;
+  }
   return tapers;
 }
 
@@ -275,10 +300,9 @@ export function resolveTapers(config) {
 export function resolveParams(config) {
   const params = resolveValues(config);
   const tapers = resolveTapers(config);
-  params.t = taper(tapers.t, config.knobs.treble / 10);
-  params.l = taper(tapers.l, config.knobs.bass / 10);
-  if (tapers.m) params.m = taper(tapers.m, config.knobs.mid / 10);
-  if (tapers.v) params.v = taper(tapers.v, (config.knobs.volume ?? 10) / 10);
+  for (const [knob, key] of KNOB_FRACTIONS) {
+    if (tapers[key]) params[key] = taper(tapers[key], (config.knobs[knob] ?? 10) / 10);
+  }
   return params;
 }
 

@@ -1,6 +1,7 @@
 /**
  * Drawing primitives and value chips shared by the schematic drawings
- * (schematic.js: TMB; schematic-skyliner.js; schematic-topboost.js).
+ * (schematic.js: TMB; schematic-skyliner.js; schematic-topboost.js;
+ * schematic-5e3.js).
  */
 
 const NS = "http://www.w3.org/2000/svg";
@@ -36,11 +37,11 @@ export function nodeDot(g, x, y, signal = false) {
 
 export function capH(g, cx, y, signal) {
   const cls = signal ? "part signal" : "part";
-  s("path", { class: cls, d: `M ${cx - 5} ${y - 13} L ${cx - 5} ${y + 13} M ${cx + 5} ${y - 13} L ${cx + 5} ${y + 13}` }, g);
+  return s("path", { class: cls, d: `M ${cx - 5} ${y - 13} L ${cx - 5} ${y + 13} M ${cx + 5} ${y - 13} L ${cx + 5} ${y + 13}` }, g);
 }
 
 export function capV(g, x, cy) {
-  s("path", { class: "part", d: `M ${x - 13} ${cy - 5} L ${x + 13} ${cy - 5} M ${x - 13} ${cy + 5} L ${x + 13} ${cy + 5}` }, g);
+  return s("path", { class: "part", d: `M ${x - 13} ${cy - 5} L ${x + 13} ${cy - 5} M ${x - 13} ${cy + 5} L ${x + 13} ${cy + 5}` }, g);
 }
 
 export function leader(g, d) {

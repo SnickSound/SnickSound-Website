@@ -8,6 +8,8 @@
 - [Tone Stack Lab](https://www.snicksound.com/tone-stack/): Interactive, SPICE-verified passive guitar amp tone stack calculator with live Bode plots, A/B comparison, and real-time browser audio preview.
 - [SnickSound Amp Workbench](https://www.snicksound.com/workbench/): Free modular tube guitar amplifier plugin and Windows standalone app (`v1.2.2`) for Windows VST3/Standalone and macOS Universal AU/VST3, with interactive UI inspector and 9 factory preset sound demos.
 - [Amp Workbench FAQ & Factory Presets Guide](https://www.snicksound.com/workbench/support.html): 28-question FAQ (licensing, Windows/macOS install, SHA-256 verification, cabinet IRs, +12.2 dBu input calibration, troubleshooting) plus circuit readouts for all 9 factory presets.
+- [Bench Notes](https://www.snicksound.com/bench-notes/): Practical write-ups on classic guitar tube amp circuits, paired with live tools you can tweak and hear.
+- [Insertion Loss, Source Impedance & Miller Capacitance](https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/): Comparing all seven Tone Stack Lab presets on passive loss, cathode-follower vs. plate drive, and moving Miller roll-off across Volume/Master settings.
 - [About Snick](https://www.snicksound.com/about.html): Story of Snick (gigging guitarist since the '90s and DIY tube amp builder for nearly 20 years) and the 400V+ benchtop prototyping rig behind SnickSound.
 
 ## Tone Stack Lab — Key Facts

@@ -8,7 +8,7 @@
 
 import {
   configFromPreset, cloneConfig, partsFor, knobsFor, familyOf, resolveSourceRS,
-  hasBright, hasMiller, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
+  hasBright, hasMiller, hasSource, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
 import { FAMILIES, fullName } from "./presets.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
@@ -132,10 +132,16 @@ function samePart(a, b) {
   return typeof b !== "object" && near(a, b);
 }
 
+/** The same source impedance, or neither has a source (the 5E3's is inside its stack). */
+function sameSource(a, b) {
+  const ra = resolveSourceRS(a), rb = resolveSourceRS(b);
+  return ra === undefined || rb === undefined ? ra === rb : near(ra, rb);
+}
+
 export function sameStack(a, b) {
   if (a.preset !== b.preset || a.midWiring !== b.midWiring || a.bright !== b.bright || a.miller !== b.miller) return false;
   if (STACK_SWITCHES.some((id) => !!a[id] !== !!b[id])) return false;
-  if (!near(resolveSourceRS(a), resolveSourceRS(b))) return false;
+  if (!sameSource(a, b)) return false;
   for (const p of partsFor(a.preset)) if (!samePart(a.parts[p.id], b.parts[p.id])) return false;
   for (const k of knobsFor(a.preset)) if (!near(a.knobs[k], b.knobs[k])) return false;
   return true;
@@ -149,7 +155,7 @@ export function sameSide(a, b) {
 /**
  * What differs on the side shown (`cfg`) from the other side (`other`):
  * schematic chip ids (parts, RS, MW, BR, ML, the stack switches' chips) and
- * knob names. A part or switch the other amp doesn't have counts as different.
+ * knob names. A part, switch or source the other amp doesn't have counts as different.
  * @returns {{chips: Set<string>, knobs: Set<string>}}
  */
 export function differences(cfg, other) {
@@ -158,7 +164,7 @@ export function differences(cfg, other) {
     const b = other.parts[p.id];
     if (b === undefined || !samePart(cfg.parts[p.id], b)) chips.add(p.id);
   }
-  if (!near(resolveSourceRS(cfg), resolveSourceRS(other))) chips.add("RS");
+  if (hasSource(cfg) && !sameSource(cfg, other)) chips.add("RS");
   if (cfg.midWiring !== other.midWiring) chips.add("MW");
   if (hasBright(cfg) && (!hasBright(other) || cfg.bright !== other.bright)) chips.add("BR");
   if (hasMiller(cfg) && (!hasMiller(other) || cfg.miller !== other.miller)) chips.add("ML");
