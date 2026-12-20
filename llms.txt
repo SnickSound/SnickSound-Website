@@ -1,6 +1,6 @@
 # SnickSound
 
-> Independent DIY guitar tube amplifier hub built for amp builders, modders, and players. Offers interactive browser circuit tools and the free SnickSound Amp Workbench VST3/AU plugin. Everything on SnickSound is 100% free—no accounts, no cookies, no ads, no DRM, and no tracking; client-side audio stays in your browser.
+> Independent DIY guitar tube amplifier hub built for amp builders, modders, and players. Offers interactive browser circuit tools and the free SnickSound Amp Workbench VST3/AU plugin. Everything on SnickSound is free, with no accounts, cookies, ads, DRM, or tracking. Client-side audio stays in your browser.
 
 ## Core Pages
 

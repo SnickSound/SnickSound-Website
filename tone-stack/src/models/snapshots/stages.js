@@ -108,11 +108,11 @@ export function ltpOutputImpedance({ rp, rl1, rl2 }) {
 
 /**
  * The resistance at a master volume's wiper (what drives the PI's grid on
- * the JCM800 and SLO-100): an audio-taper track `masterTrack` at `masterAt`
- * (0–1), fed from the stack's output impedance `stackOut`.
+ * the JCM800 and SLO-100): a track `masterTrack` of taper `masterTaper` at
+ * `masterAt` (0–1), fed from the stack's output impedance `stackOut`.
  */
-export function masterSource({ stackOut, masterTrack, masterAt }) {
-  const lower = taper("A", masterAt) * masterTrack;
+export function masterSource({ stackOut, masterTrack, masterTaper, masterAt }) {
+  const lower = taper(masterTaper, masterAt) * masterTrack;
   return par(lower, masterTrack - lower + stackOut);
 }
 

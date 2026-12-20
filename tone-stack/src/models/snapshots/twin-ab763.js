@@ -50,9 +50,9 @@ const TWIN_LOAD = { zOpen: PENTODE_Z_OPEN };
 const TWIN_ESTIMATES = {
   millerV4b: 100e-12,             // Cgk + (1 + gain)·Cgp, as V1B's CM
   // The stack's load on V1A / V2A at mid frequencies (its 100k slope
-  // resistor), and the volume wiper driving V1B / V2B (1M audio: ≈ 130k at
-  // the stock 5, ≈ 90k at 10, with the stack behind it).
-  stackLoad: 100e3, wiperSource: 100e3,
+  // resistor), and the volume wiper driving V1B / V2B (1M on 30A, the stack
+  // behind it: at the stock 5, 208k at 1 kHz, 218k at 100 Hz).
+  stackLoad: 100e3, wiperSource: 213e3,
 };
 
 /**
@@ -94,13 +94,13 @@ function vibratoDivider({ rs, coupling, rShunt, rSeries, rLeg, bleed, miller }) 
 export const TWIN_AB763 = {
   blocks: ["V1A", "STACK", "V1B", "PI", "POWER"],
   caption: "Stack early, driven from V1A's plate; the volume drives V1B, then the 220k mixer feeds the phase inverter",
-  bypassMakeupDb: 38.3,
+  bypassMakeupDb: 27.6,
   // input: the guitar's level at V1A's grid. channel: the path after the volume.
   levels: [
-    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -4.8 },
-    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -7.8 },
+    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -9.3 },
+    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -11.2 },
     {
-      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -10.8,
+      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -14.6,
       blocks: ["V2A", "STACK", "V2B", "V4B", "PI", "POWER"],
     },
   ],

@@ -138,7 +138,7 @@ export const AC30_TOP_BOOST = {
   // `npm run voicing`.
   levels: [
     { id: "clean", label: "CLEAN", volume: 0.33, cut: 124e3, makeupDb: -12.2 },
-    { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, makeupDb: -15.5 },
+    { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, default: true, makeupDb: -15.5 },
     { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.3 },
   ],
   build: (lv, speaker) => {

@@ -44,9 +44,9 @@ const JCM800_PARTS = {
 };
 const JCM800_ESTIMATES = {
   // What drives the PI's grid (only its grid current sees it): the master's
-  // wiper at its stock 5 (1M audio), the stack's output (≈ 50k, an
-  // estimate) above it.
-  stackOut: 50e3, masterTrack: 1e6, masterAt: 0.5,
+  // wiper at its stock 5 (1M, 15A as the stack's), the stack's output
+  // (≈ 50k, an estimate) above it.
+  stackOut: 50e3, masterTrack: 1e6, masterTaper: "A15", masterAt: 0.5,
   // Cgk·(1 − Ak) + (1 + A)·Cgp + wiring, A the stage's gain to its plate.
   millerV1b: 20e-12,  // A ≈ 8
   millerV2a: 80e-12,  // A ≈ 41
@@ -58,16 +58,16 @@ const JCM800_LOAD = { zOpen: PENTODE_Z_OPEN };
 export const JCM800_2203 = {
   blocks: ["V1A", "GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
   caption: "Cold-clipper cascade ahead of the stack; the master feeds the phase inverter",
-  bypassMakeupDb: 26.3,
+  bypassMakeupDb: 22.9,
   bright: { title: () => "1000 pF bright cap across the Gain pot: more treble, most at low Gain." },
   // input: the jack. gain: the GAIN knob's position (0–10, audio taper).
   levels: [
     {
-      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -4.0,
+      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -6.0,
       blocks: ["GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
     },
-    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, default: true, makeupDb: -11.9 },
-    { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, makeupDb: -13.9 },
+    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -13.1 },
+    { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, default: true, makeupDb: -14.8 },
   ],
   build: (lv, speaker, { bright = true } = {}) => {
     const P = JCM800_PARTS, E = JCM800_ESTIMATES;

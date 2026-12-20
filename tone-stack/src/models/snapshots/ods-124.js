@@ -126,7 +126,7 @@ const ODS_SUPPLY = {
 const ODS_PARTS = {
   inputStopper: 33e3,
   v1bCoupling: 0.05e-6,
-  // Audio pots: 15A, as the stack's (not marked on the sheet).
+  // Audio pots: 15A (not marked on the sheet).
   master: { track: 1e6, taper: "A15", bright: 15e-12 },
   piCoupling: 0.02e-6,
   // PI: 7025, 820 Ω shared cathode, 24k tail to the feedback node, 1M grid
@@ -155,8 +155,8 @@ const ODS_PARTS = {
 };
 
 const ODS_ESTIMATES = {
-  stackLoad: 156e3,    // the stack's input impedance at 1 kHz (197k at 100 Hz)
-  gridSource: 215e3,   // at V1B's grid, volume 5: 200k at 1 kHz, 230k at 100 Hz
+  stackLoad: 159e3,    // the stack's input impedance at 1 kHz (217k at 100 Hz)
+  gridSource: 250e3,   // at V1B's grid, volume 5: 233k at 1 kHz, 266k at 100 Hz
   millerPi: 50e-12,    // the PI's grid, as the other amps'
   odTrimmer: 0.5,      // the OD trimmer's wiper (not on the sheet): centred
 };
@@ -248,13 +248,13 @@ function piBPlus() {
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
   caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
-  bypassMakeupDb: 34.5,
+  bypassMakeupDb: 23.8,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
   // knobs (0–10). The master is the same on every level (one knob on the amp).
   levels: [
-    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -5.0 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -6.3, blocks: ODS_OD_BLOCKS },
+    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.8, blocks: ODS_OD_BLOCKS },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;

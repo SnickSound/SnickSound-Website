@@ -60,9 +60,9 @@ const SLO_PARTS = {
 };
 const SLO_ESTIMATES = {
   // What drives the PI's grid (only its grid current sees it): the master's
-  // wiper at its stock 5 (1M audio), the stack's output (≈ 50k, an
-  // estimate) above it.
-  stackOut: 50e3, masterTrack: 1e6, masterAt: 0.5,
+  // wiper at its stock 5 (1M, 15A as the stack's), the stack's output
+  // (≈ 50k, an estimate) above it.
+  stackOut: 50e3, masterTrack: 1e6, masterTaper: "A15", masterAt: 0.5,
   // Cgk·(1 − Ak) + (1 + A)·Cgp + wiring, A the stage's gain to its plate.
   miller: { v1b: 130e-12, v1a: 50e-12, v2a: 110e-12, v2b: 10e-12, v4b: 130e-12 },
 };
@@ -133,7 +133,7 @@ const SLO_NORMAL_MASTER = "NORMAL MASTER";
 export const SLO_100 = {
   blocks: ["V1B", "GAIN", "V2A", "V2B", "V4B", "CF", "STACK", "PI", "POWER"],
   caption: "Normal or overdrive channel into V4B and its cathode follower; the stack feeds the masters and the phase inverter",
-  bypassMakeupDb: 28.3,
+  bypassMakeupDb: 24.9,
   bright: {
     title: (lv) => (lv.channel === "od"
       ? "1000 pF bright cap on the OD Volume: more treble into the overdrive."
@@ -142,9 +142,9 @@ export const SLO_100 = {
   // channel: the path after V1B. mode: the Normal channel's Crunch switch.
   // vol: the Normal Volume, gain: the OD Volume (knob positions, audio taper).
   levels: [
-    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -4.2, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -11.8, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -13.4 },
+    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.7, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.5, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -14.9 },
   ],
   build: (lv, speaker, { bright = true } = {}) => {
     const P = SLO_PARTS, E = SLO_ESTIMATES;

@@ -79,8 +79,8 @@ export const BASSMAN_5F6A = {
   // vol: the Normal volume's wiper position (share of the track).
   levels: [
     { id: "clean", label: "CLEAN", vol: 0.033, makeupDb: -6.3 },
-    { id: "crunch", label: "CRUNCH", vol: 0.29, makeupDb: -12.2 },
-    { id: "cranked", label: "CRANKED", vol: 0.82, makeupDb: -14.4 },
+    { id: "crunch", label: "CRUNCH", vol: 0.29, default: true, makeupDb: -12.4 },
+    { id: "cranked", label: "CRANKED", vol: 0.82, makeupDb: -14.5 },
   ],
   build: (lv, speaker) => {
     const P = BASSMAN_PARTS, E = BASSMAN_ESTIMATES;

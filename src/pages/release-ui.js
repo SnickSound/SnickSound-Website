@@ -49,10 +49,10 @@ export function initReleaseInfo() {
       heroBtn.classList.remove('btn-secondary');
       heroBtn.classList.add('btn-primary');
     }
-    if (downloadKicker) downloadKicker.textContent = 'Download // Free Release';
+    if (downloadKicker) downloadKicker.textContent = 'Download';
     if (downloadHeading) downloadHeading.textContent = 'Download SnickSound Amp Workbench';
     if (downloadLead) {
-      downloadLead.textContent = 'Free for Windows and macOS—no sign-up, no DRM, no usage telemetry.';
+      downloadLead.textContent = 'Free for Windows and macOS. No sign-up, DRM, or usage telemetry.';
     }
     if (primaryBtn) {
       primaryBtn.href = downloadTarget;

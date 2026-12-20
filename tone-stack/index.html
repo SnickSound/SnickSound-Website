@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound</title>
-  <meta name="description" content="Free SPICE-verified tone stack calculator—hear mods live in amp context. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta name="description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
   <link rel="canonical" href="https://www.snicksound.com/tone-stack/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SnickSound" />
   <meta property="og:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
-  <meta property="og:description" content="Free SPICE-verified tone stack calculator—hear mods live in amp context. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta property="og:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
   <meta property="og:url" content="https://www.snicksound.com/tone-stack/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
   <meta property="og:image:type" content="image/png" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
-  <meta name="twitter:description" content="Free SPICE-verified tone stack calculator—hear mods live in amp context. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta name="twitter:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
   <meta name="twitter:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
@@ -60,7 +60,7 @@
           "Live magnitude and phase Bode plots with true in-circuit insertion loss",
           "Real-time Web Audio / AudioWorklet preview inside classic amp snapshots with custom guitar DI and cab IR support",
           "Editable component values, pot tapers, source impedance, volume/master loading, bright cap, and Miller capacitance",
-          "Instant A/B comparison and shareable URL state with zero server uploads"
+          "Instant A/B comparison and shareable URL state; nothing is uploaded"
         ],
         "author": {
           "@id": "https://www.snicksound.com/#organization"
@@ -84,7 +84,7 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Can I hear a cap or slope resistor mod right away instead of just staring at a graph?",
+            "name": "Can I hear a cap or slope resistor mod right away?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Yes. Click any part value on the schematic to edit it, hit PLAY to audition through classic amp snapshots and built-in cabinet IRs (or load your own guitar DI and cab IR), and use A/B Compare to flip instantly between stock and modded circuits."
@@ -143,7 +143,7 @@
             "name": "Is everything free and private?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes—100% free with no account, no cookies, and no tracking. Any DI track or IR file you load stays on your own device."
+              "text": "Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device."
             }
           }
         ]
@@ -343,7 +343,7 @@
     <section class="lab-reference" id="reference" aria-labelledby="reference-heading">
       <div class="container">
         <div class="section-head">
-          <p class="section-kicker">Circuit Reference // TMB, Skyliner &amp; Top Boost</p>
+          <p class="section-kicker">Circuit Reference</p>
           <h2 id="reference-heading">Classic Guitar Amp Tone Stack Values &amp; Circuit Notes</h2>
           <p>Every component value, driving impedance, and output load modeled in Tone Stack Lab—from 5F6-A Bassman and JCM800 TMB stacks to the 1988 ODS #124 Skyliner and 1965 Vox AC30/6 Top Boost. Launch any stock circuit directly into the lab to test part swaps and listen in real time.</p>
         </div>
@@ -397,7 +397,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">D-style · 1988</span>
               <h4>Overdrive Special #124 (Skyliner)</h4>
-              <p>The most complex stack in the lab: V1A plate-driven (~34k) into period-style 15A CTS tapers, stock Rock / Mid Boost off / PAB off / Bright off, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots fix Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
+              <p>V1A plate-driven (~34k) into 30A treble, bass and volume tapers (15A mid), Rock / Mid Boost off / PAB off / Bright on by default, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots fix Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ods124">Load ODS #124 in Lab</a>
               </div>
@@ -418,7 +418,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
             <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
           </div>
-          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination—TMB, Skyliner (Rock/Jazz, Mid Boost, PAB), Top Boost, Bright, and Miller—is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°, and runs locally in your browser with zero server uploads.</p>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -428,7 +428,7 @@
           <div class="accordion-list">
             <details class="accordion-item">
               <summary class="accordion-trigger">
-                <span>Can I hear a cap or slope resistor mod right away instead of just staring at a graph?</span>
+                <span>Can I hear a cap or slope resistor mod right away?</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
@@ -495,7 +495,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Yes—100% free with no account, no cookies, and no tracking. Any DI track or IR file you load stays on your own device.</p>
+                <p>Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device.</p>
               </div>
             </details>
           </div>
