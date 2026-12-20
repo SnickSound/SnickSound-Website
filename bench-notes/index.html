@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bench Notes — DIY Tube Amp Articles &amp; Guides | SnickSound</title>
+  <meta name="description" content="Notes on classic guitar tube amp circuits—tone stacks, loading, mods, and why small value changes matter—with live examples you can tweak and hear." />
+  <link rel="canonical" href="https://www.snicksound.com/bench-notes/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="Bench Notes — DIY Tube Amp Articles &amp; Guides | SnickSound" />
+  <meta property="og:description" content="Notes on classic guitar tube amp circuits—tone stacks, loading, mods, and why small value changes matter—with live examples you can tweak and hear." />
+  <meta property="og:url" content="https://www.snicksound.com/bench-notes/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SnickSound Bench Notes — DIY tube amp articles and circuit walkthroughs" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bench Notes — DIY Tube Amp Articles &amp; Guides | SnickSound" />
+  <meta name="twitter:description" content="Notes on classic guitar tube amp circuits—tone stacks, loading, mods, and why small value changes matter—with live examples you can tweak and hear." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
+  <meta name="twitter:image:alt" content="SnickSound Bench Notes — DIY tube amp articles and circuit walkthroughs" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../src/styles/article.css?v=20261220a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://www.snicksound.com/bench-notes/#collection",
+        "name": "SnickSound Bench Notes",
+        "url": "https://www.snicksound.com/bench-notes/",
+        "description": "Notes on classic guitar tube amp circuits—tone stacks, loading, mods, and why small value changes matter—with live examples you can tweak and hear.",
+        "dateModified": "2026-12-20",
+        "inLanguage": "en",
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "hasPart": [
+          {
+            "@id": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/#article"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bench Notes",
+            "item": "https://www.snicksound.com/bench-notes/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-nav-section="bench-notes">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/" aria-current="page">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="article-hero">
+      <div class="container">
+        <div class="article-hero-inner">
+          <nav class="article-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">SnickSound</a>
+            <span aria-hidden="true">/</span>
+            <span>Bench Notes</span>
+          </nav>
+
+          <div class="hero-badges">
+            <span class="p-touch-label">Bench Notes</span>
+            <span class="status-pill">DIY Tube Amp Guides</span>
+          </div>
+
+          <h1>Notes from the <span>amp bench</span></h1>
+
+          <p class="article-lead">
+            Notes on classic guitar tube amp circuits—tone stacks, loading, mods, and why small value changes matter—with live examples you can tweak and hear.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Articles</div>
+          <h2>Published Bench Notes</h2>
+        </div>
+
+        <div class="card-grid-3 bench-notes-grid">
+          <article class="panel-card bench-note-card">
+            <span class="panel-card-code">Tone Stack Theory · Dec 20, 2026</span>
+            <h3><a href="/bench-notes/insertion-loss-source-impedance-miller/">Passive Tone Stack Insertion Loss, Source Impedance &amp; Miller Capacitance</a></h3>
+            <p>
+              Why classic passive tone stacks lose 3 to 35 dB, how plate vs. cathode-follower drive tilts the response, and why a Volume pot turns Miller capacitance into a moving treble roll-off.
+            </p>
+            <div class="telemetry-chips">
+              <span class="telemetry-chip">7 Live Presets</span>
+              <span class="telemetry-chip">~6 min read</span>
+            </div>
+            <div class="panel-card-actions">
+              <a class="btn btn-primary btn-sm" href="/bench-notes/insertion-loss-source-impedance-miller/">Read note -&gt;</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="coupling-panel bench-notes-tools-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Tools</span>
+            <h3>Try the circuits yourself</h3>
+          </div>
+          <div class="coupling-grid">
+            <div class="coupling-item">
+              <strong>Tone Stack Lab</strong>
+              <p>Interactive passive tone stack tool—change values, compare curves, and listen with A/B switching.</p>
+              <a class="hub-trust-link" href="/tone-stack/">Launch Tone Stack Lab -&gt;</a>
+            </div>
+            <div class="coupling-item">
+              <strong>Amp Workbench</strong>
+              <p>Interactive tube amp modding plugin for your DAW: preamp, phase inverter, power stage, transformer, and B+ sag.</p>
+              <a class="hub-trust-link" href="/workbench/">Amp Workbench details -&gt;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../src/pages/article.js?v=20261220a"></script>
+</body>
+</html>

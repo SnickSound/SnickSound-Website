@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tone Stack Loss, Source Impedance &amp; Miller Cap | SnickSound</title>
+  <meta name="description" content="How much signal classic tube amp tone stacks actually lose, how plate vs cathode-follower drive tilts the curve, and where Miller capacitance steals highs." />
+  <link rel="canonical" href="https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="Tone Stack Loss, Source Impedance &amp; Miller Cap | SnickSound" />
+  <meta property="og:description" content="How much signal classic tube amp tone stacks actually lose, how plate vs cathode-follower drive tilts the curve, and where Miller capacitance steals highs." />
+  <meta property="og:url" content="https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic and A/B Bode plot" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Tone Stack Loss, Source Impedance &amp; Miller Cap | SnickSound" />
+  <meta name="twitter:description" content="How much signal classic tube amp tone stacks actually lose, how plate vs cathode-follower drive tilts the curve, and where Miller capacitance steals highs." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
+  <meta name="twitter:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic and A/B Bode plot" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../../src/styles/article.css?v=20261220a" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/#article",
+        "headline": "Passive Tone Stack Insertion Loss, Source Impedance & Miller Capacitance Explained",
+        "description": "A builder's walkthrough of why classic guitar amp tone stacks lose 3 to 35 dB, how cathode-follower vs plate drive changes the curve shape, and how Miller capacitance rolls off treble behind a Volume pot.",
+        "url": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/",
+        "datePublished": "2026-12-20",
+        "dateModified": "2026-12-20",
+        "inLanguage": "en",
+        "image": "https://www.snicksound.com/assets/og-tone-stack.png",
+        "author": {
+          "@id": "https://www.snicksound.com/#snick"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "about": [
+          "Passive guitar amplifier tone stacks",
+          "Insertion loss",
+          "Source impedance",
+          "Miller capacitance"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/#faq",
+        "url": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/#faq",
+        "inLanguage": "en",
+        "dateModified": "2026-12-20",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why isn't a tone stack curve flat around 0 dB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Passive resistors and capacitors cannot add gain. They only split signal voltage and send part of it to ground. Leaving the real insertion loss on the graph lets you see both the tone shape and how much signal level the next tube stage has to make back up."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does turning the Volume or Master knob change the tone even with no bright cap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The pot wiper drives the input capacitance of the next tube (Miller capacitance), plus any grid stopper or shielded cable capacitance. Near the middle of the pot's travel, the wiper presents the highest series resistance, which teams up with that capacitance to roll off treble."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a cathode follower completely solve tone stack loading?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On the input side, a low-impedance cathode follower keeps the driving stage from drooping into the stack. On the output side, the stack still sees the grid resistor, any Volume or Master pot, mixing resistors, and Miller capacitance. That is why a cathode-follower AC30/6 Top Boost still drops steeply across its 220k mixing resistor, and why an SLO-100 loses extra level to its second parallel 1M master pot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How close are these numbers to a real amp on the bench?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "All numbers on this page come straight from Tone Stack Lab's solver, which is checked against ngspice AC sweeps to within ±0.0001 dB and ±0.001°. A physical amp will wander slightly around these curves because real caps and pots have ±10–20% tolerances and wiring adds a few picofarads here and there."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bench Notes",
+            "item": "https://www.snicksound.com/bench-notes/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Insertion Loss, Source Impedance & Miller Capacitance",
+            "item": "https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-nav-section="bench-notes">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/" aria-current="page">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="article-hero">
+      <div class="container">
+        <div class="article-hero-inner">
+          <nav class="article-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">SnickSound</a>
+            <span aria-hidden="true">/</span>
+            <a href="/bench-notes/">Bench Notes</a>
+            <span aria-hidden="true">/</span>
+            <span>Insertion Loss, Source Impedance &amp; Miller Capacitance</span>
+          </nav>
+
+          <div class="hero-badges">
+            <span class="p-touch-label">Bench Notes</span>
+            <span class="status-pill">Tone Stack Theory</span>
+          </div>
+
+          <h1>Passive Tone Stack Insertion Loss, Source Impedance &amp; Miller Capacitance Explained</h1>
+
+          <p class="article-lead">
+            When I started building <a href="/tone-stack/">Tone Stack Lab</a>, I already knew and appreciated the classic tone stack calculators that amp builders have relied on for years. I didn't build a new one to replace them. I built it because on my own bench I kept wanting to measure a few extra things right on the graph, and hear what happens when I change them.
+          </p>
+
+          <div class="article-byline">
+            <span>By <strong>Snick</strong></span>
+            <span>Published <time datetime="2026-12-20">Dec 20, 2026</time></span>
+            <span>~6 min read</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-section">
+      <div class="container">
+        <article class="article-layout article-prose">
+          <nav class="article-toc" aria-label="On this page">
+            <div class="article-toc-label">On this page</div>
+            <ol>
+              <li><a href="#insertion-loss">Insertion loss: why passive tone stacks sit below 0 dB</a></li>
+              <li><a href="#source-impedance">Source impedance: cathode follower vs. plate-driven</a></li>
+              <li><a href="#miller-capacitance">Miller capacitance: where the missing treble goes</a></li>
+              <li><a href="#try-it">Hearing these changes yourself</a></li>
+              <li><a href="#faq">Quick FAQ</a></li>
+            </ol>
+          </nav>
+
+          <p>
+            Specifically, I wanted to see three things that change how a tone stack behaves inside a real chassis:
+          </p>
+
+          <ul>
+            <li><strong>Insertion loss:</strong> how much signal voltage the tone stack actually eats compared to what went in.</li>
+            <li><strong>Source impedance:</strong> how the stage <em>driving</em> the stack (a cathode follower vs. a 12AX7 plate) tilts the frequency curve.</li>
+            <li><strong>Downstream load and Miller capacitance:</strong> how the Volume or Master pot, mixing resistors, and the very next tube's grid interact to roll off treble as you turn knobs.</li>
+          </ul>
+
+          <p>
+            If decibels and impedance talk usually make your eyes glaze over, don't worry. I'm a guitarist and DIY builder first, so I'm going to keep the math friendly and tie every number to real amps you already know. Every figure below comes straight from Tone Stack Lab's solver, which I checked against <code>ngspice</code> (the standard circuit simulator) to make sure it agrees within ±0.0001&nbsp;dB and ±0.001°.
+          </p>
+
+          <div class="article-note">
+            <span class="article-note-label">Quick refresher: dB in plain English</span>
+            <p>
+              <strong>0 dB</strong> means the full signal made it through untouched. Every time you drop by about <strong>6 dB</strong>, you cut the signal voltage roughly in half. So <strong>-12 dB</strong> means about a quarter of the voltage survived, and <strong>-24 dB</strong> means about a sixteenth. That sounds drastic, and it is. That's why tube amps need plenty of gain stages to make it back up.
+            </p>
+          </div>
+
+          <h2 id="insertion-loss">1. Insertion loss: why passive tone stacks sit below 0 dB</h2>
+
+          <p>
+            A passive tone stack is just resistors, caps, and pots. It can't boost anything. It can only hold some frequencies back more than others and send part of the signal to ground. The total voltage it drops along the way is called <strong>insertion loss</strong>.
+          </p>
+
+          <p>
+            When you compare two amps on a graph where both curves are lined up at the same height, you can read the EQ shape nicely, but you lose the signal-level difference between them. On my bench, I want to know both: if I swap a slope resistor or add a Master Volume, am I just scooping more mids, or am I also dropping half the drive hitting the phase inverter?
+          </p>
+
+          <p>
+            Here is what all seven stock presets in Tone Stack Lab actually put out when every knob is parked at <strong>5</strong> (noon). The numbers are relative to the open-circuit voltage coming off the driving stage:
+          </p>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">Preset</th>
+                  <th scope="col">Driver (R<sub>src</sub>)</th>
+                  <th scope="col">What sits after the stack</th>
+                  <th scope="col" class="num">100 Hz</th>
+                  <th scope="col" class="num">400 Hz</th>
+                  <th scope="col" class="num">1 kHz</th>
+                  <th scope="col" class="num">5 kHz</th>
+                  <th scope="col" class="num">10 kHz</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">5F6-A Bassman</th>
+                  <td>Cathode follower (1.3k)</td>
+                  <td><code>RL = 2.2M</code>, <code>CM = 50 pF</code></td>
+                  <td class="num">-3.93 dB</td>
+                  <td class="num">-10.85 dB</td>
+                  <td class="num">-12.41 dB</td>
+                  <td class="num">-6.18 dB</td>
+                  <td class="num">-5.63 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">1959 Super Lead</th>
+                  <td>Cathode follower (1.3k)</td>
+                  <td><code>RL = 2.2M</code>, <code>CM = 50 pF</code></td>
+                  <td class="num">-2.71 dB</td>
+                  <td class="num">-7.94 dB</td>
+                  <td class="num">-7.97 dB</td>
+                  <td class="num">-4.79 dB</td>
+                  <td class="num">-4.72 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">JCM800 2203</th>
+                  <td>Cathode follower (1.3k)</td>
+                  <td>1M Master (<code>RW = 2.2M</code>, <code>CM = 50 pF</code>)</td>
+                  <td class="num">-20.94 dB</td>
+                  <td class="num">-25.24 dB</td>
+                  <td class="num">-25.46 dB</td>
+                  <td class="num">-22.01 dB</td>
+                  <td class="num">-22.21 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">SLO-100</th>
+                  <td>Cathode follower (1.3k)</td>
+                  <td>1M OD Master + 1M parallel (<code>RL2</code>)</td>
+                  <td class="num">-23.29 dB</td>
+                  <td class="num">-28.23 dB</td>
+                  <td class="num">-27.16 dB</td>
+                  <td class="num">-22.94 dB</td>
+                  <td class="num">-23.10 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">AC30/6 Top Boost</th>
+                  <td>Cathode follower (324 Ω)</td>
+                  <td><code>RX = 220k</code> into <code>RL = 197k</code>, <code>CM = 30 pF</code></td>
+                  <td class="num">-18.13 dB</td>
+                  <td class="num">-26.81 dB</td>
+                  <td class="num">-29.54 dB</td>
+                  <td class="num">-20.79 dB</td>
+                  <td class="num">-19.68 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">ODS #124 (Skyliner)</th>
+                  <td>Plate V1A (34k)</td>
+                  <td>1M Vol (Bright on) + <code>220k // 500pF</code></td>
+                  <td class="num">-24.91 dB</td>
+                  <td class="num">-29.93 dB</td>
+                  <td class="num">-27.12 dB</td>
+                  <td class="num">-17.90 dB</td>
+                  <td class="num">-17.69 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">AB763 Twin Reverb</th>
+                  <td>Plate-driven (38k)</td>
+                  <td>1M Vol (Bright on), <code>CM = 100 pF</code></td>
+                  <td class="num">-25.47 dB</td>
+                  <td class="num">-35.58 dB</td>
+                  <td class="num">-31.78 dB</td>
+                  <td class="num">-20.74 dB</td>
+                  <td class="num">-19.46 dB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption">Stock preset values at noon (T/M/B = 5, Volume/Master = 5 where present). Load any preset directly in Tone Stack Lab below.</p>
+
+          <p>
+            Three things stand out on that table:
+          </p>
+
+          <ul>
+            <li>
+              <strong>The 5F6-A and 1959 sit way higher than everything else at noon.</strong> That's mostly because they feed straight into the long-tail-pair phase inverter (<code>2.2M</code>) with no Volume or Master pot sitting between them. On the JCM800, turning the Master up from 5 to <strong>10</strong> brings it right back up to <strong>-4.53 dB at 100 Hz</strong> and <strong>-8.94 dB at 1 kHz</strong>.
+            </li>
+            <li>
+              <strong>Small changes after the stack add up fast.</strong> The SLO-100 uses nearly the same cathode-follower stack as the JCM800, except it swaps the <code>33k</code> slope resistor for <code>47k</code> and puts a second <code>1M</code> Master pot in parallel across the output. With the Master wide open at 10, the SLO-100 sits <strong>2.29 dB lower at 100 Hz</strong>, <strong>1.66 dB lower at 1 kHz</strong>, and <strong>0.88 dB lower at 5 kHz</strong>. When I toggled each change one at a time in the solver, the extra slope resistor and the parallel <code>1M</code> Master split that loss almost dead 50/50.
+            </li>
+            <li>
+              <strong>The AC30/6 Top Boost surprises people.</strong> It has the lowest driving impedance on the list (<code>324 Ω</code>), yet its 1 kHz point sits down at <strong>-29.54 dB</strong> at noon. That drop happens <em>after</em> the tone knobs: its <code>220k</code> mixing resistor (<code>RX</code>) feeds the phase inverter's bootstrapped <code>1.91M</code> input in parallel with the Normal channel's <code>220k</code> mixing resistor held at ground (<code>RL = 197k</code>). Two nearly equal resistors in series cut the signal roughly in half (-6 dB) before the phase inverter even sees it.
+            </li>
+          </ul>
+
+          <h2 id="source-impedance">2. Source impedance: cathode follower vs. plate-driven</h2>
+
+          <p>
+            Think of a <strong>voltage divider</strong> as two resistors stacked between your signal and ground, just like a guitar volume knob turned partway down. The bigger the top resistor is compared to the bottom one, the more voltage gets lost across the top resistor.
+          </p>
+
+          <p>
+            Inside a tube amp, the tube stage <em>feeding</em> your tone stack acts like an invisible top resistor sitting in front of the stack. Builders call that its <strong>source impedance</strong> (<code>R_src</code>). You mostly run into two setups:
+          </p>
+
+          <ul>
+            <li><strong>Cathode follower (~324 Ω to 1.3 kΩ):</strong> Used in the 5F6-A Bassman, 1959 Super Lead, JCM800, SLO-100 (<code>~1.3k</code>), and AC30/6 Top Boost (<code>324 Ω</code> off its <code>56k</code> cathode resistor at 180 V). Compared to a <code>33k–100k</code> slope resistor and <code>250k–1M</code> pots, that invisible top resistor is tiny, so the tone stack behaves pretty much on its own terms.</li>
+            <li><strong>Common-cathode plate (~34 kΩ to 38 kΩ):</strong> Used in the AB763 Twin Reverb (<code>~38k</code>) and the ODS #124 Skyliner (<code>~34k</code> from V1A's <code>100k</code> plate resistor in parallel with the 12AX7's internal plate resistance). Now that invisible top resistor is in the same ballpark as the slope resistor, so the tone stack pulls the tube down.</li>
+          </ul>
+
+          <p>
+            Here is the part that matters when you're actually modding a chassis: a tone stack doesn't look like the same resistance at every frequency. At high frequencies, the treble and bass caps let signal slip through more easily, so the stack's input looks "heavier" (lower impedance) to the tube feeding it. That means raising <code>R_src</code> doesn't just make the whole amp quieter. It <strong>pulls down the highs harder than the lows</strong>.
+          </p>
+
+          <p>
+            To isolate just that one change, here is the exact same stock <strong>5F6-A Bassman</strong> tone stack (all knobs at 5) driven from a cathode follower versus a <code>38k</code> plate stage:
+          </p>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">Frequency</th>
+                  <th scope="col" class="num">Cathode follower (1.3k)</th>
+                  <th scope="col" class="num">Plate-driven (38k)</th>
+                  <th scope="col" class="num">Difference</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">100 Hz</th>
+                  <td class="num">-3.93 dB</td>
+                  <td class="num">-6.05 dB</td>
+                  <td class="num">-2.12 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">500 Hz</th>
+                  <td class="num">-12.05 dB</td>
+                  <td class="num">-15.56 dB</td>
+                  <td class="num">-3.51 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">1 kHz</th>
+                  <td class="num">-12.41 dB</td>
+                  <td class="num">-16.08 dB</td>
+                  <td class="num">-3.67 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">5 kHz</th>
+                  <td class="num">-6.18 dB</td>
+                  <td class="num">-10.24 dB</td>
+                  <td class="num">-4.06 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">10 kHz</th>
+                  <td class="num">-5.63 dB</td>
+                  <td class="num">-9.78 dB</td>
+                  <td class="num">-4.15 dB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption">Same 5F6-A tone stack, T/M/B at 5, RL = 2.2M, CM = 50 pF. Only R<sub>src</sub> changed from 1.3k to 38k.</p>
+
+          <p>
+            Look at the difference column from top to bottom. It loses <strong>2.12 dB at 100 Hz</strong>, but <strong>4.15 dB at 10 kHz</strong>. That's about <strong>2 dB darker</strong> from low end to high end, purely from changing what drives the stack. If you've ever pulled a cathode follower out of a Marshall-style circuit to free up a triode, or wondered why Fender's plate-driven AB763 uses a <code>100k</code> slope resistor and a <code>250k</code> bass pot instead of a <code>1M</code>, that interaction is the whole reason.
+          </p>
+
+          <h2 id="miller-capacitance">3. Miller capacitance: where the missing treble goes</h2>
+
+          <p>
+            Now look at the other end of the tone stack: the next tube's grid. Inside any triode like a 12AX7, the grid sits right next to the plate, separated by a tiny gap of space. That gap acts like a very small capacitor, around <strong>1.7 pF</strong> from grid to plate (<code>Cgp</code>), plus about <strong>1.6 pF</strong> from grid to cathode (<code>Cgk</code>).
+          </p>
+
+          <p>
+            On its own, 1.7 pF is basically nothing. The catch is that while the grid swings up, the plate swings way down in the opposite direction by the tube's gain (call it <code>A</code>). Because both sides of that tiny gap are moving in opposite directions at the same time, the tone stack has to push much more current into it than you'd expect. The tube makes that 1.7 pF gap act like a much bigger capacitor to ground. That's the <strong>Miller effect</strong>.
+          </p>
+
+          <div class="article-formula">
+            C<sub>in</sub> = C<sub>gk</sub> + (1 + A) &times; C<sub>gp</sub>
+            <span class="formula-caption">For a standard common-cathode gain stage. Take a bypassed 12AX7 at a gain of 55: <code>1.6 + (1 + 55) × 1.7</code> gives about <strong>97 pF</strong> (roughly <strong>100 pF</strong> once you count a few pF of chassis wiring).</span>
+          </div>
+
+          <p>
+            A long-tail-pair phase inverter is gentler on the treble for two reasons: each half runs at roughly half the gain to its own plate, and its cathode moves along with the grid (which partially cancels the grid-to-cathode capacitance):
+          </p>
+
+          <div class="article-formula">
+            C<sub>in, LTP</sub> = C<sub>gk</sub> &times; (1 &minus; A<sub>k</sub>) + (1 + A) &times; C<sub>gp</sub>
+            <span class="formula-caption">At <code>A ≈ 25</code> and cathode-follow ratio <code>Ak ≈ 0.5</code>: <code>1.6 × 0.5 + 26 × 1.7</code> works out to <strong>45 pF</strong> (about <strong>50 pF</strong> with wiring).</span>
+          </div>
+
+          <p>
+            Here is what Tone Stack Lab uses for the seven stock presets:
+          </p>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">Next stage after tone stack</th>
+                  <th scope="col">Typical gain assumed</th>
+                  <th scope="col" class="num">Effective C<sub>M</sub></th>
+                  <th scope="col">Presets</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Common-cathode 12AX7 (V1B)</th>
+                  <td><code>A ≈ 55</code> (bypassed)</td>
+                  <td class="num">100 pF</td>
+                  <td>AB763 Twin Reverb</td>
+                </tr>
+                <tr>
+                  <th scope="row">Common-cathode 12AX7 (V1B)</th>
+                  <td><code>A = 59.1</code> (bypassed)</td>
+                  <td class="num">103.8 pF</td>
+                  <td>ODS #124 (Skyliner)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Long-tail-pair phase inverter</th>
+                  <td><code>A ≈ 25</code>, <code>Ak ≈ 0.5</code></td>
+                  <td class="num">50 pF</td>
+                  <td>5F6-A, 1959, JCM800, SLO-100</td>
+                </tr>
+                <tr>
+                  <th scope="row">LTP phase inverter (Cut-loaded)</th>
+                  <td><code>A = 15.7</code>, <code>Ak = 0.489</code></td>
+                  <td class="num">30 pF</td>
+                  <td>AC30/6 Top Boost (Cut at 124k)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption">AC30/6 Top Boost comes out lower (~29 pF, rounded to 30 pF) because its Cut control loads the phase inverter plates and trims its gain.</p>
+
+          <h3>Why a Volume pot turns Miller capacitance into a moving tone knob</h3>
+
+          <p>
+            A 100 pF cap to ground only shaves off treble if there is a resistor sitting in front of it. That pair (series resistance plus a cap to ground) is a simple low-pass filter, just like a guitar tone control rolled partway down.
+          </p>
+
+          <p>
+            When a tone stack feeds straight into a <code>1M</code> Volume or Master pot, the pot wiper puts a lot of resistance in series with the next tube's grid. It is lowest when the pot is all the way down or all the way up, and <strong>highest right in the middle of its resistive track</strong> (a <code>1M</code> pot hits roughly <code>250k</code> between the wiper and the ends at the electrical halfway point).
+          </p>
+
+          <p>
+            Here is exactly how much treble the <code>Miller</code> switch removes (Bright cap <strong>OFF</strong>, T/M/B at 5) as you turn the Volume or Master pot from 5 to 7 to 10:
+          </p>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">Preset (C<sub>M</sub>)</th>
+                  <th scope="col" class="num">Vol 5 (5 kHz / 10 kHz)</th>
+                  <th scope="col" class="num">Vol 7 (5 kHz / 10 kHz)</th>
+                  <th scope="col" class="num">Vol 10 (5 kHz / 10 kHz)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">AB763 Twin Reverb (100 pF)</th>
+                  <td class="num">-1.65 dB / -4.52 dB</td>
+                  <td class="num">-2.30 dB / -5.72 dB</td>
+                  <td class="num">-0.35 dB / -0.72 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">JCM800 2203 (50 pF)</th>
+                  <td class="num">-0.16 dB / -0.60 dB</td>
+                  <td class="num">-0.60 dB / -1.93 dB</td>
+                  <td class="num">-0.23 dB / -0.35 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">SLO-100 (50 pF)</th>
+                  <td class="num">-0.16 dB / -0.60 dB</td>
+                  <td class="num">-0.59 dB / -1.92 dB</td>
+                  <td class="num">-0.21 dB / -0.32 dB</td>
+                </tr>
+                <tr>
+                  <th scope="row">ODS #124 (103.8 pF + 220k // 500pF)</th>
+                  <td class="num">-2.29 dB / -4.70 dB</td>
+                  <td class="num">-2.63 dB / -5.39 dB</td>
+                  <td class="num">-1.73 dB / -2.27 dB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption">Change in level with Miller ON minus Miller OFF (Bright OFF, T/M/B = 5).</p>
+
+          <p>
+            Every time I look at that table, three practical bench lessons stand out:
+          </p>
+
+          <ol>
+            <li>
+              <strong>The biggest treble loss happens on the way up, not at 10.</strong> On the AB763 with Bright off, V1B's Miller capacitance pulls 10 kHz down by <strong>5.72 dB at Volume 7</strong> (where the audio-taper pot puts the wiper near half resistance). Crank it to 10, and the loss shrinks to <strong>0.72 dB</strong>. That's a big part of why amps suddenly wake up and feel livelier once you get past the halfway mark.
+            </li>
+            <li>
+              <strong>Now the Bright cap makes total sense.</strong> On that same AB763 at Volume 5, flipping the <code>120 pF</code> Bright switch <strong>ON</strong> brings <strong>5 kHz up by +5.47 dB</strong> (from -26.21 to -20.74 dB) and <strong>10 kHz up by +8.97 dB</strong> (from -28.43 to -19.46 dB). It routes highs right around the upper half of the pot track, fighting the exact spot where Miller loading drags the treble down. As you turn up toward 10, both effects fade away together.
+            </li>
+            <li>
+              <strong>Grid stoppers keep Miller working even wide open.</strong> Notice how the ODS #124 still loses <strong>-1.73 dB at 5 kHz</strong> and <strong>-2.27 dB at 10 kHz</strong> at Volume 10, while the AB763 barely budges. That's because the ODS puts a <code>220k</code> grid stopper right in front of V1B (along with an estimated <code>25 pF</code> of shielded cable), so even with the Volume pot maxed out, Miller capacitance still has series resistance to work against. The <code>500 pF</code> cap across that <code>220k</code> stopper keeps it from getting even darker.
+            </li>
+          </ol>
+
+          <div class="article-cta-box" id="try-it">
+            <h3>Try these exact comparisons in your browser</h3>
+            <p>
+              Graphs only tell half the story. I always want to hear whether a part swap actually sounds better under my fingers. You can open any preset below in <strong>Tone Stack Lab</strong>, copy it to <strong>B</strong>, toggle <strong>Miller</strong>, <strong>Bright</strong>, or <strong>CF / PLATE</strong>, and flip back and forth while playing through a dry DI or your own clip. Nothing is uploaded, and it's free with no account or tracking.
+            </p>
+            <div class="article-cta-links">
+              <a class="btn btn-primary btn-sm" href="/tone-stack/?v=2&amp;p=5f6a">5F6-A Bassman</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=1959">1959 Super Lead</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ab763">AB763 Twin Reverb</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=jcm800">JCM800 2203</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=slo100">SLO-100</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ods124">ODS #124</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ac30tb">AC30/6 Top Boost</a>
+            </div>
+            <p style="margin-top: 16px; margin-bottom: 0; font-size: 14.5px;">
+              Want to mod the rest of the amp around the stack (tubes, cathode bypass caps, phase inverters, output transformers, and B+ sag)? That's what <a href="/workbench/">SnickSound Amp Workbench</a> (free VST3, AU, and Windows Standalone) is for.
+            </p>
+          </div>
+
+          <h2 id="faq">Quick FAQ</h2>
+
+          <div class="accordion-list article-faq">
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why isn't a tone stack curve flat around 0 dB?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Passive resistors and capacitors cannot add gain. They only split signal voltage and send part of it to ground. Leaving the real insertion loss on the graph lets you see both the tone shape and how much signal level the next tube stage has to make back up.</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does turning the Volume or Master knob change the tone even with no bright cap?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The pot wiper drives the input capacitance of the next tube (Miller capacitance), plus any grid stopper or shielded cable capacitance. Near the middle of the pot's travel, the wiper presents the highest series resistance, which teams up with that capacitance to roll off treble.</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Does a cathode follower completely solve tone stack loading?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>On the input side, a low-impedance cathode follower keeps the driving stage from drooping into the stack. On the output side, the stack still sees the grid resistor, any Volume or Master pot, mixing resistors, and Miller capacitance. That is why a cathode-follower AC30/6 Top Boost still drops steeply across its <code>220k</code> mixing resistor, and why an SLO-100 loses extra level to its second parallel <code>1M</code> master pot.</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>How close are these numbers to a real amp on the bench?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>All numbers on this page come straight from Tone Stack Lab's solver, which is checked against <code>ngspice</code> AC sweeps to within ±0.0001&nbsp;dB and ±0.001°. A physical amp will wander slightly around these curves because real caps and pots have ±10–20% tolerances and wiring adds a few picofarads here and there.</p>
+              </div>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../src/pages/article.js?v=20261220a"></script>
+</body>
+</html>

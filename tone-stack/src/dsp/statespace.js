@@ -1,7 +1,9 @@
 /**
- * Minimal state-space model of a passive R/C network (capacitor voltages as
- * physical states) and its trapezoidal discretization (AudioWorklet-safe,
- * preallocated, no DOM access).
+ * Minimal state-space model of an R/C network, with any transconductances
+ * (mna.js), capacitor voltages as physical states, and its trapezoidal
+ * discretization (AudioWorklet-safe, preallocated, no DOM access). The
+ * resistive solves use LU with partial pivoting, so a non-symmetric G
+ * (a transconductance) needs nothing more.
  *
  * Continuous reduction (capacitor-port method, K capacitors):
  *   C_k · dv_k/dt = j_k(v, u)  ⇒  dv/dt = A·v + B·u,  y = Cy·v + Dy·u
