@@ -303,17 +303,23 @@ export const PRESETS = Object.freeze({
     topology: "tweed5e3",
     cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
     output: { miller: true, millerOn: true },
-    // The played input: off, the Bright channel's Hi input; on, the Normal channel's (topology-5e3.js `drive`).
-    switches: { normalInput: false },
+    // The played input: off, the Bright channel's Hi input; on, the Normal channel's (topology-5e3.js
+    // `drive`). The jumper: a cable from the played channel's Lo jack to the other channel's Hi.
+    switches: { normalInput: false, jumper: false },
     parts: {
       RVB: { value: 1e6, taper: "A30" },
       RVN: { value: 1e6, taper: "A30" },
       RTN: { value: 1e6, taper: "A30" },
       CCB: 0.1e-6, CCN: 0.1e-6, CB: 500e-12, CT: 5e-9, CM: 106e-12,
+      CJP: 10e-12,                       // the jumper cable, read only with the jumper: a 3-inch patch with its plugs
     },
     // V1's plate resistors, its shared cathode, its μ and rp: each moves an
-    // operating point, so none is editable.
-    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3 },
+    // operating point, so none is editable. Read only with the jumper: each
+    // jack's 68K grid stopper (RG1) and each Hi jack's 1M (RI1); V1's input
+    // capacitance (CG1), Cgk + (1 + A)·Cgp with the GE and Tung-Sol sheets'
+    // 1.3pF each, at A on the jumped stock loads (28.1 and 28.5: 39.2 and
+    // 39.6pF), rounded.
+    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3, RG1: 68e3, RI1: 1e6, CG1: 39e-12 },
     partNotes: {
       RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end. With the Normal input played, it still loads V2A's grid, and so the Normal channel.",
       RVN: "The Normal channel's volume, wired as the Bright's. With the Bright input played, it still loads V2A's grid, and so the Bright channel.",
@@ -323,6 +329,7 @@ export const PRESETS = Object.freeze({
       CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end. On the Normal input it works the other way: toward Tone 10 it bleeds treble into the Bright wiper, unless the Bright volume is near 10.",
       CT: "The Tone control's shunt cap (.005): from the Tone pot's other end to ground.",
       CM: "V2A's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model (106.2pF), rounded to 106pF.",
+      CJP: "The jumper cable's capacitance, from the jumpered Lo jack to the other channel's Hi tip. A 3-inch patch is about 10pF with its plugs.",
     },
     knobs: { brightVolume: 5, normalVolume: 5, tone: 5 },
     sources: ["Fender Deluxe model 5E3 schematic (factory drawing, 1957)"],

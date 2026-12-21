@@ -983,6 +983,20 @@ class AdaaDriftShaper extends AdaaShaper {
   }
 }
 
+/** The grid's peak (V) at which a family member's DC per volt² is read: a Strat's DI peak. */
+const DRIFT_REF_V = 0.8;
+
+/** The mean of f(a·sin) − a·sin over a period, f a shaper's table (the cathode's DC drive). */
+function meanResidue(ty, tm, size, c, a) {
+  const N = 64;
+  let s = 0;
+  for (let j = 0; j < N; j++) {
+    const x = a * Math.sin((2 * Math.PI * (j + 0.5)) / N);
+    s += hermiteAt(ty, tm, size, c, x) - x;
+  }
+  return s / N;
+}
+
 /**
  * `shape` with a curve `family` (and a bypassed cathode's drift): its curves
  * (`curves[j]`, on the loads `loads[j]`, ascending; each with its drift
@@ -993,6 +1007,12 @@ class AdaaDriftShaper extends AdaaShaper {
  * sample; the two members either side of it are blended, and so are their
  * drifts' k and time constant (once a block). A family of one is that
  * curve's `DriftShaper`.
+ *
+ * When its stack drives two tubes from one curve (`setDrift`, the 5E3
+ * jumpered), both their DC currents lift the shared cathode: the drift's k is
+ * scaled by s = Σ kd(load)·level² over the two / kd(its own load), kd the
+ * members' k times their DC per volt² (at DRIFT_REF_V, from their own tables),
+ * blended as k is. s glides as the position does; without it, s is 1 exactly.
  */
 class FamilyShaper extends Shaper {
   constructor(def, fs) {
@@ -1009,6 +1029,10 @@ class FamilyShaper extends Shaper {
     this.lnLoads = Float64Array.from(f.loads, Math.log);
     this.cms = top(f.cathodes.map((c) => c.ms));
     this.cks = top(f.cathodes.map((c) => c.k));
+    this.kds = top(f.cathodes.map((c, j) => (c.k * meanResidue(this.tys[j], this.tms[j], this.size, this.c, DRIFT_REF_V)) / (DRIFT_REF_V * DRIFT_REF_V)));
+    /** The drift's scale (`setDrift`) and its target: 1 with one tube driven. */
+    this.ds = 1;
+    this.dsTarget = 1;
     this.top = m - 1;
     this.fs = fs;
     this.glide = 1 / (f.smoothMs * 1e-3 * fs);
@@ -1037,6 +1061,25 @@ class FamilyShaper extends Shaper {
     this.target = p;
     if (snap) this.at = p;
   }
+  /**
+   * The two tubes this curve stands for, [load0, level0, load1, level1] (their grids' levels re
+   * this curve's input), or null for one tube (the scale 1); `snap`: at once. Call after
+   * `setLoad`: its own kd is at the load it follows.
+   */
+  setDrift(d, snap = false) {
+    let s = 1;
+    if (d) {
+      const r = (this.kdAt(this.place(d[0])) * d[1] * d[1] + this.kdAt(this.place(d[2])) * d[3] * d[3]) / this.kdAt(this.target);
+      if (r > 0 && r < Infinity) s = r;
+    }
+    this.dsTarget = s;
+    if (snap) this.ds = s;
+  }
+  /** kd at a place among the members. */
+  kdAt(p) {
+    const j = p < this.top ? (p > 0 ? p | 0 : 0) : this.top, u = p - j;
+    return this.kds[j] + u * (this.kds[j + 1] - this.kds[j]);
+  }
   process(buf, n) {
     if (this.dd.length < n) this.alloc(n);
     const size = this.size, half = this.half, c = this.c, hist = this.hist, dd = this.dd, tys = this.tys, tms = this.tms, top = this.top;
@@ -1045,7 +1088,11 @@ class FamilyShaper extends Shaper {
     // The drift at the block's end position.
     const je = p1 < top ? p1 | 0 : top, ue = p1 - je;
     const ms = this.cms[je] + ue * (this.cms[je + 1] - this.cms[je]);
-    this.dK = this.cks[je] + ue * (this.cks[je + 1] - this.cks[je]);
+    if (this.ds !== this.dsTarget) {
+      const ds = this.ds + (this.dsTarget - this.ds) * (1 - Math.exp(-n * this.glide));
+      this.ds = Math.abs(this.dsTarget - ds) < 1e-9 * this.dsTarget ? this.dsTarget : ds;
+    }
+    this.dK = (this.cks[je] + ue * (this.cks[je + 1] - this.cks[je])) * this.ds;
     this.dCoef = 1 - Math.exp(-1 / (ms * 1e-3 * this.fs));
     let peak = this.drive * this.limit;
     for (let i0 = 0; i0 < n; i0 += SUPPLY_CHUNK) {
@@ -1185,9 +1232,15 @@ export class Snapshot {
     this.follows = this.followers.length > 0;
     this.alloc(maxBlock);
   }
-  /** The stack's load (ohms) to the stages that follow it; `snap`: at once (a lane loading). */
-  followLoad(z, snap = false) {
-    for (const s of this.followers) s.setLoad(z, snap);
+  /**
+   * The stack's load (ohms) to the stages that follow it, and with two tubes driven at once its
+   * `drift` figures (`StackEngine.probedDrift`, else null); `snap`: at once (a lane loading).
+   */
+  followLoad(z, snap = false, drift = null) {
+    for (const s of this.followers) {
+      s.setLoad(z, snap);
+      s.setDrift(drift, snap);
+    }
   }
   alloc(n) {
     this.pre.alloc(this.factor * n);

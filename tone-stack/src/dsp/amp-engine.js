@@ -138,7 +138,7 @@ class Lane {
       this.id = s.id;
     }
     this.stack.restart(spec);
-    if (this.snapshot?.follows) this.snapshot.followLoad(this.stack.probedLoad, true);
+    if (this.snapshot?.follows) this.snapshot.followLoad(this.stack.probedLoad, true, this.stack.probedDrift);
   }
 
   /**
@@ -162,7 +162,7 @@ class Lane {
       return;
     }
     // Stages before the stack that follow its load read the last block's (control rate, as the knobs).
-    if (snap.follows) snap.followLoad(this.stack.probedLoad);
+    if (snap.follows) snap.followLoad(this.stack.probedLoad, false, this.stack.probedDrift);
     snap.processPre(x, m);
     this.stack.process(x, st, m, knobs);
     this.osTap.down(st, tap, n);

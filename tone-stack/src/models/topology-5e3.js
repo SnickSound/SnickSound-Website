@@ -46,12 +46,31 @@
  * No capacitor loop: 6 states, 5 with Miller off.
  *
  * Options: `miller` (CM); `drive`, the played input: "bright" (the default)
- * or "normal".
+ * or "normal"; `jumper`, a cable from the played channel's Lo jack to the
+ * other channel's Hi jack.
+ *
+ * The jumper: both triodes are driven, so the jacks are in the netlist, in
+ * units of u (V1's open plate with the whole guitar at its grid). In the
+ * nodes below "the guitar's" is the played (`drive`) triode's, "the other"
+ * the other's:
+ *   gB, gA  V1B's and V1A's grids: CGB, CGA (V1's input capacitance, CG1)
+ *           to ground; GB and GA are controlled by them, not by `in`
+ *   nj      the other channel's Hi tip: its 1M (RI) and the cable (CJP) to
+ *           ground
+ * Each jack's 68K (RG1) runs from its tip to its grid. The guitar's Hi
+ * reaches its grid through RGG (the internal source makes up its 68K),
+ * the jumpered Lo jack's 68K (RGL) joins that grid to nj, and the other
+ * channel's two 68K in parallel (RGO, its Lo jack empty) join nj to the
+ * other grid. At DC the guitar's grid sees 0.940 of the guitar and the
+ * other's 0.880. 9 states, 8 with Miller off.
  *
  * No DOM access (AudioWorklet-safe).
  */
 
-/** R_src: any value gives the same response, since nothing else is on `in`. */
+/**
+ * R_src: any value gives the same response without the jumper, since nothing else is on `in`;
+ * with it, RGG is the guitar's 68K less R_src.
+ */
 const SOURCE_RESISTANCE = 1;
 
 /**
@@ -74,20 +93,39 @@ const PROBES = Object.freeze({
   normal: Object.freeze({ node: "pA", open: Object.freeze(["rpA"]), off: Object.freeze(["GA", "GAk"]), hz: 1000 }),
 });
 
-const ELEMENTS = Object.freeze(["RAB", "RAA", "rpB", "rpA", "RK1", "RVBl", "RVBu", "RVNl", "RVNu", "RTNl", "RTNu",
-  "CCB", "CCN", "CB", "CT", "CK1", "CM", "GB", "GA", "GBk", "GAk"]);
+/**
+ * With the jumper both triodes play: each plate's load with both driven, mixed by each one's
+ * share at V2A's grid (`DrivenLoadProbe`); `guitar` the played triode's index, the load when
+ * neither reaches V2A's grid.
+ */
+const TRIODES = Object.freeze([
+  Object.freeze({ plate: "pB", rp: "rpB", drive: "GB", cathode: "GBk" }),
+  Object.freeze({ plate: "pA", rp: "rpA", drive: "GA", cathode: "GAk" }),
+]);
+const JUMPER_PROBES = Object.freeze({
+  bright: Object.freeze({ kind: "driven", triodes: TRIODES, output: "g", guitar: 0, hz: 1000 }),
+  normal: Object.freeze({ kind: "driven", triodes: TRIODES, output: "g", guitar: 1, hz: 1000 }),
+});
 
-const VALUES = Object.freeze(["RVB", "RVN", "RTN", "CCB", "CCN", "CB", "CT", "RA1", "RK1", "CK1", "MU1", "RP1", "CM"]);
+const ELEMENTS = Object.freeze(["RAB", "RAA", "rpB", "rpA", "RK1", "RVBl", "RVBu", "RVNl", "RVNu", "RTNl", "RTNu",
+  "CCB", "CCN", "CB", "CT", "CK1", "CM", "GB", "GA", "GBk", "GAk", "RGG", "RGL", "RI", "RGO", "CGB", "CGA", "CJP"]);
+
+const VALUES = Object.freeze(["RVB", "RVN", "RTN", "CCB", "CCN", "CB", "CT", "RA1", "RK1", "CK1", "MU1", "RP1", "CM",
+  "RG1", "RI1", "CG1", "CJP"]);
+
+/** Read only with the jumper: the jacks, V1's input capacitance, the cable. */
+const JUMPER_VALUES = Object.freeze(["RG1", "RI1", "CG1", "CJP"]);
 
 function normalize(options = {}) {
-  return { miller: !!options.miller, drive: options.drive === "normal" ? "normal" : "bright" };
+  return { miller: !!options.miller, drive: options.drive === "normal" ? "normal" : "bright", jumper: !!options.jumper };
 }
 
 function key(o) {
-  return `tweed5e3${o.drive === "normal" ? "+normal" : ""}${o.miller ? "+miller" : ""}`;
+  return `tweed5e3${o.drive === "normal" ? "+normal" : ""}${o.jumper ? "+jumper" : ""}${o.miller ? "+miller" : ""}`;
 }
 
-function netlist({ miller, drive }) {
+function netlist({ miller, drive, jumper }) {
+  if (jumper) return jumperNetlist(miller, drive);
   const nodes = ["in", "pB", "pA", "k", "xB", "xA", "g", "tt", "tb"];
   const resistors = [
     { id: "RAB", a: "pB", b: "0" },
@@ -122,8 +160,49 @@ function netlist({ miller, drive }) {
   return { nodes, resistors, capacitors, transconductances, input: "in", output: "g" };
 }
 
+/** The jumper's netlist: the one above with the jacks and V1's grids in it (see the header). */
+function jumperNetlist(miller, drive) {
+  const [gG, gO] = drive === "normal" ? ["gA", "gB"] : ["gB", "gA"];
+  const nodes = ["in", "pB", "pA", "k", "xB", "xA", "g", "tt", "tb", "gB", "gA", "nj"];
+  const resistors = [
+    { id: "RAB", a: "pB", b: "0" },
+    { id: "RAA", a: "pA", b: "0" },
+    { id: "rpB", a: "pB", b: "k" },
+    { id: "rpA", a: "pA", b: "k" },
+    { id: "RK1", a: "k", b: "0" },
+    { id: "RVBl", a: "xB", b: "0" },
+    { id: "RVBu", a: "xB", b: "g" },
+    { id: "RVNl", a: "xA", b: "0" },
+    { id: "RVNu", a: "xA", b: "g" },
+    { id: "RTNl", a: "tb", b: "g" },
+    { id: "RTNu", a: "g", b: "tt" },
+    { id: "RGG", a: "in", b: gG },
+    { id: "RGL", a: gG, b: "nj" },
+    { id: "RI", a: "nj", b: "0" },
+    { id: "RGO", a: "nj", b: gO },
+  ];
+  const capacitors = [
+    { id: "CCB", a: "pB", b: "xB" },
+    { id: "CCN", a: "pA", b: "xA" },
+    { id: "CB", a: "xB", b: "tt" },
+    { id: "CT", a: "tb", b: "0" },
+    { id: "CK1", a: "k", b: "0" },
+    ...(miller ? [{ id: "CM", a: "g", b: "0" }] : []),
+    { id: "CGB", a: "gB", b: "0" },
+    { id: "CGA", a: "gA", b: "0" },
+    { id: "CJP", a: "nj", b: "0" },
+  ];
+  const transconductances = [
+    { id: "GB", a: "pB", b: "k", c: "gB", d: "0" },
+    { id: "GA", a: "pA", b: "k", c: "gA", d: "0" },
+    { id: "GBk", a: "pB", b: "k", c: "0", d: "k" },
+    { id: "GAk", a: "pA", b: "k", c: "0", d: "k" },
+  ];
+  return { nodes, resistors, capacitors, transconductances, input: "in", output: "g" };
+}
+
 function required(o) {
-  return VALUES.filter((id) => id !== "CM" || o.miller);
+  return VALUES.filter((id) => (id !== "CM" || o.miller) && (o.jumper || !JUMPER_VALUES.includes(id)));
 }
 
 /** @param {import('./topologies.js').ToneStackCircuit} s */
@@ -147,7 +226,20 @@ function apply(s, p) {
   c[i.CK1] = p.CK1;
   if (s.miller) c[i.CM] = p.CM;
   const gm = p.MU1 / p.RP1, g0 = (p.MU1 * p.RA1) / (p.RP1 + p.RA1);
-  g[s.drive === "normal" ? i.GA : i.GB] = -gm / g0;
+  if (s.jumper) {
+    // Each grid drives its own triode; the jacks set their levels.
+    g[i.GB] = -gm / g0;
+    g[i.GA] = -gm / g0;
+    r[i.RGG] = p.RG1 - SOURCE_RESISTANCE;
+    r[i.RGL] = p.RG1;
+    r[i.RI] = p.RI1;
+    r[i.RGO] = p.RG1 / 2;
+    c[i.CGB] = p.CG1;
+    c[i.CGA] = p.CG1;
+    c[i.CJP] = p.CJP;
+  } else {
+    g[s.drive === "normal" ? i.GA : i.GB] = -gm / g0;
+  }
   g[i.GBk] = gm;
   g[i.GAk] = gm;
   s.circuit.sourceResistance = SOURCE_RESISTANCE;
@@ -155,5 +247,5 @@ function apply(s, p) {
 
 export const TWEED5E3 = Object.freeze({
   label: "5E3", normalize, key, netlist, required, apply, elements: ELEMENTS, values: VALUES, warmup: WARMUP,
-  probe: (o) => PROBES[o.drive],
+  probe: (o) => (o.jumper ? JUMPER_PROBES : PROBES)[o.drive],
 });

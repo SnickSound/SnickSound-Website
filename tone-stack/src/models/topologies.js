@@ -62,7 +62,7 @@
  */
 
 import { Circuit } from "../dsp/mna.js";
-import { LoadProbe } from "../dsp/load-probe.js";
+import { LoadProbe, DrivenLoadProbe } from "../dsp/load-probe.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
 import { TWEED5E3 } from "./topology-5e3.js";
@@ -286,9 +286,12 @@ export class ToneStackCircuit {
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
     this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
     this._apply = def.apply;
-    /** The load at the node its topology probes (`LoadProbe`; `def.probe` may depend on the options), or null. */
+    /**
+     * The load its topology probes, or null: at a node (`LoadProbe`), or two tubes driven at once
+     * (`DrivenLoadProbe`, `kind: "driven"`); `def.probe` may depend on the options.
+     */
     const probe = typeof def.probe === "function" ? def.probe(o) : def.probe;
-    this.probe = probe ? new LoadProbe(this.circuit, probe) : null;
+    this.probe = !probe ? null : probe.kind === "driven" ? new DrivenLoadProbe(this.circuit, probe) : new LoadProbe(this.circuit, probe);
   }
 
   /** @param {StackParams} p */

@@ -38,6 +38,13 @@ const EDITORS = Object.freeze({
       + "At Tone 10 the 500pF bleeds its treble into the Bright wiper, unless the Bright volume is near 10.",
     positions: Object.freeze([[false, "BRIGHT HI"], [true, "NORMAL HI"]]),
   }),
+  jumper: Object.freeze({
+    title: "JUMPER",
+    subtitle: "A short cable from the played channel's Lo jack to the other channel's Hi jack, "
+      + "so both triodes play and both volumes blend at V2A's grid: louder and fuller than either input. "
+      + "Behind the jacks' resistors, V1's input capacitance and the cable's roll off a little of the top octave.",
+    positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
+  }),
 });
 
 const positionLabel = (id, on) => EDITORS[id].positions.find(([v]) => v === on)[1];

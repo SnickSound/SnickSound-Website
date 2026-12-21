@@ -10,7 +10,7 @@
  * the 5E3's `vb,vn,tn`: those the preset has, so no `m` on a Top Boost), modified
  * parts (`r1..r4,c1..c3,rl,rl2,rw,cb,cm`, the Skyliner's, the Top Boost's and the
  * 5E3's), tapers (`r*t`), switches (`br,ml,mw`, and the stack's own in
- * `SWITCH_CONTROLS`: `mb,jz,pab`, the 5E3's `ni`), `src`/`rs` (only with a source: none on the 5E3).
+ * `SWITCH_CONTROLS`: `mb,jz,pab`, the 5E3's `ni` and `jp`), `src`/`rs` (only with a source: none on the 5E3).
  * Decoding clamps/validates all values to safe defaults.
  */
 

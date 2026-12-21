@@ -810,6 +810,7 @@ function update({ knobsOnly = false } = {}) {
       wiperLoad: out.wiperLoad,
       miller: !!out.miller,
       drive: topologyOptions(config).drive,   // the 5E3's Normal input (absent otherwise)
+      jumper: topologyOptions(config).jumper, // the 5E3's jumper (absent otherwise)
     },
     brightOn: config.bright,
     millerOn: config.miller,
