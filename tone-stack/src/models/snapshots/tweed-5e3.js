@@ -7,7 +7,7 @@
  *   to ground; its 1M grid leak to their junction) → 0.1µF from its cathode and from its plate /
  *   220K grid leaks → 1.5K → 2 × 6V6GT (one 250Ω ∥ 25µF, screens straight on B+2) → about 8k
  *   plate to plate → 8Ω. No global feedback.
- * Not registered in snapshots.js yet: it goes live with its family (TD-8).
+ * Registered in snapshots.js; its family is "tweed-deluxe".
  *
  * The supply: a 5Y3GT into 16µF (B+1, the plates), 5K into 16µF (B+2, the screens), 22K into
  * 16µF (B+3, the preamp and the cathodyne). B+1 is the published 370 V; B+2 follows from it
@@ -185,10 +185,10 @@ export const TWEED_5E3 = {
   blocks: ["V1", "STACK", "V2A", "PI", "POWER"],
   caption: "Both input triodes in the stack: the volumes and the Tone meet at V2A's grid, which drives a cathodyne phase inverter; no global feedback",
   // The Bright volume, a knob in the stack, sets the drive: one level. Makeups from
-  // `npm run voicing` once it's live.
-  bypassMakeupDb: 0,
+  // `npm run voicing` at the stock knobs (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt).
+  bypassMakeupDb: 8.8,
   levels: [
-    { id: "bright-hi", label: "BRIGHT HI", default: true, makeupDb: 0 },
+    { id: "bright-hi", label: "BRIGHT HI", default: true, makeupDb: -16.1 },
   ],
   build: (lv, speaker) => ({ pre: tweed5e3Pre(), post: tweed5e3Post(speaker) }),
 };

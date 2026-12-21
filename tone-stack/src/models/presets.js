@@ -299,6 +299,7 @@ export const PRESETS = Object.freeze({
     name: "5E3 Deluxe",
     maker: "Fender",
     year: "1957",
+    family: "tweed-deluxe",
     topology: "tweed5e3",
     cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
     output: { miller: true, millerOn: true },
@@ -348,6 +349,7 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
   Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
   Object.freeze({ id: "top-boost", name: "Top Boost", presets: Object.freeze(["ac30tb"]) }),
+  Object.freeze({ id: "tweed-deluxe", name: "Tweed Deluxe", presets: Object.freeze(["5e3"]) }),
 ]);
 
 /**
@@ -355,7 +357,7 @@ export const FAMILIES = Object.freeze([
  * `FAMILIES`. Must list the same presets as `FAMILIES`.
  */
 export const MENU_GROUPS = Object.freeze([
-  Object.freeze({ name: "Fender", presets: Object.freeze(["5f6a", "ab763"]) }),
+  Object.freeze({ name: "Fender", presets: Object.freeze(["5e3", "5f6a", "ab763"]) }),
   Object.freeze({ name: "Marshall", presets: Object.freeze(["1959", "jcm800"]) }),
   Object.freeze({ name: "Vox", presets: Object.freeze(["ac30tb"]) }),
   Object.freeze({ name: "Boutique", presets: Object.freeze(["slo100", "ods124"]) }),
