@@ -157,6 +157,11 @@ export const TUBE_EL84 = Object.freeze({
  *           smoothed as the EL34's (penalty λ 30); data from u ≈ −0.134, the
  *           positive end from the +5 … +15 V curves
  *   ex, kvb from a fit to the same points (the knee's at half weight)
+ *   plate   the knee: page 3's 0 / −2.5 / −5 V curves below 200 V, atan(Ep / kvb)
+ *           from 200 V up (planning/tone-stack/datasheet-fits/6v6/plate_G.json);
+ *           sharper than atan below 40 V, lower from 50 V. Chosen by ear over
+ *           atan's knee on the whole 5E3 (TD-8); atan meets GE's class AB1 rows
+ *           a little closer (14 W on 38.4 V of drive, the table 40.4, GE 38)
  * Against the charts: the transfer curves within 1 % rms above 30 mA, the
  * plate families within 2 % from 150 V; the table's class A and class AB1
  * idle points within −3 to +7 % (285 V, −19 V: 35.5 mA, table 35), its
@@ -181,6 +186,11 @@ export const TUBE_6V6GT = Object.freeze({
       -10.718376, -10.600585, -10.488798, -10.382144, -10.280675, -10.183483, -10.090629, -10.001874, -9.918114,
       -9.839576, -9.767526, -9.699943, -9.634864, -9.572131, -9.511584, -9.453063, -9.396409, -9.341568, -9.288482,
       -9.237097, -9.187356, -9.13885, -9.091165, -9.043892]),
+  }),
+  plate: Object.freeze({
+    ep: Object.freeze([0, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200, 250, 300, 400, 600, 1000, 2000]),
+    p: Object.freeze([0, 1.053476, 1.100608, 1.146735, 1.210267, 1.270284, 1.29418, 1.308705, 1.324045, 1.342549,
+      1.377777, 1.414491, 1.444976, 1.50091, 1.514855, 1.524163, 1.535811, 1.547467, 1.556797, 1.563796]),
   }),
   grid: Object.freeze({ gg: 4.75e-4, cg: 13.9, xi: 1.292 }),
 });

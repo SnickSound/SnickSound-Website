@@ -1,26 +1,33 @@
 /*
- * Fender 5E3 Deluxe (factory drawing, 1957), the Bright channel's Hi input. Its power stage:
- *   V2A's plate → 0.02µF → V2B, a cathodyne (56K plate load; 1.5K, then 56K to ground; its 1M
- *   grid leak to their junction) → 0.1µF from its cathode and from its plate / 220K grid leaks →
- *   1.5K → 2 × 6V6GT (one 250Ω ∥ 25µF, screens straight on B+2) → about 8k plate to plate → 8Ω.
- *   No global feedback.
- * Not registered in snapshots.js yet: the stages before the stack come with the snapshot (TD-8);
- * V1B's curve family is built (`tweed5e3V1`).
+ * Fender 5E3 Deluxe (factory drawing, 1957), the Bright channel's Hi input. Traced and approved
+ * part by part (planning/5E3 Tweed Deluxe/5e3-tweed-deluxe-plan.md, TD-8 step 1):
+ *   DI → 34K → V1B (12AY7, its curve following the stack's load) → STACK (both V1 triodes on
+ *   their shared 820Ω ∥ 25µF, both volumes fed on the wiper, the Tone network, V2A's Miller cap)
+ *   → V2A (12AX7, 100K, 1.5K ∥ 25µF) → 0.02µF → V2B, a cathodyne (56K plate load; 1.5K, then 56K
+ *   to ground; its 1M grid leak to their junction) → 0.1µF from its cathode and from its plate /
+ *   220K grid leaks → 1.5K → 2 × 6V6GT (one 250Ω ∥ 25µF, screens straight on B+2) → about 8k
+ *   plate to plate → 8Ω. No global feedback.
+ * Not registered in snapshots.js yet: it goes live with its family (TD-8).
  *
  * The supply: a 5Y3GT into 16µF (B+1, the plates), 5K into 16µF (B+2, the screens), 22K into
  * 16µF (B+3, the preamp and the cathodyne). B+1 is the published 370 V; B+2 follows from it
  * through the 5K, every draw from the lab's tubes (B+3 would sit near 240 V: the published 295
  * and 250 V can't sit on these droppers). The preamp stages, as the stack, sit on B+3 250 V.
  *
- * From the schematic: every part above. Computed: the cathodyne's operating point, the
- * preamp's draw, B+2 and the 6V6s' idle. Estimated: the power transformer's resistances (its
- * winding solved for B+1 at idle). Generic, as the other amps: the transformer low-pass,
- * `PENTODE_Z_OPEN`.
+ * From the schematic: every part above. Computed: the cathodyne's operating point and its
+ * bootstrapped input (V2A's load, the 0.02µF's corner and release), the preamp's draw, B+2 and
+ * the 6V6s' idle. Estimated: the power transformer's resistances (its winding solved for B+1 at
+ * idle); V2A's source and grid blocking, from the stack at the stock knobs (fixed there: only
+ * V1's curve follows the knobs). Generic, as the other amps: the plate low-passes, the
+ * transformer low-pass, `PENTODE_Z_OPEN`.
  */
 
-import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing } from "../../dsp/tubes.js";
+import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing, tubePoint } from "../../dsp/tubes.js";
 import { RECT_5Y3, screenRatio } from "../../dsp/supply.js";
-import { plateImpedance, powerSection, triodeFamily, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
+import {
+  DI_VOLTS_PER_FS, attenuate, tubeTriode, plateImpedance, powerSection, triodeFamily, cathodyneCurve, cathodyneOutputImpedance,
+  GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
+} from "./stages.js";
 
 /** B+3 (published 250 V): V1, V2A and the cathodyne, as the stack's operating points. */
 export const TWEED_5E3_B3 = 250;
@@ -57,8 +64,21 @@ export const TWEED_5E3_PI = Object.freeze({ kind: "cathodyne", tube: TUBE_12AX7,
 
 const PARTS = {
   b1: 370,                                   // published, at the first filter cap: the plates (the primary's drop left out)
+  piCoupling: 0.02e-6, piGridLeak: 1e6,      // V2A's plate to the cathodyne's grid; its leak to the junction
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 1.5e3,
   power: { count: 1, raa: 8e3, cathode: { rk: 250, ck: 25e-6 } },
+};
+
+/**
+ * From the stack at the stock knobs (planning/5E3 Tweed Deluxe/calcs/td8/chain-points.mjs), held
+ * there: V2A's grid sees the network, which the knobs move (20k at Bright 10).
+ *   stackOut  |Z| at V2A's grid at 1 kHz, its own CM left out (207k at 100 Hz, 135k at 5 kHz)
+ *   v2aBlock  V2A's grid blocking on the coupling caps: the stack's slowest mode with the grid
+ *             conducting (2k to its cathode), 28.4 ms, and with it free, 37.1 ms, as one 0.1µF
+ */
+const TWEED_5E3_ESTIMATES = {
+  stackOut: 139e3,
+  v2aBlock: { c: 0.1e-6, rCharge: 284e3, rRelease: 371e3 },
 };
 
 /** The preamp's draw from B+3 (A): V1's two triodes, V2A and the cathodyne, from the lab's tubes. */
@@ -94,6 +114,41 @@ export function tweed5e3PiSource() {
   return plateImpedance(TWEED_5E3_V2A);
 }
 
+/** The cathodyne's curve, as `powerSection` solves it. */
+const piCurve = () => cathodyneCurve({ ...TWEED_5E3_PI, rSource: tweed5e3PiSource() }, PARTS.biasFeed);
+
+/**
+ * The cathodyne's grid input: its 1M leak returns to the junction of the 1.5K and the 56K,
+ * which follows the grid, so the leak looks larger: rg / (1 − Aj), Aj = Ak·rTail / (rBias +
+ * rTail), Ak the cathode's gain μ·RK / (rp + RP + (μ + 1)·RK). RP and RK are the plate's and
+ * the cathode's loads, each ∥ its power grid's leak `rLeak` (Infinity below the coupling caps'
+ * corner). The leak's own current into the junction is left out (0.2 %).
+ */
+export function tweed5e3PiInput(rLeak = PARTS.biasFeed) {
+  const P = TWEED_5E3_PI, { mu, rp } = tubePoint(piCurve());
+  const load = (r) => (Number.isFinite(rLeak) ? par(r, rLeak) : r);
+  const rP = load(P.rPlate), rK = load(P.rBias + P.rTail);
+  const ak = (mu * rK) / (rp + rP + (mu + 1) * rK);
+  return PARTS.piGridLeak / (1 - (ak * P.rTail) / (P.rBias + P.rTail));
+}
+
+/**
+ * The 0.02µF into the cathodyne: its high-pass (V2A's plate into the bootstrapped leak, the
+ * power grids' caps open at its corner), and its grid's blocking. The block charges through
+ * V2A's plate, the grid's conduction and the cathode's own impedance, and releases through the
+ * bootstrapped leak (360 ms; chosen by ear over the 1M alone, 20.7 ms, and no block, TD-8).
+ * Its knee is the PI curve's, with no gain between them.
+ */
+function piCoupling() {
+  const c = PARTS.piCoupling, rs = tweed5e3PiSource(), zin = tweed5e3PiInput(Infinity);
+  const pi = tubePoint(piCurve());
+  const zk = cathodyneOutputImpedance({ mu: pi.mu, rp: pi.rp, ...TWEED_5E3_PI }, PARTS.biasFeed).cathode;
+  return [
+    { type: "hp", hz: 1 / (2 * Math.PI * c * (rs + zin)) },
+    { type: "block", pos: pi.pos, chargeMs: c * (rs + GRID_R_12AX7 + zk) * 1e3, releaseMs: c * (rs + zin) * 1e3 },
+  ];
+}
+
 /** The power stage, from the cathodyne's grid to the speaker. */
 export function tweed5e3Power(speaker) {
   const P = PARTS;
@@ -110,3 +165,30 @@ export function tweed5e3Power(speaker) {
     },
   });
 }
+
+/** From the DI to the stack's input: V1B's open plate. */
+export function tweed5e3Pre() {
+  return [attenuate(DI_VOLTS_PER_FS), ...tweed5e3V1(), { type: "lp", hz: 20000 }];
+}
+
+/** From V2A's grid to the speaker. */
+export function tweed5e3Post(speaker) {
+  const E = TWEED_5E3_ESTIMATES;
+  return [
+    ...tubeTriode({ label: "V2A", ...TWEED_5E3_V2A, rLoad: tweed5e3PiInput(), rSource: E.stackOut, lpHz: 16000, block: E.v2aBlock }),
+    ...piCoupling(),
+    ...tweed5e3Power(speaker),
+  ];
+}
+
+export const TWEED_5E3 = {
+  blocks: ["V1", "STACK", "V2A", "PI", "POWER"],
+  caption: "Both input triodes in the stack: the volumes and the Tone meet at V2A's grid, which drives a cathodyne phase inverter; no global feedback",
+  // The Bright volume, a knob in the stack, sets the drive: one level. Makeups from
+  // `npm run voicing` once it's live.
+  bypassMakeupDb: 0,
+  levels: [
+    { id: "bright-hi", label: "BRIGHT HI", default: true, makeupDb: 0 },
+  ],
+  build: (lv, speaker) => ({ pre: tweed5e3Pre(), post: tweed5e3Post(speaker) }),
+};

@@ -300,6 +300,7 @@ export const PRESETS = Object.freeze({
     maker: "Fender",
     year: "1957",
     topology: "tweed5e3",
+    cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
     output: { miller: true, millerOn: true },
     parts: {
       RVB: { value: 1e6, taper: "A30" },
@@ -312,7 +313,7 @@ export const PRESETS = Object.freeze({
     fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3 },
     partNotes: {
       RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end.",
-      RVN: "The Normal channel's volume, wired as the Bright's. The Normal channel isn't played, but its volume still loads V2A's grid, and V1 through the shared cathode.",
+      RVN: "The Normal channel's volume, wired as the Bright's. That channel isn't played, but its volume still loads V2A's grid, and so the Bright channel.",
       RTN: "Its wiper on V2A's grid, the bright cap to one end and the shunt cap to the other. Tone 10 puts the wiper at the bright cap's end.",
       CCB: "From V1B's plate (the Bright channel) to the Bright volume's wiper.",
       CCN: "From V1A's plate (the Normal channel) to the Normal volume's wiper.",
@@ -324,10 +325,10 @@ export const PRESETS = Object.freeze({
     sources: ["Fender Deluxe model 5E3 schematic (factory drawing, 1957)"],
     notes: [
       "The Bright channel's Hi input. Both channels share V1 (12AY7) and its cathode. Each plate drives a 1M volume fed on its wiper, and both volumes and the Tone control meet at V2A's grid, with no mixing resistors. So each volume loads both triodes, and the stack includes them, small-signal, on their shared 820Ω ∥ 25µF cathode.",
-      "The Normal channel isn't played (its jacks empty: its grid goes to ground through 34k), but its volume still loads the Bright channel: at 10 it costs about 17 dB. Through the shared cathode, V1A also passes some of the Bright signal to its own plate.",
+      "The Normal channel isn't played (its jacks empty: its grid goes to ground through 34k), but its volume still loads the Bright channel: at 10 it costs about 17 dB with Bright between 2 and 7, 5.5 dB with Bright at 10. Through the shared cathode, V1A also passes some of the Bright signal to its own plate.",
       "Tone: a 1M pot with its wiper on V2A's grid, 500pF from the Bright volume's wiper to one end, 5nF from the other end to ground. Tone 10 puts the wiper at the 500pF's end.",
       "All three pots are 1M audio: 30A taper (chosen).",
-      "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V.",
+      "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V. The stack and the preamp stages stay on 250 V; the amp's power stage solves its rails from B+1 370 V through the 5K and 22K droppers, which would put B+3 near 240 V (the published 295 and 250 V don't fit those droppers).",
       "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model.",
       "Schematic values. Many builds use modern substitutes: a 470pF bright cap (CB) and a 4.7nF shunt cap (CT). Mod them to compare.",
       "Not modelled: the Lo inputs (6 dB lower, from a 136k source in place of 34k), and the Normal channel or both channels jumped.",
