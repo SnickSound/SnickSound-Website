@@ -1134,6 +1134,21 @@
 
 .toast[hidden] { display: none; }
 
+/* Floats under the pinned top bar while audio waits on a download (ui/loading-note.js). */
+.lab-loading {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-transform: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.lab-loading .led {
+  background: var(--amber);
+  animation: led-pulse 0.8s ease-in-out infinite;
+}
+
 .lab-footer {
   margin: 0 calc(var(--gap) * -1);
   padding: 12px 16px;

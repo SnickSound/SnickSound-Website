@@ -376,6 +376,16 @@ export function prepareSpecsOf(presetId) {
   ];
 }
 
+/**
+ * Amps also prepared when audio starts, whatever is selected. A first switch to
+ * an amp whose stage types the worklet hasn't run yet makes the JIT drop the
+ * shared audio path's optimized code and rebuild it over the next few blocks,
+ * over budget on a phone. In the worklet the AC30's stages (cathode-biased
+ * EL84s, followers) cover the 5E3's (single-ended, cathode-biased 6V6) as
+ * well; the phone bench's loading section checks a new amp against this list.
+ */
+export const WARMUP_PRESETS = Object.freeze(["ac30tb"]);
+
 /** Stock audio specs of every live amp, at every drive level. */
 export function allAudioSpecs() {
   return LIVE_PRESETS.flatMap((id) => audioSpecsOf(id));
