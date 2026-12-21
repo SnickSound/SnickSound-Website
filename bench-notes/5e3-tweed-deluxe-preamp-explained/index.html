@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound</title>
-  <meta name="description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <meta name="description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a mid-scoop, with a live plot from Tone Stack Lab's solver." />
   <link rel="canonical" href="https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="SnickSound" />
   <meta property="og:title" content="5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound" />
-  <meta property="og:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <meta property="og:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a mid-scoop, with a live plot from Tone Stack Lab's solver." />
   <meta property="og:url" content="https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-5e3-preamp.png" />
   <meta property="og:image:type" content="image/png" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Frequency response plot comparing 5E3 Tweed Deluxe Bright Only, Normal Only, Jumpered, and key knob settings on SnickSound Bench Notes" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound" />
-  <meta name="twitter:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <meta name="twitter:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a mid-scoop, with a live plot from Tone Stack Lab's solver." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-5e3-preamp.png" />
   <meta name="twitter:image:alt" content="Frequency response plot comparing 5E3 Tweed Deluxe Bright Only, Normal Only, Jumpered, and key knob settings on SnickSound Bench Notes" />
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
@@ -40,7 +40,7 @@
         "@type": "TechArticle",
         "@id": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/#article",
         "headline": "How the 5E3 Tweed Deluxe Preamp Controls Interact",
-        "description": "Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver.",
+        "description": "Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a mid-scoop, with a live plot from Tone Stack Lab's solver.",
         "url": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/",
         "datePublished": "2026-12-21",
         "dateModified": "2026-12-21",
@@ -74,7 +74,7 @@
             "name": "Why does turning up the empty channel change the played channel's volume and tone?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Because both volume knobs wire directly to the same point (V2A's grid) with no mixing resistors separating them. Even with nothing plugged in, turning the empty channel up connects that unused side of the tube straight into your signal path, dragging the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end back into what you're hearing."
+              "text": "Both volume pots wire directly to V2A's grid with no mixing resistors between them. Even with nothing plugged into the empty channel, turning its volume up ties that idle triode into your signal path and pulls the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end onto the grid."
             }
           },
           {
@@ -564,7 +564,7 @@
           </p>
 
           <ul>
-            <li><strong>Wiper-fed volumes, no mixing resistors:</strong> Each <code>0.1 µF</code> coupling cap feeds its <code>1M</code> volume pot <em>on the wiper</em>, with one outer lug to ground and the other straight to V2A's grid. There are no mixing resistors between the two channels.</li>
+            <li><strong>Wiper-fed volumes, no mixing resistors:</strong> Each <code>0.1 µF</code> coupling cap feeds its <code>1M</code> volume pot <em>on the wiper</em>, with one outer lug to ground and the other directly to V2A's grid. There are no mixing resistors between the two channels.</li>
             <li><strong>Constant DC grid return:</strong> Both <code>1M</code> pots sit from V2A's grid to ground in parallel, so V2A sees a <code>500k</code> DC grid return regardless of where the knobs sit.</li>
             <li><strong>An asymmetrical Tone pot:</strong> The Tone pot puts its wiper directly on V2A's grid, with <code>5 nF</code> (<code>CT</code>) from one end to ground and <code>500 pF</code> (<code>CB</code>) from the other end to the <em>Bright</em> volume's wiper. Because only Bright has that connection, the two channels don't behave symmetrically.</li>
             <li><strong>The unused channel stays in the circuit:</strong> With a channel's jacks empty, its grid goes to AC ground through <code>34k</code> (two <code>68k</code> input resistors in parallel), and it still shares the <code>820 Ω ∥ 25 µF</code> cathode with the played channel.</li>
@@ -589,11 +589,11 @@
               <section class="article-tour-step" id="unused-volume-jumped">
                 <h2>3. Unused channel loading and Jumpered mode</h2>
                 <p>
-                  With no mixing resistors, the channel you aren't plugged into stays wired straight to V2A's grid:
+                  With no mixing resistors, the channel you aren't plugged into stays tied to V2A's grid:
                 </p>
                 <ul>
                   <li><strong>Unused volume at <code>5</code>:</strong> Shaves less than half a dB off the played channel.</li>
-                  <li><strong>Unused volume at <code>10</code>:</strong> Connects the idle triode's <code>~22.4k</code> plate impedance straight onto V2A's grid through <code>0.1 µF</code>. Most of the drop hits between <code>9</code> and <code>10</code>: over <strong><code>17 dB</code></strong> at mid volume (softening to <code>~5.5 dB</code> if the played volume is also at <code>10</code>).</li>
+                  <li><strong>Unused volume at <code>10</code>:</strong> Connects the idle triode's <code>~22.4k</code> plate impedance onto V2A's grid through <code>0.1 µF</code>. Most of the drop hits between <code>9</code> and <code>10</code>: over <strong><code>17 dB</code></strong> at mid volume (softening to <code>~5.5 dB</code> if the played volume is also at <code>10</code>).</li>
                   <li><strong>Jumpered mode (<code>Bright Hi</code>, jumper <code>Bright Lo &rarr; Normal Hi</code>):</strong> Drives both grids in phase through the <code>68k</code> jack divider, turning the unused-volume penalty into a blend between the bright-cap path and the darker Normal path.</li>
                 </ul>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -608,7 +608,7 @@
                   With <code>500 pF</code> (<code>CB</code>) tied to Bright's wiper and <code>5 nF</code> (<code>CT</code>) to ground, Tone reacts differently on each channel:
                 </p>
                 <ul>
-                  <li><strong>At Tone <code>0</code>:</strong> <code>5 nF</code> sits straight on V2A's grid and rolls off treble hard in both channels.</li>
+                  <li><strong>At Tone <code>0</code>:</strong> <code>5 nF</code> sits across V2A's grid to ground and rolls off treble hard in both channels.</li>
                   <li><strong>Past Tone <code>7</code>, the two channels split:</strong> <strong>Bright</strong> keeps opening up through <code>500 pF</code>, while <strong>Normal</strong> starts dumping highs above <code>2 kHz</code> back through <code>CB</code> into the idle Bright wiper (with a slight nudge from <code>500 Hz</code> to <code>1 kHz</code>). Try <strong><code>B9 / N5</code></strong> to hear the top end ease back without clouding the lows.</li>
                   <li><strong>At Bright <code>10</code>:</strong> <code>CB</code> no longer bypasses the volume pot, so Tone <code>5 &rarr; 10</code> barely moves anything.</li>
                   <li><strong>Miller capacitance (<code>106 pF</code>):</strong> Toggle Miller ON/OFF on the graph to see it peak around Tone <code>5</code>, narrow to a <code>~1.6 dB</code> divider at Tone <code>10</code>, and nearly vanish at Tone <code>0</code> or Volume <code>10</code>.</li>
@@ -626,7 +626,7 @@
                   In single-channel modes, driving the active grid pulls the shared <code>820 Ω ∥ 25 µF</code> cathode up in phase. With the unused channel's grid grounded through <code>34k</code>, that moving cathode drives the idle triode like a <strong>grounded-grid stage</strong>, sending an <em>opposite-phase</em> low-end signal out of its plate and back onto V2A's grid whenever the unused volume is up.
                 </p>
                 <p>
-                  Toggle <strong>Split ref: ON</strong> to compare against dashed split-cathode curves: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed actually <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
+                  Toggle <strong>Split ref: ON</strong> to compare against dashed split-cathode curves: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
                 </p>
                 <button type="button" class="article-load-btn" data-load-preset="cathode110">Load B1 / N10 + Split ref &rarr;</button>
               </section>
@@ -831,7 +831,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Because both volume knobs wire directly to the same point (V2A's grid) with no mixing resistors separating them. Even with nothing plugged in, turning the empty channel up connects that unused side of the tube straight into your signal path, dragging the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end back into what you're hearing.</p>
+                <p>Both volume pots wire directly to V2A's grid with no mixing resistors between them. Even with nothing plugged into the empty channel, turning its volume up ties that idle triode into your signal path and pulls the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end onto the grid.</p>
               </div>
             </details>
 

@@ -343,7 +343,7 @@ export const PRESETS = Object.freeze({
       "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V. The stack and the preamp stages stay on 250 V; the amp's power stage solves its rails from B+1 370 V through the 5K and 22K droppers, which would put B+3 near 240 V (the published 295 and 250 V don't fit those droppers).",
       "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model.",
       "Schematic values. Many builds use modern substitutes: a 470pF bright cap (CB) and a 4.7nF shunt cap (CT). Mod them to compare.",
-      "Not modelled: the Lo inputs alone (6 dB lower, from a 136k source in place of 34k). Jumpered: the guitar's load (532k, against 1M on one Hi input); the grids' sources past conduction (the curve stays on 34k); and with a volume below 0.5, its triode's rectification, underestimated up to ×2 (its load falls below the family's lowest curve).",
+      "Not modelled: the Lo inputs on their own (6 dB lower, 136k source instead of 34k). When jumpered, the guitar sees a 532k load rather than 1M, the grid sources stay at 34k past conduction, and below 0.5 on either volume that triode's rectification can be underestimated by up to 2× because its load drops below the lowest curve in the family.",
     ],
   },
 });
