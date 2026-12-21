@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound</title>
-  <meta name="description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta name="description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender 5E3 &amp; Bassman, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots." />
   <link rel="canonical" href="https://www.snicksound.com/tone-stack/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SnickSound" />
   <meta property="og:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
-  <meta property="og:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta property="og:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender 5E3 &amp; Bassman, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots." />
   <meta property="og:url" content="https://www.snicksound.com/tone-stack/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
   <meta property="og:image:type" content="image/png" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Guitar Amp Tone Stack Calculator &amp; Audio Lab | SnickSound" />
-  <meta name="twitter:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots and A/B." />
+  <meta name="twitter:description" content="Free SPICE-verified tone stack calculator with live browser audio. Mod Fender 5E3 &amp; Bassman, Marshall, Vox AC30, Soldano &amp; ODS #124 stacks with Bode plots." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-tone-stack.png" />
   <meta name="twitter:image:alt" content="SnickSound Tone Stack Lab showing an interactive AB763 Twin Reverb schematic, A/B Bode plot comparing ODS #124 Skyliner, and SPICE-verified specs" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261219a" />
+  <link rel="stylesheet" href="styles.css?v=20261221a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -41,11 +41,11 @@
         "@id": "https://www.snicksound.com/tone-stack/#app",
         "name": "SnickSound Tone Stack Lab",
         "url": "https://www.snicksound.com/tone-stack/",
-        "description": "Exact passive guitar amp tone stack simulator using Modified Nodal Analysis and trapezoidal state-space discretization verified against SPICE, with live Bode plots, A/B comparison, and real-time browser audio preview.",
+        "description": "Exact guitar amp tone stack simulator using Modified Nodal Analysis and trapezoidal state-space discretization verified against SPICE, with live Bode plots, A/B comparison, and real-time browser audio preview.",
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-19",
+        "dateModified": "2026-12-21",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -55,8 +55,8 @@
         },
         "screenshot": "https://www.snicksound.com/assets/og-tone-stack.png",
         "featureList": [
-          "Exact nodal state-space passive tone stack solver verified against ngspice",
-          "Classic Fender, Marshall, and Soldano TMB, D-style ODS #124 (Skyliner), and Vox AC30/6 Top Boost tone stack presets",
+          "Exact nodal state-space tone stack solver verified against ngspice",
+          "Classic Fender, Marshall, and Soldano TMB, D-style ODS #124 (Skyliner), Vox AC30/6 Top Boost, and Fender 5E3 Tweed Deluxe presets",
           "Live magnitude and phase Bode plots with true in-circuit insertion loss",
           "Real-time Web Audio / AudioWorklet preview inside classic amp snapshots with custom guitar DI and cab IR support",
           "Editable component values, pot tapers, source impedance, volume/master loading, bright cap, and Miller capacitance",
@@ -77,7 +77,7 @@
         "@id": "https://www.snicksound.com/tone-stack/#faq",
         "url": "https://www.snicksound.com/tone-stack/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-19",
+        "dateModified": "2026-12-21",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -111,7 +111,23 @@
             "name": "Why does the AC30/6 Top Boost have no Mid or Volume knob?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tone Stack Lab gives knobs only to pots inside the modelled passive network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack."
+              "text": "Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the 5E3 Tweed Deluxe have Bright, Normal, and Tone knobs instead of Treble, Mid, and Bass?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820 Ω cathode, and gives all three pots a knob. The Normal channel isn't played, but its volume still loads the Bright channel: about 17 dB down at 1 kHz with it at 10 and Bright at mid settings."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does the Normal volume change the 5E3's sound when nothing is plugged into it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5 dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1 µF cap, about 17 dB down at 1 kHz with Bright at mid settings, and more in the bass. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it."
             }
           },
           {
@@ -135,7 +151,7 @@
             "name": "What is the difference between Amp bypass and the Drive snapshots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Drive snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the passive tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
+              "text": "Drive snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
             }
           },
           {
@@ -215,7 +231,7 @@
                 title="Two complete setups, A and B: preset, knobs, every mod, drive level and cab. You hear and edit the side selected; the other side's curve is drawn in blue, and the parts and knobs set differently are outlined in blue."></div>
               <button class="btn btn-compact" type="button" id="ab-copy">Copy A→B</button>
               <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
-                title="Keep the knobs the same on A and B: turning one turns both, so both curves move together. Turned on, the other side takes this side's positions. Volume / Master is synced when both amps have one."><span class="led" aria-hidden="true"></span>Sync knobs</button>
+                title="Keep the knobs the same on A and B: turning one turns both, so both curves move together. Turned on, the other side takes this side's positions. A knob syncs only when both amps have it: Volume / Master on the amps that have one, and the 5E3's Bright, Normal and Tone with another 5E3."><span class="led" aria-hidden="true"></span>Sync knobs</button>
             </div>
             <div class="lab-preset-field">
               <span class="preset-label-wrap">
@@ -232,10 +248,10 @@
               <span class="lab-whats-new-tag">New</span>
               <div class="lab-whats-new-lines">
                 <p class="lab-whats-new-text">
-                  <strong>Vox AC30/6 Top Boost</strong> added with the new <strong>Alnico Blue 2×12</strong> cab—no Mid knob, cathode-biased 4×EL84, no global feedback.
+                  <strong>Fender 5E3 Tweed Deluxe</strong> added: three interactive knobs, both input triodes inside the network.
                 </p>
                 <p class="lab-whats-new-text">
-                  Previously: <strong>D-Style ODS #124</strong> preset and <strong>Makeup</strong> trim in the <a href="#chain-title">Signal chain</a> for A/B loudness matching.
+                  Previously: <strong>Vox AC30/6 Top Boost</strong> with the <strong>Alnico Blue 2×12</strong> cab; <strong>D-Style ODS #124</strong> and <strong>Makeup</strong> trim for A/B loudness matching.
                 </p>
               </div>
             </div>
@@ -295,7 +311,7 @@
 
             <div class="lab-footer">
               <ul class="lab-footer-notes">
-                <li><strong>Tone stack model:</strong> Exact circuit simulation of the passive network, including source impedance (R<sub>src</sub>), volume/master loading, Miller capacitance, and real insertion loss.</li>
+                <li><strong>Tone stack model:</strong> Exact circuit simulation of the network around the tone controls, including source impedance (R<sub>src</sub>), volume/master loading, Miller capacitance, and real insertion loss.</li>
                 <li><strong>Audio preview:</strong> Places the same tone stack model inside a lightweight amp snapshot and cab so you can hear how its insertion loss and EQ shape the stages after it. Per-snapshot makeup gain is applied at the end to keep listening levels consistent, though cleaner snapshots may appear quieter due to their more dynamic nature. Each A/B side has its own Makeup trim in the signal chain, so two setups can be compared at equal loudness.</li>
                 <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser—nothing is uploaded.</li>
               </ul>
@@ -346,7 +362,7 @@
         <div class="section-head">
           <p class="section-kicker">Circuit Reference</p>
           <h2 id="reference-heading">Classic Guitar Amp Tone Stack Values &amp; Circuit Notes</h2>
-          <p>Every component value, driving impedance, and output load modeled in Tone Stack Lab—from 5F6-A Bassman and JCM800 TMB stacks to the 1988 ODS #124 Skyliner and 1965 Vox AC30/6 Top Boost. Launch any stock circuit directly into the lab to test part swaps and listen in real time.</p>
+          <p>Every component value, driving impedance, and output load modeled in Tone Stack Lab—from the 1957 5E3 Tweed Deluxe and 5F6-A Bassman to the JCM800 TMB stack, the 1988 ODS #124 Skyliner, and the 1965 Vox AC30/6 Top Boost. Launch any stock circuit directly into the lab to test part swaps and listen in real time.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -403,12 +419,20 @@
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ods124">Load ODS #124 in Lab</a>
               </div>
             </article>
-            <article class="panel-card lab-preset-card lab-preset-card-featured">
+            <article class="panel-card lab-preset-card">
               <span class="panel-card-code">Vox · 1965</span>
               <h4>AC30/6 Top Boost</h4>
               <p>Two-knob Treble/Bass stack (no Mid control) driven by a 324&nbsp;Ω cathode follower into dual 1M 30A pots, fixed 10k mid resistor (RM), and 220k mixing resistor (RX). Output sees RL&nbsp;=&nbsp;197k (1.91M PI input ∥ 220k Normal channel at 0) and CM&nbsp;=&nbsp;30&nbsp;pF. Volume sits before the Top Boost stage and Cut in the power section, fixed per drive level, through an Alnico Blue 2×12 cab.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ac30tb">Load AC30 in Lab</a>
+              </div>
+            </article>
+            <article class="panel-card lab-preset-card">
+              <span class="panel-card-code">Fender · 1957</span>
+              <h4>5E3 Tweed Deluxe</h4>
+              <p>No tone stack in the usual sense: both channels share a 12AY7, each plate feeds its 1M 30A volume on the wiper through a 0.1&nbsp;µF cap, and both volumes and the single Tone control (500&nbsp;pF bright cap, 5&nbsp;nF shunt) meet at V2A's grid with no mixing resistors. Both input triodes are modelled inside the network on their shared 820&nbsp;Ω&nbsp;∥&nbsp;25&nbsp;µF cathode, so the idle Normal volume still loads the Bright channel (about 17&nbsp;dB at 1&nbsp;kHz with it at 10, less with Bright near 10). CM&nbsp;=&nbsp;106&nbsp;pF. Plays the Bright channel's Hi input into a cathodyne and cathode-biased 6V6s with no global feedback, through the Deluxe 1×12 cab.</p>
+              <div class="panel-card-actions">
+                <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=5e3">Load 5E3 in Lab</a>
               </div>
             </article>
           </div>
@@ -419,7 +443,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
             <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
           </div>
-          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded. For a closer look at passive insertion loss, cathode-follower vs. plate drive, and how Volume pots turn Miller capacitance into a moving treble roll-off, read the <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note on tone stack loading</a>.</p>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, 5E3, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded. For a closer look at passive insertion loss, cathode-follower vs. plate drive, and how Volume pots turn Miller capacitance into a moving treble roll-off, read the <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note on tone stack loading</a>.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -460,7 +484,25 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Tone Stack Lab gives knobs only to pots inside the modelled passive network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack.</p>
+                <p>Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does the 5E3 Tweed Deluxe have Bright, Normal, and Tone knobs instead of Treble, Mid, and Bass?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820&nbsp;Ω cathode, and gives all three pots a knob. The Normal channel isn't played, but its volume still loads the Bright channel: about 17&nbsp;dB down at 1&nbsp;kHz with it at 10 and Bright at mid settings.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does the Normal volume change the 5E3's sound when nothing is plugged into it?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5&nbsp;dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1&nbsp;µF cap, about 17&nbsp;dB down at 1&nbsp;kHz with Bright at mid settings, and more in the bass. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -487,7 +529,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p><strong>Drive</strong> snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the passive tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
+                <p><strong>Drive</strong> snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -529,6 +571,6 @@
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261220a"></script>
+  <script type="module" src="src/main.js?v=20261221a"></script>
 </body>
 </html>
