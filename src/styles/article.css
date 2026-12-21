@@ -650,3 +650,129 @@
     height: 245px;
   }
 }
+
+/* Guided two-column layout for interactive Bench Notes */
+.article-prose > .article-tour-grid {
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: 28px 34px;
+  align-items: start;
+  margin: 28px 0 38px;
+}
+
+.article-tour-copy > h2:first-child {
+  margin-top: 0;
+}
+
+.article-tour-step {
+  padding-bottom: 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid rgba(100, 125, 148, 0.22);
+}
+
+.article-tour-step:last-child {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.article-tour-step h2 {
+  margin: 0 0 12px;
+  padding-top: 0;
+  font-size: clamp(20px, 2.1vw, 24px);
+}
+
+.article-tour-step p,
+.article-tour-step li {
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+.article-explorer-col {
+  position: sticky;
+  top: 76px;
+  min-width: 0;
+}
+
+.article-explorer-col .article-plot-card {
+  margin: 0 0 8px;
+  max-width: none;
+}
+
+.article-explorer-col .article-plot-canvas {
+  height: 290px;
+}
+
+.explorer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.explorer-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.explorer-slider-row .plot-slider-label {
+  min-width: 118px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.explorer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: 10px;
+}
+
+.explorer-footer .plot-detail {
+  margin-top: 0;
+  flex: 1 1 260px;
+}
+
+.article-load-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(230, 138, 62, 0.55);
+  border-radius: var(--radius-sm);
+  background: rgba(230, 138, 62, 0.1);
+  color: var(--vellum);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.article-load-btn:hover,
+.article-load-btn:focus-visible {
+  border-color: var(--amber);
+  background: rgba(230, 138, 62, 0.22);
+  outline: none;
+}
+
+.article-load-btn.is-active {
+  border-color: var(--amber);
+  background: rgba(230, 138, 62, 0.26);
+  color: var(--amber);
+}
+
+@media (max-width: 1020px) {
+  .article-prose > .article-tour-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .article-explorer-col {
+    position: static;
+    order: -1;
+  }
+}

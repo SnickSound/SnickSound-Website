@@ -1,6 +1,6 @@
 /*
- * Fender 5E3 Deluxe (factory drawing, 1957), the Bright or the Normal channel's Hi input (the
- * stack's switch). Traced and approved part by part (planning/5E3 Tweed Deluxe/5e3-tweed-deluxe-plan.md,
+ * Fender 5E3 Deluxe (factory drawing, 1957), the Bright or the Normal channel's Hi input, jumpered
+ * or not (the stack's switches). Traced and approved part by part (planning/5E3 Tweed Deluxe/5e3-tweed-deluxe-plan.md,
  * TD-8 step 1), the Bright input:
  *   DI → 34K → V1B (12AY7, its curve following the stack's load) → STACK (both V1 triodes on
  *   their shared 820Ω ∥ 25µF, both volumes fed on the wiper, the Tone network, V2A's Miller cap)
@@ -49,6 +49,8 @@ export const TWEED_5E3_V1_LOADS = Object.freeze([16e3, 24e3, 36e3, 54e3, 81e3]);
  * the 820Ω (1640 Ω) for its bias; its drift on the whole cathode, 820Ω ∥ 25µF with the idle
  * triode across it, (rp + 100K) / (μ + 1). It starts at the Bright input's stock load (V1A's is
  * 69.0k) until its stack reports one. The stack holds the loaded gain and the cathode's shelf.
+ * Jumpered, the one curve plays both triodes: the stack mixes their loads by each one's share at
+ * V2A's grid and reports a drift scale for both triodes' DC (`setDrift`); the curve stays on 34K.
  */
 export function tweed5e3V1() {
   const v = TWEED_5E3_V1, { mu, rp } = triodeSmallSignal(v);
@@ -186,10 +188,10 @@ export function tweed5e3Post(speaker) {
 export const TWEED_5E3 = {
   blocks: ["V1", "STACK", "V2A", "PI", "POWER"],
   caption: "Both input triodes in the stack: the volumes and the Tone meet at V2A's grid, which drives a cathodyne phase inverter; no global feedback",
-  // The volumes, knobs in the stack, set the drive, and the input is a stack switch (the
-  // Normal input changes only the stack and where V1's load is read): one level, named for V1's
-  // tube. Makeups from `npm run voicing` at the stock knobs, the Bright input
-  // (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt).
+  // The volumes, knobs in the stack, set the drive, and the inputs are stack switches (INPUT and
+  // JUMPER change only the stack and how V1's load is read): one level, named for V1's tube.
+  // Makeups from `npm run voicing` at the stock knobs, the Bright input, unjumpered
+  // (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt; unchanged by TN-3 and TJ-3).
   bypassMakeupDb: 8.8,
   levels: [
     { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -16.1 },

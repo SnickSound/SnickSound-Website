@@ -5,7 +5,10 @@
 
 import { PRESETS, SWITCH_CONTROLS, hasSwitch, isSwitchModified } from "../models/config.js";
 
-/** Editor text and the label of each position, by switch id. */
+/**
+ * Editor text and the label of each position, by switch id. A subtitle may be
+ * a function of the config, for text that follows another switch.
+ */
 const EDITORS = Object.freeze({
   midBoost: Object.freeze({
     title: "MID BOOST",
@@ -31,11 +34,16 @@ const EDITORS = Object.freeze({
   }),
   normalInput: Object.freeze({
     title: "INPUT",
-    subtitle: "Which Hi jack the guitar is in: Bright plays V1B, Normal plays V1A. "
-      + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid. "
-      + "The Normal channel has no bright cap of its own: about 5 dB lower at V2A's grid with the knobs at 5 "
-      + "(the amp's saturation hides most of it), and darker. "
-      + "At Tone 10 the 500pF bleeds its treble into the Bright wiper, unless the Bright volume is near 10.",
+    // Jumpered, both triodes play on either input, so the text follows the jumper.
+    subtitle: (config) => (config.jumper
+      ? "Which Hi jack the guitar is in. With the jumper, both triodes play either way: "
+        + "INPUT only picks which grid gets more of the guitar (0.940 of it against 0.880, "
+        + "through the jacks' 68K and 1M), about 0.2 dB at V2A's grid at stock."
+      : "Which Hi jack the guitar is in: Bright plays V1B, Normal plays V1A. "
+        + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid. "
+        + "The Normal channel has no bright cap of its own: about 5 dB lower at V2A's grid with the knobs at 5 "
+        + "(the amp's saturation hides most of it), and darker. "
+        + "At Tone 10 the 500pF bleeds its treble into the Bright wiper, unless the Bright volume is near 10."),
     positions: Object.freeze([[false, "BRIGHT HI"], [true, "NORMAL HI"]]),
   }),
   jumper: Object.freeze({
@@ -77,9 +85,10 @@ export function switchChipLabels(config) {
 export function switchEditor(config, id, onChange) {
   const stock = PRESETS[config.preset].switches[id];
   const set = (on) => { config[id] = on; onChange(); };
+  const { subtitle } = EDITORS[id];
   return {
     title: EDITORS[id].title,
-    subtitle: EDITORS[id].subtitle,
+    subtitle: typeof subtitle === "function" ? subtitle(config) : subtitle,
     options: EDITORS[id].positions.map(([value, label]) => ({
       label, value, pressed: !!config[id] === value, stock: stock === value,
     })),

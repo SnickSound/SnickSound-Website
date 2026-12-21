@@ -119,7 +119,7 @@
             "name": "Why does the 5E3 Tweed Deluxe have Bright, Normal, and Tone knobs instead of Treble, Mid, and Bass?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820 Ω cathode, and gives all three pots a knob. The Normal channel isn't played, but its volume still loads the Bright channel: about 17 dB down at 1 kHz with it at 10 and Bright at mid settings."
+              "text": "The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820 Ω cathode, and gives all three pots a knob. On one input, the idle channel's volume still loads the one you play: about 17 dB down at 1 kHz with it at 10 and the played volume at mid settings. Jumpered, both channels play, and that same volume at 10 adds 8 to 13 dB instead."
             }
           },
           {
@@ -127,7 +127,7 @@
             "name": "Why does the Normal volume change the 5E3's sound when nothing is plugged into it?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5 dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1 µF cap, about 17 dB down at 1 kHz with Bright at mid settings, and more in the bass. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it."
+              "text": "Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5 dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1 µF cap, about 17 dB down at 1 kHz with Bright at mid settings, and more in the bass. The Bright volume does the same to the Normal input. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it."
             }
           },
           {
@@ -430,7 +430,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">Fender · 1957</span>
               <h4>5E3 Tweed Deluxe</h4>
-              <p>No tone stack in the usual sense: both channels share a 12AY7, each plate feeds its 1M 30A volume on the wiper through a 0.1&nbsp;µF cap, and both volumes and the single Tone control (500&nbsp;pF bright cap, 5&nbsp;nF shunt) meet at V2A's grid with no mixing resistors. Both input triodes are modelled inside the network on their shared 820&nbsp;Ω&nbsp;∥&nbsp;25&nbsp;µF cathode, so the idle channel's volume still loads the one you play (about 17&nbsp;dB at 1&nbsp;kHz with it at 10, less with the played volume near 10). CM&nbsp;=&nbsp;106&nbsp;pF. Plays either channel's Hi input (the INPUT switch) into a cathodyne and cathode-biased 6V6s with no global feedback, through the Deluxe 1×12 cab.</p>
+              <p>No tone stack in the usual sense: both channels share a 12AY7, each plate feeds its 1M 30A volume on the wiper through a 0.1&nbsp;µF cap, and both volumes and the single Tone control (500&nbsp;pF bright cap, 5&nbsp;nF shunt) meet at V2A's grid with no mixing resistors. Both input triodes are modelled inside the network on their shared 820&nbsp;Ω&nbsp;∥&nbsp;25&nbsp;µF cathode: on one input, the idle channel's volume still loads the one you play (about 17&nbsp;dB at 1&nbsp;kHz with it at 10, less with the played volume near 10); jumpered, both channels play and their volumes blend. CM&nbsp;=&nbsp;106&nbsp;pF. Plays the Bright, Normal or jumpered inputs (the INPUT and JUMPER switches) into a cathodyne and cathode-biased 6V6s with no global feedback, through the Deluxe 1×12 cab.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=5e3">Load 5E3 in Lab</a>
               </div>
@@ -493,7 +493,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820&nbsp;Ω cathode, and gives all three pots a knob. The Normal channel isn't played, but its volume still loads the Bright channel: about 17&nbsp;dB down at 1&nbsp;kHz with it at 10 and Bright at mid settings.</p>
+                <p>The 5E3 has no tone stack in the usual sense. Each channel's 12AY7 plate feeds its 1M volume on the wiper, and both volumes and the single Tone control meet at V2A's grid with no mixing resistors, so every knob loads the others. Tone Stack Lab models both input triodes inside that network, small-signal on their shared 820&nbsp;Ω cathode, and gives all three pots a knob. On one input, the idle channel's volume still loads the one you play: about 17&nbsp;dB down at 1&nbsp;kHz with it at 10 and the played volume at mid settings. Jumpered, both channels play, and that same volume at 10 adds 8 to 13&nbsp;dB instead.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -502,7 +502,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5&nbsp;dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1&nbsp;µF cap, about 17&nbsp;dB down at 1&nbsp;kHz with Bright at mid settings, and more in the bass. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it.</p>
+                <p>Both 1M volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the Normal volume sits right across the Bright channel's signal. At 5 it costs about 0.5&nbsp;dB; at 10 its wiper puts V1A's plate straight onto V2A's grid through its 0.1&nbsp;µF cap, about 17&nbsp;dB down at 1&nbsp;kHz with Bright at mid settings, and more in the bass. The Bright volume does the same to the Normal input. Tone Stack Lab models both 12AY7 triodes inside the network on their shared cathode, so you can see and hear it.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -571,6 +571,6 @@
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261221b"></script>
+  <script type="module" src="src/main.js?v=20261221c"></script>
 </body>
 </html>
