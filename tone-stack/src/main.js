@@ -2,10 +2,10 @@
 
 import { initSiteShell } from "../../src/components/site-shell.js";
 import { ToneStackCircuit, topologyLabel } from "./models/topologies.js";
-import { StateSpaceModel } from "./dsp/statespace.js";
+import { StateSpaceModel } from "../../src/lab/dsp/statespace.js";
 import {
   analogDirect, logFrequencies, toDb, toPhaseDeg,
-} from "./dsp/response.js";
+} from "../../src/lab/dsp/response.js";
 import {
   configFromPreset, resolveParams, resolveSourceRS, setSourcePreset, setSourceResistance, resetSource, audioSpec,
   isModified, isWiringModified, isSourceModified,
@@ -20,21 +20,21 @@ import {
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
-} from "./models/units.js";
+} from "../../src/lab/models/units.js";
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
 import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
-import { createKnob } from "./ui/knobs.js";
+import { createKnob } from "../../src/lab/ui/knobs.js";
 import { knobSubLabels } from "./ui/knob-subs.js";
 import { createMakeupTrim } from "./ui/makeup-trim.js";
-import { createBodePlot } from "./ui/bode-plot.js";
+import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
-import { createChipEditor } from "./ui/chip-editor.js";
+import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
-import { binLevelsDb } from "./ui/spectrum.js";
+import { binLevelsDb } from "../../src/lab/ui/spectrum.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID } from "./audio/assets.js";
 import { createInputSelect } from "./ui/input-select.js";
-import { pinTopBar } from "./ui/sticky-bar.js";
-import { createLoadingNote } from "./ui/loading-note.js";
+import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
+import { createLoadingNote } from "../../src/lab/ui/loading-note.js";
 
 const $ = (id) => document.getElementById(id);
 

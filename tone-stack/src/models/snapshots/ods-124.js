@@ -44,14 +44,14 @@
  * stack parts, so no knobs).
  */
 
-import { TUBE_12AX7, TUBE_6L6GC, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../dsp/tubes.js";
-import { RECT_SILICON } from "../../dsp/supply.js";
-import { taper } from "../tapers.js";
+import { TUBE_12AX7, TUBE_6L6GC, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
 import {
   DI_VOLTS_PER_FS, tubeTriode, feedbackGridLoad, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, powerSection, bPlusForPlate,
   CAPS_12AX7, GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
-} from "./stages.js";
-import { rcDivider, rcLadder, Z } from "./rc-networks.js";
+} from "../../../../src/lab/models/snapshots/stages.js";
+import { rcDivider, rcLadder, Z } from "../../../../src/lab/models/snapshots/rc-networks.js";
 
 /** V1A's and V1B's own parts (the schematic gives both the same). */
 const V1_STAGE = Object.freeze({

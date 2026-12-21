@@ -13,8 +13,8 @@
  */
 
 import { ToneStackCircuit, STACK_VALUE_IDS, LONGEST_WARMUP } from "../models/topologies.js";
-import { taper } from "../models/tapers.js";
-import { StateSpaceModel } from "./statespace.js";
+import { taper } from "../../../src/lab/models/tapers.js";
+import { StateSpaceModel } from "../../../src/lab/dsp/statespace.js";
 
 /**
  * @typedef {Object} StackSpec  (built by `audioSpec` in models/config.js)

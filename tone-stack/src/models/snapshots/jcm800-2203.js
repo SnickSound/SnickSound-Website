@@ -13,10 +13,10 @@
  * Bright toggle switches the 1 nF gain-pot bright cap. Estimates: `JCM800_ESTIMATES`.
  */
 
-import { taper } from "../tapers.js";
-import { TUBE_12AX7, TUBE_EL34 } from "../../dsp/tubes.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "./stages.js";
-import { rcDivider } from "./rc-networks.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
+import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "../../../../src/lab/models/snapshots/stages.js";
+import { rcDivider } from "../../../../src/lab/models/snapshots/rc-networks.js";
 import { PLEXI_SUPPLY } from "./super-lead-1959.js";
 
 const JCM800_PARTS = {

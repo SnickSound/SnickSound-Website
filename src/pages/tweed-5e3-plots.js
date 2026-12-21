@@ -11,9 +11,9 @@ import {
 } from '../../tone-stack/src/models/config.js';
 import { ToneStackCircuit } from '../../tone-stack/src/models/topologies.js';
 import { TWEED5E3 } from '../../tone-stack/src/models/topology-5e3.js';
-import { analogDirect, logFrequencies, toDb } from '../../tone-stack/src/dsp/response.js';
-import { LoadProbe } from '../../tone-stack/src/dsp/load-probe.js';
-import { complexSolveInPlace } from '../../tone-stack/src/dsp/linalg.js';
+import { analogDirect, logFrequencies, toDb } from '../lab/dsp/response.js';
+import { LoadProbe } from '../lab/dsp/load-probe.js';
+import { complexSolveInPlace } from '../lab/dsp/linalg.js';
 import { newSide } from '../../tone-stack/src/models/ab.js';
 import { encodeLab } from '../../tone-stack/src/ui/url-state.js';
 

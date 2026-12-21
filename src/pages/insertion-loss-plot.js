@@ -10,7 +10,7 @@ import {
   resolveParams,
 } from '../../tone-stack/src/models/config.js';
 import { ToneStackCircuit } from '../../tone-stack/src/models/topologies.js';
-import { logFrequencies, analogDirect, toDb } from '../../tone-stack/src/dsp/response.js';
+import { logFrequencies, analogDirect, toDb } from '../lab/dsp/response.js';
 
 const F_MIN = 20;
 const F_MAX = 20000;

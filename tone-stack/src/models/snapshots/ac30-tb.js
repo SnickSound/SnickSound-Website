@@ -22,14 +22,14 @@
  * VR2's taper is unmarked: 30A, as the stack's pots.
  */
 
-import { TUBE_12AX7, TUBE_EL84, triodeCurrent, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../dsp/tubes.js";
-import { RECT_GZ34 } from "../../dsp/supply.js";
-import { taper } from "../tapers.js";
+import { TUBE_12AX7, TUBE_EL84, triodeCurrent, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_GZ34 } from "../../../../src/lab/dsp/supply.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
 import {
   DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedance, powerSection, bPlusForPlate, decimatorGuard,
   CAPS_12AX7, GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
-} from "./stages.js";
-import { rcLadder, Z } from "./rc-networks.js";
+} from "../../../../src/lab/models/snapshots/stages.js";
+import { rcLadder, Z } from "../../../../src/lab/models/snapshots/rc-networks.js";
 
 /** V1's Brilliant triode: its share of the cathode it shares with the Normal triode (R4 1.5K ∥ C1 25µF). */
 export const AC30_V1 = Object.freeze({ tube: TUBE_12AX7, rPlate: 220e3, rk: 2 * 1.5e3, ck: 25e-6 / 2, plateV: 170 });

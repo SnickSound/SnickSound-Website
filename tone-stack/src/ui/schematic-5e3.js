@@ -34,8 +34,8 @@
 
 import {
   s, resistorH, resistorV, groundAt, nodeDot, capH, capV, arrowPath,
-} from "./schematic-svg.js";
-import { formatResistance, formatCapacitance } from "../models/units.js";
+} from "../../../src/lab/ui/schematic-svg.js";
+import { formatResistance, formatCapacitance } from "../../../src/lab/models/units.js";
 
 const W = 1000;
 const H = 600;

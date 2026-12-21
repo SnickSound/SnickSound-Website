@@ -20,13 +20,13 @@
  */
 
 import { CLIPS, TEST_SIGNALS, CABS, DEFAULT_CAB, DEFAULT_CLIP, USER_IR_ID } from "./assets.js";
-import { createSignalSource, signalBuffer } from "./generator-nodes.js";
-import { TONE_DEFAULT_HZ, toneKey, sweepFrequencyAt } from "./generators.js";
-import { downmix, clipGain, irGain, prepareIr } from "./calibration.js";
-import { synthesizeCabIr } from "../dsp/cab-ir.js";
+import { createSignalSource, signalBuffer } from "../../../src/lab/audio/generator-nodes.js";
+import { TONE_DEFAULT_HZ, toneKey, sweepFrequencyAt } from "../../../src/lab/audio/generators.js";
+import { downmix, clipGain, irGain, prepareIr } from "../../../src/lab/audio/calibration.js";
+import { synthesizeCabIr } from "../../../src/lab/dsp/cab-ir.js";
 import { KNOB_IDS } from "../dsp/stack-engine.js";
 import { prepareSpecsOf, WARMUP_PRESETS } from "../models/config.js";
-import { analyserSize } from "../ui/spectrum.js";
+import { analyserSize } from "../../../src/lab/ui/spectrum.js";
 import { createTubeDataLoader, tubeDataFilesFor, stockTubeDataFiles } from "./tube-data-loader.js";
 
 const WORKLET_URL = new URL("../dsp/tonestack-worklet.js", import.meta.url);

@@ -5,7 +5,7 @@
  */
 
 import { CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../audio/assets.js";
-import { noteName, toneKey, tuneTarget, playsNotes, twoToneHz } from "../audio/generators.js";
+import { noteName, toneKey, tuneTarget, playsNotes, twoToneHz } from "../../../src/lab/audio/generators.js";
 
 const UPLOAD_CLIP_OPT = "__upload_clip__";
 const tuneHint = () => (matchMedia("(pointer: fine)").matches ? "click the plot to tune" : "tap the plot to tune");

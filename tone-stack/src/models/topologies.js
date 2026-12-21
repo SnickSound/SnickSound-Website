@@ -61,8 +61,8 @@
  * No DOM access (AudioWorklet-safe).
  */
 
-import { Circuit } from "../dsp/mna.js";
-import { LoadProbe, DrivenLoadProbe } from "../dsp/load-probe.js";
+import { Circuit } from "../../../src/lab/dsp/mna.js";
+import { LoadProbe, DrivenLoadProbe } from "../../../src/lab/dsp/load-probe.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
 import { TWEED5E3 } from "./topology-5e3.js";

@@ -20,9 +20,9 @@ import {
   PRESETS, SOURCES, MID_WIRINGS, TAPERS, SWITCH_CONTROLS,
 } from "../models/config.js";
 import { DEFAULT_PRESET } from "../models/presets.js";
-import { parseValue, encodeValue, clampValue } from "../models/units.js";
+import { parseValue, encodeValue, clampValue } from "../../../src/lab/models/units.js";
 import { SNAPSHOTS } from "../models/snapshots.js";
-import { CABS, USER_IR_ID } from "../models/cabs.js";
+import { CABS, USER_IR_ID } from "../../../src/lab/models/cabs.js";
 import {
   newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setMakeupTrim,
 } from "../models/ab.js";

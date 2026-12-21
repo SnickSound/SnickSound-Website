@@ -5,7 +5,7 @@
  */
 
 import { knobsFor } from "../models/config.js";
-import { formatResistance } from "../models/units.js";
+import { formatResistance } from "../../../src/lab/models/units.js";
 
 const wiper = (x) => `wiper ${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 

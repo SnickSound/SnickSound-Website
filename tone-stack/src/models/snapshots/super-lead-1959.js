@@ -13,10 +13,10 @@
  * `decimatorGuard`; power curves use `PUSH_PULL_ROUND`. Not modelled: wiper Z in mixer.
  */
 
-import { taper } from "../tapers.js";
-import { TUBE_12AX7, TUBE_EL34 } from "../../dsp/tubes.js";
-import { RECT_SILICON } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "./stages.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
+import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "../../../../src/lab/models/snapshots/stages.js";
 
 const PLEXI_PARTS = {
   rPlate: 100e3, volTrack: 1e6, rMix: 470e3,

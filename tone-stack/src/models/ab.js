@@ -12,7 +12,7 @@ import {
 } from "./config.js";
 import { FAMILIES, fullName } from "./presets.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
-import { DEFAULT_CAB } from "./cabs.js";
+import { DEFAULT_CAB } from "../../../src/lab/models/cabs.js";
 
 export const SIDES = Object.freeze(["a", "b"]);
 

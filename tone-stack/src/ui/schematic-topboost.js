@@ -15,7 +15,7 @@
 
 import {
   s, resistorH, resistorV, groundAt, nodeDot, capH, capV, arrowPath,
-} from "./schematic-svg.js";
+} from "../../../src/lab/ui/schematic-svg.js";
 
 const W = 824;
 const H = 540;

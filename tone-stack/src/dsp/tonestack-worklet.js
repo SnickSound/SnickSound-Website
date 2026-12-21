@@ -8,10 +8,10 @@
 
 import { KNOB_IDS } from "./stack-engine.js";
 import { AmpEngine } from "./amp-engine.js";
-import { OutputStage } from "./output-stage.js";
-import { installTubeTables } from "./snapshot-chain.js";
-import { decodeTubeData } from "./tube-data.js";
-import { tubeCurveSolves } from "./tubes.js";
+import { OutputStage } from "../../../src/lab/dsp/output-stage.js";
+import { installTubeTables } from "../../../src/lab/dsp/snapshot-chain.js";
+import { decodeTubeData } from "../../../src/lab/dsp/tube-data.js";
+import { tubeCurveSolves } from "../../../src/lab/dsp/tubes.js";
 
 /* Pre-solved tube tables sent via message so building snapshots doesn't solve on the audio thread. */
 const installTubeData = (data) => installTubeTables(decodeTubeData(data));

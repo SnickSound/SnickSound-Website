@@ -15,7 +15,7 @@
  */
 
 import { StackEngine, ENGINE_DEFAULTS } from "./stack-engine.js";
-import { Snapshot, Oversampler, oversamplingFactor } from "./snapshot-chain.js";
+import { Snapshot, Oversampler, oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
 
 export const AMP_DEFAULTS = Object.freeze({
   /**

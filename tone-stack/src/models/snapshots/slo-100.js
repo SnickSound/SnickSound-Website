@@ -13,11 +13,11 @@
  * Bright toggle switches active channel's bright cap. Estimates: `SLO_ESTIMATES`.
  */
 
-import { taper } from "../tapers.js";
-import { TUBE_12AX7, TUBE_6L6GC } from "../../dsp/tubes.js";
-import { RECT_SILICON } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "./stages.js";
-import { Z, zAtDc, rcLadder } from "./rc-networks.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
+import { TUBE_12AX7, TUBE_6L6GC } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "../../../../src/lab/models/snapshots/stages.js";
+import { Z, zAtDc, rcLadder } from "../../../../src/lab/models/snapshots/rc-networks.js";
 
 // Supply (see dsp/supply.js): silicon bridge into 110 µF, choke (≈ 80 Ω)
 // into 50 µF screen node, 470 Ω screen resistors, 120 V HT winding (≈ 20 Ω,

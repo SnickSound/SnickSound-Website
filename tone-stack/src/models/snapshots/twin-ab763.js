@@ -13,9 +13,9 @@
  * from 4 Ω tap (~6.6 dB, no presence). Estimates: `TWIN_ESTIMATES`.
  */
 
-import { TUBE_12AX7, TUBE_12AT7, TUBE_6L6GC, tubePoint } from "../../dsp/tubes.js";
-import { RECT_SILICON } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, attenuate, par, powerSection, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "./stages.js";
+import { TUBE_12AX7, TUBE_12AT7, TUBE_6L6GC, tubePoint } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
+import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedance, wholeTail, attenuate, par, powerSection, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND } from "../../../../src/lab/models/snapshots/stages.js";
 
 // The supply (see dsp/supply.js): silicon into 35 µF, a choke (≈ 100 Ω)
 // into the 20 µF screen node, 470 Ω screen resistors, 120 V centre-tapped
