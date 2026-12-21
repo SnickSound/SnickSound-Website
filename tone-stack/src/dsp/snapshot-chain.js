@@ -6,7 +6,8 @@
  * Stage types (plain data from `models/snapshots.js`):
  *   gain, hp, lp, shelf (low shelf), tilt (zero/pole pair), resonance (2nd-order peak)
  *   shape     static curve (`pos`/`neg`, knees, `bias`, or tube `curve`), optional `adaa`,
- *             `cathode` drift, or `supply` sag tracking (`label`/`led` for drive metering)
+ *             `cathode` drift, or `supply` sag tracking (`label`/`led` for drive metering);
+ *             or a curve `family` following its stack's load (`FamilyShaper`)
  *   pushPull  dual tube curves (`side`) with ADAA, optional grid `block`, power `supply`
  *             and, with the supply, a bypassed `cathode` resistor's drift
  *   block     coupling-cap grid-conduction bias shift (`chargeMs`/`releaseMs`)
@@ -313,6 +314,8 @@ export function tubeTableKeys(defs, out = new Set()) {
     if (d.type === "split") d.branches.forEach((b) => tubeTableKeys(b, out));
     const curve = d.curve ?? (d.type === "pushPull" ? d.side : null);
     if (curve) out.add(tableKey({ pos: d.pos, neg: d.neg, curve }));
+    // A curve family: each member's, on the stage's axis.
+    if (d.family) for (const c of d.family.curves) out.add(tableKey({ pos: d.pos, neg: d.neg, curve: c }));
     // A cathode-biased pushPull also reads its side's current unrounded.
     if (d.type === "pushPull" && d.cathode && d.side.round) out.add(tableKey({ pos: d.pos, neg: d.neg, curve: bareSide(d.side) }));
   }
@@ -587,7 +590,8 @@ const SCREEN_FLOOR = 0.2;
 
 
 /**
- * `pushPull` stage: dual ADAA `pentodeSide` curves with per-side grid blocking:
+ * `pushPull` stage: dual ADAA `pentodeSide` curves with per-side grid blocking
+ * (side B at its own rates with `block.b`, as a cathodyne's plate side):
  *   uA = x − vA, uB = −x − vB, y = fA(uA) − (1 − mismatch)·fB(uB).
  * With `supply` (`supplySpec`), tracks reservoir C1, screen node C2, and screen
  * resistor drops (`screenRatio` + knee diversion), scaling pentode current as
@@ -612,9 +616,12 @@ class PushPull extends AdaaShaper {
     this.kB = 1 - (def.mismatch ?? 0);
     this.pos = def.pos;
     this.limit = def.pos;
-    const b = def.block;
+    // Side B blocks at its own rates when the block gives them (`b`: a cathodyne's plate side).
+    const b = def.block, bB = b?.b ?? b;
     this.charge = b ? 1 - Math.exp(-1 / (b.chargeMs * 1e-3 * fs)) : 0;
     this.release = b ? Math.exp(-1 / (b.releaseMs * 1e-3 * fs)) : 1;
+    this.chargeB = bB ? 1 - Math.exp(-1 / (bB.chargeMs * 1e-3 * fs)) : 0;
+    this.releaseB = bB ? Math.exp(-1 / (bB.releaseMs * 1e-3 * fs)) : 1;
     this.sa = new Float64Array(3);
     this.sb = new Float64Array(3);
     this.supplied = !!def.supply;
@@ -694,7 +701,8 @@ class PushPull extends AdaaShaper {
   }
   process(buf, n) {
     if (this.supplied) { this.processSupply(buf, n); return; }
-    const pos = this.pos, charge = this.charge, release = this.release, kB = this.kB, sa = this.sa, sb = this.sb;
+    const pos = this.pos, charge = this.charge, release = this.release, chargeB = this.chargeB, releaseB = this.releaseB;
+    const kB = this.kB, sa = this.sa, sb = this.sb;
     let va = this.va, vb = this.vb, peak = this.drive * this.limit;
     for (let i = 0; i < n; i++) {
       let x = buf[i];
@@ -706,8 +714,8 @@ class PushPull extends AdaaShaper {
       const oa = ua - pos;
       if (oa > 0) va += charge * oa;
       const ob = ub - pos;
-      if (ob > 0) vb += charge * ob;
-      va *= release; vb *= release;
+      if (ob > 0) vb += chargeB * ob;
+      va *= release; vb *= releaseB;
     }
     this.va = va < 1e-30 ? 0 : va;
     this.vb = vb < 1e-30 ? 0 : vb;
@@ -719,7 +727,8 @@ class PushPull extends AdaaShaper {
    */
   processSupply(buf, n) {
     if (this.sp.length < n) this.alloc(n);
-    const pos = this.pos, charge = this.charge, release = this.release, kB = this.kB, sa = this.sa, sb = this.sb;
+    const pos = this.pos, charge = this.charge, release = this.release, chargeB = this.chargeB, releaseB = this.releaseB;
+    const kB = this.kB, sa = this.sa, sb = this.sb;
     const e1 = this.e1, e2 = this.e2, e3 = this.e3, bias = this.biasV, i0q = this.i0q, invQ = this.invQ;
     const ratio = this.ratio, rg2 = this.rg2, invVg2 = this.invVg2, g2Off = this.g2Off, k1 = this.k1, k2 = this.k2, gCh = this.gCh;
     const iPre = this.iPre, v1Idle = this.v1Idle, invB = this.invB, iMax = this.iMax, vMin = 0.1 * v1Idle;
@@ -759,8 +768,8 @@ class PushPull extends AdaaShaper {
         const oa = xa - pos;
         if (oa > 0) va += charge * oa;
         const ob = xb - pos;
-        if (ob > 0) vb += charge * ob;
-        va *= release; vb *= release;
+        if (ob > 0) vb += chargeB * ob;
+        va *= release; vb *= releaseB;
       }
       // The rectifier's charge and the knee's scale, once a chunk (the
       // reservoir moves a fraction of a volt in one).
@@ -974,6 +983,150 @@ class AdaaDriftShaper extends AdaaShaper {
   }
 }
 
+/** The grid's peak (V) at which a family member's DC per volt² is read: a Strat's DI peak. */
+const DRIFT_REF_V = 0.8;
+
+/** The mean of f(a·sin) − a·sin over a period, f a shaper's table (the cathode's DC drive). */
+function meanResidue(ty, tm, size, c, a) {
+  const N = 64;
+  let s = 0;
+  for (let j = 0; j < N; j++) {
+    const x = a * Math.sin((2 * Math.PI * (j + 0.5)) / N);
+    s += hermiteAt(ty, tm, size, c, x) - x;
+  }
+  return s / N;
+}
+
+/**
+ * `shape` with a curve `family` (and a bypassed cathode's drift): its curves
+ * (`curves[j]`, on the loads `loads[j]`, ascending; each with its drift
+ * `cathodes[j]`) share the stage's axis (`pos`, `neg`) and slope 1 at rest. The
+ * stage follows the load its stack reports (`setLoad`, once a block, the
+ * Snapshot's `followLoad`): its position, the load's log place among the
+ * members (the end ones outside), glides over `smoothMs` and is ramped per
+ * sample; the two members either side of it are blended, and so are their
+ * drifts' k and time constant (once a block). A family of one is that
+ * curve's `DriftShaper`.
+ *
+ * When its stack drives two tubes from one curve (`setDrift`, the 5E3
+ * jumpered), both their DC currents lift the shared cathode: the drift's k is
+ * scaled by s = Σ kd(load)·level² over the two / kd(its own load), kd the
+ * members' k times their DC per volt² (at DRIFT_REF_V, from their own tables),
+ * blended as k is. s glides as the position does; without it, s is 1 exactly.
+ */
+class FamilyShaper extends Shaper {
+  constructor(def, fs) {
+    const f = def.family, m = f.curves.length;
+    super({ pos: def.pos, neg: def.neg, curve: f.curves[0] });
+    this.tys = []; this.tms = [];
+    for (const curve of f.curves) {
+      const t = shapeTable({ pos: def.pos, neg: def.neg, curve });
+      this.tys.push(t.y); this.tms.push(t.m);
+    }
+    // The top member again: at the top the blend's weight is 0, so every member is reached exactly.
+    this.tys.push(this.tys[m - 1]); this.tms.push(this.tms[m - 1]);
+    const top = (arr) => Float64Array.from([...arr, arr[m - 1]]);
+    this.lnLoads = Float64Array.from(f.loads, Math.log);
+    this.cms = top(f.cathodes.map((c) => c.ms));
+    this.cks = top(f.cathodes.map((c) => c.k));
+    this.kds = top(f.cathodes.map((c, j) => (c.k * meanResidue(this.tys[j], this.tms[j], this.size, this.c, DRIFT_REF_V)) / (DRIFT_REF_V * DRIFT_REF_V)));
+    /** The drift's scale (`setDrift`) and its target: 1 with one tube driven. */
+    this.ds = 1;
+    this.dsTarget = 1;
+    this.top = m - 1;
+    this.fs = fs;
+    this.glide = 1 / (f.smoothMs * 1e-3 * fs);
+    initDrift(this, { cathode: f.cathodes[0], pos: def.pos, neg: def.neg }, fs);
+    // Its load until its stack reports one (`load`, the builder's), else the bottom member.
+    const p = this.place(f.load);
+    this.at = this.target = p === p ? p : 0;
+    this.reset();
+  }
+  reset() { if (this.hist) { this.hist.fill(0); this.v = 0; this.t = 0; } }
+  alloc(n) { if (this.dd.length < n) this.dd = new Float64Array(n); }
+  /** A load's place among the members (0 … m − 1, log between neighbours), or NaN. */
+  place(z) {
+    if (!(z > 0 && z < Infinity)) return NaN;
+    const ln = this.lnLoads, l = Math.log(z);
+    if (l <= ln[0]) return 0;
+    if (l >= ln[this.top]) return this.top;
+    let j = 0;
+    while (l > ln[j + 1]) j++;
+    return j + (l - ln[j]) / (ln[j + 1] - ln[j]);
+  }
+  /** The load to follow (ohms); `snap`: at once. A NaN load is ignored. */
+  setLoad(z, snap = false) {
+    const p = this.place(z);
+    if (p !== p) return;
+    this.target = p;
+    if (snap) this.at = p;
+  }
+  /**
+   * The two tubes this curve stands for, [load0, level0, load1, level1] (their grids' levels re
+   * this curve's input), or null for one tube (the scale 1); `snap`: at once. Call after
+   * `setLoad`: its own kd is at the load it follows.
+   */
+  setDrift(d, snap = false) {
+    let s = 1;
+    if (d) {
+      const r = (this.kdAt(this.place(d[0])) * d[1] * d[1] + this.kdAt(this.place(d[2])) * d[3] * d[3]) / this.kdAt(this.target);
+      if (r > 0 && r < Infinity) s = r;
+    }
+    this.dsTarget = s;
+    if (snap) this.ds = s;
+  }
+  /** kd at a place among the members. */
+  kdAt(p) {
+    const j = p < this.top ? (p > 0 ? p | 0 : 0) : this.top, u = p - j;
+    return this.kds[j] + u * (this.kds[j + 1] - this.kds[j]);
+  }
+  process(buf, n) {
+    if (this.dd.length < n) this.alloc(n);
+    const size = this.size, half = this.half, c = this.c, hist = this.hist, dd = this.dd, tys = this.tys, tms = this.tms, top = this.top;
+    // The position glides to its target over the block's length, ramped across it.
+    const p0 = this.at, p1 = p0 + (this.target - p0) * (1 - Math.exp(-n * this.glide)), dp = (p1 - p0) / n;
+    // The drift at the block's end position.
+    const je = p1 < top ? p1 | 0 : top, ue = p1 - je;
+    const ms = this.cms[je] + ue * (this.cms[je + 1] - this.cms[je]);
+    if (this.ds !== this.dsTarget) {
+      const ds = this.ds + (this.dsTarget - this.ds) * (1 - Math.exp(-n * this.glide));
+      this.ds = Math.abs(this.dsTarget - ds) < 1e-9 * this.dsTarget ? this.dsTarget : ds;
+    }
+    this.dK = (this.cks[je] + ue * (this.cks[je + 1] - this.cks[je])) * this.ds;
+    this.dCoef = 1 - Math.exp(-1 / (ms * 1e-3 * this.fs));
+    let peak = this.drive * this.limit;
+    for (let i0 = 0; i0 < n; i0 += SUPPLY_CHUNK) {
+      const end = Math.min(n, i0 + SUPPLY_CHUNK);
+      for (let i = i0, h = this.t; i < end; i++, h = (h + 1) & SUPPLY_MASK) {
+        let x = buf[i];
+        if (!(x > -1e15 && x < 1e15)) x = x > 0 ? 1e15 : x < 0 ? -1e15 : 0;
+        x -= hist[h];
+        const ax = x < 0 ? -x : x;
+        if (ax > peak) peak = ax;
+        const w = x / (c + ax);
+        const p = (w + 1) * half;
+        const k = p >= size ? size - 1 : p | 0;
+        const t = p - k;
+        const pi = p0 + (i + 1) * dp, j = pi < top ? (pi > 0 ? pi | 0 : 0) : top, u = pi - j;
+        let ty = tys[j], tm = tms[j];
+        let y0 = ty[k], y1 = ty[k + 1], m0 = tm[k], m1 = tm[k + 1], dy = y1 - y0;
+        const ya = y0 + t * (m0 + t * (3 * dy - 2 * m0 - m1 + t * (m0 + m1 - 2 * dy)));
+        let y = ya;
+        if (u !== 0) {
+          ty = tys[j + 1]; tm = tms[j + 1];
+          y0 = ty[k]; y1 = ty[k + 1]; m0 = tm[k]; m1 = tm[k + 1]; dy = y1 - y0;
+          y = ya + u * (y0 + t * (m0 + t * (3 * dy - 2 * m0 - m1 + t * (m0 + m1 - 2 * dy))) - ya);
+        }
+        buf[i] = y;
+        dd[i] = y - x;
+      }
+      driftCathode(this, i0, end);
+    }
+    this.at = p1;
+    this.drive = peak / this.limit;
+  }
+}
+
 /**
  * Build one primitive stage from its data description, at rate fs.
  * `supplier`: the last `pushPull` with a supply before it in its chain (a
@@ -988,6 +1141,10 @@ function buildStage(def, fs, supplier) {
     case "tilt": return tilt(def.zeroHz, def.poleHz, fs);
     case "resonance": return new Resonance(def.hz, def.qn, def.qd, fs);
     case "shape":
+      if (def.family) {
+        if (def.adaa || def.supply || def.curve || !def.family.cathodes) throw new Error("a curve family is a plain shape with its drift");
+        return new FamilyShaper(def, fs);
+      }
       if (def.supply) {
         if (!supplier || !def.adaa) throw new Error("a shape with `supply` needs ADAA and a supplied pushPull before it");
         return new AdaaSupplyShaper(def, supplier);
@@ -1070,7 +1227,20 @@ export class Snapshot {
     this.post = new StageChain(spec.post, this.factor * fs);
     this.dc = highPass(DC_BLOCK_HZ, fs);
     this.gain = polarity(spec.pre) * polarity(spec.post) * 10 ** (spec.makeupDb / 20);
+    /** The stages before the stack that follow its load (a curve `family`). */
+    this.followers = this.pre.stages.filter((s) => s instanceof FamilyShaper);
+    this.follows = this.followers.length > 0;
     this.alloc(maxBlock);
+  }
+  /**
+   * The stack's load (ohms) to the stages that follow it, and with two tubes driven at once its
+   * `drift` figures (`StackEngine.probedDrift`, else null); `snap`: at once (a lane loading).
+   */
+  followLoad(z, snap = false, drift = null) {
+    for (const s of this.followers) {
+      s.setLoad(z, snap);
+      s.setDrift(drift, snap);
+    }
   }
   alloc(n) {
     this.pre.alloc(this.factor * n);

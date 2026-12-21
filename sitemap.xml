@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.snicksound.com/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://www.snicksound.com/tone-stack/</loc>
-    <lastmod>2026-12-18</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
@@ -22,7 +22,12 @@
   </url>
   <url>
     <loc>https://www.snicksound.com/bench-notes/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>

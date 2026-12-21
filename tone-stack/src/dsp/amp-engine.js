@@ -10,7 +10,8 @@
  * `bypassSpec` runs without snapshot stages using fixed makeup; AudioWorklet-safe.
  * Each lane applies its spec's `makeupTrimDb` last (after the makeup and the
  * tap), smoothed within a lane and switched with it, so an A/B level match
- * changes with the sound.
+ * changes with the sound. A snapshot whose stages follow the stack's load (a
+ * curve `family`) gets it each block, and at once when its lane loads.
  */
 
 import { StackEngine, ENGINE_DEFAULTS } from "./stack-engine.js";
@@ -137,6 +138,7 @@ class Lane {
       this.id = s.id;
     }
     this.stack.restart(spec);
+    if (this.snapshot?.follows) this.snapshot.followLoad(this.stack.probedLoad, true, this.stack.probedDrift);
   }
 
   /**
@@ -159,6 +161,8 @@ class Lane {
       this._applyTrim(out, n);
       return;
     }
+    // Stages before the stack that follow its load read the last block's (control rate, as the knobs).
+    if (snap.follows) snap.followLoad(this.stack.probedLoad, false, this.stack.probedDrift);
     snap.processPre(x, m);
     this.stack.process(x, st, m, knobs);
     this.osTap.down(st, tap, n);

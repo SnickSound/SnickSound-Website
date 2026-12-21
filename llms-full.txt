@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-20 (Bench Notes: Insertion Loss, Source Impedance & Miller Capacitance; Tone Stack Lab: Vox AC30/6 Top Boost; Amp Workbench `v1.2.2`)
+> **Updated:** 2026-12-21 (Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -14,6 +14,7 @@
 - **SnickSound Amp Workbench (VST3/AU Plugin):** https://www.snicksound.com/workbench/
 - **Amp Workbench FAQ & Factory Presets Guide:** https://www.snicksound.com/workbench/support.html
 - **Bench Notes (Articles Index):** https://www.snicksound.com/bench-notes/
+- **Bench Note — 5E3 Tweed Deluxe Preamp Explained:** https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/
 - **Bench Note — Insertion Loss, Source Impedance & Miller Capacitance:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/
 - **About Snick:** https://www.snicksound.com/about.html
 - **Concise Index:** https://www.snicksound.com/llms.txt
@@ -23,21 +24,21 @@
 ## 1. Tone Stack Lab Technical Specification
 
 - **URL:** https://www.snicksound.com/tone-stack/
-- **Model Architecture:** Exact passive network solver built with Modified Nodal Analysis (MNA) and trapezoidal state-space discretization.
+- **Model Architecture:** Exact network solver built with Modified Nodal Analysis (MNA) and trapezoidal state-space discretization.
 - **Verification:** Reference curves verified against `ngspice` AC sweeps within `±0.0001 dB` (`1e-4 dB`) magnitude and `±0.001°` (`1e-3°`) phase.
 - **What It Models Accurately:**
   - True in-circuit insertion loss (overall amplitude differences between topologies are preserved on the Bode plot).
-  - Source driving impedance `R_src` (`1.3k Ω` cathode follower, `324 Ω` AC30/6 cathode follower, `38k Ω` plate-driven, or custom values).
+  - Source driving impedance `R_src` (`1.3k Ω` cathode follower, `324 Ω` AC30/6 cathode follower, `38k Ω` plate-driven, or custom values; none on the 5E3 Tweed Deluxe, whose input triodes are inside the network).
   - Mid-pot wiring (`POT` potentiometer with `C3` on wiper vs. `VR` variable resistor).
   - Potentiometer resistance values and tapers (`A` Audio, `B` Linear, `30A`).
   - Output loading (`RL` fixed load, or interactive `Volume`/`Master` pot `RV`, optional `Bright` cap `CB`, second parallel `Master` pot `RL2`, wiper load `RW`, and switchable next-stage Miller input capacitance `CM`).
 - **Audio & Comparison Features:**
   - Live magnitude and optional phase Bode plots (`20 Hz – 20 kHz`).
-  - Real-time `AudioWorklet` listening inside lightweight amp snapshots and speaker cabinet IRs (or `Amp bypass` to hear the passive tone stack + cab alone).
+  - Real-time `AudioWorklet` listening inside lightweight amp snapshots and speaker cabinet IRs (or `Amp bypass` to hear the tone stack + cab alone).
   - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; nothing is uploaded.
   - Full A/B comparison (independent presets, knobs, component mods, drive levels, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
 
-### Live Stock Presets (TMB, Skyliner & Top Boost Stock Values)
+### Live Stock Presets (TMB, Skyliner, Top Boost & 5E3 Stock Values)
 
 | Preset | Maker & Era | Driver (`R_src`) | Mid Wiring | Slope (`R4`) | Treble Cap (`C1`) | Bass Cap (`C2`) | Mid Cap (`C3`) | Pots (`R1` / `R2` / `R3`) | Output Load & Miller (`CM`) |
 |---|---|---|---|---|---|---|---|---|---|
@@ -48,6 +49,13 @@
 | **SLO-100** | Soldano (1987+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `47k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `OD MASTER RV = 1M A`, parallel `RL2 = 1M` (2nd master), `RW = 2.2M`, `CM = 50 pF` |
 | **ODS #124 (Skyliner)** | D-style (1988) | Plate-driven V1A (`34k`) | Skyliner (`Rock`/`Jazz`, `Mid Boost`, `PAB`) | `150k` | `2 nF + 300 pF` (`261 pF` series) | `100 nF` (`1 nF` across pot, `10k` tail) | `10 nF` | `250k A30` / `500k A` / `250k A` | `VOLUME RV = 1M A`, `CB = 300 pF` (off), `220k // 500 pF` stopper, `CM = 103.8 pF` |
 | **AC30/6 Top Boost** | Vox (1965) | Cathode follower (`324 Ω`) | None (fixed `RM = 10k`) | `100k` | `50 pF` | `22 nF` | `22 nF` | `1M A30` / `1M A30` / — | `RX = 220k`, `RL = 197k` (`1.91M` PI ∥ `220k` Normal), `CM = 30 pF` |
+
+### 5E3 Tweed Deluxe (Stock Values)
+
+- Fender (1957). Inputs: Bright Hi (stock) or Normal Hi (`INPUT`), jumpered or not (`JUMPER`). No standalone tone stack: both `12AY7` triodes are inside the network (`μ 39.9`, `rp 28.8k`, shared `820 Ω ∥ 25 µF` cathode).
+- Volumes: `1M A30` Bright and Normal, fed on the wiper through `0.1 µF` (`CCB`, `CCN`). Tone: `1M A30`, `500 pF` bright cap (`CB`), `5 nF` shunt (`CT`).
+- Jumpered: each jack's `68k` and each Hi jack's `1M`; V1's input capacitance `39 pF` on each grid (`CG1`, from the 12AY7's 1.3 pF / 1.3 pF); the jumper cable `CJP = 10 pF` (editable).
+- Load: V2A's grid, `CM = 106 pF`; no mixing resistors.
 
 ---
 
@@ -125,10 +133,20 @@
 
 ## 5. Bench Notes — Published Articles
 
+### How the 5E3 Tweed Deluxe Preamp Controls Interact
+- **URL:** https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/
+- **Published / Updated:** `2026-12-21`
+- **Summary:** Interactive guide to the 1957 Fender 5E3 preamp (`0.1 µF`, `500 pF`, `5 nF`, `1M 30A` pots, shared `820 Ω ∥ 25 µF` cathode, `B+3 = 250 V`) with a mode-switchable SVG schematic, one sticky live frequency explorer comparing **Bright Only**, **Normal Only**, and **Jumpered** simultaneously, verified solver tables, V1 load-line distortion table, four `v=2` A/B mod links (including a `CCB = 2.2 nF` mid-scoop trick), and a 6-item FAQ.
+- **Key Measured Findings:**
+  - **Unused volume at `10` (played = `5`, Tone = `5`):** Drops `17.4 dB` at `1 kHz` on Bright (`-9.40` to `-26.75 dB`) and `17.1 dB` on Normal (`-14.73` to `-31.85 dB`); `~5.5 dB` drop when both volumes are at `10`.
+  - **Normal Tone reversal (`T7 → T10`):** With Normal `5` / Bright `9`, `500 Hz–1 kHz` lifts `+1.1 dB` while `5 kHz` drops `-4.1 dB` (`-19.03` to `-23.09 dB`) and `10 kHz` drops `-7.5 dB` (`-20.01` to `-27.51 dB`).
+  - **Shared-cathode coupling (`30A`, Tone = `5`):** Cancels low end at `Bright 5 / Normal 10` (`-15.88 dB` @ `20 Hz`, `-6.15 dB` @ `40 Hz`), crosses over around `2/10`, and flips positive at `Bright 1 / Normal 10` (`+4.81 dB` @ `80 Hz`). Disappears in **Jumpered** (`-0.27 dB` max @ `20 Hz` at `5/5`).
+  - **V1B AC load & breakup (`0.8 V` pk):** Moves from `66.6k` (stock `5/5/5`) down to `16.9k` (both maxed); THD rises from `2.36%` (`69.4k`) to `5.56%` (`19.3k`).
+
 ### Passive Tone Stack Insertion Loss, Source Impedance & Miller Capacitance Explained
 - **URL:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/
 - **Published / Updated:** `2026-12-20`
-- **Summary:** Compares all seven stock Tone Stack Lab presets (excluding 5E3 Tweed Deluxe) using the `ngspice`-verified solver (`±0.0001 dB` / `±0.001°`), with interactive plots for insertion loss, source impedance, and Miller capacitance across Volume/Master travel.
+- **Summary:** Compares seven of the eight stock Tone Stack Lab presets (all but the 5E3 Tweed Deluxe) using the `ngspice`-verified solver (`±0.0001 dB` / `±0.001°`), with interactive plots for insertion loss, source impedance, and Miller capacitance across Volume/Master travel.
 - **Key Measured Findings:**
   - **5F6-A cathode follower (`1.3k`) vs. plate drive (`38k`):** `2.12 dB` lost at `100 Hz` vs. `4.15 dB` at `10 kHz` (~2 dB darker purely from higher driving impedance).
   - **ODS #124 PAB (Preamp Boost):** Lifting the tone stack off ground recovers `+8.2 dB` at `1 kHz` and `+5.4 dB` at `5 kHz`, with a `-26.9 dB` drop at `100 Hz`.

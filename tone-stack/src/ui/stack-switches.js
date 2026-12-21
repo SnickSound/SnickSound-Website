@@ -5,7 +5,10 @@
 
 import { PRESETS, SWITCH_CONTROLS, hasSwitch, isSwitchModified } from "../models/config.js";
 
-/** Editor text and the label of each position, by switch id. */
+/**
+ * Editor text and the label of each position, by switch id. A subtitle may be
+ * a function of the config, for text that follows another switch.
+ */
 const EDITORS = Object.freeze({
   midBoost: Object.freeze({
     title: "MID BOOST",
@@ -27,6 +30,23 @@ const EDITORS = Object.freeze({
       + "the signal reaches the volume through C1 and the treble pot's upper section, the treble knob setting a series resistance. "
       + "At the knobs at 5, about +12 dB in the mids and less bass (−13 dB at 50 Hz). "
       + "Bass, mid and Rock/Jazz barely act with it on: about 1 dB at most above 300 Hz, through V1A's load and the 22M across each contact.",
+    positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
+  }),
+  normalInput: Object.freeze({
+    title: "INPUT",
+    // Jumpered, both triodes play on either input, so the text follows the jumper.
+    subtitle: (config) => (config.jumper
+      ? "Which Hi jack the guitar is in. With the jumper, both triodes play either way: "
+        + "INPUT only picks which grid the guitar reaches directly; the other gets it through the jumper."
+      : "Which Hi jack the guitar is in: Bright plays V1B, Normal plays V1A. "
+        + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid."),
+    positions: Object.freeze([[false, "BRIGHT HI"], [true, "NORMAL HI"]]),
+  }),
+  jumper: Object.freeze({
+    title: "JUMPER",
+    subtitle: "A short patch cable from the played channel's Lo jack to the other channel's Hi jack. "
+      + "Both triodes run and both volumes blend at V2A's grid, giving a louder, fuller signal than either input alone. "
+      + "The 68k jack resistors combine with V1's input capacitance and the cable capacitance to shave off a little top end.",
     positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
   }),
 });
@@ -61,9 +81,10 @@ export function switchChipLabels(config) {
 export function switchEditor(config, id, onChange) {
   const stock = PRESETS[config.preset].switches[id];
   const set = (on) => { config[id] = on; onChange(); };
+  const { subtitle } = EDITORS[id];
   return {
     title: EDITORS[id].title,
-    subtitle: EDITORS[id].subtitle,
+    subtitle: typeof subtitle === "function" ? subtitle(config) : subtitle,
     options: EDITORS[id].positions.map(([value, label]) => ({
       label, value, pressed: !!config[id] === value, stock: stock === value,
     })),

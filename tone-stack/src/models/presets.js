@@ -299,38 +299,51 @@ export const PRESETS = Object.freeze({
     name: "5E3 Deluxe",
     maker: "Fender",
     year: "1957",
+    family: "tweed-deluxe",
     topology: "tweed5e3",
+    cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
     output: { miller: true, millerOn: true },
+    // The played input: off, the Bright channel's Hi input; on, the Normal channel's (topology-5e3.js
+    // `drive`). The jumper: a cable from the played channel's Lo jack to the other channel's Hi.
+    switches: { normalInput: false, jumper: false },
     parts: {
       RVB: { value: 1e6, taper: "A30" },
       RVN: { value: 1e6, taper: "A30" },
       RTN: { value: 1e6, taper: "A30" },
       CCB: 0.1e-6, CCN: 0.1e-6, CB: 500e-12, CT: 5e-9, CM: 106e-12,
+      CJP: 10e-12,                       // the jumper cable, read only with the jumper: a 3-inch patch with its plugs
     },
     // V1's plate resistors, its shared cathode, its μ and rp: each moves an
-    // operating point, so none is editable.
-    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3 },
+    // operating point, so none is editable. Read only with the jumper: each
+    // jack's 68K grid stopper (RG1) and each Hi jack's 1M (RI1); V1's input
+    // capacitance (CG1), Cgk + (1 + A)·Cgp with the GE and Tung-Sol sheets'
+    // 1.3pF each, at A on the jumped stock loads (28.1 and 28.5: 39.2 and
+    // 39.6pF), rounded.
+    fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3, RG1: 68e3, RI1: 1e6, CG1: 39e-12 },
     partNotes: {
-      RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end.",
-      RVN: "The Normal channel's volume, wired as the Bright's. The Normal channel isn't played, but its volume still loads V2A's grid, and V1 through the shared cathode.",
+      RVB: "Fed on its wiper from V1B's coupling cap, with one end grounded and the other on V2A's grid (10 puts the wiper at the grid end). Unjumpered on the Normal input, it still loads V2A's grid and the Normal channel. Jumpered, it blends Bright in, though the boost tapers off as Normal nears 10.",
+      RVN: "The Normal channel's volume, wired like Bright's. Unjumpered on the Bright input, it still loads V2A's grid and the Bright channel. Jumpered, it blends Normal in, though the boost tapers off as Bright nears 10.",
       RTN: "Its wiper on V2A's grid, the bright cap to one end and the shunt cap to the other. Tone 10 puts the wiper at the bright cap's end.",
       CCB: "From V1B's plate (the Bright channel) to the Bright volume's wiper.",
       CCN: "From V1A's plate (the Normal channel) to the Normal volume's wiper.",
-      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end.",
+      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end. On the Normal input, unjumpered, it works the other way: toward Tone 10 it bleeds treble into the Bright wiper, unless the Bright volume is near 10. Jumpered, V1B drives the Bright wiper, so nothing bleeds away, unless the Bright volume is at 0: at Tone 10, 5 kHz sits within 0.3 dB of 1 kHz with the volumes at 5.",
       CT: "The Tone control's shunt cap (.005): from the Tone pot's other end to ground.",
       CM: "V2A's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model (106.2pF), rounded to 106pF.",
+      CJP: "The jumper cable's capacitance, from the jumpered Lo jack to the other channel's Hi tip. A 3-inch patch is about 10pF with its plugs.",
     },
     knobs: { brightVolume: 5, normalVolume: 5, tone: 5 },
     sources: ["Fender Deluxe model 5E3 schematic (factory drawing, 1957)"],
     notes: [
-      "The Bright channel's Hi input. Both channels share V1 (12AY7) and its cathode. Each plate drives a 1M volume fed on its wiper, and both volumes and the Tone control meet at V2A's grid, with no mixing resistors. So each volume loads both triodes, and the stack includes them, small-signal, on their shared 820Ω ∥ 25µF cathode.",
-      "The Normal channel isn't played (its jacks empty: its grid goes to ground through 34k), but its volume still loads the Bright channel: at 10 it costs about 17 dB. Through the shared cathode, V1A also passes some of the Bright signal to its own plate.",
+      "The Bright or the Normal channel's Hi input (the INPUT switch, normalInput), jumpered or not (the JUMPER switch, jumper). Both channels share V1 (12AY7) and its cathode. Each plate drives a 1M volume fed on its wiper, and both volumes and the Tone control meet at V2A's grid, with no mixing resistors. So each volume loads both triodes, and the stack includes them, small-signal, on their shared 820Ω ∥ 25µF cathode.",
+      "Unjumpered, the idle channel (its jacks empty: its grid goes to ground through 34k) still loads the played one: its volume at 10 costs about 17 dB with the played volume between 2 and 7, 5.5 dB with it at 10. Through the shared cathode, the idle triode also passes some of the played signal to its own plate.",
+      "On the Normal input, unjumpered: its channel has no bright cap of its own, so it is about 5 dB quieter with the knobs at 5, and darker. Toward Tone 10 the 500pF bleeds its treble into the Bright wiper, which V1B's plate holds low (−10.8 dB at 5 kHz against 1 kHz with the Bright volume at 5), unless the Bright volume is up.",
+      "Jumpered mode plugs the guitar into one channel's Hi jack and runs a patch cable (CJP) from its Lo jack to the other channel's Hi jack. The played grid gets 0.940 of the input through 68k; the other grid gets 0.880 through the Lo 68k, the 1M jack resistor (RG1, RI1), and 68k ∥ 68k. Both triodes arrive nearly in phase at V2A's grid: at stock 5/5/5, that is 3.0 dB louder than Bright alone at 1 kHz (4.9 dB at 100 Hz) and 8.1 dB above Normal. V1's input capacitance (CG1, 39 pF per grid) plus the cable rolls off about 1 dB at 10 kHz. Both volumes now blend instead of only loading each other; V1's curve weights both plate loads by their share at V2A's grid, and cathode drift scales with both triodes' DC.",
       "Tone: a 1M pot with its wiper on V2A's grid, 500pF from the Bright volume's wiper to one end, 5nF from the other end to ground. Tone 10 puts the wiper at the 500pF's end.",
       "All three pots are 1M audio: 30A taper (chosen).",
-      "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V.",
+      "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V. The stack and the preamp stages stay on 250 V; the amp's power stage solves its rails from B+1 370 V through the 5K and 22K droppers, which would put B+3 near 240 V (the published 295 and 250 V don't fit those droppers).",
       "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model.",
       "Schematic values. Many builds use modern substitutes: a 470pF bright cap (CB) and a 4.7nF shunt cap (CT). Mod them to compare.",
-      "Not modelled: the Lo inputs (6 dB lower, from a 136k source in place of 34k), and the Normal channel or both channels jumped.",
+      "Not modelled: the Lo inputs on their own (6 dB lower, 136k source instead of 34k). When jumpered, the guitar sees a 532k load rather than 1M, the grid sources stay at 34k past conduction, and below 0.5 on either volume that triode's rectification can be underestimated by up to 2× because its load drops below the lowest curve in the family.",
     ],
   },
 });
@@ -347,6 +360,7 @@ export const FAMILIES = Object.freeze([
   Object.freeze({ id: "cascaded", name: "Cascaded high-gain", presets: Object.freeze(["slo100"]) }),
   Object.freeze({ id: "d-style", name: "D-style", presets: Object.freeze(["ods124"]) }),
   Object.freeze({ id: "top-boost", name: "Top Boost", presets: Object.freeze(["ac30tb"]) }),
+  Object.freeze({ id: "tweed-deluxe", name: "Tweed Deluxe", presets: Object.freeze(["5e3"]) }),
 ]);
 
 /**
@@ -354,7 +368,7 @@ export const FAMILIES = Object.freeze([
  * `FAMILIES`. Must list the same presets as `FAMILIES`.
  */
 export const MENU_GROUPS = Object.freeze([
-  Object.freeze({ name: "Fender", presets: Object.freeze(["5f6a", "ab763"]) }),
+  Object.freeze({ name: "Fender", presets: Object.freeze(["5e3", "5f6a", "ab763"]) }),
   Object.freeze({ name: "Marshall", presets: Object.freeze(["1959", "jcm800"]) }),
   Object.freeze({ name: "Vox", presets: Object.freeze(["ac30tb"]) }),
   Object.freeze({ name: "Boutique", presets: Object.freeze(["slo100", "ods124"]) }),

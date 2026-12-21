@@ -12,6 +12,8 @@
  *   triode       common-cathode stage along AC load line (norm. to small-signal gain)
  *   follower     cathode follower driven from `gridV` (norm. to small-signal gain)
  *   ltp          long-tail-pair PI; half plate-swing difference (norm. to small-signal gain)
+ *   cathodyne    split-load PI (`rPlate` up, `rBias` + `rTail` down, the grid leak bootstrapped to
+ *                their junction); half the outputs' swing difference (norm. to small-signal gain)
  *   pentodeSide  one push-pull grid side (`count` tubes, optional `rScreen`/`round`), norm. to `vFull`
  *   pentodePlate push-pull plate knee V = u·P(Ep)/P(B+) at `load`
  *   nfb          closed-loop output Y = C(x − beta·Y) over `pi`, `side`, `pentodePlate`
@@ -155,6 +157,11 @@ export const TUBE_EL84 = Object.freeze({
  *           smoothed as the EL34's (penalty λ 30); data from u ≈ −0.134, the
  *           positive end from the +5 … +15 V curves
  *   ex, kvb from a fit to the same points (the knee's at half weight)
+ *   plate   the knee: page 3's 0 / −2.5 / −5 V curves below 200 V, atan(Ep / kvb)
+ *           from 200 V up (planning/tone-stack/datasheet-fits/6v6/plate_G.json);
+ *           sharper than atan below 40 V, lower from 50 V. Chosen by ear over
+ *           atan's knee on the whole 5E3 (TD-8); atan meets GE's class AB1 rows
+ *           a little closer (14 W on 38.4 V of drive, the table 40.4, GE 38)
  * Against the charts: the transfer curves within 1 % rms above 30 mA, the
  * plate families within 2 % from 150 V; the table's class A and class AB1
  * idle points within −3 to +7 % (285 V, −19 V: 35.5 mA, table 35), its
@@ -179,6 +186,11 @@ export const TUBE_6V6GT = Object.freeze({
       -10.718376, -10.600585, -10.488798, -10.382144, -10.280675, -10.183483, -10.090629, -10.001874, -9.918114,
       -9.839576, -9.767526, -9.699943, -9.634864, -9.572131, -9.511584, -9.453063, -9.396409, -9.341568, -9.288482,
       -9.237097, -9.187356, -9.13885, -9.091165, -9.043892]),
+  }),
+  plate: Object.freeze({
+    ep: Object.freeze([0, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 125, 150, 200, 250, 300, 400, 600, 1000, 2000]),
+    p: Object.freeze([0, 1.053476, 1.100608, 1.146735, 1.210267, 1.270284, 1.29418, 1.308705, 1.324045, 1.342549,
+      1.377777, 1.414491, 1.444976, 1.50091, 1.514855, 1.524163, 1.535811, 1.547467, 1.556797, 1.563796]),
   }),
   grid: Object.freeze({ gg: 4.75e-4, cg: 13.9, xi: 1.292 }),
 });
@@ -342,6 +354,17 @@ export function ltpBias(c) {
   return { vk0, vt0: (vk0 * c.rTail) / rt, ia0, ib0, vpa0: c.bPlus - ia0 * c.rl1, vpb0: c.bPlus - ib0 * c.rl2 };
 }
 
+/**
+ * A cathodyne's DC operating point: its one current through `rPlate`, `rBias`
+ * and `rTail`, the grid leak returned to the junction of the last two, so the
+ * grid sits `rBias`'s drop under the cathode.
+ */
+export function cathodyneBias(c) {
+  const rDc = c.rPlate + c.rBias + c.rTail;
+  const i0 = solveIncreasing((i) => i - triodeCurrent(c.tube, -i * c.rBias, c.bPlus - i * rDc), 0, c.bPlus / rDc);
+  return { i0, vgk0: -i0 * c.rBias, vk0: i0 * (c.rBias + c.rTail), vp0: c.bPlus - i0 * c.rPlate };
+}
+
 export function triodeSmallSignal(c) {
   const t = c.tube, { vk0, vp0 } = triodeBias(c), h = 1e-4;
   const gm = (triodeCurrent(t, -vk0 + h, vp0 - vk0) - triodeCurrent(t, -vk0 - h, vp0 - vk0)) / (2 * h);
@@ -503,6 +526,19 @@ function sweep(c) {
         y: ((ga - op.ia0) * ra - (gb - op.ib0) * rb) / 2,
       };
     };
+  } else if (c.kind === "cathodyne") {
+    // One current through both outputs: the cathode follows it on rBias + rTail, the plate falls
+    // on rPlate, each in parallel with `rLoad` (the next grids' leaks, through their caps).
+    const t = c.tube, op = cathodyneBias(c);
+    const rp = par(c.rPlate, c.rLoad), rk = par(c.rBias + c.rTail, c.rLoad), vpk0 = op.vp0 - op.vk0;
+    i0 = op.i0;
+    iTop = i0 + vpk0 / (rp + rk);   // the plate down at the cathode
+    scale = 0.25 * vpk0;            // it clips tens of volts out, either way
+    point = (vg, guess) => {
+      const i = solveIncreasing((i) => i - triodeCurrent(t, op.vgk0 + vg - (i - i0) * rk, vpk0 - (i - i0) * (rp + rk)), 0, iTop, guess);
+      const vgk = op.vgk0 + vg - (i - i0) * rk;
+      return { i, vgk, x: vg + c.rSource * gridCurrent(t.grid, vgk), y: ((i - i0) * (rp + rk)) / 2 };
+    };
   } else if (c.kind === "pentodeSide") {
     const t = c.tube;
     const side = (eg1) => sideCurrent(c, eg1);
@@ -564,7 +600,7 @@ export function ignoreShippedTubePoints() {
 
 /**
  * Solve and cache a tube curve: returns { f, df, hi, lo, pos, neg } plus kind-specific
- * operating metrics (triode: gain/mu/rp; ltp: gain/mu/rp/idle; follower: gain/zout;
+ * operating metrics (triode: gain/mu/rp; ltp, cathodyne: gain/mu/rp/idle; follower: gain/zout;
  * pentodeSide: idle/full/vFull; pentodePlate: uFull/vFull; nfb: feedback).
  */
 export function tubeCurve(c) {
@@ -611,6 +647,16 @@ export function tubeCurve(c) {
       f: curve.f, df: curve.df, hi: F[N - 1], lo: F[0], pos: Math.min(pos, bOff), neg, gain,
       rp: 1 / gp, mu: gm / gp, idle: op.ia0,
     };
+  } else if (c.kind === "cathodyne") {
+    const raw = monotoneCubic(X, Y);
+    const gain = raw.df(0), y0 = raw.f(0);
+    const F = Float64Array.from(Y, (y) => (y - y0) / gain);
+    const curve = monotoneCubic(X, F);
+    // Its knee up is the grid conducting, once the plate has come down to the cathode.
+    const op = cathodyneBias(c), t = c.tube, vpk0 = op.vp0 - op.vk0, h = 1e-4;
+    const gm = (triodeCurrent(t, op.vgk0 + h, vpk0) - triodeCurrent(t, op.vgk0 - h, vpk0)) / (2 * h);
+    const gp = (triodeCurrent(t, op.vgk0, vpk0 + h) - triodeCurrent(t, op.vgk0, vpk0 - h)) / (2 * h);
+    out = { f: curve.f, df: curve.df, hi: F[N - 1], lo: F[0], pos, neg, gain, rp: 1 / gp, mu: gm / gp, idle: op.i0 };
   } else if (c.kind === "follower") {
     const raw = monotoneCubic(X, Y);
     const gain = raw.df(0), y0 = raw.f(0);

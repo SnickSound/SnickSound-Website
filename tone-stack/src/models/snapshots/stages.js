@@ -1,8 +1,8 @@
 /**
  * Stage builders shared by every amp snapshot (models/snapshots.js): a
- * triode and a cathode follower from tube models, the phase inverter and
- * power stage, presence, the decimator guard; and stages computed from
- * parts: a cathode's gain and bypass shelf, a volume pot with an optional
+ * triode and a cathode follower from tube models, the phase inverter (long-tail
+ * pair or cathodyne) and power stage, presence, the decimator guard; and
+ * stages computed from parts: a cathode's gain and bypass shelf, a volume pot with an optional
  * bright cap, a two-channel mixing network, the blocking at a grid fed
  * through a volume pot and a mixing resistor. Units: volts throughout.
  */
@@ -43,6 +43,38 @@ export function tubeTriode({ label, led, tube, bPlus, rPlate, rLoad, rk, ck, rSo
   if (lpHz) st.push({ type: "lp", hz: lpHz });
   if (hpHz) st.push({ type: "hp", hz: hpHz });
   return st;
+}
+
+/**
+ * A triode whose curve follows its plate's AC load (a curve `family`, as its stack
+ * probes the load): the tube on each load in `loads` (ascending; each the plate
+ * resistor ∥ the network, so each above nothing and under `rPlate`), its cathode
+ * bypassed, every curve normalised to slope 1 at rest, then the open-circuit gain
+ * once. So a load change moves only the harmonics, never the level: the loaded
+ * gain is the stack's, and so is the cathode's shelf. Each member's drift as
+ * `tubeTriode`'s, on the cathode node's own resistance `rkNode` (the bias
+ * resistance `rk` sets the operating point; a node shared with an idle triode is
+ * lower). `load`: where it starts until the stack reports one; `smoothMs`: the
+ * glide. Output: the plate's open-circuit voltage.
+ */
+export function triodeFamily({ label, led, tube, bPlus, rPlate, rk, ck, rkNode = rk, rSource, loads, load, smoothMs, lpHz }) {
+  const curves = loads.map((rac) => triodeCurve({ tube, bPlus, rPlate, rLoad: 1 / (1 / rac - 1 / rPlate), rk, ck, rSource }));
+  const ops = curves.map(tubePoint);
+  const cathodes = ops.map((op, j) => {
+    const rkEff = par(rkNode, (op.rp + loads[j]) / (op.mu + 1));
+    return { ms: ck * rkEff * 1e3, k: (op.gain * rkEff) / loads[j] };
+  });
+  // One axis for all: the middle member's.
+  const axis = ops[ops.length >> 1];
+  const { mu, rp } = triodeSmallSignal({ tube, bPlus, rPlate, rk });
+  return [
+    {
+      type: "shape", label, ...(led && { led }), pos: axis.pos, neg: axis.neg,
+      family: { loads: [...loads], curves, cathodes, load, smoothMs },
+    },
+    { type: "gain", g: -(mu * rPlate) / (rp + rPlate) },
+    ...(lpHz ? [{ type: "lp", hz: lpHz }] : []),
+  ];
 }
 
 /**
@@ -134,6 +166,33 @@ export function ltpCurve({ tube, bPlus, rl1, rl2, rk, rTail, rSource }, rLoad) {
 }
 
 /**
+ * A cathodyne (split-load) PI: `rPlate` from B+ to its plate, `rBias` and
+ * `rTail` in series from its cathode to ground, its grid leak returned to their
+ * junction. The cathode is its in-phase output, the plate its inverted one.
+ */
+export function cathodyneCurve({ tube, bPlus, rPlate, rBias, rTail, rSource }, rLoad) {
+  return { kind: "cathodyne", tube, bPlus, rPlate, rBias, rTail, rLoad, rSource };
+}
+
+/**
+ * A cathodyne's source impedances at its outputs, each output's own grid leak
+ * (`rLeak`, through its cap) left out and the other's in:
+ *   plate    rPlate ∥ (rp + (μ + 1)·RK),          RK = (rBias + rTail) ∥ rLeak
+ *   cathode  (rBias + rTail) ∥ ((rp + RP) / (μ + 1)),  RP = rPlate ∥ rLeak
+ * What a power grid that conducts alone sees. Loaded alike (the power grids'
+ * capacitances), the outputs share one current and stay equal, each seeing
+ * R ∥ rp / (μ + 2), R the mean of its two loads (`balanced`).
+ */
+export function cathodyneOutputImpedance({ mu, rp, rPlate, rBias, rTail }, rLeak) {
+  const rk = rBias + rTail;
+  return {
+    plate: par(rPlate, rp + (mu + 1) * par(rk, rLeak)),
+    cathode: par(rk, (rp + par(rPlate, rLeak)) / (mu + 1)),
+    balanced: par((rPlate + rk) / 2, rp / (mu + 2)),
+  };
+}
+
+/**
  * A long-tail-pair PI's whole tail: its tail resistor (`pi.rTail`) does not
  * go to ground but to the feedback node, where the second grid's bypass cap
  * and the feedback resistor meet, and the node goes to ground
@@ -214,7 +273,7 @@ export function mixingNetwork({ r, caps, miller }) {
 }
 
 /**
- * Long-tail-pair PI + push-pull power stage, inside global NFB or not:
+ * Long-tail-pair (or cathodyne) PI + push-pull power stage, inside global NFB or not:
  *   pi, piLpHz, couplingHz, otLpHz, load ({ speaker, zOpen }), supply, adaa,
  *   blocking ({ rLeak, rStopper }), tubes, feedback ({ rSeries, rShunt, tapOhm, presence? }),
  *   cut ({ r, c }, optional).
@@ -225,10 +284,20 @@ export function mixingNetwork({ r, caps, miller }) {
  * `nfb` stage, and the speaker sees the open-loop output impedance. Power grid
  * clipping precedes `speakerLoad`, followed by the open-loop `plateKnee` so
  * impedance peaks compress sooner. Output is ±1 at full power into a resistive load.
+ *
+ * A `pi` of kind "cathodyne" (`cathodyneCurve`'s parts; no feedback or cut) drives
+ * side A from its cathode and side B from its plate. Each side's grid blocks
+ * through its own output's impedance; the side curve (one for both) takes their
+ * mean for its grid current's drop, and the grids' capacitances the balanced one.
  */
 export function powerSection({ pi, piLpHz, couplingHz, otLpHz, load, supply, adaa, blocking: grids, tubes, feedback, cut }) {
-  const curve = ltpCurve(feedback ? wholeTail(pi, feedback) : pi, grids.rLeak), op = tubePoint(curve);
-  const blocking = { ...grids, rSource: ltpOutputImpedance({ rp: op.rp, rl1: pi.rl1, rl2: pi.rl2 }) };
+  const split = pi.kind === "cathodyne";
+  if (split && (feedback || cut)) throw new Error("a cathodyne PI takes no feedback or cut here");
+  const curve = split ? cathodyneCurve(pi, grids.rLeak) : ltpCurve(feedback ? wholeTail(pi, feedback) : pi, grids.rLeak);
+  const op = tubePoint(curve);
+  const blocking = split
+    ? cathodyneBlocking(pi, op, grids)
+    : { ...grids, rSource: ltpOutputImpedance({ rp: op.rp, rl1: pi.rl1, rl2: pi.rl2 }) };
   const pp = tubePushPull({ ...tubes, couplingHz, blocking, supply });
   const { nfb, loopGain, lift } = feedback ? solvedFeedback({ pi: curve, pp, load, tubes, feedback }) : { loopGain: 0 };
   const knee = plateKnee(pp.side, { ...load, loopGain: 0 });
@@ -243,6 +312,16 @@ export function powerSection({ pi, piLpHz, couplingHz, otLpHz, load, supply, ada
     powerGridLowPass(pp.side, blocking), pp, ...speakerLoad({ ...load, loopGain }), pp.supply ? { ...knee, supply: true } : knee,
     { type: "lp", hz: otLpHz },
   ];
+}
+
+/**
+ * A cathodyne's `blocking`: `sides` [A, B] the cathode's and the plate's
+ * impedances (each grid's own coupling cap charges through its side's), `rSource`
+ * their mean, `rGrid` the balanced one (`cathodyneOutputImpedance`).
+ */
+function cathodyneBlocking(pi, op, grids) {
+  const z = cathodyneOutputImpedance({ mu: op.mu, rp: op.rp, rPlate: pi.rPlate, rBias: pi.rBias, rTail: pi.rTail }, grids.rLeak);
+  return { ...grids, rSource: (z.cathode + z.plate) / 2, sides: [z.cathode, z.plate], rGrid: z.balanced };
 }
 
 /**
@@ -313,7 +392,8 @@ export const PUSH_PULL_ROUND = 1;
  * Biased for `idleMa` (a fixed bias), or by `cathode` ({ rk, ck }): one bypassed
  * resistor under every tube, the idle point solved on it (`pentodeCathodeBias`),
  * and its drift under drive in `PushPull` (it needs the `supply`). `bPlus` and
- * `screenV` are to ground; the side's are to its cathode.
+ * `screenV` are to ground; the side's are to its cathode. With `blocking.sides`
+ * ([A, B] source impedances), side B's grid blocks on its own (`block.b`).
  */
 function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, cathode, mismatch, round, couplingHz, blocking, supply }) {
   if (cathode && !supply) throw new Error("a cathode-biased power stage needs its supply");
@@ -335,14 +415,15 @@ function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, cathode, misma
   };
   const op = tubePoint(side);
   const c = 1 / (2 * Math.PI * couplingHz * blocking.rLeak);
+  const blockOn = (rs) => ({
+    chargeMs: c * (rs + blocking.rStopper + GRID_R_POWER) * 1e3,
+    releaseMs: c * (rs + blocking.rLeak) * 1e3,
+  });
   return {
     type: "pushPull", label: "POWER", pos: op.pos, neg: op.neg, side, mismatch, adaa: true,
     ...(supply && { supply: supplySpec(supply, side, op, vk) }),
     ...(cathode && { cathode: { v0: vk, rk: cathode.rk, ms: cathode.rk * cathode.ck * 1e3 } }),
-    block: {
-      chargeMs: c * (blocking.rSource + blocking.rStopper + GRID_R_POWER) * 1e3,
-      releaseMs: c * (blocking.rSource + blocking.rLeak) * 1e3,
-    },
+    block: blocking.sides ? { ...blockOn(blocking.sides[0]), b: blockOn(blocking.sides[1]) } : blockOn(blocking.rSource),
   };
 }
 
@@ -361,14 +442,16 @@ const POWER_GRID_WIRING = 10e-12;
 
 /**
  * Power-grid input capacitance low-pass (`cin + cga·(1 + A)` + wiring) driven by
- * PI plates + grid stoppers, preventing HF aliasing above the audio band.
+ * PI plates + grid stoppers, preventing HF aliasing above the audio band. A
+ * cathodyne drives it from its balanced impedance (`rGrid`): a corner far above
+ * the band, which the chain places at fs/4.
  */
 function powerGridLowPass(side, blocking) {
   const { cin, cga } = POWER_GRID_C.get(side.tube);
   const h = 1e-3, cur = (eg1) => sideCurrent(side, eg1);
   const gain = ((cur(side.bias + h) - cur(side.bias - h)) / (2 * h)) * (side.raa / 4);
   const c = side.count * (cin + cga * (1 + gain)) + POWER_GRID_WIRING;
-  const r = blocking.rSource + blocking.rStopper / side.count;
+  const r = (blocking.rGrid ?? blocking.rSource) + blocking.rStopper / side.count;
   return { type: "lp", hz: 1 / (2 * Math.PI * r * c) };
 }
 

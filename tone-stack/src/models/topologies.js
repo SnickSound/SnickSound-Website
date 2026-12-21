@@ -62,6 +62,7 @@
  */
 
 import { Circuit } from "../dsp/mna.js";
+import { LoadProbe, DrivenLoadProbe } from "../dsp/load-probe.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
 import { TWEED5E3 } from "./topology-5e3.js";
@@ -226,7 +227,8 @@ const TMB = Object.freeze({
  * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
  * Optional `warmup: { prerollMs, warmupMs }`: its own warm-up for a switch into
  * it (StackEngine), in place of the engine's, for slow modes the engine's
- * preroll would leave unsettled.
+ * preroll would leave unsettled. Optional `probe`: where a tube's AC load is
+ * read (`LoadProbe`), or a function of the normalized options giving it.
  */
 const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
@@ -284,6 +286,12 @@ export class ToneStackCircuit {
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
     this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
     this._apply = def.apply;
+    /**
+     * The load its topology probes, or null: at a node (`LoadProbe`), or two tubes driven at once
+     * (`DrivenLoadProbe`, `kind: "driven"`); `def.probe` may depend on the options.
+     */
+    const probe = typeof def.probe === "function" ? def.probe(o) : def.probe;
+    this.probe = !probe ? null : probe.kind === "driven" ? new DrivenLoadProbe(this.circuit, probe) : new LoadProbe(this.circuit, probe);
   }
 
   /** @param {StackParams} p */

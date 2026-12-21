@@ -20,6 +20,7 @@ import { JCM800_2203 } from "./snapshots/jcm800-2203.js";
 import { SLO_100 } from "./snapshots/slo-100.js";
 import { ODS_124 } from "./snapshots/ods-124.js";
 import { AC30_TOP_BOOST } from "./snapshots/ac30-tb.js";
+import { TWEED_5E3 } from "./snapshots/tweed-5e3.js";
 
 export { DI_VOLTS_PER_FS, speakerLoad } from "./snapshots/stages.js";
 export { rcDivider, Z, rcLadder } from "./snapshots/rc-networks.js";
@@ -42,6 +43,7 @@ export const SNAPSHOTS = Object.freeze({
   slo100: SLO_100,
   ods124: ODS_124,
   ac30tb: AC30_TOP_BOOST,
+  "5e3": TWEED_5E3,
 });
 
 export function defaultLevel(presetId) {

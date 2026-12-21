@@ -49,14 +49,16 @@ export const PARTS = Object.freeze([
   Object.freeze({ id: "CCB", kind: "C", name: "Bright coupling cap", values: STANDARD_VALUES.bassMidCap }),
   Object.freeze({ id: "CCN", kind: "C", name: "Normal coupling cap", values: STANDARD_VALUES.bassMidCap }),
   Object.freeze({ id: "CT", kind: "C", name: "Tone shunt cap", values: STANDARD_VALUES.jazzCap }),
+  Object.freeze({ id: "CJP", kind: "C", name: "Jumper cable", values: STANDARD_VALUES.jumperCable }),
 ]);
 
 /**
- * Switches on the stack itself (Skyliner: topology-skyliner.js). A preset
+ * Switches on the stack itself (Skyliner: topology-skyliner.js; the 5E3's
+ * Normal input and jumper: topology-5e3.js). A preset
  * lists those it has in `switches`, at their stock positions; the config
  * carries only those.
  */
-export const STACK_SWITCHES = Object.freeze(["midBoost", "jazz", "pab"]);
+export const STACK_SWITCHES = Object.freeze(["midBoost", "jazz", "pab", "normalInput", "jumper"]);
 
 /**
  * The stack switches the page controls: each one's schematic chip and link
@@ -66,6 +68,8 @@ export const SWITCH_CONTROLS = Object.freeze({
   midBoost: Object.freeze({ chip: "MB", key: "mb" }),
   jazz: Object.freeze({ chip: "JZ", key: "jz" }),
   pab: Object.freeze({ chip: "PAB", key: "pab" }),
+  normalInput: Object.freeze({ chip: "NI", key: "ni" }),
+  jumper: Object.freeze({ chip: "JP", key: "jp" }),
 });
 
 export function partsFor(presetId) {
@@ -114,9 +118,11 @@ export function knobsFor(presetId) {
  * @property {number} [rs]  custom source impedance Ω (some presets have their own: `PRESETS[id].rs`)
  * @property {boolean} bright  bright switch (only meaningful if the preset has CB)
  * @property {boolean} miller  Miller capacitance switch (only if the preset has CM)
- * @property {boolean} [midBoost]  Mid Boost, Rock/Jazz on Jazz, PAB: the stack's own
- * @property {boolean} [jazz]      switches (`STACK_SWITCHES`), present only on a
- * @property {boolean} [pab]       preset that has them
+ * @property {boolean} [midBoost]  Mid Boost, Rock/Jazz on Jazz, PAB, the 5E3's Normal
+ * @property {boolean} [jazz]      input and jumper: the stack's own switches
+ * @property {boolean} [pab]       (`STACK_SWITCHES`), present only on a preset that
+ * @property {boolean} [normalInput]  has them
+ * @property {boolean} [jumper]
  * @property {Object<string, number>} knobs  0..10, one per knob the preset has (`knobsFor`)
  */
 
@@ -248,7 +254,15 @@ export function topologyOf(config) {
 
 export function topologyOptions(config) {
   const out = PRESETS[config.preset].output;
-  if (topologyOf(config) === "topboost" || topologyOf(config) === "tweed5e3") return { miller: !!out.miller && config.miller };
+  if (topologyOf(config) === "topboost") return { miller: !!out.miller && config.miller };
+  if (topologyOf(config) === "tweed5e3") {
+    // The Bright input, unjumpered, is the topology's default: its options carry no `drive` and no `jumper`.
+    const on = (id) => hasSwitch(config, id) && !!config[id];
+    const o = { miller: !!out.miller && config.miller };
+    if (on("normalInput")) o.drive = "normal";
+    if (on("jumper")) o.jumper = true;
+    return o;
+  }
   if (topologyOf(config) === "skyliner") {
     const on = (id) => hasSwitch(config, id) && !!config[id];
     return {

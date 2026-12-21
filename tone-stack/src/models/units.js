@@ -112,6 +112,7 @@ export const STANDARD_VALUES = Object.freeze({
   bassPotCap: [220e-12, 470e-12, 680e-12, 1e-9, 1.5e-9, 2.2e-9, 3.3e-9, 4.7e-9],
   tail: [1e3, 2.2e3, 4.7e3, 6.8e3, 10e3, 15e3, 22e3, 33e3, 47e3],
   leadCap: [10e-12, 15e-12, 22e-12, 25e-12, 33e-12, 47e-12, 68e-12, 100e-12],
+  jumperCable: [4.7e-12, 10e-12, 15e-12, 22e-12, 33e-12, 47e-12, 100e-12, 150e-12, 220e-12],
   gridStopper: [47e3, 68e3, 100e3, 150e3, 220e3, 330e3, 470e3, 1e6],
   jazzCap: [1e-9, 2.2e-9, 3.3e-9, 4.7e-9, 5e-9, 6.8e-9, 10e-9, 22e-9],
   jazzResistor: [22e3, 47e3, 68e3, 100e3, 150e3, 220e3, 330e3, 470e3],
