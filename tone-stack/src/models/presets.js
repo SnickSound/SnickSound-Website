@@ -303,6 +303,8 @@ export const PRESETS = Object.freeze({
     topology: "tweed5e3",
     cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
     output: { miller: true, millerOn: true },
+    // The played input: off, the Bright channel's Hi input; on, the Normal channel's (topology-5e3.js `drive`).
+    switches: { normalInput: false },
     parts: {
       RVB: { value: 1e6, taper: "A30" },
       RVN: { value: 1e6, taper: "A30" },
@@ -313,26 +315,27 @@ export const PRESETS = Object.freeze({
     // operating point, so none is editable.
     fixed: { RA1: 100e3, RK1: 820, CK1: 25e-6, MU1: 39.9, RP1: 28.8e3 },
     partNotes: {
-      RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end.",
-      RVN: "The Normal channel's volume, wired as the Bright's. That channel isn't played, but its volume still loads V2A's grid, and so the Bright channel.",
+      RVB: "Fed on its wiper from V1B's coupling cap: one end to ground, the other to V2A's grid. Volume 10 puts the wiper at the grid end. With the Normal input played, it still loads V2A's grid, and so the Normal channel.",
+      RVN: "The Normal channel's volume, wired as the Bright's. With the Bright input played, it still loads V2A's grid, and so the Bright channel.",
       RTN: "Its wiper on V2A's grid, the bright cap to one end and the shunt cap to the other. Tone 10 puts the wiper at the bright cap's end.",
       CCB: "From V1B's plate (the Bright channel) to the Bright volume's wiper.",
       CCN: "From V1A's plate (the Normal channel) to the Normal volume's wiper.",
-      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end.",
+      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end. On the Normal input it works the other way: toward Tone 10 it bleeds treble into the Bright wiper, unless the Bright volume is near 10.",
       CT: "The Tone control's shunt cap (.005): from the Tone pot's other end to ground.",
       CM: "V2A's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model (106.2pF), rounded to 106pF.",
     },
     knobs: { brightVolume: 5, normalVolume: 5, tone: 5 },
     sources: ["Fender Deluxe model 5E3 schematic (factory drawing, 1957)"],
     notes: [
-      "The Bright channel's Hi input. Both channels share V1 (12AY7) and its cathode. Each plate drives a 1M volume fed on its wiper, and both volumes and the Tone control meet at V2A's grid, with no mixing resistors. So each volume loads both triodes, and the stack includes them, small-signal, on their shared 820Ω ∥ 25µF cathode.",
-      "The Normal channel isn't played (its jacks empty: its grid goes to ground through 34k), but its volume still loads the Bright channel: at 10 it costs about 17 dB with Bright between 2 and 7, 5.5 dB with Bright at 10. Through the shared cathode, V1A also passes some of the Bright signal to its own plate.",
+      "The Bright or the Normal channel's Hi input (the INPUT switch, normalInput). Both channels share V1 (12AY7) and its cathode. Each plate drives a 1M volume fed on its wiper, and both volumes and the Tone control meet at V2A's grid, with no mixing resistors. So each volume loads both triodes, and the stack includes them, small-signal, on their shared 820Ω ∥ 25µF cathode.",
+      "The idle channel (its jacks empty: its grid goes to ground through 34k) still loads the played one: its volume at 10 costs about 17 dB with the played volume between 2 and 7, 5.5 dB with it at 10. Through the shared cathode, the idle triode also passes some of the played signal to its own plate.",
+      "On the Normal input: its channel has no bright cap of its own, so it is about 5 dB quieter with the knobs at 5, and darker. Toward Tone 10 the 500pF bleeds its treble into the Bright wiper, which V1B's plate holds low (−10.8 dB at 5 kHz against 1 kHz with the Bright volume at 5), unless the Bright volume is up.",
       "Tone: a 1M pot with its wiper on V2A's grid, 500pF from the Bright volume's wiper to one end, 5nF from the other end to ground. Tone 10 puts the wiper at the 500pF's end.",
       "All three pots are 1M audio: 30A taper (chosen).",
       "V1's μ (39.9) and rp (28.8k) are computed from the 12AY7 model at the published B+3 of 250 V: 100k plates and the shared 820Ω give 1.22 mA each, plates at 127.8 V, the cathode at 2.0 V. The stack and the preamp stages stay on 250 V; the amp's power stage solves its rails from B+1 370 V through the 5K and 22K droppers, which would put B+3 near 240 V (the published 295 and 250 V don't fit those droppers).",
       "Miller switch (on, as in the amp): V2A's input capacitance Cgk + (1 + A)·Cgp ≈ 1.6 + 61.5 × 1.7 ≈ 106pF at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model.",
       "Schematic values. Many builds use modern substitutes: a 470pF bright cap (CB) and a 4.7nF shunt cap (CT). Mod them to compare.",
-      "Not modelled: the Lo inputs (6 dB lower, from a 136k source in place of 34k), and the Normal channel or both channels jumped.",
+      "Not modelled: the Lo inputs (6 dB lower, from a 136k source in place of 34k), and the two channels jumped.",
     ],
   },
 });

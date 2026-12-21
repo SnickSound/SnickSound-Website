@@ -809,6 +809,7 @@ function update({ knobsOnly = false } = {}) {
       parallelLoad: !!out.parallelLoad,
       wiperLoad: out.wiperLoad,
       miller: !!out.miller,
+      drive: topologyOptions(config).drive,   // the 5E3's Normal input (absent otherwise)
     },
     brightOn: config.bright,
     millerOn: config.miller,

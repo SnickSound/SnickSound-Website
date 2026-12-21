@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound</title>
+  <meta name="description" content="Draft skeleton for the 5E3 Tweed Deluxe Bench Notes article." />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../../src/styles/article.css?v=20261220f" />
+  <!-- Canonical URL, OG/Twitter tags, and TechArticle/FAQPage/BreadcrumbList JSON-LD to be added once title, slug, copy, and OG image are finalized. -->
+</head>
+<body data-nav-section="bench-notes">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/" aria-current="page">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="article-hero">
+      <div class="container">
+        <div class="article-hero-inner">
+          <nav class="article-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">SnickSound</a>
+            <span aria-hidden="true">/</span>
+            <a href="/bench-notes/">Bench Notes</a>
+            <span aria-hidden="true">/</span>
+            <span>5E3 Tweed Deluxe (Draft)</span>
+          </nav>
+
+          <div class="hero-badges">
+            <span class="p-touch-label">Bench Notes</span>
+            <span class="status-pill">Draft Skeleton</span>
+          </div>
+
+          <h1>Simple Yet Interactive: The 5E3 Tweed Deluxe Preamp Explained</h1>
+
+          <p class="article-lead">
+            The 5E3 is about as simple as a classic tube amp gets: two volumes and one tone. Behind that front panel, though, the controls pull on each other in ways players have figured out by ear for years—here's why, backed by interactive graphs.
+          </p>
+
+          <div class="article-byline">
+            <span>By <strong>Snick</strong></span>
+            <span>Status: Draft skeleton</span>
+            <span>Read time: TBD</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-section">
+      <div class="container">
+        <article class="article-layout article-prose">
+          <div class="article-draft-banner">
+            <strong>Draft skeleton (noindex):</strong> Slug <code>/bench-notes/5e3-tweed-deluxe-preamp-explained/</code>. Not linked from <code>/bench-notes/</code>, <code>sitemap.xml</code>, or <code>llms*.txt</code>. All headings, prose, and plot numbers are placeholders pending copy approval and verification against the live 3-mode solver (Bright Hi, Normal Hi, Jumped).
+          </div>
+
+          <nav class="article-toc" aria-label="On this page">
+            <div class="article-toc-label">On this page</div>
+            <ol>
+              <li><a href="#how-its-wired">How the 5E3 preamp is wired</a></li>
+              <li><a href="#used-volume">The used volume: plate loading, coupling corner, and bright cap</a></li>
+              <li><a href="#unused-volume-jumped">The unused volume and the Jumped mode</a></li>
+              <li><a href="#tone-knob">The Tone knob: moving tilt, bright bypass, and Miller cap</a></li>
+              <li><a href="#shared-cathode">The shared cathode: why V1 lives inside the stack</a></li>
+              <li><a href="#load-lines-distortion">Beyond the frequency curve: moving load lines and distortion</a></li>
+              <li><a href="#mods">Classic 5E3 mods and bench takeaways</a></li>
+              <li><a href="#try-it">Try it yourself</a></li>
+              <li><a href="#faq">Quick FAQ</a></li>
+            </ol>
+          </nav>
+
+          <!-- 0. Intro & Scope -->
+          <p>
+            Over the years, players have uncovered all kinds of 5E3 tricks by ear: why the Tone knob reacts differently on Bright versus Normal (and with Volume wide open), or how the unused channel's volume reshapes the one you're playing. As a builder, I like going past tone myths and buzzwords to see what the circuit is actually doing. Below, we'll trace those interactions with interactive graphs computed straight from <a href="/tone-stack/">Tone Stack Lab</a>'s solver (checked against <code>ngspice</code> to ±0.0001&nbsp;dB and ±0.001°).
+          </p>
+
+          <div class="article-note">
+            <span class="article-note-label">Scope</span>
+            <p>
+              All plots use the stock 1957 5E3 drawing values (<code>0.1 µF</code>, <code>500 pF</code>, <code>5 nF</code>, <code>1M 30A</code> pots, shared <code>820 Ω ∥ 25 µF</code> cathode, <code>B+3 = 250 V</code>) across three modes: <strong>Bright Hi</strong>, <strong>Normal Hi</strong>, and <strong>Jumped</strong> (Bright Hi, jumper Bright Lo → Normal Hi).
+            </p>
+            <p>
+              New to insertion loss, source impedance, or Miller capacitance? Read <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a> first—we'll lean on all three here.
+            </p>
+          </div>
+
+          <!-- 1. How the 5E3 preamp is wired -->
+          <h2 id="how-its-wired">1. How the 5E3 preamp is wired</h2>
+
+          <figure class="article-plot-card" style="margin: 22px 0 24px;" data-skeleton-slot="schematic-5e3">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 590" role="img" aria-labelledby="schem5e3Title schem5e3Desc" style="display: block; width: 100%; height: auto; border-radius: 3px; background: #0f1d2c; border: 1px solid rgba(100,125,148,0.28); font-family: 'IBM Plex Mono', ui-monospace, monospace;">
+              <title id="schem5e3Title">1957 Fender 5E3 Tweed Deluxe preamp schematic</title>
+              <desc id="schem5e3Desc">V1B (Bright) and V1A (Normal) share an 820 ohm cathode resistor bypassed by 25 microfarads, feed 0.1 microfarad coupling caps to the wipers of 1 megohm 30A volume pots wired directly to V2A's grid with no mixing resistors. The 1 megohm Tone pot puts its wiper on V2A's grid, with 500 picofarads to Bright's wiper and 5 nanofarads to ground. V2A's 106 picofarad Miller capacitance shunts the grid to ground.</desc>
+
+              <style>
+                .s-wire { fill: none; stroke: #9eb0c0; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+                .s-wire-b { fill: none; stroke: #e68a3e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                .s-wire-n { fill: none; stroke: #7fb4e0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                .s-wire-sum { fill: none; stroke: #ede8dc; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                .s-wire-jump { fill: none; stroke: #c49a5e; stroke-width: 1.7; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; }
+                .s-part { fill: none; stroke: #ede8dc; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+                .s-part-b { fill: none; stroke: #e68a3e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                .s-part-n { fill: none; stroke: #7fb4e0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                .s-gnd { fill: none; stroke: #8aa3ba; stroke-width: 1.6; stroke-linecap: round; }
+                .s-node { fill: #ede8dc; }
+                .s-node-b { fill: #e68a3e; }
+                .s-node-n { fill: #7fb4e0; }
+                .s-lbl { fill: #b8c5d1; font-size: 12px; font-weight: 500; }
+                .s-val { fill: #ede8dc; font-size: 12.5px; font-weight: 600; }
+                .s-sub { fill: #8aa3ba; font-size: 10.5px; font-weight: 400; }
+                .s-b { fill: #e68a3e; font-size: 11.5px; font-weight: 600; }
+                .s-n { fill: #7fb4e0; font-size: 11.5px; font-weight: 600; }
+                .s-j { fill: #c49a5e; font-size: 10.5px; font-weight: 600; }
+                .s-tag-bg { fill: #132436; stroke: rgba(100,125,148,0.45); stroke-width: 1; }
+                .s-wiper-b { fill: #e68a3e; }
+                .s-wiper-n { fill: #7fb4e0; }
+                .s-wiper-t { fill: #ede8dc; }
+              </style>
+
+              <!-- Subtle blueprint grid -->
+              <defs>
+                <pattern id="bpGrid5e3" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,125,148,0.08)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect x="0" y="0" width="1000" height="590" fill="url(#bpGrid5e3)"/>
+
+              <!-- Bright Hi input (V1B) -->
+              <circle cx="48" cy="196" r="5" fill="#0f1d2c" stroke="#e68a3e" stroke-width="2.2"/>
+              <text x="48" y="176" text-anchor="middle" class="s-b">BRIGHT HI</text>
+              <path class="s-wire-b" d="M 53 196 L 80 196"/>
+              <path class="s-part-b" d="M 80 196 L 84.8 189 L 94.4 203 L 104 189 L 113.6 203 L 123.2 189 L 132.8 203 L 138 196"/>
+              <text x="109" y="180" text-anchor="middle" class="s-val">34k</text>
+              <text x="109" y="218" text-anchor="middle" class="s-sub">(68k ∥ 68k)</text>
+              <path class="s-wire-b" d="M 138 196 L 178 196"/>
+
+              <!-- Normal Hi input (V1A) -->
+              <circle cx="48" cy="404" r="5" fill="#0f1d2c" stroke="#7fb4e0" stroke-width="2.2"/>
+              <text x="48" y="432" text-anchor="middle" class="s-n">NORMAL HI</text>
+              <path class="s-wire-n" d="M 53 404 L 80 404"/>
+              <path class="s-part-n" d="M 80 404 L 84.8 397 L 94.4 411 L 104 397 L 113.6 411 L 123.2 397 L 132.8 411 L 138 404"/>
+              <text x="109" y="388" text-anchor="middle" class="s-val">34k</text>
+              <text x="109" y="426" text-anchor="middle" class="s-sub">(68k ∥ 68k)</text>
+              <path class="s-wire-n" d="M 138 404 L 178 404"/>
+
+              <!-- Optional Jumped mode patch (Bright Lo -> Normal Hi); revisit exact jack/grid-stopper topology once Jumped is live in Tone Stack Lab -->
+              <path class="s-wire-jump" d="M 43 196 L 22 196 L 22 404 L 43 404"/>
+              <rect x="8" y="270" width="108" height="60" rx="3" fill="#132436" stroke="#c49a5e" stroke-width="1" stroke-dasharray="4 3"/>
+              <text x="62" y="289" text-anchor="middle" class="s-j">JUMPED</text>
+              <text x="62" y="305" text-anchor="middle" class="s-sub">Bright Lo →</text>
+              <text x="62" y="320" text-anchor="middle" class="s-sub">Normal Hi</text>
+
+              <!-- V1B Triode (Bright) -->
+              <g>
+                <circle class="s-part" cx="210" cy="196" r="32"/>
+                <path class="s-part-b" d="M 198 180 L 222 180 M 210 180 L 210 164"/>
+                <path class="s-part-b" d="M 178 196 L 195 196"/>
+                <path class="s-part-b" stroke-dasharray="4 3" d="M 197 196 L 223 196"/>
+                <path class="s-part" d="M 198 216 L 198 212 L 222 212 L 222 216 M 210 212 L 210 228"/>
+                <text x="250" y="191" class="s-val">V1B</text>
+                <text x="250" y="207" class="s-b">BRIGHT</text>
+              </g>
+
+              <!-- V1A Triode (Normal, flipped) -->
+              <g>
+                <circle class="s-part" cx="210" cy="404" r="32"/>
+                <path class="s-part-n" d="M 198 420 L 222 420 M 210 420 L 210 436"/>
+                <path class="s-part-n" d="M 178 404 L 195 404"/>
+                <path class="s-part-n" stroke-dasharray="4 3" d="M 197 404 L 223 404"/>
+                <path class="s-part" d="M 198 384 L 198 388 L 222 388 L 222 384 M 210 388 L 210 372"/>
+                <text x="250" y="399" class="s-val">V1A</text>
+                <text x="250" y="415" class="s-n">NORMAL</text>
+              </g>
+
+              <text x="196" y="304" text-anchor="end" class="s-val">12AY7</text>
+
+              <!-- Shared cathode: RK1 (820 Ω) || CK1 (25 µF) -->
+              <path class="s-wire" d="M 210 228 L 210 372"/>
+              <circle class="s-node" cx="210" cy="300" r="3.6"/>
+              <path class="s-wire" d="M 210 300 L 248 300"/>
+              <circle class="s-node" cx="248" cy="300" r="3.6"/>
+              <path class="s-wire" d="M 248 280 L 248 320"/>
+              <!-- RK1 -->
+              <path class="s-wire" d="M 248 280 L 262 280"/>
+              <path class="s-part" d="M 262 280 L 266.25 274 L 274.75 286 L 283.25 274 L 291.75 286 L 300.25 274 L 308.75 286 L 313 280"/>
+              <path class="s-wire" d="M 313 280 L 328 280 L 328 336"/>
+              <text x="288" y="266" text-anchor="middle" class="s-val">820 Ω</text>
+              <!-- CK1 -->
+              <path class="s-wire" d="M 248 320 L 283 320"/>
+              <path class="s-part" d="M 283 307 L 283 333 M 293 307 L 293 333"/>
+              <path class="s-wire" d="M 293 320 L 328 320"/>
+              <circle class="s-node" cx="328" cy="320" r="3.6"/>
+              <text x="288" y="349" text-anchor="middle" class="s-val">25 µF</text>
+              <!-- Cathode ground -->
+              <path class="s-gnd" d="M 328 336 L 328 346 M 316 346 L 340 346 M 321 351 L 335 351 M 325 356 L 331 356"/>
+              <text x="288" y="248" text-anchor="middle" class="s-sub">shared cathode</text>
+
+              <!-- V1B plate resistor RAB (100k) to B+ -->
+              <path class="s-wire-b" d="M 210 164 L 210 110"/>
+              <circle class="s-node-b" cx="210" cy="110" r="3.8"/>
+              <path class="s-wire" d="M 210 110 L 210 96"/>
+              <path class="s-part" d="M 210 96 L 217 92.75 L 203 86.25 L 217 79.75 L 203 73.25 L 217 66.75 L 203 60.25 L 217 53.75 L 210 50"/>
+              <path class="s-wire" d="M 210 50 L 210 38"/>
+              <text x="196" y="77" text-anchor="end" class="s-val">100k</text>
+              <text x="210" y="29" text-anchor="middle" class="s-lbl">B+3 (250 V)</text>
+
+              <!-- V1A plate resistor RAA (100k) to B+ -->
+              <path class="s-wire-n" d="M 210 436 L 210 490"/>
+              <circle class="s-node-n" cx="210" cy="490" r="3.8"/>
+              <path class="s-wire" d="M 210 490 L 210 504"/>
+              <path class="s-part" d="M 210 504 L 217 507.25 L 203 513.75 L 217 520.25 L 203 526.75 L 217 533.25 L 203 539.75 L 217 546.25 L 210 550"/>
+              <path class="s-wire" d="M 210 550 L 210 562"/>
+              <text x="196" y="531" text-anchor="end" class="s-val">100k</text>
+              <text x="210" y="578" text-anchor="middle" class="s-lbl">B+3 (250 V)</text>
+
+              <!-- CCB coupling cap (0.1 µF) & Bright wiper line xB -->
+              <path class="s-wire-b" d="M 210 110 L 315 110"/>
+              <path class="s-part-b" d="M 315 97 L 315 123 M 325 97 L 325 123"/>
+              <text x="320" y="80" text-anchor="middle" class="s-val">0.1 µF</text>
+              <text x="320" y="65" text-anchor="middle" class="s-sub">CCB</text>
+              <path class="s-wire-b" d="M 325 110 L 665 110"/>
+
+              <!-- CCN coupling cap (0.1 µF) & Normal wiper line xA -->
+              <path class="s-wire-n" d="M 210 490 L 315 490"/>
+              <path class="s-part-n" d="M 315 477 L 315 503 M 325 477 L 325 503"/>
+              <text x="320" y="523" text-anchor="middle" class="s-val">0.1 µF</text>
+              <text x="320" y="538" text-anchor="middle" class="s-sub">CCN</text>
+              <path class="s-wire-n" d="M 325 490 L 665 490"/>
+
+              <!-- Tone network: CB (500 pF) -> RTN (1M 30A) -> CT (5 nF) -> GND -->
+              <circle class="s-node-b" cx="545" cy="110" r="3.8"/>
+              <path class="s-wire-b" d="M 545 110 L 545 165"/>
+              <path class="s-part" d="M 532 165 L 558 165 M 532 175 L 558 175"/>
+              <text x="520" y="167" text-anchor="end" class="s-val">500 pF</text>
+              <text x="520" y="182" text-anchor="end" class="s-sub">CB (Bright cap)</text>
+              <path class="s-wire" d="M 545 175 L 545 230"/>
+
+              <!-- RTN pot -->
+              <path class="s-part" d="M 545 230 L 552 235 L 538 245 L 552 255 L 538 265 L 552 275 L 538 285 L 552 295 L 538 305 L 552 315 L 538 325 L 545 330"/>
+              <text x="526" y="274" text-anchor="end" class="s-val">TONE</text>
+              <text x="526" y="290" text-anchor="end" class="s-sub">1M 30A (RTN)</text>
+              <text x="534" y="229" text-anchor="end" class="s-sub">10</text>
+              <text x="534" y="335" text-anchor="end" class="s-sub">0</text>
+              <!-- Tone wiper at dial 5 (30A -> 30% up from bottom CT end: y=300) -->
+              <path class="s-wiper-t" d="M 553 300 L 564 294 L 564 306 Z"/>
+              <path class="s-wire-sum" d="M 564 300 L 590 300 L 590 280 L 705 280"/>
+
+              <!-- CT (5 nF) to ground -->
+              <path class="s-wire" d="M 545 330 L 545 368"/>
+              <path class="s-part" d="M 532 368 L 558 368 M 532 378 L 558 378"/>
+              <text x="520" y="370" text-anchor="end" class="s-val">5 nF</text>
+              <text x="520" y="385" text-anchor="end" class="s-sub">CT (shunt cap)</text>
+              <path class="s-wire" d="M 545 378 L 545 398"/>
+              <path class="s-gnd" d="M 545 398 L 545 408 M 533 408 L 557 408 M 538 413 L 552 413 M 542 418 L 548 418"/>
+
+              <!-- Bright Volume pot RVB (1M 30A), top lug grounded -->
+              <path class="s-gnd" d="M 705 62 L 705 52 M 693 52 L 717 52 M 698 47 L 712 47 M 702 42 L 708 42"/>
+              <path class="s-wire" d="M 705 62 L 705 70"/>
+              <path class="s-part-b" d="M 705 70 L 712 74.2 L 698 82.5 L 712 90.8 L 698 99.2 L 712 107.5 L 698 115.8 L 712 124.2 L 698 132.5 L 712 140.8 L 698 149.2 L 712 157.5 L 698 165.8 L 705 170"/>
+              <text x="726" y="112" class="s-b">BRIGHT VOL</text>
+              <text x="726" y="128" class="s-sub">1M 30A (RVB)</text>
+              <text x="722" y="75" class="s-sub">0</text>
+              <text x="722" y="170" class="s-sub">10</text>
+              <!-- Bright wiper at dial 5 (30A -> 30% down from top grounded lug: y=100) -->
+              <path class="s-wiper-b" d="M 697 100 L 686 94 L 686 106 Z"/>
+              <path class="s-wire-b" d="M 665 110 L 665 100 L 686 100"/>
+
+              <!-- Summing node on V2A grid (no mixing resistors) -->
+              <path class="s-wire-b" d="M 705 170 L 705 280"/>
+              <circle class="s-node" cx="705" cy="280" r="4.4"/>
+              <path class="s-wire-n" d="M 705 280 L 705 390"/>
+
+              <!-- Normal Volume pot RVN (1M 30A), bottom lug grounded -->
+              <path class="s-part-n" d="M 705 390 L 712 394.2 L 698 402.5 L 712 410.8 L 698 419.2 L 712 427.5 L 698 435.8 L 712 444.2 L 698 452.5 L 712 460.8 L 698 469.2 L 712 477.5 L 698 485.8 L 705 490"/>
+              <path class="s-wire" d="M 705 490 L 705 504"/>
+              <path class="s-gnd" d="M 705 504 L 705 514 M 693 514 L 717 514 M 698 519 L 712 519 M 702 524 L 708 524"/>
+              <text x="726" y="438" class="s-n">NORMAL VOL</text>
+              <text x="726" y="454" class="s-sub">1M 30A (RVN)</text>
+              <text x="722" y="396" class="s-sub">10</text>
+              <text x="722" y="491" class="s-sub">0</text>
+              <!-- Normal wiper at dial 5 (30A -> 30% up from bottom grounded lug: y=460) -->
+              <path class="s-wiper-n" d="M 697 460 L 686 454 L 686 466 Z"/>
+              <path class="s-wire-n" d="M 665 490 L 665 460 L 686 460"/>
+
+              <!-- Direct summing callout -->
+              <rect x="722" y="218" width="116" height="40" rx="3" class="s-tag-bg"/>
+              <text x="780" y="235" text-anchor="middle" class="s-val">No mixing R</text>
+              <text x="780" y="250" text-anchor="middle" class="s-sub">500k DC to GND</text>
+              <path d="M 722 252 L 709 275" fill="none" stroke="#8aa3ba" stroke-width="1" stroke-dasharray="3 2"/>
+
+              <!-- V2A grid output -->
+              <path class="s-wire-sum" d="M 705 280 L 950 280"/>
+              <circle cx="956" cy="280" r="5" fill="#0f1d2c" stroke="#ede8dc" stroke-width="2.2"/>
+              <text x="956" y="261" text-anchor="middle" class="s-val">OUT</text>
+              <text x="956" y="303" text-anchor="middle" class="s-sub">V2A grid</text>
+
+              <!-- V2A Miller capacitance CM (106 pF) -->
+              <circle class="s-node" cx="868" cy="280" r="3.8"/>
+              <path class="s-wire" d="M 868 280 L 868 345"/>
+              <path class="s-part" d="M 855 345 L 881 345 M 855 355 L 881 355"/>
+              <path class="s-wire" d="M 868 355 L 868 378"/>
+              <path class="s-gnd" d="M 868 378 L 868 388 M 856 388 L 880 388 M 861 393 L 875 393 M 865 398 L 871 398"/>
+              <text x="890" y="347" class="s-val">106 pF</text>
+              <text x="890" y="363" class="s-sub">CM (V2A Miller)</text>
+
+              <!-- Bottom legend -->
+              <rect x="396" y="528" width="580" height="48" rx="3" fill="#132436" stroke="rgba(100,125,148,0.32)" stroke-width="1"/>
+              <circle cx="424" cy="546" r="4" fill="#e68a3e"/>
+              <text x="434" y="550" class="s-sub">Bright path (V1B)</text>
+              <circle cx="586" cy="546" r="4" fill="#7fb4e0"/>
+              <text x="596" y="550" class="s-sub">Normal path (V1A)</text>
+              <line x1="748" y1="546" x2="770" y2="546" stroke="#c49a5e" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <text x="778" y="550" class="s-sub">Jumped patch (optional)</text>
+              <text x="686" y="567" text-anchor="middle" class="s-sub">Empty jack grounds grid via 34k · Wipers shown at dial 5 (30A taper)</text>
+            </svg>
+            <figcaption class="article-table-caption" style="margin: 10px 0 0;">[Caption TBD — option A or B]</figcaption>
+          </figure>
+
+          <p>
+            In many dual-channel tube amps, each volume pot feeds a mixing resistor before reaching the next tube's grid. On the 5E3 schematic, both channels and the Tone control meet directly on V2A's grid:
+          </p>
+
+          <ul>
+            <li><strong>Wiper-fed volumes, no mixing resistors:</strong> Each <code>0.1 µF</code> coupling cap feeds its <code>1M</code> volume pot <em>on the wiper</em>, with one outer lug to ground and the other straight to V2A's grid. There are no mixing resistors between the two channels.</li>
+            <li><strong>Constant DC grid return:</strong> Both <code>1M</code> pots sit from V2A's grid to ground in parallel, so V2A sees a <code>500k</code> DC grid return regardless of where the knobs sit.</li>
+            <li><strong>An asymmetrical Tone pot:</strong> The Tone pot puts its wiper directly on V2A's grid, with <code>5 nF</code> (<code>CT</code>) from one end to ground and <code>500 pF</code> (<code>CB</code>) from the other end to the <em>Bright</em> volume's wiper. Because only Bright has that connection, the two channels don't behave symmetrically.</li>
+            <li><strong>The unused channel stays in the circuit:</strong> With a channel's jacks empty, its grid goes to AC ground through <code>34k</code> (two <code>68k</code> input resistors in parallel), and it still shares the <code>820 Ω ∥ 25 µF</code> cathode with the played channel.</li>
+            <li><strong>Pot taper:</strong> The schematic doesn't specify an exact taper curve beyond audio, so <code>30A</code> (30% at dial 5) is our best guess for a period-accurate pot—though that's somewhat subjective for the era. Tighter <code>10A</code> pots give you more control in the clean range, but putting a <code>10A</code> on the Tone control also makes the sweep darker because the wiper sits closer to the <code>5 nF</code> shunt end across more of the dial.</li>
+          </ul>
+
+          <!-- 2. The Used Volume -->
+          <h2 id="used-volume">2. The used volume: plate loading, coupling corner, and bright cap</h2>
+
+          <p>[Prose TBD — introduce active volume loading, V1's AC load swing, the <code>0.1 µF</code> coupling corner, and the Bright vs. Normal asymmetry.]</p>
+
+          <div class="article-plot-card" data-5e3-plot="active-volume">
+            <div class="plot-controls">
+              <span class="plot-slider-label">Plot #1 placeholder · Active Volume Loading</span>
+              <span class="plot-slider-label">Mode: <code>Bright</code> / <code>Normal</code></span>
+              <span class="plot-slider-label">Controls: Active vol (1–10), Normalize @ 1 kHz</span>
+              <span class="plot-slider-label">Fixed: Unused vol = 5, Tone = 5</span>
+            </div>
+            <p class="article-table-caption" style="margin-bottom: 0;">[Canvas slot — interactive plot to be wired once solver outputs are pinned.]</p>
+          </div>
+
+          <details class="article-data-details">
+            <summary>Read the data: [Plot #1 table TBD — re-verify from live solver]</summary>
+            <div class="article-table-wrap">
+              <table class="article-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mode / Volume</th>
+                    <th scope="col" class="num">AC Load (kΩ)</th>
+                    <th scope="col" class="num">HPF −3 dB (Hz)</th>
+                    <th scope="col" class="num">80 Hz</th>
+                    <th scope="col" class="num">250 Hz</th>
+                    <th scope="col" class="num">1 kHz</th>
+                    <th scope="col" class="num">5 kHz</th>
+                    <th scope="col" class="num">10 kHz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">[Rows TBD]</th><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <ul>
+            <li>[Copy TBD] AC load drops as volume turns down (<code>~69.4k</code> at 5 / <code>~65.3k</code> at 10 down to <code>~36.3k</code> at 1 in Bright — verify against live solver).</li>
+            <li>[Copy TBD] <code>0.1 µF</code> coupling-cap high-pass corner moves with the dial (<code>~3.0 Hz</code> at 10 up to <code>~19.8 Hz</code> at 1 — verify).</li>
+            <li>[Copy TBD] Bright vs. Normal aren't twins: <code>500 pF</code> bridges Bright's wiper toward V2A's grid; Normal has no bright cap on V1A's wiper, though Tone still couples <code>CB</code> in from the Bright side.</li>
+          </ul>
+
+          <!-- 3. The Unused Volume & The Jumped Mode -->
+          <h2 id="unused-volume-jumped">3. The unused volume and the Jumped mode</h2>
+
+          <p>[Prose TBD — unused volume loading in single-channel modes vs. blending both driven channels in Jumped mode.]</p>
+
+          <div class="article-plot-card" data-5e3-plot="unused-jumped">
+            <div class="plot-controls">
+              <span class="plot-slider-label">Plot #2 placeholder · Unused Volume &amp; Jumped Blending</span>
+              <span class="plot-slider-label">Mode: <code>Bright</code> / <code>Normal</code> / <code>Jumped</code></span>
+              <span class="plot-slider-label">Controls: Unused vol (0–10) or Bright + Normal vols (0–10)</span>
+              <span class="plot-slider-label">Fixed: Tone = 5 (+ active vol = 5 in single modes)</span>
+            </div>
+            <p class="article-table-caption" style="margin-bottom: 0;">[Canvas slot — interactive plot to be wired once Jumped mode is live in Tone Stack Lab.]</p>
+          </div>
+
+          <details class="article-data-details">
+            <summary>Read the data: [Plot #2 table TBD — re-verify from live 3-mode solver]</summary>
+            <div class="article-table-wrap">
+              <table class="article-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mode / Volumes</th>
+                    <th scope="col" class="num">80 Hz</th>
+                    <th scope="col" class="num">250 Hz</th>
+                    <th scope="col" class="num">500 Hz</th>
+                    <th scope="col" class="num">1 kHz</th>
+                    <th scope="col" class="num">2.5 kHz</th>
+                    <th scope="col" class="num">5 kHz</th>
+                    <th scope="col" class="num">10 kHz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">[Rows TBD]</th><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <ul>
+            <li>[Copy TBD] Single-channel modes: unused volume at 5 costs ~0.1–0.5 dB; at 10 it puts idle triode's <code>~22.3k</code> plate impedance onto V2A's grid (~16.6–17.7 dB loss, ~5.5 dB with played volume at 10 — verify).</li>
+            <li>[Copy TBD] Jumped mode (Bright Hi, jumper Bright Lo → Normal Hi): both grids driven in phase (V1B ~0.940, V1A ~0.880, ~0.56 dB apart; real pickups also see input load drop from <code>1M</code> to <code>~532k</code>).</li>
+            <li>[Copy TBD] Blending V1B's bright-cap-bypassed path with V1A's darker direct path.</li>
+          </ul>
+
+          <!-- 4. The Tone Knob -->
+          <h2 id="tone-knob">4. The Tone knob: moving tilt, bright bypass, and Miller cap</h2>
+
+          <p>[Prose TBD — how the Tone pot swings between <code>500 pF</code> and <code>5 nF</code>, why Bright 10 changes its feel, and how Miller capacitance stacks on top.]</p>
+
+          <div class="article-plot-card" data-5e3-plot="tone-miller">
+            <div class="plot-controls">
+              <span class="plot-slider-label">Plot #3 placeholder · Tone Sweep &amp; Miller Cap</span>
+              <span class="plot-slider-label">Mode: <code>Bright</code> / <code>Normal</code> / <code>Jumped</code></span>
+              <span class="plot-slider-label">Controls: Tone (0–10), Volume snapshots (3 / 5 / 10), Miller ON/OFF</span>
+            </div>
+            <p class="article-table-caption" style="margin-bottom: 0;">[Canvas slot — interactive plot to be wired once solver outputs are pinned.]</p>
+          </div>
+
+          <details class="article-data-details">
+            <summary>Read the data: [Plot #3 table TBD — re-verify from live 3-mode solver]</summary>
+            <div class="article-table-wrap">
+              <table class="article-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mode / Setting</th>
+                    <th scope="col" class="num">250 Hz</th>
+                    <th scope="col" class="num">1 kHz</th>
+                    <th scope="col" class="num">2.5 kHz</th>
+                    <th scope="col" class="num">5 kHz</th>
+                    <th scope="col" class="num">10 kHz</th>
+                    <th scope="col" class="num">12 kHz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">[Rows TBD]</th><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <ul>
+            <li>[Copy TBD] Tone 10 puts wiper at <code>500 pF</code> end; Tone 0 puts <code>5 nF</code> straight on V2A's grid.</li>
+            <li>[Copy TBD] Why Tone feels different at Bright 10 (<code>500 pF</code> sits in parallel with Tone's upper leg instead of bypassing Bright volume).</li>
+            <li>[Copy TBD] Normal &amp; Jumped Tone behavior.</li>
+            <li>[Copy TBD] V2A Miller capacitance (<code>~106 pF</code>) — link back to <a href="/bench-notes/insertion-loss-source-impedance-miller/#miller-capacitance">Bench Note #1</a>.</li>
+          </ul>
+
+          <!-- 5. The Shared Cathode -->
+          <h2 id="shared-cathode">5. The shared cathode: why V1 lives inside the stack</h2>
+
+          <p>[Prose TBD — grounded-grid polarity intuition for single-channel modes vs. in-phase drive in Jumped mode.]</p>
+
+          <div class="article-plot-card" data-5e3-plot="shared-cathode">
+            <div class="plot-controls">
+              <span class="plot-slider-label">Plot #4 placeholder · Active-Pair vs. Split-Cathode Delta (dB)</span>
+              <span class="plot-slider-label">Mode: <code>Bright</code> / <code>Normal</code> / <code>Jumped</code></span>
+              <span class="plot-slider-label">Presets: Stock 5/5/5 · Unused at 10 · Tone 0</span>
+            </div>
+            <p class="article-table-caption" style="margin-bottom: 0;">[Canvas slot — interactive plot to be wired once solver outputs are pinned.]</p>
+          </div>
+
+          <details class="article-data-details">
+            <summary>Read the data: [Plot #4 table TBD — re-verify 30A &amp; 10A figures from live 3-mode solver]</summary>
+            <div class="article-table-wrap">
+              <table class="article-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Mode / Preset</th>
+                    <th scope="col" class="num">20 Hz</th>
+                    <th scope="col" class="num">40 Hz</th>
+                    <th scope="col" class="num">80 Hz</th>
+                    <th scope="col" class="num">250 Hz</th>
+                    <th scope="col" class="num">1 kHz</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">[Rows TBD]</th><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <ul>
+            <li>[Copy TBD] Single-channel modes: driving the active triode pulls shared <code>820 Ω ∥ 25 µF</code> cathode up, driving the idle triode grounded-grid and sending an out-of-phase low-end signal back onto V2A's grid.</li>
+            <li>[Copy TBD] Stock 5/5/5 delta (tiny) vs. idle volume above played volume (steep sub-bass/low-end cancellation below <code>25 µF</code> corner — re-verify exact figures).</li>
+            <li>[Copy TBD] Jumped mode: both halves swing together, grounded-grid cancellation disappears, cathode acts like <code>1640 Ω / 12.5 µF</code> per triode.</li>
+            <li>[Copy TBD] Pot taper effect: <code>10A</code> pots push cancellation up into the guitar band.</li>
+          </ul>
+
+          <!-- 6. Beyond the Frequency Curve -->
+          <h2 id="load-lines-distortion">6. Beyond the frequency curve: moving load lines and distortion</h2>
+
+          <p>[Prose TBD — knob-driven AC load moves V1's load line and breakup; why 5E3 is the first amp in Tone Stack Lab with its input triodes modeled inside the stack.]</p>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">AC Load (V1B)</th>
+                  <th scope="col">Representative Knob State</th>
+                  <th scope="col" class="num">Small H2 / THD</th>
+                  <th scope="col" class="num">Strat Peak H2 / THD</th>
+                  <th scope="col" class="num">Humbucker Peak H2 / THD</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">[~19k–100k TBD]</th><td>[from <code>calcs/p0/v1-distortion.mjs</code>]</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption">[Caption TBD — source: <code>planning/5E3 Tweed Deluxe/calcs/p0/v1-distortion.mjs</code>, re-verified at draft time.]</p>
+
+          <!-- 7. Classic 5E3 Mods & Bench Takeaways -->
+          <h2 id="mods">7. Classic 5E3 mods and bench takeaways</h2>
+
+          <h3>Stack-level mods (experiment in Tone Stack Lab)</h3>
+          <ul>
+            <li>[Copy TBD] Schematic <code>500 pF</code> / <code>5 nF</code> vs. modern substitutes <code>470 pF</code> / <code>4.7 nF</code>.</li>
+            <li>[Copy TBD] Coupling cap value (<code>0.1 µF</code> vs. <code>22 nF</code> to tighten low end).</li>
+            <li>[Copy TBD] Pot taper (<code>30A</code> vs. <code>10A</code>/<code>15A</code>).</li>
+          </ul>
+
+          <h3>Full-circuit mods (experiment in Amp Workbench)</h3>
+          <ul>
+            <li>[Copy TBD] Splitting V1's cathode (e.g., <code>5E3 Splitfire</code>, <code>5E3 Tweedle The Luxe</code>).</li>
+            <li>[Copy TBD] Plate loads, cathode R/C, and tube swaps (e.g., <code>12AX7</code> in V1).</li>
+            <li>[Copy TBD] NFB, transformer, and rectifier swaps (<code>5E3 The Luxe</code>, <code>5E3 Tweedle The Luxe</code>, <code>5E3 Tempest 45</code>).</li>
+            <li>[Copy TBD] All 7 input &amp; jumpering combinations, including Lo inputs and alternate jumperings.</li>
+          </ul>
+
+          <!-- 8. CTA Box -->
+          <div class="article-cta-box" id="try-it">
+            <h3>[CTA Heading TBD] Hear the 5E3 modes yourself</h3>
+            <p>[CTA copy TBD — deep links into Tone Stack Lab (Bright, Normal, Jumped once live) plus Amp Workbench callout.]</p>
+            <div class="article-cta-links">
+              <a class="btn btn-primary btn-sm" href="/tone-stack/?v=2&amp;p=5e3">5E3 Bright</a>
+              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=5e3&amp;ni=1">5E3 Normal</a>
+              <span class="btn btn-ghost btn-sm" aria-disabled="true">5E3 Jumped (pending)</span>
+            </div>
+            <p style="margin-top: 16px; margin-bottom: 0; font-size: 14.5px;">
+              [Amp Workbench callout TBD — link to <a href="/workbench/">/workbench/</a> and <a href="/workbench/support.html">/workbench/support.html</a>.]
+            </p>
+          </div>
+
+          <!-- 9. Quick FAQ -->
+          <h2 id="faq">Quick FAQ</h2>
+
+          <div class="accordion-list article-faq">
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does turning up the empty channel change the played channel's volume and tone?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>[Answer TBD]</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What changes when you jump the Bright and Normal channels?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>[Answer TBD]</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why doesn't the Tone knob react the same way on Bright vs. Normal (or with Bright on 10)?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>[Answer TBD]</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why did Tone Stack Lab put V1 inside the stack instead of using a normal passive network?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>[Answer TBD]</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What happens if you split the V1 cathode?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>[Answer TBD]</p>
+              </div>
+            </details>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../src/pages/article.js?v=20261220i"></script>
+</body>
+</html>

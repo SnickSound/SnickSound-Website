@@ -6,12 +6,13 @@
  * Normal's at the bottom. The Tone pot's wiper is on that line: its top end
  * through CB to the Bright wiper, its bottom end through CT to ground.
  *
- * The Bright Hi input reaches V1B's grid through 34K; the Normal jacks are
- * empty, so V1A's grid goes to ground through 34K: each is the channel's two
- * 68K grid resistors in parallel, and neither is in the stack (the input is
- * V1B's drive). Fixed parts carry plain labels, their values from the
- * preset; editable ones carry chips. A note says what 0 dB is: V1B's plate,
- * unloaded.
+ * The played input (the INPUT chip: Bright or Normal Hi) reaches its
+ * triode's grid through 34K; the other channel's jacks are empty, so the
+ * idle grid goes to ground through 34K: each is the channel's two 68K grid
+ * resistors in parallel, and neither is in the stack (the input is the
+ * played triode's drive). The signal path is lit on the played side. Fixed
+ * parts carry plain labels, their values from the preset; editable ones
+ * carry chips. A note says what 0 dB is: the played triode's plate, unloaded.
  *
  * Wipers: the Bright volume's falls as it turns up (10: at the grid end, on
  * the bottom lug). The Normal volume's and the Tone's rise (10: at the grid
@@ -39,9 +40,11 @@ const Y_V1B = 196, Y_V1A = 404, Y_K = 300;
 const Y_PB = 110, Y_PA = 490;
 const RA = Object.freeze({ b0: 96, b1: 44, a0: 504, a1: 556 });
 const X_CC = 300;
-// The input's 34K into V1B's grid; V1A's 34K to ground.
+// The input's 34K into the played grid; the idle grid's 34K to ground; the
+// INPUT chip between the triodes, in one place for both inputs.
 const R_IN = Object.freeze({ x0: 44, x1: 102 });
 const X_GA = 120;
+const IN_CHIP = Object.freeze({ x: 62, y: 300 });
 // The shared cathode: RK1 over CK1, to ground.
 const K = Object.freeze({ x0: 240, x1: 320, yR: 280, yC: 320 });
 // The Tone pot (tt at its top, tb at its bottom), CB above it, CT below;
@@ -90,7 +93,7 @@ function triode(g, x, y, { flip = false, signal = false, name }) {
 /**
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} chip
- * @param {{miller: boolean}} layout
+ * @param {{miller: boolean, drive?: "normal"}} layout  `drive` the stack's option: absent, the Bright input
  * @returns {import('./schematic.js').Drawing}
  */
 export function drawTweed5e3(g, chip, layout) {
@@ -112,28 +115,37 @@ export function drawTweed5e3(g, chip, layout) {
   // A drawn part's element id in the stack's netlist (a pot: its own id).
   const tag = (e, id) => { e.dataset.el = id; return e; };
 
-  // --- The Bright Hi input, its 34K, V1B ---------------------------------------
-  s("text", { class: "lbl-term", x: 14, y: Y_V1B + 26 }, g).textContent = "IN";
-  label(14, Y_V1B + 44, "Bright Hi");
-  s("circle", { cx: 22, cy: Y_V1B, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
-  wire(`M 27 ${Y_V1B} L ${R_IN.x0} ${Y_V1B}`, true);
-  part(resistorH(R_IN.x0, R_IN.x1, Y_V1B), true);
-  label((R_IN.x0 + R_IN.x1) / 2, Y_V1B - 14, "68k ∥ 68k", "middle");
-  wire(`M ${R_IN.x1} ${Y_V1B} L ${X_TUBE - R_TUBE} ${Y_V1B}`, true);
-  triode(g, X_TUBE, Y_V1B, { signal: true, name: "V1B" });
+  // The played triode (its grid takes the input) and the idle one: V1B on the Bright input.
+  const normal = layout.drive === "normal", bright = !normal;
+  const yIn = normal ? Y_V1A : Y_V1B, yIdle = normal ? Y_V1B : Y_V1A;
+
+  // --- The played input, its 34K; the INPUT chip -------------------------------------
+  s("text", { class: "lbl-term", x: 14, y: yIn + 26 }, g).textContent = "IN";
+  label(14, yIn + 44, normal ? "Normal Hi" : "Bright Hi");
+  s("circle", { cx: 22, cy: yIn, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
+  wire(`M 27 ${yIn} L ${R_IN.x0} ${yIn}`, true);
+  part(resistorH(R_IN.x0, R_IN.x1, yIn), true);
+  label((R_IN.x0 + R_IN.x1) / 2, yIn - 14, "68k ∥ 68k", "middle");
+  wire(`M ${R_IN.x1} ${yIn} L ${X_TUBE - R_TUBE} ${yIn}`, true);
+  chip(g, "NI", IN_CHIP.x, IN_CHIP.y, "INPUT", "Input switch");
+
+  // --- V1B above the cathode, V1A below it -----------------------------------------
+  triode(g, X_TUBE, Y_V1B, { signal: bright, name: "V1B" });
   label(X_TUBE + R_TUBE + 8, Y_V1B - 4, "V1B");
   label(X_TUBE + R_TUBE + 8, Y_V1B + 12, "BRIGHT");
-
-  // --- V1A, its grid to ground through 34K ------------------------------------------
-  triode(g, X_TUBE, Y_V1A, { flip: true, name: "V1A" });
+  triode(g, X_TUBE, Y_V1A, { flip: true, signal: normal, name: "V1A" });
   label(X_TUBE + R_TUBE + 8, Y_V1A - 4, "V1A");
   label(X_TUBE + R_TUBE + 8, Y_V1A + 12, "NORMAL");
-  wire(`M ${X_TUBE - R_TUBE} ${Y_V1A} L ${X_GA} ${Y_V1A} L ${X_GA} ${Y_V1A + 16}`);
-  part(resistorV(X_GA, Y_V1A + 16, Y_V1A + 66, 4));
-  wire(`M ${X_GA} ${Y_V1A + 66} L ${X_GA} ${Y_V1A + 76}`);
-  groundAt(g, X_GA, Y_V1A + 86);
-  label(X_GA - 14, Y_V1A + 45, "68k ∥ 68k", "end");
   label(X_TUBE - 12, Y_K + 4, "12AY7", "end");
+
+  // --- The idle grid, to ground through 34K: away from the cathode (down from V1A, up from V1B) ---
+  const dy = normal ? -1 : 1;
+  wire(`M ${X_TUBE - R_TUBE} ${yIdle} L ${X_GA} ${yIdle} L ${X_GA} ${yIdle + 16 * dy}`);
+  part(resistorV(X_GA, yIdle + 16 * dy, yIdle + 66 * dy, 4));
+  wire(`M ${X_GA} ${yIdle + 66 * dy} L ${X_GA} ${yIdle + 76 * dy}`);
+  if (normal) groundUp(g, X_GA, yIdle - 86);
+  else groundAt(g, X_GA, yIdle + 86);
+  label(X_GA - 14, yIdle + 41 * dy + 4, "68k ∥ 68k", "end");
 
   // --- The shared cathode: RK1 ∥ CK1 -----------------------------------------------
   wire(`M ${X_TUBE} ${Y_V1B + R_TUBE} L ${X_TUBE} ${Y_V1A - R_TUBE}`);
@@ -154,16 +166,16 @@ export function drawTweed5e3(g, chip, layout) {
   fixedLabel("CK1", xKm, K.yC + 30, "middle");
 
   // --- Plates: each plate resistor to B+ -------------------------------------------
-  wire(`M ${X_TUBE} ${Y_V1B - R_TUBE} L ${X_TUBE} ${Y_PB}`, true);
-  nodeDot(g, X_TUBE, Y_PB, true);
+  wire(`M ${X_TUBE} ${Y_V1B - R_TUBE} L ${X_TUBE} ${Y_PB}`, bright);
+  nodeDot(g, X_TUBE, Y_PB, bright);
   wire(`M ${X_TUBE} ${Y_PB} L ${X_TUBE} ${RA.b0}`);
   tag(part(resistorV(X_TUBE, RA.b0, RA.b1, 4)), "RAB");
   wire(`M ${X_TUBE} ${RA.b1} L ${X_TUBE} ${RA.b1 - 10}`).dataset.rail = "B+";
   label(X_TUBE, RA.b1 - 16, "B+", "middle");
   fixedLabel("RA1", X_TUBE - 14, (RA.b0 + RA.b1) / 2 + 4, "end");
 
-  wire(`M ${X_TUBE} ${Y_V1A + R_TUBE} L ${X_TUBE} ${Y_PA}`);
-  nodeDot(g, X_TUBE, Y_PA);
+  wire(`M ${X_TUBE} ${Y_V1A + R_TUBE} L ${X_TUBE} ${Y_PA}`, normal);
+  nodeDot(g, X_TUBE, Y_PA, normal);
   wire(`M ${X_TUBE} ${Y_PA} L ${X_TUBE} ${RA.a0}`);
   tag(part(resistorV(X_TUBE, RA.a0, RA.a1, 4)), "RAA");
   wire(`M ${X_TUBE} ${RA.a1} L ${X_TUBE} ${RA.a1 + 10}`).dataset.rail = "B+";
@@ -171,18 +183,18 @@ export function drawTweed5e3(g, chip, layout) {
   fixedLabel("RA1", X_TUBE - 14, (RA.a0 + RA.a1) / 2 + 4, "end");
 
   // --- The coupling caps; the Bright wiper's line (xB), CB's tap on it --------------
-  wire(`M ${X_TUBE} ${Y_PB} L ${X_CC - 5} ${Y_PB}`, true);
-  tag(capH(g, X_CC, Y_PB, true), "CCB");
-  wire(`M ${X_CC + 5} ${Y_PB} L ${X_VW} ${Y_PB}`, true);
+  wire(`M ${X_TUBE} ${Y_PB} L ${X_CC - 5} ${Y_PB}`, bright);
+  tag(capH(g, X_CC, Y_PB, bright), "CCB");
+  wire(`M ${X_CC + 5} ${Y_PB} L ${X_VW} ${Y_PB}`, bright);
   chip(g, "CCB", X_CC, 72, "CCB BRIGHT COUPLING", "Bright coupling capacitor CCB");
 
-  wire(`M ${X_TUBE} ${Y_PA} L ${X_CC - 5} ${Y_PA}`);
-  tag(capH(g, X_CC, Y_PA, false), "CCN");
-  wire(`M ${X_CC + 5} ${Y_PA} L ${X_VW} ${Y_PA}`);
+  wire(`M ${X_TUBE} ${Y_PA} L ${X_CC - 5} ${Y_PA}`, normal);
+  tag(capH(g, X_CC, Y_PA, normal), "CCN");
+  wire(`M ${X_CC + 5} ${Y_PA} L ${X_VW} ${Y_PA}`, normal);
   chip(g, "CCN", X_CC, 534, "CCN NORMAL COUPLING", "Normal coupling capacitor CCN");
 
   // --- The Tone network: CB from xB to tt, the pot, CT from tb to ground --------------
-  nodeDot(g, X_TN, Y_PB, true);
+  nodeDot(g, X_TN, Y_PB, bright);
   wire(`M ${X_TN} ${Y_PB} L ${X_TN} ${Y_CB - 5}`);
   tag(capV(g, X_TN, Y_CB), "CB");
   wire(`M ${X_TN} ${Y_CB + 5} L ${X_TN} ${TN_TOP}`);
@@ -203,20 +215,20 @@ export function drawTweed5e3(g, chip, layout) {
   // --- The volumes on V2A's grid line ----------------------------------------------
   wire(`M ${X_V} ${VB_TOP} L ${X_V} ${VB_TOP - 8}`);
   groundUp(g, X_V, VB_TOP - 18);
-  tag(part(resistorV(X_V, VB_TOP, VB_BOT, 6), true), "RVB");
+  tag(part(resistorV(X_V, VB_TOP, VB_BOT, 6), bright), "RVB");
   refs.brightArrow = wiper("brightVolume");
-  refs.brightLead = wire("", true);
+  refs.brightLead = wire("", bright);
   chip(g, "RVB", 590, 150, "RVB BRIGHT VOL", "Bright volume pot RVB");
 
-  wire(`M ${X_V} ${VB_BOT} L ${X_V} ${Y_G}`, true);
+  wire(`M ${X_V} ${VB_BOT} L ${X_V} ${Y_G}`, bright);
   nodeDot(g, X_V, Y_G, true);
-  wire(`M ${X_V} ${Y_G} L ${X_V} ${VN_TOP}`);
+  wire(`M ${X_V} ${Y_G} L ${X_V} ${VN_TOP}`, normal);
 
-  tag(part(resistorV(X_V, VN_TOP, VN_BOT, 6)), "RVN");
+  tag(part(resistorV(X_V, VN_TOP, VN_BOT, 6), normal), "RVN");
   wire(`M ${X_V} ${VN_BOT} L ${X_V} ${VN_BOT + 12}`);
   groundAt(g, X_V, VN_BOT + 22);
   refs.normalArrow = wiper("normalVolume");
-  refs.normalLead = wire("");
+  refs.normalLead = wire("", normal);
   chip(g, "RVN", 590, 440, "RVN NORMAL VOL", "Normal volume pot RVN");
 
   // --- V2A's grid --------------------------------------------------------------------
@@ -242,7 +254,7 @@ export function drawTweed5e3(g, chip, layout) {
   }
 
   // --- What 0 dB is on the plot ----------------------------------------------------
-  ["0 dB on the plot is V1B's", "plate, unloaded: about 30 dB", "above its grid."]
+  [`0 dB on the plot is ${normal ? "V1A" : "V1B"}'s`, "plate, unloaded: about 30 dB", "above its grid."]
     .forEach((line, i) => label(NOTE.x, NOTE.y + i * NOTE.dy, line).setAttribute("data-note", "level"));
 
   const fixed = [...g.querySelectorAll("[data-fixed]")];

@@ -1,6 +1,7 @@
 /*
- * Fender 5E3 Deluxe (factory drawing, 1957), the Bright channel's Hi input. Traced and approved
- * part by part (planning/5E3 Tweed Deluxe/5e3-tweed-deluxe-plan.md, TD-8 step 1):
+ * Fender 5E3 Deluxe (factory drawing, 1957), the Bright or the Normal channel's Hi input (the
+ * stack's switch). Traced and approved part by part (planning/5E3 Tweed Deluxe/5e3-tweed-deluxe-plan.md,
+ * TD-8 step 1), the Bright input:
  *   DI → 34K → V1B (12AY7, its curve following the stack's load) → STACK (both V1 triodes on
  *   their shared 820Ω ∥ 25µF, both volumes fed on the wiper, the Tone network, V2A's Miller cap)
  *   → V2A (12AX7, 100K, 1.5K ∥ 25µF) → 0.02µF → V2B, a cathodyne (56K plate load; 1.5K, then 56K
@@ -43,10 +44,11 @@ export const TWEED_5E3_V1 = Object.freeze({ tube: TUBE_12AY7, bPlus: TWEED_5E3_B
 export const TWEED_5E3_V1_LOADS = Object.freeze([16e3, 24e3, 36e3, 54e3, 81e3]);
 
 /**
- * V1B, its curve following the knobs (`triodeFamily`, gliding over 20 ms): the Hi input's 34K
- * before its grid; its share of the 820Ω (1640 Ω) for its bias; its drift on the whole cathode,
- * 820Ω ∥ 25µF with the idle V1A across it, (rp + 100K) / (μ + 1). It starts at the stock load
- * until its stack reports one. The stack holds the loaded gain and the cathode's shelf.
+ * V1's played triode (V1B on the Bright input, V1A on the Normal: alike), its curve following
+ * the knobs (`triodeFamily`, gliding over 20 ms): the Hi input's 34K before its grid; its share of
+ * the 820Ω (1640 Ω) for its bias; its drift on the whole cathode, 820Ω ∥ 25µF with the idle
+ * triode across it, (rp + 100K) / (μ + 1). It starts at the Bright input's stock load (V1A's is
+ * 69.0k) until its stack reports one. The stack holds the loaded gain and the cathode's shelf.
  */
 export function tweed5e3V1() {
   const v = TWEED_5E3_V1, { mu, rp } = triodeSmallSignal(v);
@@ -184,11 +186,13 @@ export function tweed5e3Post(speaker) {
 export const TWEED_5E3 = {
   blocks: ["V1", "STACK", "V2A", "PI", "POWER"],
   caption: "Both input triodes in the stack: the volumes and the Tone meet at V2A's grid, which drives a cathodyne phase inverter; no global feedback",
-  // The Bright volume, a knob in the stack, sets the drive: one level. Makeups from
-  // `npm run voicing` at the stock knobs (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt).
+  // The volumes, knobs in the stack, set the drive, and the input is a stack switch (the
+  // Normal input changes only the stack and where V1's load is read): one level, named for V1's
+  // tube. Makeups from `npm run voicing` at the stock knobs, the Bright input
+  // (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt).
   bypassMakeupDb: 8.8,
   levels: [
-    { id: "bright-hi", label: "BRIGHT HI", default: true, makeupDb: -16.1 },
+    { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -16.1 },
   ],
   build: (lv, speaker) => ({ pre: tweed5e3Pre(), post: tweed5e3Post(speaker) }),
 };

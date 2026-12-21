@@ -29,6 +29,15 @@ const EDITORS = Object.freeze({
       + "Bass, mid and Rock/Jazz barely act with it on: about 1 dB at most above 300 Hz, through V1A's load and the 22M across each contact.",
     positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
   }),
+  normalInput: Object.freeze({
+    title: "INPUT",
+    subtitle: "Which Hi jack the guitar is in: Bright plays V1B, Normal plays V1A. "
+      + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid. "
+      + "The Normal channel has no bright cap of its own: about 5 dB lower at V2A's grid with the knobs at 5 "
+      + "(the amp's saturation hides most of it), and darker. "
+      + "At Tone 10 the 500pF bleeds its treble into the Bright wiper, unless the Bright volume is near 10.",
+    positions: Object.freeze([[false, "BRIGHT HI"], [true, "NORMAL HI"]]),
+  }),
 });
 
 const positionLabel = (id, on) => EDITORS[id].positions.find(([v]) => v === on)[1];

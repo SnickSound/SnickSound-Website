@@ -227,7 +227,8 @@ const TMB = Object.freeze({
  * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
  * Optional `warmup: { prerollMs, warmupMs }`: its own warm-up for a switch into
  * it (StackEngine), in place of the engine's, for slow modes the engine's
- * preroll would leave unsettled.
+ * preroll would leave unsettled. Optional `probe`: where a tube's AC load is
+ * read (`LoadProbe`), or a function of the normalized options giving it.
  */
 const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
@@ -285,8 +286,9 @@ export class ToneStackCircuit {
     const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
     this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
     this._apply = def.apply;
-    /** The load at the node its topology probes (`LoadProbe`), or null. */
-    this.probe = def.probe ? new LoadProbe(this.circuit, def.probe) : null;
+    /** The load at the node its topology probes (`LoadProbe`; `def.probe` may depend on the options), or null. */
+    const probe = typeof def.probe === "function" ? def.probe(o) : def.probe;
+    this.probe = probe ? new LoadProbe(this.circuit, probe) : null;
   }
 
   /** @param {StackParams} p */
