@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-21 (Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: Insertion Loss, Source Impedance & Miller Capacitance; Amp Workbench `v1.2.2`)
+> **Updated:** 2026-12-21 (Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -14,6 +14,7 @@
 - **SnickSound Amp Workbench (VST3/AU Plugin):** https://www.snicksound.com/workbench/
 - **Amp Workbench FAQ & Factory Presets Guide:** https://www.snicksound.com/workbench/support.html
 - **Bench Notes (Articles Index):** https://www.snicksound.com/bench-notes/
+- **Bench Note — 5E3 Tweed Deluxe Preamp Explained:** https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/
 - **Bench Note — Insertion Loss, Source Impedance & Miller Capacitance:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/
 - **About Snick:** https://www.snicksound.com/about.html
 - **Concise Index:** https://www.snicksound.com/llms.txt
@@ -131,6 +132,16 @@
 ---
 
 ## 5. Bench Notes — Published Articles
+
+### Simple Yet Interactive: The 5E3 Tweed Deluxe Preamp Explained
+- **URL:** https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/
+- **Published / Updated:** `2026-12-21`
+- **Summary:** Interactive guide to the 1957 Fender 5E3 preamp (`0.1 µF`, `500 pF`, `5 nF`, `1M 30A` pots, shared `820 Ω ∥ 25 µF` cathode, `B+3 = 250 V`) with a mode-switchable SVG schematic, one sticky live frequency explorer comparing **Bright Only**, **Normal Only**, and **Jumpered** simultaneously, verified solver tables, V1 load-line distortion table, four `v=2` A/B mod links (including a `CCB = 2.2 nF` mid-scoop trick), and a 6-item FAQ.
+- **Key Measured Findings:**
+  - **Unused volume at `10` (played = `5`, Tone = `5`):** Drops `17.4 dB` at `1 kHz` on Bright (`-9.40` to `-26.75 dB`) and `17.1 dB` on Normal (`-14.73` to `-31.85 dB`); `~5.5 dB` drop when both volumes are at `10`.
+  - **Normal Tone reversal (`T7 → T10`):** With Normal `5` / Bright `9`, `500 Hz–1 kHz` lifts `+1.1 dB` while `5 kHz` drops `-4.1 dB` (`-19.03` to `-23.09 dB`) and `10 kHz` drops `-7.5 dB` (`-20.01` to `-27.51 dB`).
+  - **Shared-cathode coupling (`30A`, Tone = `5`):** Cancels low end at `Bright 5 / Normal 10` (`-15.88 dB` @ `20 Hz`, `-6.15 dB` @ `40 Hz`), crosses over around `2/10`, and flips positive at `Bright 1 / Normal 10` (`+4.81 dB` @ `80 Hz`). Disappears in **Jumpered** (`-0.27 dB` max @ `20 Hz` at `5/5`).
+  - **V1B AC load & breakup (`0.8 V` pk):** Moves from `66.6k` (stock `5/5/5`) down to `16.9k` (both maxed); THD rises from `2.36%` (`69.4k`) to `5.56%` (`19.3k`).
 
 ### Passive Tone Stack Insertion Loss, Source Impedance & Miller Capacitance Explained
 - **URL:** https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/

@@ -3,9 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
   <title>5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound</title>
-  <meta name="description" content="Draft skeleton for the 5E3 Tweed Deluxe Bench Notes article." />
+  <meta name="description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <link rel="canonical" href="https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound" />
+  <meta property="og:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <meta property="og:url" content="https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-5e3-preamp.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Frequency response plot comparing 5E3 Tweed Deluxe Bright Only, Normal Only, Jumpered, and key knob settings on SnickSound Bench Notes" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="5E3 Tweed Deluxe Preamp &amp; Knob Interaction | SnickSound" />
+  <meta name="twitter:description" content="Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-5e3-preamp.png" />
+  <meta name="twitter:image:alt" content="Frequency response plot comparing 5E3 Tweed Deluxe Bright Only, Normal Only, Jumpered, and key knob settings on SnickSound Bench Notes" />
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="48x48" href="../../assets/favicon-48.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png" />
@@ -17,7 +32,119 @@
   <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../../src/styles/article.css?v=20261221b" />
-  <!-- Canonical URL, OG/Twitter tags, and TechArticle/FAQPage/BreadcrumbList JSON-LD to be added once title, slug, copy, and OG image are finalized. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/#article",
+        "headline": "Simple Yet Interactive: The 5E3 Tweed Deluxe Preamp Explained",
+        "description": "Why the unused 5E3 volume cuts level at 10, why Tone flips past 7 on Normal, and how the shared 12AY7 cathode creates a hidden mid-scoop, explored with a live graph straight from Tone Stack Lab's solver.",
+        "url": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/",
+        "datePublished": "2026-12-21",
+        "dateModified": "2026-12-21",
+        "inLanguage": "en",
+        "image": "https://www.snicksound.com/assets/og-5e3-preamp.png",
+        "author": {
+          "@id": "https://www.snicksound.com/#snick"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "about": [
+          "Fender 5E3 Tweed Deluxe preamp",
+          "Interactive volume and tone controls",
+          "Shared cathode grounded-grid coupling",
+          "Jumpered channel inputs"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/#faq",
+        "url": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/#faq",
+        "inLanguage": "en",
+        "dateModified": "2026-12-21",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does turning up the empty channel change the played channel's volume and tone?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because both volume knobs wire directly to the same point (V2A's grid) with no mixing resistors separating them. Even with nothing plugged in, turning the empty channel up connects that unused side of the tube straight into your signal path, dragging the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end back into what you're hearing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What changes when you jump the Bright and Normal channels?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Instead of leaving one side of the input tube grounded as an idle load, plugging into Bright and jumpering to Normal feeds your guitar into both sides at once. That eliminates the phase cancellation in the low end and turns the two volume knobs into a blend between the brighter, bright-cap path and the darker Normal path."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why doesn't the Tone knob react the same way on Bright vs. Normal (or with Bright on 10)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The small bright cap (500 pF) is only wired to the Bright volume knob. On Bright, turning Tone up routes highs around the volume pot for extra sparkle. On Normal, Tone still brightens up to about 7; past that, turning it toward 10 connects your signal through that same cap into the unused Bright knob, softening the highs above 2 kHz unless Bright Volume is all the way up. Once Bright Volume is at 10, that cap isn't bypassing the volume pot anymore, so the upper end of the Tone sweep barely changes the sound."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why did Tone Stack Lab put V1 inside the stack instead of using a normal passive network?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Because on a 5E3, the volume knobs and the first tube can't really be separated. Turning either dial changes the load on the tube plates, and both channels share the same cathode. Including V1 inside the network lets the graphs and audio reflect how the tube and controls actually push and pull on each other."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens if you split the V1 cathode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Giving each channel its own cathode resistor and bypass cap stops the two channels from coupling through the cathode, so no more opposite-phase low-end bleed or cancellation, and you can voice each channel independently. It won't stop the volume knobs from loading each other, though, unless you also add mixing resistors before V2A. If you want to hear a split-cathode 5E3 build, Amp Workbench supports splitting V1's cathode (try presets like 5E3 Splitfire and 5E3 Tweedle The Luxe)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do grid current and blocking distortion fit into the 5E3 sound?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On loud peaks, a driven tube's grid can draw current and charge the coupling caps, briefly shifting its bias and making the note sag or sputter, especially in the cathodyne phase inverter and output stage. It's a big part of how a cranked 5E3 feels, and worth its own Bench Note later. You can hear an approximation in Tone Stack Lab's audio engine or explore full dynamic blocking across the circuit in Amp Workbench."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bench Notes",
+            "item": "https://www.snicksound.com/bench-notes/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "5E3 Tweed Deluxe Preamp Explained",
+            "item": "https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body data-nav-section="bench-notes">
   <header class="site-header" data-site-header>
@@ -59,24 +186,24 @@
             <span aria-hidden="true">/</span>
             <a href="/bench-notes/">Bench Notes</a>
             <span aria-hidden="true">/</span>
-            <span>5E3 Tweed Deluxe (Draft)</span>
+            <span>5E3 Tweed Deluxe Preamp</span>
           </nav>
 
           <div class="hero-badges">
             <span class="p-touch-label">Bench Notes</span>
-            <span class="status-pill">Draft Skeleton</span>
+            <span class="status-pill">Circuit Analysis</span>
           </div>
 
           <h1>Simple Yet Interactive: The 5E3 Tweed Deluxe Preamp Explained</h1>
 
           <p class="article-lead">
-            The 5E3 is about as simple as a classic tube amp gets: two volumes and one tone. Behind that front panel, though, the controls pull on each other in ways players have figured out by ear for years—here's why, backed by interactive graphs.
+            The 5E3 is about as simple as a classic tube amp gets: two volumes and one tone. Behind that front panel, though, the controls pull on each other in ways players have figured out by ear for years. Here's why, backed by an interactive graph.
           </p>
 
           <div class="article-byline">
             <span>By <strong>Snick</strong></span>
-            <span>Status: Draft skeleton</span>
-            <span>Read time: TBD</span>
+            <span>Published <time datetime="2026-12-21">Dec 21, 2026</time></span>
+            <span>~6 min read</span>
           </div>
         </div>
       </div>
@@ -85,10 +212,6 @@
     <section class="article-section">
       <div class="container">
         <article class="article-layout article-prose">
-          <div class="article-draft-banner">
-            <strong>Draft skeleton (noindex):</strong> Slug <code>/bench-notes/5e3-tweed-deluxe-preamp-explained/</code>. Not linked from <code>/bench-notes/</code>, <code>sitemap.xml</code>, or <code>llms*.txt</code>. All headings, prose, and plot numbers are placeholders pending copy approval and verification against the live 3-mode solver (Bright Hi, Normal Hi, Jumpered).
-          </div>
-
           <nav class="article-toc" aria-label="On this page">
             <div class="article-toc-label">On this page</div>
             <ol>
@@ -106,7 +229,7 @@
 
           <!-- 0. Intro & Scope -->
           <p>
-            Over the years, players have uncovered all kinds of 5E3 tricks by ear: why the Tone knob reacts differently on Bright versus Normal (and with Volume wide open), or how the unused channel's volume reshapes the one you're playing. As a builder, I like going past tone myths and buzzwords to see what the circuit is actually doing. Below, I'll trace those interactions with interactive graphs computed straight from <a href="/tone-stack/">Tone Stack Lab</a>'s solver (checked against <code>ngspice</code> to ±0.0001&nbsp;dB and ±0.001°).
+            Over the years, players have uncovered all kinds of 5E3 tricks by ear: why the Tone knob reacts differently on Bright versus Normal (and with Volume wide open), or how the unused channel's volume reshapes the one you're playing. As a builder, I like going past tone myths and buzzwords to see what the circuit is actually doing. Below, I'll trace those interactions with an interactive graph computed straight from <a href="/tone-stack/">Tone Stack Lab</a>'s solver (checked against <code>ngspice</code> to ±0.0001&nbsp;dB and ±0.001°).
           </p>
 
           <div class="article-note">
@@ -115,7 +238,7 @@
               All plots use the stock 1957 5E3 drawing values (<code>0.1 µF</code>, <code>500 pF</code>, <code>5 nF</code>, <code>1M 30A<a href="#taper-note" aria-label="Pot taper note">*</a></code> pots, shared <code>820 Ω ∥ 25 µF</code> cathode, <code>B+3 = 250 V</code>) across three modes: <strong>Bright Hi</strong>, <strong>Normal Hi</strong>, and <strong>Jumpered</strong> (Bright Hi, jumper Bright Lo → Normal Hi).
             </p>
             <p>
-              New to insertion loss, source impedance, or Miller capacitance? Read <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a> first—I'll lean on all three here.
+              New to insertion loss, source impedance, or Miller capacitance? Read <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a> first; I'll lean on all three here.
             </p>
           </div>
 
@@ -456,9 +579,9 @@
                   Because each <code>1M</code> volume pot is fed on its wiper, turning the dial down changes more than loudness:
                 </p>
                 <ul>
-                  <li><strong>The <code>150 Hz</code> dip at low Bright volume:</strong> Below <code>~150 Hz</code>, <code>CT</code> (<code>5 nF</code>) stops shunting lows to ground; above <code>~150 Hz</code>, <code>CB</code> (<code>500 pF</code>) starts bypassing the volume pot to lift the mids and highs. In between, <code>CT</code> pulls down before <code>CB</code> takes over—leaving a mild scoop that disappears near <code>10</code> (or on Normal).</li>
+                  <li><strong>The <code>150 Hz</code> dip at low Bright volume:</strong> Below <code>~150 Hz</code>, <code>CT</code> (<code>5 nF</code>) stops shunting lows to ground; above <code>~150 Hz</code>, <code>CB</code> (<code>500 pF</code>) starts bypassing the volume pot to lift the mids and highs. In between, <code>CT</code> pulls down before <code>CB</code> takes over, leaving a mild scoop that disappears near <code>10</code> (or on Normal).</li>
                   <li><strong>Bright and Normal aren't mirror images:</strong> Without a bright cap on V1A's wiper, Normal sits about <code>5 dB</code> quieter and darker at <code>5/5/5</code>.</li>
-                  <li><strong>Shifting <code>0.1 µF</code> corner &amp; AC load:</strong> Turning down raises the coupling corner from <code>~3 Hz</code> (at 10) to <code>~20 Hz</code> (at 1) and tilts V1's plate load—which also changes breakup (<a href="#load-lines-distortion">Section 6</a>).</li>
+                  <li><strong>Shifting <code>0.1 µF</code> corner &amp; AC load:</strong> Turning down raises the coupling corner from <code>~3 Hz</code> (at 10) to <code>~20 Hz</code> (at 1) and tilts V1's plate load, which also changes breakup (<a href="#load-lines-distortion">Section 6</a>).</li>
                 </ul>
                 <button type="button" class="article-load-btn" data-load-preset="scoop150">Load 150 Hz scoop (B1 / N5 / T5) &rarr;</button>
               </section>
@@ -470,7 +593,7 @@
                 </p>
                 <ul>
                   <li><strong>Unused volume at <code>5</code>:</strong> Shaves less than half a dB off the played channel.</li>
-                  <li><strong>Unused volume at <code>10</code>:</strong> Connects the idle triode's <code>~22.4k</code> plate impedance straight onto V2A's grid through <code>0.1 µF</code>. Most of the drop hits between <code>9</code> and <code>10</code>—over <strong><code>17 dB</code></strong> at mid volume (softening to <code>~5.5 dB</code> if the played volume is also at <code>10</code>).</li>
+                  <li><strong>Unused volume at <code>10</code>:</strong> Connects the idle triode's <code>~22.4k</code> plate impedance straight onto V2A's grid through <code>0.1 µF</code>. Most of the drop hits between <code>9</code> and <code>10</code>: over <strong><code>17 dB</code></strong> at mid volume (softening to <code>~5.5 dB</code> if the played volume is also at <code>10</code>).</li>
                   <li><strong>Jumpered mode (<code>Bright Hi</code>, jumper <code>Bright Lo &rarr; Normal Hi</code>):</strong> Drives both grids in phase through the <code>68k</code> jack divider, turning the unused-volume penalty into a blend between the bright-cap path and the darker Normal path.</li>
                 </ul>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -486,7 +609,7 @@
                 </p>
                 <ul>
                   <li><strong>At Tone <code>0</code>:</strong> <code>5 nF</code> sits straight on V2A's grid and rolls off treble hard in both channels.</li>
-                  <li><strong>At Tone <code>10</code>, Bright and Normal diverge:</strong> On <strong>Bright</strong>, turning up past <code>5</code> lets <code>500 pF</code> lift the top end. On <strong>Normal</strong>, Tone brightens normally up to around <strong><code>7</code></strong>; past <code>7</code>, <code>500 Hz–1 kHz</code> nudges up slightly while highs roll back through <code>CB</code> into the unused Bright wiper. With Bright parked high (try <strong><code>B9 / N5</code></strong>), only the highs above <code>2 kHz</code> soften—warming things up without mud.</li>
+                  <li><strong>At Tone <code>10</code>, Bright and Normal diverge:</strong> On <strong>Bright</strong>, turning up past <code>5</code> lets <code>500 pF</code> lift the top end. On <strong>Normal</strong>, Tone brightens normally up to around <strong><code>7</code></strong>; past <code>7</code>, <code>500 Hz–1 kHz</code> nudges up slightly while highs roll back through <code>CB</code> into the unused Bright wiper. With Bright parked high (try <strong><code>B9 / N5</code></strong>), only the highs above <code>2 kHz</code> soften, warming things up without mud.</li>
                   <li><strong>At Bright <code>10</code>:</strong> <code>CB</code> no longer bypasses the volume pot, so Tone <code>5 &rarr; 10</code> barely moves anything.</li>
                   <li><strong>Miller capacitance (<code>106 pF</code>):</strong> Toggle Miller ON/OFF on the graph to see it peak around Tone <code>5</code>, narrow to a <code>~1.6 dB</code> divider at Tone <code>10</code>, and nearly vanish at Tone <code>0</code> or Volume <code>10</code>.</li>
                 </ul>
@@ -500,7 +623,7 @@
               <section class="article-tour-step" id="shared-cathode">
                 <h2>5. The shared cathode: grounded-grid coupling</h2>
                 <p>
-                  In single-channel modes, driving the active grid pulls the shared <code>820 Ω ∥ 25 µF</code> cathode up in phase. With the unused channel's grid grounded through <code>34k</code>, that moving cathode drives the idle triode like a <strong>grounded-grid stage</strong>—sending an <em>opposite-phase</em> low-end signal out of its plate and back onto V2A's grid whenever the unused volume is up.
+                  In single-channel modes, driving the active grid pulls the shared <code>820 Ω ∥ 25 µF</code> cathode up in phase. With the unused channel's grid grounded through <code>34k</code>, that moving cathode drives the idle triode like a <strong>grounded-grid stage</strong>, sending an <em>opposite-phase</em> low-end signal out of its plate and back onto V2A's grid whenever the unused volume is up.
                 </p>
                 <p>
                   Toggle <strong>Split ref: ON</strong> to compare against dashed split-cathode curves: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed actually <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
@@ -511,7 +634,7 @@
               <section class="article-tour-step" id="mid-scoop-preview">
                 <h2>Bonus: the hidden Blackface-like mid scoop</h2>
                 <p>
-                  That shared-cathode bleed creates a neat mod. Plug into <strong>Bright only</strong>, shrink <code>CCB</code> to <strong><code>2.2 nF</code></strong> so Bright loses low end early, and turn <strong>Normal up to <code>10</code></strong>. V1A's unattenuated grounded-grid low end sneaks back through <code>CCN</code> (<code>0.1 µF</code>), restoring <code>60–80 Hz</code> while scooping the lower mids—and the signal drop trims drive into V2A for a clean, Blackface-style voice.
+                  That shared-cathode bleed creates a neat mod. Plug into <strong>Bright only</strong>, shrink <code>CCB</code> to <strong><code>2.2 nF</code></strong> so Bright loses low end early, and turn <strong>Normal up to <code>10</code></strong>. V1A's unattenuated grounded-grid low end sneaks back through <code>CCN</code> (<code>0.1 µF</code>), restoring <code>60–80 Hz</code> while scooping the lower mids, and the signal drop trims drive into V2A for a clean, Blackface-style voice.
                 </p>
                 <button type="button" class="article-load-btn" data-load-preset="midscoop">Load CCB 2.2n mid scoop &rarr;</button>
               </section>
@@ -648,7 +771,7 @@
           <h2 id="load-lines-distortion">6. Moving load lines: why the knobs change V1's breakup too</h2>
 
           <p>
-            So far I've only looked at small-signal frequency response—how the knobs tilt the curve. On a 5E3, though, dragging V1's AC load down from <code>~67k</code> (stock <code>5/5/5</code>) to <code>~17k</code> (both volumes maxed) tilts the 12AY7's load line right alongside it, changing both gain and harmonic distortion before the signal even reaches V2A:
+            So far I've only looked at small-signal frequency response: how the knobs tilt the curve. On a 5E3, though, dragging V1's AC load down from <code>~67k</code> (stock <code>5/5/5</code>) to <code>~17k</code> (both volumes maxed) tilts the 12AY7's load line right alongside it, changing both gain and harmonic distortion before the signal even reaches V2A:
           </p>
 
           <div class="article-table-wrap">
@@ -673,7 +796,7 @@
           <p class="article-table-caption">12AY7 V1B at B+3 = 250 V, 1.22 mA idle (grid conducts past 2.00 V peak). Stage gain at 0.8 V pk moves from 30.9 (100k) to 28.1 (69.4k), 22.1 (36.3k), and 15.8 (19.3k).</p>
 
           <ul>
-            <li><strong>Lower AC load means more second-harmonic warmth and lower gain:</strong> Across these four <code>12AY7</code> load points (<code>B+3 = 250 V</code>, <code>1.22 mA</code> idle), <code>H2</code> climbs roughly <code>3.5–4 dB</code> each time the AC load is cut in half. At a <code>0.8 V</code> peak (typical Strat territory), THD more than doubles—from <strong><code>2.36%</code></strong> at <code>69.4k</code> to <strong><code>5.56%</code></strong> at <code>19.3k</code>—while gain drops from <code>28.1</code> to <code>15.8</code>.</li>
+            <li><strong>Lower AC load means more second-harmonic warmth and lower gain:</strong> Across these four <code>12AY7</code> load points (<code>B+3 = 250 V</code>, <code>1.22 mA</code> idle), <code>H2</code> climbs roughly <code>3.5–4 dB</code> each time the AC load is cut in half. At a <code>0.8 V</code> peak (typical Strat territory), THD more than doubles, from <strong><code>2.36%</code></strong> at <code>69.4k</code> to <strong><code>5.56%</code></strong> at <code>19.3k</code>, while gain drops from <code>28.1</code> to <code>15.8</code>.</li>
             <li><strong>Why Tone Stack Lab puts V1 inside the stack:</strong> Unlike the other seven presets in Tone Stack Lab (which treat the tone stack as a passive network between fixed stages), the 5E3 puts both V1 triodes right inside the network. That gives you the exact small-signal interaction across the shared cathode <em>and</em> lets Tone Stack Lab follow V1's moving AC load line as you turn the dials.</li>
           </ul>
 
@@ -681,15 +804,22 @@
           <h2 id="mods">7. Mods to try in Tone Stack Lab</h2>
 
           <p>
-            Every tweak below opens directly in <a href="/tone-stack/">Tone Stack Lab</a> with <strong>Side A</strong> modded and <strong>Side B</strong> set to the stock 1957 5E3 at matching knob positions—click through, hit play, and A/B the difference right away:
+            Every tweak below opens directly in <a href="/tone-stack/">Tone Stack Lab</a> with <strong>Side A</strong> modded and <strong>Side B</strong> set to the stock 1957 5E3 at matching knob positions. Click through, hit play, and A/B the difference right away:
           </p>
 
           <ul>
-            <li><strong>Vintage <code>500 pF</code> / <code>5 nF</code> vs. modern <code>470 pF</code> / <code>4.7 nF</code>:</strong> If you're wondering whether hunting down exact vintage values matters, the curve barely moves—less than <code>0.1 dB</code> at <code>5/5/5</code>, and only about <code>0.5 dB</code> at Tone <code>0</code> (<code>-0.22 dB</code> max at Tone <code>10</code>), well inside normal part tolerances. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;cb=470p&amp;ct=4.7n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the moving high-pass corner below low E (<code>82 Hz</code>) across the useful dial. Swap <code>CCB</code> or <code>CCN</code> down to <code>22 nF</code> and that corner climbs near <code>90 Hz</code> at dial <code>1</code>, tightening the bottom end at lower volumes. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Mid-scoop trick with a small <code>CCB</code> and the Normal volume:</strong> This is a fun one I stumbled across using the shared cathode from Section 5. Plug into <strong>Bright only</strong>, shrink <code>CCB</code> (try <code>2.2 nF</code> or <code>4.7 nF</code>) so the Bright path loses low end early, and turn <strong>Normal up near <code>10</code></strong>. V1A's unattenuated grounded-grid low end bleeds back through <code>CCN</code> (<code>0.1 µF</code>), restoring <code>60–80 Hz</code> while carving out the lower mids: with <code>CCB = 2.2 nF</code> at Bright <code>1</code> / Normal <code>10</code> / Tone <code>5</code>, <code>60 Hz</code> sits at <code>+2.0 dB</code>, <code>200 Hz</code> drops <code>-5.0 dB</code>, and <code>4 kHz</code> rises <code>+2.6 dB</code> (relative to <code>1 kHz</code>). The drop in signal level from maxing Normal actually works in its favor here—it trims drive into V2A rather than just cutting loudness, yielding a nice Blackface-like clean tone. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=10&amp;tn=5&amp;ccb=2.2n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=10&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Pot tapers (<code>30A</code> vs. <code>10A</code> / <code>15A</code>):</strong> Doesn't change what the circuit can do, just where each transition lands on the dial. <code>10A</code> gives more fine control in the clean range on the volumes, while leaving a <code>10A</code> on Tone pushes most of the bright lift up toward the top of the sweep. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;rvbt=A&amp;rvnt=A&amp;rtnt=A&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
+            <li><strong>Vintage <code>500 pF</code> / <code>5 nF</code> vs. modern <code>470 pF</code> / <code>4.7 nF</code>:</strong> If you're wondering whether hunting down exact vintage values matters, the difference is barely noticeable and well inside normal part tolerances. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;cb=470p&amp;ct=4.7n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
+            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the bass roll-off below the guitar's range. Drop <code>CCB</code> or <code>CCN</code> to <code>22 nF</code> to tighten up the low end at lower volumes. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
+            <li><strong>Mid-scoop trick with a small <code>CCB</code> and the Normal volume:</strong> A fun one I stumbled across using the shared cathode from Section 5. Plug into <strong>Bright only</strong>, shrink <code>CCB</code> (try <code>2.2 nF</code> or <code>4.7 nF</code>), and turn <strong>Normal up near <code>10</code></strong>. V1A's low end bleeds back through <code>CCN</code>, filling the bass back in while carving out the lower mids. The drop in signal level from maxing Normal actually works in its favor here: it trims drive into V2A and yields a nice Blackface-like clean tone. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=10&amp;tn=5&amp;ccb=2.2n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=10&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
+            <li><strong>Pot tapers (<code>30A</code> vs. <code>10A</code> / <code>15A</code>):</strong> Doesn't change what the circuit can do, just where each transition lands on the dial. <code>10A</code> gives finer control in the clean range on the volumes, while a <code>10A</code> Tone pot keeps things darker across most of the sweep. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;rvbt=A&amp;rvnt=A&amp;rtnt=A&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
           </ul>
+
+          <div class="article-note">
+            <span class="article-note-label">Going further</span>
+            <p>
+              Want to modify the circuit even more? <a href="/workbench/">SnickSound Amp Workbench</a> (free VST3, AU, and Windows Standalone) lets you swap resistors, capacitors, and tubes, split V1's cathode, and add negative feedback or an extra gain stage. It also models dynamic loading and power supply sag more accurately than the browser lab, all playable in real time.
+            </p>
+          </div>
 
           <!-- 8. Quick FAQ -->
           <h2 id="faq">Quick FAQ</h2>
@@ -701,7 +831,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Because both volume knobs wire directly to the same point—V2A's grid—with no mixing resistors separating them. Even with nothing plugged in, turning the empty channel up connects that unused side of the tube straight into your signal path, dragging the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end back into what you're hearing.</p>
+                <p>Because both volume knobs wire directly to the same point (V2A's grid) with no mixing resistors separating them. Even with nothing plugged in, turning the empty channel up connects that unused side of the tube straight into your signal path, dragging the level down (especially near 10). Through the shared cathode, it can also bleed opposite-phase low end back into what you're hearing.</p>
               </div>
             </details>
 
@@ -741,7 +871,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Giving each channel its own cathode resistor and bypass cap stops the two channels from coupling through the cathode—so no more opposite-phase low-end bleed or cancellation, and you can voice each channel independently. It won't stop the volume knobs from loading each other, though, unless you also add mixing resistors before V2A. If you want to hear a split-cathode 5E3 build, <a href="/workbench/">Amp Workbench</a> supports splitting V1's cathode (try presets like <code>5E3 Splitfire</code> and <code>5E3 Tweedle The Luxe</code>).</p>
+                <p>Giving each channel its own cathode resistor and bypass cap stops the two channels from coupling through the cathode, so no more opposite-phase low-end bleed or cancellation, and you can voice each channel independently. It won't stop the volume knobs from loading each other, though, unless you also add mixing resistors before V2A. If you want to hear a split-cathode 5E3 build, <a href="/workbench/">Amp Workbench</a> supports splitting V1's cathode (try presets like <code>5E3 Splitfire</code> and <code>5E3 Tweedle The Luxe</code>).</p>
               </div>
             </details>
 
@@ -751,13 +881,13 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>On loud peaks, a driven tube's grid can draw current and charge the coupling caps, briefly shifting its bias and making the note sag or sputter—especially in the cathodyne phase inverter and output stage. It's a big part of how a cranked 5E3 feels, and worth its own Bench Note later. You can hear an approximation in Tone Stack Lab's audio engine or explore full dynamic blocking across the circuit in <a href="/workbench/">Amp Workbench</a>.</p>
+                <p>On loud peaks, a driven tube's grid can draw current and charge the coupling caps, briefly shifting its bias and making the note sag or sputter, especially in the cathodyne phase inverter and output stage. It's a big part of how a cranked 5E3 feels, and worth its own Bench Note later. You can hear an approximation in Tone Stack Lab's audio engine or explore full dynamic blocking across the circuit in <a href="/workbench/">Amp Workbench</a>.</p>
               </div>
             </details>
           </div>
 
           <p id="taper-note" class="article-table-caption" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(100, 125, 148, 0.25); font-family: var(--font-body); font-size: 13.5px; line-height: 1.55;">
-            <strong>* Pot taper:</strong> The schematic doesn't specify an exact taper curve beyond audio, so <code>30A</code> (30% at dial 5) is my best guess for a period-accurate pot—though that's somewhat subjective for the era. Tighter <code>10A</code> pots give you more control in the clean range, but putting a <code>10A</code> on the Tone control also makes the sweep darker because the wiper sits closer to the <code>5 nF</code> shunt end across more of the dial.
+            <strong>* Pot taper:</strong> The schematic doesn't specify an exact taper curve beyond audio, so <code>30A</code> (30% at dial 5) is my best guess for a period-accurate pot, though that's somewhat subjective for the era. Tighter <code>10A</code> pots give you more control in the clean range, but putting a <code>10A</code> on the Tone control also makes the sweep darker because the wiper sits closer to the <code>5 nF</code> shunt end across more of the dial.
           </p>
         </article>
       </div>

@@ -132,6 +132,14 @@
           },
           {
             "@type": "Question",
+            "name": "Can I mod the rest of the 5E3, like a split cathode or different tubes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tone Stack Lab only gives knobs to what it models exactly: the 5E3's two volumes and Tone, with both input triodes inside the network. The amp around them is a fixed snapshot, kept lightweight to run in your browser, there to hear that network in context. SnickSound Amp Workbench (free VST3, AU, and Windows Standalone) lets you swap resistors, capacitors, and tubes, split V1's cathode, and add negative feedback or an extra gain stage. It also models dynamic loading and power supply sag more accurately than the browser lab, all playable in real time."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "Why does changing the Volume or Master knob change the frequency curve?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -430,10 +438,11 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">Fender · 1957</span>
               <h4>5E3 Tweed Deluxe</h4>
-              <p>No tone stack in the usual sense: both channels share a 12AY7, each plate feeds its 1M 30A volume on the wiper through a 0.1&nbsp;µF cap, and both volumes and the single Tone control (500&nbsp;pF bright cap, 5&nbsp;nF shunt) meet at V2A's grid with no mixing resistors. Both input triodes are modelled inside the network on their shared 820&nbsp;Ω&nbsp;∥&nbsp;25&nbsp;µF cathode: on one input, the idle channel's volume still loads the one you play (about 17&nbsp;dB at 1&nbsp;kHz with it at 10, less with the played volume near 10); jumpered, both channels play and their volumes blend. CM&nbsp;=&nbsp;106&nbsp;pF. Plays the Bright, Normal or jumpered inputs (the INPUT and JUMPER switches) into a cathodyne and cathode-biased 6V6s with no global feedback, through the Deluxe 1×12 cab.</p>
+              <p>No tone stack in the usual sense: both channels share a 12AY7, each plate feeds its 1M 30A volume on the wiper through a 0.1&nbsp;µF cap, and both volumes and the single Tone control (500&nbsp;pF bright cap, 5&nbsp;nF shunt) meet at V2A's grid with no mixing resistors. Both input triodes are modelled inside the network on their shared 820&nbsp;Ω&nbsp;∥&nbsp;25&nbsp;µF cathode: on one input, the idle channel's volume still loads the one you play (about 17&nbsp;dB at 1&nbsp;kHz with it at 10, less with the played volume near 10); jumpered, both channels play and their volumes blend. CM&nbsp;=&nbsp;106&nbsp;pF. Plays the Bright, Normal or jumpered inputs (the INPUT and JUMPER switches) into a cathodyne and cathode-biased 6V6s with no global feedback, through the Deluxe 1×12 cab. Amp Workbench runs the whole circuit: split the cathode, change plate loads and tubes, rework the cathodyne, add NFB, etc.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=5e3">Load 5E3 in Lab</a>
                 <a class="btn btn-ghost btn-sm" href="/bench-notes/5e3-tweed-deluxe-preamp-explained/">Read the Bench Note</a>
+                <a class="btn btn-ghost btn-sm" href="/workbench/">Tweak it in Amp Workbench</a>
               </div>
             </article>
           </div>
@@ -504,6 +513,15 @@
               </summary>
               <div class="accordion-body">
                 <p>Both volumes are fed on the wiper and meet at V2A's grid with no mixing resistors, so the unused channel's volume loads the one you play, more as it nears 10. Through the cathode both triodes share, the idle triode also feeds an opposite-phase low end back onto V2A's grid. See <a href="/bench-notes/5e3-tweed-deluxe-preamp-explained/#unused-volume-jumped">unused channel loading</a> and <a href="/bench-notes/5e3-tweed-deluxe-preamp-explained/#shared-cathode">the shared cathode</a> in the Bench Note on the 5E3 preamp.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Can I mod the rest of the 5E3, like a split cathode or different tubes?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Tone Stack Lab only gives knobs to what it models exactly: the 5E3's two volumes and Tone, with both input triodes inside the network. The amp around them is a fixed snapshot, kept lightweight to run in your browser, there to hear that network in context. <a href="/workbench/">SnickSound Amp Workbench</a> (free VST3, AU, and Windows Standalone) lets you swap resistors, capacitors, and tubes, split V1's cathode, and add negative feedback or an extra gain stage. It also models dynamic loading and power supply sag more accurately than the browser lab, all playable in real time.</p>
               </div>
             </details>
             <details class="accordion-item">
