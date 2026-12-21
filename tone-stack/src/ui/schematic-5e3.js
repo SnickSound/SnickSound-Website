@@ -326,7 +326,7 @@ export function drawTweed5e3(g, chip, layout) {
   // --- What 0 dB is on the plot ----------------------------------------------------
   // Jumpered, the jacks' loss is in the plotted curve: 0 dB is a plate with the whole guitar at its grid.
   const note = jumper
-    ? ["0 dB on the plot is a plate,", "unloaded, with the whole guitar", "at its grid: about 30 dB above", "the guitar."]
+    ? ["0 dB is one unloaded plate", "with full guitar level at its", "grid (~30 dB of V1 gain)."]
     : [`0 dB on the plot is ${normal ? "V1A" : "V1B"}'s`, "plate, unloaded: about 30 dB", "above its grid."];
   const y0 = NOTE.y - (note.length - 3) * NOTE.dy;
   note.forEach((line, i) => label(NOTE.x, y0 + i * NOTE.dy, line).setAttribute("data-note", "level"));
