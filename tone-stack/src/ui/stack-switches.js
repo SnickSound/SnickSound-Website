@@ -44,9 +44,9 @@ const EDITORS = Object.freeze({
   }),
   jumper: Object.freeze({
     title: "JUMPER",
-    subtitle: "A short cable from the played channel's Lo jack to the other channel's Hi jack, "
-      + "so both triodes play and both volumes blend at V2A's grid: louder and fuller than either input. "
-      + "Behind the jacks' resistors, V1's input capacitance and the cable's roll off a little of the top octave.",
+    subtitle: "A short patch cable from the played channel's Lo jack to the other channel's Hi jack. "
+      + "Both triodes run and both volumes blend at V2A's grid, giving a louder, fuller signal than either input alone. "
+      + "The 68k jack resistors combine with V1's input capacitance and the cable capacitance to shave off a little top end.",
     positions: Object.freeze([[false, "OFF"], [true, "ON"]]),
   }),
 });
