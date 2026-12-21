@@ -2,7 +2,6 @@ import { initSiteShell } from '../components/site-shell.js';
 import { initReleaseInfo, initSupportLinks } from './release-ui.js';
 
 const PLOT_SELECTOR = '[data-insertion-loss-plot], [data-source-impedance-plot], [data-miller-plot]';
-const TWEED_EXPLORER_SELECTOR = '[data-5e3-explorer]';
 
 function boot() {
   initSiteShell({ activeSection: document.body.dataset.navSection || 'bench-notes' });
@@ -19,9 +18,10 @@ function boot() {
       initMillerPlot();
     });
   }
-  if (document.querySelector(TWEED_EXPLORER_SELECTOR)) {
-    import('./tweed-5e3-plots.js').then(({ initTweed5e3Explorer }) => {
+  if (document.querySelector('[data-5e3-explorer], [data-5e3-schematic]')) {
+    import('./tweed-5e3-plots.js').then(({ initTweed5e3Explorer, initTweed5e3SchematicToggle }) => {
       initTweed5e3Explorer();
+      initTweed5e3SchematicToggle();
     });
   }
 }

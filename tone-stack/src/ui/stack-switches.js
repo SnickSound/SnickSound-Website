@@ -37,13 +37,9 @@ const EDITORS = Object.freeze({
     // Jumpered, both triodes play on either input, so the text follows the jumper.
     subtitle: (config) => (config.jumper
       ? "Which Hi jack the guitar is in. With the jumper, both triodes play either way: "
-        + "INPUT only picks which grid gets more of the guitar (0.940 of it against 0.880, "
-        + "through the jacks' 68K and 1M), about 0.2 dB at V2A's grid at stock."
+        + "INPUT only picks which grid the guitar reaches directly; the other gets it through the jumper."
       : "Which Hi jack the guitar is in: Bright plays V1B, Normal plays V1A. "
-        + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid. "
-        + "The Normal channel has no bright cap of its own: about 5 dB lower at V2A's grid with the knobs at 5 "
-        + "(the amp's saturation hides most of it), and darker. "
-        + "At Tone 10 the 500pF bleeds its treble into the Bright wiper, unless the Bright volume is near 10."),
+        + "The idle triode's grid goes to ground through its empty jacks, and its volume still loads V2A's grid."),
     positions: Object.freeze([[false, "BRIGHT HI"], [true, "NORMAL HI"]]),
   }),
   jumper: Object.freeze({

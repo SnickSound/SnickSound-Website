@@ -326,7 +326,7 @@ export const PRESETS = Object.freeze({
       RTN: "Its wiper on V2A's grid, the bright cap to one end and the shunt cap to the other. Tone 10 puts the wiper at the bright cap's end.",
       CCB: "From V1B's plate (the Bright channel) to the Bright volume's wiper.",
       CCN: "From V1A's plate (the Normal channel) to the Normal volume's wiper.",
-      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end. On the Normal input, unjumpered, it works the other way: toward Tone 10 it bleeds treble into the Bright wiper, unless the Bright volume is near 10. Jumpered, V1B drives the Bright wiper, so nothing bleeds away: at Tone 10, 5 kHz sits within 0.3 dB of 1 kHz with the volumes at 5.",
+      CB: "The Tone control's bright cap (.0005): from the Bright volume's wiper to the Tone pot's top end. On the Normal input, unjumpered, it works the other way: toward Tone 10 it bleeds treble into the Bright wiper, unless the Bright volume is near 10. Jumpered, V1B drives the Bright wiper, so nothing bleeds away, unless the Bright volume is at 0: at Tone 10, 5 kHz sits within 0.3 dB of 1 kHz with the volumes at 5.",
       CT: "The Tone control's shunt cap (.005): from the Tone pot's other end to ground.",
       CM: "V2A's input capacitance Cgk + (1 + A)·Cgp at its bypassed gain (A = 60.5, with the cathodyne phase inverter on its plate). Computed from the 12AX7 model (106.2pF), rounded to 106pF.",
       CJP: "The jumper cable's capacitance, from the jumpered Lo jack to the other channel's Hi tip. A 3-inch patch is about 10pF with its plugs.",

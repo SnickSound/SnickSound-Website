@@ -207,17 +207,9 @@ function labHref(state) {
   return `/tone-stack/?${encodeLab(lab)}`;
 }
 
-function pickYRange(traces, norm) {
-  if (norm) return { min: -12, max: 6, step: 3 };
-  let lo = Infinity;
-  for (const t of traces) {
-    for (let i = 0; i < t.db.length; i++) {
-      if (t.db[i] < lo) lo = t.db[i];
-    }
-  }
-  if (lo < -34) return { min: -50, max: 0, step: 10 };
-  if (lo < -24) return { min: -35, max: 0, step: 5 };
-  return { min: -25, max: 0, step: 5 };
+function pickYRange(_traces, norm) {
+  if (norm) return { min: -24, max: 24, step: 6 };
+  return { min: -50, max: 0, step: 10 };
 }
 
 export function initTweed5e3Explorer() {
@@ -488,4 +480,30 @@ export function initTweed5e3Explorer() {
   }
 
   render();
+}
+
+export function initTweed5e3SchematicToggle() {
+  const root = document.querySelector('[data-5e3-schematic]');
+  if (!root) return;
+  const btns = [...root.querySelectorAll('[data-schem-btn]')];
+  const layers = [...root.querySelectorAll('[data-schem-input]')];
+  const paths = [...root.querySelectorAll('[data-schem-path]')];
+
+  function apply(mode) {
+    btns.forEach((b) => {
+      const on = b.dataset.schemBtn === mode;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    layers.forEach((g) => {
+      g.style.display = g.dataset.schemInput === mode ? '' : 'none';
+    });
+    paths.forEach((g) => {
+      const p = g.dataset.schemPath;
+      g.style.opacity = (mode === 'jumped' || p === mode) ? '1' : '0.45';
+    });
+  }
+
+  btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.schemBtn)));
+  apply('bright');
 }
