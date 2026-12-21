@@ -34,6 +34,7 @@ import { binLevelsDb } from "./ui/spectrum.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID } from "./audio/assets.js";
 import { createInputSelect } from "./ui/input-select.js";
 import { pinTopBar } from "./ui/sticky-bar.js";
+import { createLoadingNote } from "./ui/loading-note.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -232,8 +233,13 @@ function toast(text, duration = 3500) {
 }
 
 let loadingTimer = 0;
+// While audio is on, an amp or clip download shows the note; what was playing carries on.
+const loadingNote = createLoadingNote($("lab-loading"));
+let audioBusy = false;
+const syncLoadingNote = () => loadingNote(audio.state === "loading" || (audio.state === "playing" && audioBusy));
 const audio = createLabAudio({
   onState: ({ state }) => {
+    syncLoadingNote();
     const btn = $("play-btn");
     btn.dataset.state = state;
     clearTimeout(loadingTimer);
@@ -263,6 +269,7 @@ const audio = createLabAudio({
   onError: (message) => toast(message),
   onClipReset: (id) => { input.syncClipSelect(id); },
   onCabReset: (id) => { syncCabSelect(id); },
+  onBusy: (busy) => { audioBusy = busy; syncLoadingNote(); },
 });
 
 $("play-btn").addEventListener("click", () => {
@@ -849,7 +856,7 @@ function pushAudioSpec() {
   const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), makeupTrimDb: s.makeupTrimDb });
   audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
-  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)));
+  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)), o.cab);
 }
 
 initSiteShell({ activeSection: "tone-stack" });

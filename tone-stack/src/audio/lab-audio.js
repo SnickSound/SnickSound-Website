@@ -13,8 +13,10 @@
  *
  * AudioContext is created lazily on the first `play()` user gesture at the device rate.
  * Changes are click-free (smoothed/crossfaded in the worklet or via GainNode ramps).
- * Tube data loads on demand for active/standby amps first, then prefetches the rest;
- * a spec only posts to the worklet once its required tube data arrives.
+ * Tube data loads only for the amps selected (active and standby A/B sides),
+ * plus at audio start the warm-up amps' (models/config.js WARMUP_PRESETS); a
+ * spec only posts to the worklet once its tube data arrives, and the amp before
+ * it keeps playing meanwhile. Each cab's IR is synthesized on first selection.
  */
 
 import { CLIPS, TEST_SIGNALS, CABS, DEFAULT_CAB, DEFAULT_CLIP, USER_IR_ID } from "./assets.js";
@@ -23,9 +25,9 @@ import { TONE_DEFAULT_HZ, toneKey, sweepFrequencyAt } from "./generators.js";
 import { downmix, clipGain, irGain, prepareIr } from "./calibration.js";
 import { synthesizeCabIr } from "../dsp/cab-ir.js";
 import { KNOB_IDS } from "../dsp/stack-engine.js";
-import { prepareSpecsOf } from "../models/config.js";
+import { prepareSpecsOf, WARMUP_PRESETS } from "../models/config.js";
 import { analyserSize } from "../ui/spectrum.js";
-import { createTubeDataLoader, tubeDataFilesFor, allTubeDataFiles } from "./tube-data-loader.js";
+import { createTubeDataLoader, tubeDataFilesFor, stockTubeDataFiles } from "./tube-data-loader.js";
 
 const WORKLET_URL = new URL("../dsp/tonestack-worklet.js", import.meta.url);
 const FADE_S = 0.03;
@@ -45,6 +47,9 @@ const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save 
  *        decode and was dropped; `clipId` is the clip now selected
  * @param {(cabId: string) => void} [hooks.onCabReset]  a user IR upload failed
  *        to decode or was silent and was dropped; `cabId` is the cab now selected
+ * @param {(busy: boolean) => void} [hooks.onBusy]  while running, the selected
+ *        amp waits for its tube data or the selected clip loads (what plays
+ *        before carries on meanwhile)
  */
 function holdParam(param, t) {
   if (typeof param.cancelAndHoldAtTime === "function") {
@@ -56,7 +61,7 @@ function holdParam(param, t) {
   }
 }
 
-export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabReset }) {
+export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabReset, onBusy }) {
   let ctx = null;
   let graph = null;
   let building = null;
@@ -65,6 +70,8 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
 
   let spec = null, specJson = "", specVersion = 0;
   let standby = null;          // the other A/B side's spec: its amp is prepared too
+  let standbyCabId = null;
+  let cabHeld = false;         // a cab change waits for the spec that goes with it
   const tubeData = createTubeDataLoader();
   let sentData = new Set();    // tube data files the current worklet has
   let knobs = {};
@@ -84,10 +91,20 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
   let userIrGen = 0;
   let userIrPending = null;
   let loadedUserIr = null;
+  let specWait = 0;            // version of the spec waiting for its tube data
+  let clipWait = null;         // clip loading to replace the one playing
+  let busy = false;
 
   function setState(next) {
     state = next;
     onState({ state, sampleRate: ctx?.sampleRate ?? null });
+  }
+
+  function updateBusy() {
+    const next = specWait !== 0 || clipWait !== null;
+    if (next === busy) return;
+    busy = next;
+    onBusy?.(busy);
   }
 
   async function decode(arrayBuffer) {
@@ -176,13 +193,19 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     specVersion = 0;
     const parameterData = { specVersion: 0 };
     for (const name of KNOB_IDS) if (knobs[name] !== undefined) parameterData[name] = knobs[name];
-    // The opening amp's tube data, and only that amp prepared. A spec that
+    // The opening amps' tube data, and only those amps prepared, with the
+    // warm-up amps (WARMUP_PRESETS) when their data loads. A spec that
     // changes meanwhile goes out at the end, after its own data (`postSpec`).
     const startSpec = spec;
     const other = startSpec && standby && standby.preset !== startSpec.preset ? standby : null;
-    const startFiles = [...new Set([startSpec, other].filter(Boolean).flatMap(tubeDataFilesFor))];
+    const opening = [startSpec, other].filter(Boolean);
+    const warmup = WARMUP_PRESETS.filter((id) => !opening.some((s) => s.preset === id));
+    const warmupFiles = stockTubeDataFiles(warmup);
+    const startFiles = [...new Set([...opening.flatMap(tubeDataFilesFor), ...warmupFiles])];
     const startData = await Promise.all(startFiles.map((f) => tubeData.load(f)));
     sentData = new Set(startFiles.filter((f, i) => startData[i]));
+    // Without its data a warm-up amp would solve its tube curves here: skipped.
+    const warmed = warmup.filter((id) => stockTubeDataFiles([id]).every((f) => sentData.has(f)));
     const stack = new AudioWorkletNode(ctx, "tonestack", {
       numberOfInputs: 1, numberOfOutputs: 2, outputChannelCount: [1, 1],
       channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
@@ -190,7 +213,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
       processorOptions: {
         ...(startSpec ? { spec: startSpec } : {}), specVersion: 0,
         tubeData: startData.filter(Boolean),
-        prepare: [startSpec, other].filter(Boolean).flatMap((s) => prepareSpecsOf(s.preset)),
+        prepare: [...opening.map((s) => s.preset), ...warmed].flatMap((id) => prepareSpecsOf(id)),
       },
     });
     if (startSpec) specJson = JSON.stringify({ ...startSpec, knobs: undefined });
@@ -221,14 +244,8 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     });
     mix.connect(analyser);
 
-    for (const cab of cabs.values()) {
-      if (!cab.synth) continue;
-      const ir = synthesizeCabIr(cab.synth, ctx.sampleRate);
-      const buffer = new AudioBuffer({ length: ir.length, numberOfChannels: 1, sampleRate: ctx.sampleRate });
-      buffer.copyToChannel(ir, 0);
-      cab.buffer = buffer;
-      cab.gain = irGain(ir, ctx.sampleRate);
-    }
+    // Modelled cabs synthesize at this context's rate when first selected (`cabPath`).
+    for (const cab of cabs.values()) if (cab.synth) cab.buffer = null;
 
     // If a custom user IR was queued while stopped, decode it now (falling
     // back cleanly to the previous built-in cab on invalid files).
@@ -253,32 +270,37 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
       }
     }
 
-    const paths = new Map();
-    for (const [id, cab] of cabs) {
-      if (id === USER_IR_ID && !cab.buffer) continue;
-      paths.set(id, buildCabPath(cab.buffer, cab.gain ?? 1, mix));
-    }
-    graph = { stack, output, mix, analyser, paths };
+    graph = { stack, output, mix, analyser, paths: new Map() };
     const changed = postSpec(false);   // only if the spec changed while the IRs loaded
     applyKnobs(changed);
     applyLevel();
+    cabHeld = false;
     switchCab(cabId, true);
-    prefetchTubeData(stack);
+    if (standbyCabId) cabPath(standbyCabId);
+  }
+
+  /** The cab's path into the mix, built (a modelled cab's IR synthesized) on first use; null for a user IR not decoded yet. */
+  function cabPath(id) {
+    let p = graph.paths.get(id);
+    if (p) return p;
+    const cab = cabs.get(id);
+    if (!cab || (id === USER_IR_ID && !cab.buffer)) return null;
+    if (cab.synth && !cab.buffer) {
+      const ir = synthesizeCabIr(cab.synth, ctx.sampleRate);
+      const buffer = new AudioBuffer({ length: ir.length, numberOfChannels: 1, sampleRate: ctx.sampleRate });
+      buffer.copyToChannel(ir, 0);
+      cab.buffer = buffer;
+      cab.gain = irGain(ir, ctx.sampleRate);
+    }
+    p = buildCabPath(cab.buffer, cab.gain ?? 1, graph.mix);
+    graph.paths.set(id, p);
+    return p;
   }
 
   function sendTubeData(name, data) {
     if (!graph || !data || sentData.has(name)) return;
     graph.stack.port.postMessage({ type: "tubeData", data });
     sentData.add(name);
-  }
-
-  async function prefetchTubeData(stack) {
-    for (const name of allTubeDataFiles()) {
-      if (sentData.has(name)) continue;
-      const data = await tubeData.load(name);
-      if (graph?.stack !== stack) return;
-      sendTubeData(name, data);
-    }
   }
 
   /**
@@ -296,14 +318,29 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     const missing = tubeDataFilesFor(s).filter((f) => !sentData.has(f));
     if (!missing.length) {
       stack.port.postMessage({ type: "spec", spec: s, version });
+      specWait = 0;
+      updateBusy();
+      releaseCab();
       return true;
     }
+    specWait = version;
+    updateBusy();
     Promise.all(missing.map((f) => tubeData.load(f))).then((data) => {
+      if (specWait === version) { specWait = 0; updateBusy(); }
       if (graph?.stack !== stack) return;
       missing.forEach((f, i) => sendTubeData(f, data[i]));
-      if (version === specVersion) stack.port.postMessage({ type: "spec", spec: s, version });
+      if (version !== specVersion) return;
+      stack.port.postMessage({ type: "spec", spec: s, version });
+      releaseCab();
     });
     return true;
+  }
+
+  /** A held cab change goes in with its spec. */
+  function releaseCab() {
+    if (!cabHeld) return;
+    cabHeld = false;
+    switchCab(cabId, false);
   }
 
   function applyKnobs(updateVersion = false) {
@@ -323,6 +360,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
 
   function switchCab(id, instant) {
     if (!graph) return;
+    cabPath(id);
     const t = ctx.currentTime;
     for (const [pid, p] of graph.paths) {
       const on = pid === id;
@@ -435,10 +473,15 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
       applyKnobs(changed);
     },
 
-    /** Preload standby A/B side tube data and prepare its amp on audio start. */
-    setStandby(nextSpec) {
+    /**
+     * The standby A/B side: its tube data goes to the worklet ahead of a flip
+     * (its amp is prepared too when audio starts), its cab's path is built.
+     */
+    setStandby(nextSpec, nextCabId) {
       standby = nextSpec;
-      for (const f of tubeDataFilesFor(nextSpec)) tubeData.load(f);
+      standbyCabId = nextCabId ?? null;
+      for (const f of tubeDataFilesFor(nextSpec)) tubeData.load(f).then((data) => sendTubeData(f, data));
+      if (graph && standbyCabId) cabPath(standbyCabId);
     },
 
     setKnobs(nextKnobs) {
@@ -456,7 +499,11 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
       if (!cabs.has(id)) return;
       cabId = id;
       if (id !== USER_IR_ID) fallbackCabId = id;
-      switchCab(id, false);
+      if (!graph) return;
+      // The spec for the new cab's speaker load follows in the same task: the
+      // IR switches with it, after its tube data (the amp before keeps its cab).
+      cabHeld = true;
+      queueMicrotask(() => { if (specWait === 0) releaseCab(); });
     },
 
     get cabId() { return cabId; },
@@ -508,13 +555,19 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     async setClip(id) {
       if (!clips.has(id)) return;
       clipId = id;
-      if (state !== "playing") return;
+      clipWait = null;
+      if (state !== "playing") { updateBusy(); return; }
       const gen = generation;
+      const c = clips.get(id);
+      if (!c.buffer && !c.gen) clipWait = id;
+      updateBusy();
       try {
         const clip = await loadClip(id);
         if (gen === generation && state === "playing" && clipId === id) startClip(clip);
       } catch (err) {
         onError(err?.message ?? String(err));
+      } finally {
+        if (clipWait === id) { clipWait = null; updateBusy(); }
       }
     },
 
