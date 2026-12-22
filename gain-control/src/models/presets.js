@@ -6,6 +6,7 @@
  *  source: the label shown on the page
  *  topology: "gain" (topologies.js)
  *  bPlus: V1's supply (V), from which its μ and rp are solved
+ *  loadShare: V1's AC plate load at 1 kHz and Gain 5, RP included, as a share of RP (v1.js)
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
  *    Only the parts the amp has: the others start from `SPARE_PARTS` when added
  *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
@@ -23,6 +24,7 @@ export const PRESETS = Object.freeze({
     source: "Based on the Marshall JCM800 2203",
     topology: "gain",
     bPlus: 280,
+    loadShare: 0.88,
     parts: Object.freeze({
       RP: 100e3, RK: 2.7e3, CK: 0.68e-6, CC: 22e-9, RPK: 470e3, CPK: 470e-12,
       RGP: Object.freeze({ value: 1e6, taper: "A" }), CB: 1e-9, CM: 20e-12,
@@ -41,6 +43,7 @@ export const PRESETS = Object.freeze({
     source: "Based on the Soldano SLO-100",
     topology: "gain",
     bPlus: 359,
+    loadShare: 0.55,
     parts: Object.freeze({
       RP: 220e3, RK: 1.8e3, CK: 1e-6, CC: 20e-9, RB: 820e3, RPK: 470e3, CPK: 2e-9,
       RGP: Object.freeze({ value: 500e3, taper: "A" }), CB: 1e-9, RG: 470e3, CM: 110e-12,

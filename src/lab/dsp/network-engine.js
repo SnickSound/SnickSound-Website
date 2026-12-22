@@ -39,6 +39,8 @@ import { StateSpaceModel } from "./statespace.js";
  * @property {readonly string[]} values     every component value its topologies read
  * @property {{prerollMs: number, warmupMs: number}} longestWarmup  over its topologies (0 without any)
  * @property {(topology: string, options: Object) => import('../models/network-circuit.js').NetworkCircuit} create
+ * @property {typeof StateSpaceModel} [Model]  what solves its circuits, in place of `StateSpaceModel`: one with
+ *           `setLoad` gets each spec's `gridLoad` (`GridLoadedModel`, grid-load.js)
  */
 
 export const ENGINE_DEFAULTS = Object.freeze({
@@ -108,11 +110,12 @@ class Slot {
     let entry = this.circuits.get(spec.key);
     if (!entry) {
       const stack = this.network.create(spec.topology, spec.options);
-      entry = { stack, model: new StateSpaceModel(stack.circuit) };
+      entry = { stack, model: new (this.network.Model ?? StateSpaceModel)(stack.circuit) };
       this.circuits.set(spec.key, entry);
     }
     this.stack = entry.stack;
     this.model = entry.model;
+    this.model.setLoad?.(spec.gridLoad);
     this.spec = spec;
     this.probed = NaN;
     this.drives = false;

@@ -13,9 +13,12 @@
  *   block     coupling-cap grid-conduction bias shift (`chargeMs`/`releaseMs`)
  *   nfb       static closed-loop feedback error x − beta·Y(x) with ADAA
  *   split     parallel `branches` summed (must share polarity)
+ *   network   an R/C network at fixed values, solved exactly (`networkStage`, models/snapshots/rc-networks.js)
  */
 
 import { tubeCurve } from "./tubes.js";
+import { Circuit } from "./mna.js";
+import { StateSpaceModel } from "./statespace.js";
 
 function besselI0(x) {
   let sum = 1, term = 1;
@@ -447,6 +450,9 @@ export function builtTubeTables() {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   return { plain: pick(TABLES), adaa: pick(ADAA_TABLES) };
 }
+
+/** A table installed or built under `key`, or undefined. */
+export const installedTable = (key) => TABLES.get(key);
 
 /**
  * Install tables in `builtTubeTables`' shape (`decodeTubeData`, dsp/tube-data.js):
@@ -1127,6 +1133,25 @@ class FamilyShaper extends Shaper {
   }
 }
 
+/** `network` stage: a `Circuit` rebuilt from its data (`networkStage`), discretized once. */
+class NetworkStage {
+  constructor({ nodes, input, output, rs, r, c }, fs) {
+    const parts = (list, id) => list.map(([a, b], i) => ({ id: `${id}${i}`, a: String(a), b: String(b) }));
+    const circuit = new Circuit({
+      nodes: Array.from({ length: nodes }, (_, i) => String(i + 1)), input: String(input), output: String(output),
+      resistors: parts(r, "R"), capacitors: parts(c, "C"),
+    });
+    circuit.resistance.set(r.map((e) => e[2]));
+    circuit.capacitance.set(c.map((e) => e[2]));
+    circuit.sourceResistance = rs;
+    circuit.validate();
+    this.model = new StateSpaceModel(circuit);
+    if (!this.model.update() || !this.model.discretize(fs)) throw new Error("a network stage has no solution");
+  }
+  reset() { this.model.reset(); }
+  process(buf, n) { this.model.process(buf, buf, 0, n); }
+}
+
 /**
  * Build one primitive stage from its data description, at rate fs.
  * `supplier`: the last `pushPull` with a supply before it in its chain (a
@@ -1155,6 +1180,7 @@ function buildStage(def, fs, supplier) {
     case "block": return new GridBlock(def, fs);
     case "pushPull": return new PushPull(def, fs);
     case "split": return new Split(def, fs);
+    case "network": return new NetworkStage(def, fs);
     default: throw new Error(`unknown snapshot stage "${def.type}"`);
   }
 }

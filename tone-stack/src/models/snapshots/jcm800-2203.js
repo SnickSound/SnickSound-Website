@@ -11,6 +11,9 @@
  * PI: 12AX7 (82k/100k, 470 Ω, 10k tail via 4.7k ∥ 100k); feedback ~4.9 dB from 4 Ω
  * tap with 22k presence at 5 (+1.15 dB from ~110 Hz).
  * Bright toggle switches the 1 nF gain-pot bright cap. Estimates: `JCM800_ESTIMATES`.
+ *
+ * Gain Control Lab's cold clipper amp is the same amp from V1B's grid on
+ * (`jcm800FromV1b`, `jcm800Power`), its stack and master aside.
  */
 
 import { taper } from "../../../../src/lab/models/tapers.js";
@@ -19,7 +22,7 @@ import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7
 import { rcDivider } from "../../../../src/lab/models/snapshots/rc-networks.js";
 import { PLEXI_SUPPLY } from "./super-lead-1959.js";
 
-const JCM800_PARTS = {
+export const JCM800_PARTS = {
   rPlate: 100e3,
   v1a: { rk: 2.7e3, ck: 0.68e-6 },
   v1aCoupling: 22e-9,
@@ -42,7 +45,7 @@ const JCM800_PARTS = {
   feedback: { rSeries: 100e3, rShunt: 4.7e3, tapOhm: 4 },
   presence: { pot: 22e3, taper: "B", at: 0.5, cap: 0.1e-6 },
 };
-const JCM800_ESTIMATES = {
+export const JCM800_ESTIMATES = {
   // What drives the PI's grid (only its grid current sees it): the master's
   // wiper at its stock 5 (1M, 15A as the stack's), the stack's output
   // (≈ 50k, an estimate) above it.
@@ -53,7 +56,61 @@ const JCM800_ESTIMATES = {
 };
 const JCM800_GUARD_HZ = 14000;
 const JCM800_LOAD = { zOpen: PENTODE_Z_OPEN };
+const highPass = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
 
+/** V1B, driven from `rSource`: 10k unbypassed, into V2A's feed. `block`: its grid blocking (`tubeTriode`). */
+function v1bStage(rSource, block) {
+  const P = JCM800_PARTS;
+  return {
+    label: "V1B", tube: TUBE_12AX7, bPlus: P.bPlusV1, rPlate: P.rPlate, rLoad: P.v2aFeed.r + P.v2aLeak,
+    ...P.v1b, rSource, ...(block && { block }),
+  };
+}
+
+/** From V1B's grid to the cathode follower's output: V1B, V2A and the follower. */
+export function jcm800FromV1b({ rSource, block }) {
+  const P = JCM800_PARTS, E = JCM800_ESTIMATES;
+  const v1b = v1bStage(rSource, block), rsV1b = plateImpedance(v1b);
+  // V2A's grid: V1B's plate and the 470k feed, against the 470k leak. DC-coupled to the follower.
+  const v2a = {
+    label: "V2A", tube: TUBE_12AX7, bPlus: P.bPlusV2, rPlate: P.rPlate, rLoad: null,
+    ...P.v2a, rSource: par(rsV1b + P.v2aFeed.r, P.v2aLeak),
+  };
+  return [
+    ...tubeTriode({ ...v1b, lpHz: 16000 }),
+    highPass(P.v1bCoupling, rsV1b + P.v2aFeed.r + P.v2aLeak),
+    ...rcDivider([{ r: rsV1b }, P.v2aFeed, { r: P.v2aLeak, c: E.millerV2a }]),
+    // Blocking: V1B's coupling cap charges through V1B's plate and the
+    // 470k feed (its 470 pF passes the treble, not the charge).
+    ...tubeTriode({
+      ...v2a, lpHz: 16000, adaa: true,
+      block: {
+        c: P.v1bCoupling, rCharge: rsV1b + P.v2aFeed.r + GRID_R_12AX7, rRelease: rsV1b + P.v2aFeed.r + P.v2aLeak,
+      },
+    }),
+    ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV2, rk: P.cfRk, rLoad: P.stackLoad, from: v2a }),
+    ...decimatorGuard(JCM800_GUARD_HZ),
+  ];
+}
+
+/** The PI and power stage, its presence at `presenceAt` (0–1). */
+export function jcm800Power(speaker, presenceAt = JCM800_PARTS.presence.at) {
+  const P = JCM800_PARTS, E = JCM800_ESTIMATES;
+  return powerSection({
+    pi: { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(E) },
+    otLpHz: 9000,
+    couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
+    load: { ...JCM800_LOAD, speaker },
+    supply: PLEXI_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_EL34, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: {
+      ...P.feedback,
+      presence: { r: (1 - taper(P.presence.taper, presenceAt)) * P.presence.pot, c: P.presence.cap },
+    },
+  });
+}
 
 export const JCM800_2203 = {
   blocks: ["V1A", "GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
@@ -73,7 +130,6 @@ export const JCM800_2203 = {
     const P = JCM800_PARTS, E = JCM800_ESTIMATES;
     const hi = lv.input === "hi";
     const a = taper(P.gainPot.taper, lv.gain / 10);
-    const hp = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
     // V1A into the peaker and the gain pot (its wiper drives V1B unloaded).
     const v1a = {
       label: "V1A", tube: TUBE_12AX7, bPlus: P.bPlusV1, rPlate: P.rPlate, rLoad: P.peaker.r + P.gainPot.track,
@@ -82,23 +138,14 @@ export const JCM800_2203 = {
     const rsV1a = hi ? plateImpedance(v1a) : 0;   // the LO jack: the DI as an ideal source
     // V1B's grid sits on the wiper: the lower track ∥ the upper track, the peaker and what feeds it.
     const lower = a * P.gainPot.track;
-    const v1b = {
-      label: "V1B", tube: TUBE_12AX7, bPlus: P.bPlusV1, rPlate: P.rPlate, rLoad: P.v2aFeed.r + P.v2aLeak,
-      ...P.v1b, rSource: par(lower, P.gainPot.track - lower + P.peaker.r + rsV1a),
-    };
-    const rsV1b = plateImpedance(v1b);
-    // V2A's grid: V1B's plate and the 470k feed, against the 470k leak. DC-coupled to the follower.
-    const v2a = {
-      label: "V2A", tube: TUBE_12AX7, bPlus: P.bPlusV2, rPlate: P.rPlate, rLoad: null,
-      ...P.v2a, rSource: par(rsV1b + P.v2aFeed.r, P.v2aLeak),
-    };
+    const rSource = par(lower, P.gainPot.track - lower + P.peaker.r + rsV1a);
     return {
       pre: [
         attenuate(DI_VOLTS_PER_FS),
         ...(hi
           ? [
             ...tubeTriode({ ...v1a, lpHz: 20000 }),
-            hp(P.v1aCoupling, rsV1a + P.peaker.r + P.gainPot.track),
+            highPass(P.v1aCoupling, rsV1a + P.peaker.r + P.gainPot.track),
           ]
           : []),
         ...rcDivider([
@@ -107,34 +154,9 @@ export const JCM800_2203 = {
           { r: (1 - a) * P.gainPot.track, ...(bright && { c: P.gainPot.bright }) },
           { r: lower, c: E.millerV1b },
         ]),
-        ...tubeTriode({ ...v1b, lpHz: 16000 }),
-        hp(P.v1bCoupling, rsV1b + P.v2aFeed.r + P.v2aLeak),
-        ...rcDivider([{ r: rsV1b }, P.v2aFeed, { r: P.v2aLeak, c: E.millerV2a }]),
-        // Blocking: V1B's coupling cap charges through V1B's plate and the
-        // 470k feed (its 470 pF passes the treble, not the charge).
-        ...tubeTriode({
-          ...v2a, lpHz: 16000, adaa: true,
-          block: {
-            c: P.v1bCoupling, rCharge: rsV1b + P.v2aFeed.r + GRID_R_12AX7, rRelease: rsV1b + P.v2aFeed.r + P.v2aLeak,
-          },
-        }),
-        ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV2, rk: P.cfRk, rLoad: P.stackLoad, from: v2a }),
-        ...decimatorGuard(JCM800_GUARD_HZ),
+        ...jcm800FromV1b({ rSource }),
       ],
-      post: powerSection({
-        pi: { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(E) },
-        otLpHz: 9000,
-        couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
-        load: { ...JCM800_LOAD, speaker },
-        supply: PLEXI_SUPPLY,
-        adaa: true,
-        blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
-        tubes: { tube: TUBE_EL34, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-        feedback: {
-          ...P.feedback,
-          presence: { r: (1 - taper(P.presence.taper, P.presence.at)) * P.presence.pot, c: P.presence.cap },
-        },
-      }),
+      post: jcm800Power(speaker),
     };
   },
 };

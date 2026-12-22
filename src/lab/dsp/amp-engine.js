@@ -35,6 +35,8 @@ export const AMP_DEFAULTS = Object.freeze({
   maxBlock: ENGINE_DEFAULTS.maxBlock,
   /** Verification only: run stack alone without snapshot stages/makeup (`bypassSpec` is user bypass). */
   bypassSnapshot: false,
+  /** Snapshots a lane keeps, the last used ones, for a lab with more versions of an amp than it can hold. */
+  maxSnapshots: Infinity,
   engine: {},
 });
 
@@ -63,6 +65,7 @@ class Lane {
       { maxBlock: this.factor * o.maxBlock, knobStride: this.factor, ...o.engine });
     /** Snapshots built by this lane, by id (switching back reuses them). */
     this.snapshots = new Map();
+    this.maxSnapshots = o.maxSnapshots;
     this.snapshot = null;
     this.id = null;
     /** Playback gain of a bypass lane (after the tap); 1 otherwise. */
@@ -132,8 +135,12 @@ class Lane {
       let snap = this.snapshots.get(s.id);
       if (!snap) {
         snap = new Snapshot(s, this.fs, Math.max(this.maxBlock, this.block));
-        this.snapshots.set(s.id, snap);
+      } else {
+        this.snapshots.delete(s.id);
       }
+      // Last used last: the first is the one to drop.
+      this.snapshots.set(s.id, snap);
+      if (this.snapshots.size > this.maxSnapshots) this.snapshots.delete(this.snapshots.keys().next().value);
       snap.reset();
       this.snapshot = snap;
       this.id = s.id;

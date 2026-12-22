@@ -11,6 +11,9 @@
  * (497 V, 36 mA idle, 1.9k P-P) with `PUSH_PULL_ROUND`. Feedback: 39k / 4.7k from 4 Ω tap
  * (~8.1 dB) with 25k presence at 5 (+1.4 dB from ~100 Hz).
  * Bright toggle switches active channel's bright cap. Estimates: `SLO_ESTIMATES`.
+ *
+ * Gain Control Lab's SLO amp is the OD channel from V2A's grid on
+ * (`sloFromV2a`, `sloPower`), its stack and masters aside.
  */
 
 import { taper } from "../../../../src/lab/models/tapers.js";
@@ -27,7 +30,7 @@ const SLO_SUPPLY = {
   rectifier: RECT_SILICON, bridge: true, mainsV: 120, mainsHz: 60, rSec: 20, rPri: 1.5,
   c1: 110e-6, rChoke: 80, c2: 50e-6, rScreen: 470, iPre: 8e-3,
 };
-const SLO_PARTS = {
+export const SLO_PARTS = {
   inputStopper: 68e3,
   v1b: { rl: 220e3, rk: 1.8e3, ck: 1e-6 },
   v1bCoupling: 20e-9,
@@ -58,7 +61,7 @@ const SLO_PARTS = {
   feedback: { rSeries: 39e3, rShunt: 4.7e3, tapOhm: 4 },
   presence: { pot: 25e3, taper: "B", at: 0.5, cap: 0.1e-6 },
 };
-const SLO_ESTIMATES = {
+export const SLO_ESTIMATES = {
   // What drives the PI's grid (only its grid current sees it): the master's
   // wiper at its stock 5 (1M, 15A as the stack's), the stack's output
   // (≈ 50k, an estimate) above it.
@@ -125,6 +128,83 @@ function branchSteps(b) {
   return steps;
 }
 
+const highPass = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
+const triode = (label, bPlus, { rl, rk, ck }, rSource, rLoad) => ({
+  label, tube: TUBE_12AX7, bPlus, rPlate: rl, rLoad, rk, ...(ck && { ck }), rSource,
+});
+/** From the mixer node (or what feeds it) to V4B's grid. */
+const toV4b = () => [{ series: Z.r(SLO_PARTS.v4bStopper) }, { shunt: Z.c(SLO_ESTIMATES.miller.v4b) }];
+
+/**
+ * V4B and its follower. V4B's grid: the mixer node, through the 220k stopper;
+ * `mixSource` the node's source resistance. Its blocking: the coupling cap `c`
+ * ahead of the mixer charges via what feeds it (`ahead`) and the stopper
+ * (parallel mixer shunt), and discharges via the shunt (`mixShuntDc`).
+ */
+function fromV4b({ mixSource, c, ahead, mixShuntDc }) {
+  const P = SLO_PARTS;
+  const v4b = triode("V4B", P.bPlusV4, P.v4b, mixSource + P.v4bStopper, null);
+  const block = {
+    c,
+    rCharge: ahead + par(mixShuntDc, P.v4bStopper + GRID_R_12AX7),
+    rRelease: ahead + mixShuntDc,
+  };
+  return [
+    ...tubeTriode({ ...v4b, lpHz: 16000, adaa: true, block }),
+    ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV4, rk: P.cfRk, rLoad: P.stackLoad, from: v4b }),
+    ...decimatorGuard(SLO_GUARD_HZ),
+  ];
+}
+
+/**
+ * The OD channel from V2A's grid, driven from `rSource` (its stopper
+ * included), to the cathode follower's output. `rsV1a`: the idle Normal
+ * channel's V1A, which loads the mixer node. `block`: V2A's grid blocking.
+ */
+export function sloFromV2a({ rSource, rsV1a = plateImpedance(triode("V1A", SLO_PARTS.bPlusV1, SLO_PARTS.v1a, 0, SLO_PARTS.v1aFeed.r + SLO_PARTS.mixShunt)), block }) {
+  const P = SLO_PARTS, E = SLO_ESTIMATES;
+  // The mixer node's own loads: V2B's 2.2M, 330k, and the Normal
+  // channel's 2.2M ∥ 120 pF back to V1A's plate.
+  const mixFromOd = Z.par(Z.r(P.v2bShunt), Z.r(P.mixShunt), Z.ser(Z.par(Z.r(P.v1aFeed.r), Z.c(P.v1aFeed.c)), Z.r(rsV1a)));
+  const v2a = triode("V2A", P.bPlusV2, P.v2a, rSource, P.v2bFeed + P.v2bLeak);
+  const rsV2a = plateImpedance(v2a);
+  // V2B, the cold clipper: V2A's plate and the 470k feed against the 1M leak.
+  const v2b = triode("V2B", P.bPlusV2, P.v2b, par(rsV2a + P.v2bFeed, P.v2bLeak), zAtDc(mixFromOd));
+  const rsV2b = plateImpedance(v2b);   // unbypassed 39k: ≈ the plate resistor
+  return [
+    ...tubeTriode({ ...v2a, lpHz: 16000, ...(block && { block }) }),
+    highPass(P.v2aCoupling, rsV2a + P.v2bFeed + P.v2bLeak),
+    ...rcLadder([{ series: Z.r(rsV2a) }, { series: Z.r(P.v2bFeed) },
+      { shunt: Z.par(Z.r(P.v2bLeak), Z.c(E.miller.v2b)) }]),
+    // The 0.001 µF across V2B's plate resistor: a low-pass on its
+    // open-circuit output and an R ∥ C source impedance.
+    ...tubeTriode({ ...v2b, lpHz: 1 / (2 * Math.PI * rsV2b * P.v2b.plateCap), adaa: true }),
+    highPass(P.v2bCoupling, rsV2b + zAtDc(mixFromOd)),
+    ...rcLadder([{ series: Z.par(Z.r(rsV2b), Z.c(P.v2b.plateCap)) }, { shunt: mixFromOd }, ...toV4b()]),
+    // ~4 ms charge / 7 ms release at V4B.
+    ...fromV4b({ mixSource: par(rsV2b, zAtDc(mixFromOd)), c: P.v2bCoupling, ahead: rsV2b, mixShuntDc: zAtDc(mixFromOd) }),
+  ];
+}
+
+/** The PI and power stage, its presence at `presenceAt` (0–1). */
+export function sloPower(speaker, presenceAt = SLO_PARTS.presence.at) {
+  const P = SLO_PARTS;
+  return powerSection({
+    pi: { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(SLO_ESTIMATES) },
+    otLpHz: 9000,
+    load: { ...SLO_LOAD, speaker },
+    couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
+    supply: SLO_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: {
+      ...P.feedback,
+      presence: { r: (1 - taper(P.presence.taper, presenceAt)) * P.presence.pot, c: P.presence.cap },
+    },
+  });
+}
+
 const SLO_NORMAL_BLOCKS = ["V1B", "VOL", "V1A", "V4B", "CF", "STACK", "PI", "POWER"];
 // On the Normal levels the Normal master is the stack's output and the OD
 // master is RL2: the same circuit (both 1M audio), the other knob.
@@ -149,88 +229,39 @@ export const SLO_100 = {
   build: (lv, speaker, { bright = true } = {}) => {
     const P = SLO_PARTS, E = SLO_ESTIMATES;
     const od = lv.channel === "od";
-    const hp = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
-    const tri = (label, bPlus, { rl, rk, ck }, rSource, rLoad) => ({
-      label, tube: TUBE_12AX7, bPlus, rPlate: rl, rLoad, rk, ...(ck && { ck }), rSource,
-    });
     const br = sloBranches();
     const own = od ? br.od({ ...lv, bright }) : br.normal({ ...lv, bright });
     const other = od ? br.normal(SLO_NORMAL_ON_OD) : br.od(SLO_OD_ON_NORMAL);
     const splitLoad = Z.par(branchImpedance(own), branchImpedance(other));
-    const v1b = tri("V1B", P.bPlusV1, P.v1b, P.inputStopper, zAtDc(splitLoad));
+    const v1b = triode("V1B", P.bPlusV1, P.v1b, P.inputStopper, zAtDc(splitLoad));
     const rsV1b = plateImpedance(v1b);
     // V1B's plate to the playing channel's first grid (V1A, or V2A through its stopper).
     const toChannel = [{ series: Z.r(rsV1b) }, { shunt: branchImpedance(other) }, ...branchSteps(own)];
     // V1A's coupling cap feeds 2.2M into the mixer node's 330k (V4B's grid
     // beyond its stopper draws nothing); its plate also loads the mixer node
     // on OD, through the 2.2M ∥ 120 pF.
-    const v1a = tri("V1A", P.bPlusV1, P.v1a, ladderSourceAtDc(toChannel), P.v1aFeed.r + P.mixShunt);
+    const v1a = triode("V1A", P.bPlusV1, P.v1a, ladderSourceAtDc(toChannel), P.v1aFeed.r + P.mixShunt);
     const rsV1a = plateImpedance(v1a);
-    const toV4b = [{ series: Z.r(P.v4bStopper) }, { shunt: Z.c(E.miller.v4b) }];
-    // The mixer node's own loads on OD: V2B's 2.2M, 330k, and the Normal
-    // channel's 2.2M ∥ 120 pF back to V1A's plate.
-    const mixFromOd = Z.par(Z.r(P.v2bShunt), Z.r(P.mixShunt), Z.ser(Z.par(Z.r(P.v1aFeed.r), Z.c(P.v1aFeed.c)), Z.r(rsV1a)));
-    const v2a = tri("V2A", P.bPlusV2, P.v2a, ladderSourceAtDc(toChannel), P.v2bFeed + P.v2bLeak);
-    const rsV2a = plateImpedance(v2a);
-    // V2B, the cold clipper: V2A's plate and the 470k feed against the 1M leak.
-    const v2b = tri("V2B", P.bPlusV2, P.v2b, par(rsV2a + P.v2bFeed, P.v2bLeak), zAtDc(mixFromOd));
-    const rsV2b = plateImpedance(v2b);   // unbypassed 39k: ≈ the plate resistor
-    // V4B's grid: the mixer node, driven from V2B (OD) or through V1A's
-    // 2.2M (Normal), and the 220k stopper. DC-coupled to the follower.
-    const mixSource = od ? par(rsV2b, zAtDc(mixFromOd)) : par(rsV1a + P.v1aFeed.r, P.mixShunt);
-    const v4b = tri("V4B", P.bPlusV4, P.v4b, mixSource + P.v4bStopper, null);
-    // V4B grid blocking: coupling cap ahead of mixer charges via plate + 220k stopper
-    // (parallel mixer shunt) and discharges via mixer shunt (~4 ms / 7 ms on OD).
-    const mixShuntDc = od ? zAtDc(mixFromOd) : P.mixShunt;
-    const ahead = od ? rsV2b : rsV1a + P.v1aFeed.r;
-    const v4bBlock = {
-      c: od ? P.v2bCoupling : P.v1aCoupling,
-      rCharge: ahead + par(mixShuntDc, P.v4bStopper + GRID_R_12AX7),
-      rRelease: ahead + mixShuntDc,
-    };
     return {
       pre: [
         attenuate(DI_VOLTS_PER_FS),
         { type: "lp", hz: 1 / (2 * Math.PI * P.inputStopper * E.miller.v1b) },
         ...tubeTriode({ ...v1b, lpHz: 20000 }),
-        hp(P.v1bCoupling, rsV1b + zAtDc(splitLoad)),
+        highPass(P.v1bCoupling, rsV1b + zAtDc(splitLoad)),
         ...rcLadder(toChannel),
         ...(od
-          ? [
-            ...tubeTriode({ ...v2a, lpHz: 16000 }),
-            hp(P.v2aCoupling, rsV2a + P.v2bFeed + P.v2bLeak),
-            ...rcLadder([{ series: Z.r(rsV2a) }, { series: Z.r(P.v2bFeed) },
-              { shunt: Z.par(Z.r(P.v2bLeak), Z.c(E.miller.v2b)) }]),
-            // The 0.001 µF across V2B's plate resistor: a low-pass on its
-            // open-circuit output and an R ∥ C source impedance.
-            ...tubeTriode({ ...v2b, lpHz: 1 / (2 * Math.PI * rsV2b * P.v2b.plateCap), adaa: true }),
-            hp(P.v2bCoupling, rsV2b + zAtDc(mixFromOd)),
-            ...rcLadder([{ series: Z.par(Z.r(rsV2b), Z.c(P.v2b.plateCap)) }, { shunt: mixFromOd }, ...toV4b]),
-          ]
+          ? sloFromV2a({ rSource: ladderSourceAtDc(toChannel), rsV1a })
           : [
             ...tubeTriode({ ...v1a, lpHz: 16000 }),
-            hp(P.v1aCoupling, rsV1a + P.v1aFeed.r + P.mixShunt),
+            highPass(P.v1aCoupling, rsV1a + P.v1aFeed.r + P.mixShunt),
             ...rcLadder([{ series: Z.r(rsV1a) }, { series: Z.par(Z.r(P.v1aFeed.r), Z.c(P.v1aFeed.c)) },
-              { shunt: Z.r(P.mixShunt) }, ...toV4b]),
+              { shunt: Z.r(P.mixShunt) }, ...toV4b()]),
+            ...fromV4b({
+              mixSource: par(rsV1a + P.v1aFeed.r, P.mixShunt), c: P.v1aCoupling, ahead: rsV1a + P.v1aFeed.r, mixShuntDc: P.mixShunt,
+            }),
           ]),
-        ...tubeTriode({ ...v4b, lpHz: 16000, adaa: true, block: v4bBlock }),
-        ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV4, rk: P.cfRk, rLoad: P.stackLoad, from: v4b }),
-        ...decimatorGuard(SLO_GUARD_HZ),
       ],
-      post: powerSection({
-        pi: { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(SLO_ESTIMATES) },
-        otLpHz: 9000,
-        load: { ...SLO_LOAD, speaker },
-        couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
-        supply: SLO_SUPPLY,
-        adaa: true,
-        blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
-        tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-        feedback: {
-          ...P.feedback,
-          presence: { r: (1 - taper(P.presence.taper, P.presence.at)) * P.presence.pot, c: P.presence.cap },
-        },
-      }),
+      post: sloPower(speaker),
     };
   },
 };
