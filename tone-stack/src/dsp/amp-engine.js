@@ -10,11 +10,12 @@
  * `bypassSpec` runs without snapshot stages using fixed makeup; AudioWorklet-safe.
  * Each lane applies its spec's `makeupTrimDb` last (after the makeup and the
  * tap), smoothed within a lane and switched with it, so an A/B level match
- * changes with the sound. A snapshot whose stages follow the stack's load (a
+ * changes with the sound. `LabAmpEngine` runs any lab's network in the stack's place
+ * (`Network` in stack-engine.js); `AmpEngine` is Tone Stack Lab's. A snapshot whose stages follow the stack's load (a
  * curve `family`) gets it each block, and at once when its lane loads.
  */
 
-import { StackEngine, ENGINE_DEFAULTS } from "./stack-engine.js";
+import { NetworkEngine, TONE_STACK, ENGINE_DEFAULTS } from "./stack-engine.js";
 import { Snapshot, Oversampler, oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
 
 export const AMP_DEFAULTS = Object.freeze({
@@ -47,7 +48,7 @@ const HOLD = Object.freeze({});
 export const TAP_VOLTS_FS = 100;
 
 class Lane {
-  constructor(fs, o) {
+  constructor(fs, network, o) {
     this.fs = fs;
     this.factor = oversamplingFactor(fs);
     this.maxBlock = o.maxBlock;
@@ -58,7 +59,7 @@ class Lane {
     this.osTap = new Oversampler(fs);
     // The stack runs at the oversampled rate; knob AudioParam arrays stay at
     // the context rate, one value per `factor` stack samples.
-    this.stack = new StackEngine(this.factor * fs,
+    this.stack = new NetworkEngine(this.factor * fs, network,
       { maxBlock: this.factor * o.maxBlock, knobStride: this.factor, ...o.engine });
     /** Snapshots built by this lane, by id (switching back reuses them). */
     this.snapshots = new Map();
@@ -175,15 +176,16 @@ class Lane {
   }
 }
 
-export class AmpEngine {
+export class LabAmpEngine {
   /**
    * @param {number} fs  context sample rate
+   * @param {import('./stack-engine.js').Network} network  the lab's modeled circuits and knobs
    * @param {Partial<typeof AMP_DEFAULTS>} [options]
    */
-  constructor(fs, options = {}) {
+  constructor(fs, network, options = {}) {
     const o = { ...AMP_DEFAULTS, ...options };
     this.fs = fs;
-    this.lanes = [new Lane(fs, o), new Lane(fs, o)];
+    this.lanes = [new Lane(fs, network, o), new Lane(fs, network, o)];
     this.active = 0;
     /** Index of the lane in its lead-in, or −1. */
     this.next = -1;
@@ -376,5 +378,16 @@ export class AmpEngine {
       for (const lane of this.lanes) if (lane.id !== null) lane.load(lane.stack.current.spec);
       this.stats.resets++;
     }
+  }
+}
+
+/** The amp engine around Tone Stack Lab's stacks. */
+export class AmpEngine extends LabAmpEngine {
+  /**
+   * @param {number} fs  context sample rate
+   * @param {Partial<typeof AMP_DEFAULTS>} [options]
+   */
+  constructor(fs, options) {
+    super(fs, TONE_STACK, options);
   }
 }

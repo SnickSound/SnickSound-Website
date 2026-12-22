@@ -5,7 +5,7 @@
  * knobs are kept for the modelled circuit.
  */
 
-import { MAKEUP_TRIM, clampTrim } from "../models/ab.js";
+import { MAKEUP_TRIM, clampTrim } from "../models/makeup.js";
 
 const PAGE_DB = 3;
 
@@ -26,8 +26,9 @@ function el(tag, attrs = {}, text) {
 /**
  * @param {Object} opts
  * @param {(db: number) => void} opts.onInput  called on every change (clamped, on the step)
+ * @param {string} opts.networkName  the lab's network, as the tooltip names it: what plays last when the amp is bypassed
  */
-export function createMakeupTrim({ onInput }) {
+export function createMakeupTrim({ onInput, networkName }) {
   const { min, max, step } = MAKEUP_TRIM;
   const id = `makeup-${++count}`;
   const root = el("li", { class: "chain-block", "data-kind": "makeup" });
@@ -93,7 +94,7 @@ export function createMakeupTrim({ onInput }) {
     },
     /** The calibrated makeup the trim adds to (dB), for the tooltip. */
     setCalibrated(db, bypass) {
-      group.title = `Makeup trim: playback gain after the ${bypass ? "tone stack" : "power stage"}, before the cab. `
+      group.title = `Makeup trim: playback gain after the ${bypass ? networkName : "power stage"}, before the cab. `
         + "It changes loudness only: nothing is driven harder. "
         + `0 dB is the calibrated makeup of ${bypass ? "this amp bypassed" : "this amp and drive level"} (${formatDb(db)}). `
         + "Each A/B side has its own, to compare at equal loudness: cut the louder side, since a boost can trip "

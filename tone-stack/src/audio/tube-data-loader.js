@@ -31,13 +31,13 @@ export function allTubeDataFiles() {
 
 /**
  * @param {typeof fetch} [fetchImpl]
- * @param {{ retryMs?: number }} [opts]  wait before the second attempt
+ * @param {{ retryMs?: number, base?: URL }} [opts]  wait before the second attempt; the folder the files are in
  * @returns {{ load: (name: string) => Promise<ArrayBuffer|null> }}
  */
-export function createTubeDataLoader(fetchImpl = (url) => fetch(url), { retryMs = 500 } = {}) {
+export function createTubeDataLoader(fetchImpl = (url) => fetch(url), { retryMs = 500, base = BASE } = {}) {
   const files = new Map();
   const attempt = (name) => Promise.resolve()
-    .then(() => fetchImpl(new URL(name, BASE)))
+    .then(() => fetchImpl(new URL(name, base)))
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .catch(() => null);
   return {

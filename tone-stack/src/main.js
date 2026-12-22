@@ -31,7 +31,7 @@ import { createSchematic } from "./ui/schematic.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
 import { binLevelsDb } from "../../src/lab/ui/spectrum.js";
-import { CABS, DEFAULT_CAB, USER_IR_ID } from "./audio/assets.js";
+import { CABS, DEFAULT_CAB, USER_IR_ID, CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "./audio/assets.js";
 import { createInputSelect } from "./ui/input-select.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
 import { createLoadingNote } from "../../src/lab/ui/loading-note.js";
@@ -278,6 +278,7 @@ $("play-btn").addEventListener("click", () => {
 
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast,
+  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP,
 });
 
 const UPLOAD_CAB_OPT = "__upload_cab__";
@@ -480,6 +481,7 @@ let driveLeds = new Map();
 
 /** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
 const makeup = createMakeupTrim({
+  networkName: "tone stack",
   onInput: (db) => {
     setMakeupTrim(side(), db);
     syncMakeup();

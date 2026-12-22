@@ -230,51 +230,59 @@ const TMB = Object.freeze({
  * preroll would leave unsettled. Optional `probe`: where a tube's AC load is
  * read (`LoadProbe`), or a function of the normalized options giving it.
  */
-const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
+const TOPOLOGIES = topologyRegistry({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
-function topologyDef(topology) {
-  const def = Object.hasOwn(TOPOLOGIES, topology) ? TOPOLOGIES[topology] : undefined;
-  if (!def) throw new RangeError(`Unknown topology "${topology}"`);
-  return def;
+/** A lab's topologies (each as described above), and what its engine needs to know over all of them. */
+export function topologyRegistry(defs) {
+  const all = Object.values(defs);
+  return Object.freeze({
+    /** The topology's definition; throws on an unknown one. */
+    def(topology) {
+      const def = Object.hasOwn(defs, topology) ? defs[topology] : undefined;
+      if (!def) throw new RangeError(`Unknown topology "${topology}"`);
+      return def;
+    },
+    values: Object.freeze([...new Set(all.flatMap((d) => d.values))]),
+    longestWarmup: Object.freeze({
+      prerollMs: Math.max(0, ...all.map((d) => d.warmup?.prerollMs ?? 0)),
+      warmupMs: Math.max(0, ...all.map((d) => d.warmup?.warmupMs ?? 0)),
+    }),
+  });
 }
 
 /** Component values a stack may read, over every topology (the engine's smoothed values). */
-export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+export const STACK_VALUE_IDS = TOPOLOGIES.values;
 
 /** The longest own preroll and warm-up over every topology (0 without any): the engine sizes its buffers for them. */
-export const LONGEST_WARMUP = Object.freeze({
-  prerollMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.prerollMs ?? 0)),
-  warmupMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.warmupMs ?? 0)),
-});
+export const LONGEST_WARMUP = TOPOLOGIES.longestWarmup;
 
 /** The topology's name, for the schematic panel's title. */
 export function topologyLabel(topology) {
-  return topologyDef(topology).label;
+  return TOPOLOGIES.def(topology).label;
 }
 
 export function topologyKey(topology, options) {
-  const def = topologyDef(topology);
+  const def = TOPOLOGIES.def(topology);
   return def.key(def.normalize(options));
 }
 
 /** Component values the stack reads with these options (each must be set). */
 export function requiredValues(topology, options) {
-  const def = topologyDef(topology);
+  const def = TOPOLOGIES.def(topology);
   return def.required(def.normalize(options));
 }
 
 /**
- * A compiled tone stack: a Circuit plus an allocation-free `apply(params)`
+ * A compiled network: a Circuit plus an allocation-free `apply(params)`
  * that writes parameter values into the circuit's element slots.
  */
-export class ToneStackCircuit {
+export class NetworkCircuit {
   /**
-   * @param {"tmb"|"skyliner"|"topboost"|"tweed5e3"} topology
+   * @param {string} topology
+   * @param {Object} def  its definition (`topologyRegistry`)
    * @param {Object & { potEndResistance?: number }} [options]  the topology's options
-   *        (`TmbOptions` for "tmb")
    */
-  constructor(topology, options = {}) {
-    const def = topologyDef(topology);
+  constructor(topology, def, options = {}) {
     const o = def.normalize(options);
     this.topology = topology;
     Object.assign(this, o);
@@ -297,5 +305,17 @@ export class ToneStackCircuit {
   /** @param {StackParams} p */
   apply(p) {
     this._apply(this, p);
+  }
+}
+
+/** A compiled tone stack. */
+export class ToneStackCircuit extends NetworkCircuit {
+  /**
+   * @param {"tmb"|"skyliner"|"topboost"|"tweed5e3"} topology
+   * @param {Object & { potEndResistance?: number }} [options]  the topology's options
+   *        (`TmbOptions` for "tmb")
+   */
+  constructor(topology, options) {
+    super(topology, TOPOLOGIES.def(topology), options);
   }
 }

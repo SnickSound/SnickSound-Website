@@ -11,6 +11,7 @@ import {
   hasBright, hasMiller, hasSource, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
 import { FAMILIES, fullName } from "./presets.js";
+import { MAKEUP_TRIM, clampTrim } from "./makeup.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
 import { DEFAULT_CAB } from "../../../src/lab/models/cabs.js";
 
@@ -42,21 +43,7 @@ export function presetCab(presetId) {
   return PRESETS[presetId].cab ?? DEFAULT_CAB;
 }
 
-/**
- * Makeup trim: a per-side offset over the snapshot's calibrated makeup, after
- * every stage, so it sets loudness only (A/B level matching). Boosts stop at
- * +6 dB: the peak-capped levels have little headroom before the automatic
- * Output Level cut.
- */
-export const MAKEUP_TRIM = Object.freeze({ min: -12, max: 6, step: 0.5 });
-
-/** A trim in range, on the step; anything not a number is 0. */
-export function clampTrim(db) {
-  const v = typeof db === "number" ? db : Number.NaN;
-  if (!Number.isFinite(v)) return 0;
-  const { min, max, step } = MAKEUP_TRIM;
-  return Math.min(max, Math.max(min, Math.round(v / step) * step)) || 0;   // no −0
-}
+export { MAKEUP_TRIM, clampTrim };
 
 export function newSide(config = configFromPreset(), cab = presetCab(config.preset)) {
   return { config, drive: defaultDrives(), ampBright: {}, cab, makeupTrimDb: 0 };

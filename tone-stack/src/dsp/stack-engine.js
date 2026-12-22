@@ -1,5 +1,6 @@
 /**
- * Real-time tone stack engine (AudioWorklet-safe, Node-testable; spec §4.C).
+ * Real-time engine for a lab's modeled network (AudioWorklet-safe, Node-testable; spec §4.C):
+ * `NetworkEngine` runs whatever `Network` it is given, `StackEngine` is Tone Stack Lab's.
  *
  * - Knob dials (0..10) and component values are one-pole smoothed at control rate
  *   (linear for dials, log-domain for parts); matrices rebuild only while moving,
@@ -32,10 +33,24 @@ import { StateSpaceModel } from "../../../src/lab/dsp/statespace.js";
  *           start a new circuit at (0..10)
  */
 
-const VALUE_IDS = STACK_VALUE_IDS;
-/** Knobs in AudioParam order and their pot-fraction keys (the 5E3's last). */
+/**
+ * @typedef {Object} Network  what a lab gives the engine
+ * @property {readonly string[]} knobs      knob ids, in AudioParam order
+ * @property {readonly string[]} fractions  each knob's pot-fraction key, in the same order
+ * @property {readonly string[]} values     every component value its topologies read
+ * @property {{prerollMs: number, warmupMs: number}} longestWarmup  over its topologies (0 without any)
+ * @property {(topology: string, options: Object) => import('../models/topologies.js').NetworkCircuit} create
+ */
+
+/** Tone Stack Lab's knobs in AudioParam order and their pot-fraction keys (the 5E3's last). */
 export const KNOB_IDS = Object.freeze(["treble", "mid", "bass", "volume", "brightVolume", "normalVolume", "tone"]);
 export const FRACTION_OF = Object.freeze(["t", "m", "l", "v", "vb", "vn", "tn"]);
+
+/** @type {Network} */
+export const TONE_STACK = Object.freeze({
+  knobs: KNOB_IDS, fractions: FRACTION_OF, values: STACK_VALUE_IDS, longestWarmup: LONGEST_WARMUP,
+  create: (topology, options) => new ToneStackCircuit(topology, options),
+});
 
 export const ENGINE_DEFAULTS = Object.freeze({
   smoothingMs: 25,
@@ -65,7 +80,10 @@ const SNAP_ROT = 1e-6;      // dial units
 const SNAP_LOG = 1e-9;      // |ln(target / current)|
 
 class Slot {
-  constructor() {
+  /** @param {Network} network */
+  constructor(network) {
+    this.network = network;
+    const { knobs, fractions, values } = network;
     this.circuits = new Map();
     this.stack = null;
     this.model = null;
@@ -74,17 +92,18 @@ class Slot {
     this.gain = 1;
     // Engine parameters handed to `apply`. All keys exist from the start so
     // the object keeps one shape.
-    this.params = { t: 0, l: 0, m: 0, v: 0, vb: 0, vn: 0, tn: 0 };
-    for (const id of VALUE_IDS) this.params[id] = 0;
-    this.has = new Uint8Array(VALUE_IDS.length);
-    this.value = new Float64Array(VALUE_IDS.length);
-    this.valueTarget = new Float64Array(VALUE_IDS.length);
-    this.dial = new Float64Array(KNOB_IDS.length);
-    this.dialTarget = new Float64Array(KNOB_IDS.length);
-    this.tapers = KNOB_IDS.map(() => "B");
+    this.params = {};
+    for (const id of fractions) this.params[id] = 0;
+    for (const id of values) this.params[id] = 0;
+    this.has = new Uint8Array(values.length);
+    this.value = new Float64Array(values.length);
+    this.valueTarget = new Float64Array(values.length);
+    this.dial = new Float64Array(knobs.length);
+    this.dialTarget = new Float64Array(knobs.length);
+    this.tapers = knobs.map(() => "B");
     // Knobs the stack has (a taper in its spec). The others are held: their
     // params may move (the worklet has one per knob), but the stack doesn't read them.
-    this.hasKnob = new Uint8Array(KNOB_IDS.length);
+    this.hasKnob = new Uint8Array(knobs.length);
     /** The load at its topology's probe (ohms), solved on each rebuild; NaN without one. */
     this.probed = NaN;
     /**
@@ -96,9 +115,10 @@ class Slot {
   }
 
   load(spec) {
+    const { knobs, fractions } = this.network;
     let entry = this.circuits.get(spec.key);
     if (!entry) {
-      const stack = new ToneStackCircuit(spec.topology, spec.options);
+      const stack = this.network.create(spec.topology, spec.options);
       entry = { stack, model: new StateSpaceModel(stack.circuit) };
       this.circuits.set(spec.key, entry);
     }
@@ -108,11 +128,11 @@ class Slot {
     this.probed = NaN;
     this.drives = false;
     this.gain = 10 ** ((spec.makeupDb ?? 0) / 20);
-    for (let j = 0; j < KNOB_IDS.length; j++) {
-      const id = FRACTION_OF[j];
+    for (let j = 0; j < knobs.length; j++) {
+      const id = fractions[j];
       this.hasKnob[j] = spec.tapers[id] !== undefined ? 1 : 0;
       this.tapers[j] = spec.tapers[id] ?? "B";
-      const d = clampDial(spec.knobs[KNOB_IDS[j]] ?? 10);
+      const d = clampDial(spec.knobs[knobs[j]] ?? 10);
       this.dial[j] = d;
       this.dialTarget[j] = d;
     }
@@ -122,9 +142,10 @@ class Slot {
   }
 
   setTargets(spec, snap) {
+    const ids = this.network.values;
     this.spec = spec;
-    for (let i = 0; i < VALUE_IDS.length; i++) {
-      const v = spec.values[VALUE_IDS[i]];
+    for (let i = 0; i < ids.length; i++) {
+      const v = spec.values[ids[i]];
       const present = typeof v === "number" && v > 0 && Number.isFinite(v);
       this.has[i] = present ? 1 : 0;
       if (!present) continue;
@@ -135,14 +156,14 @@ class Slot {
 
   smooth(a) {
     let moved = false;
-    for (let j = 0; j < KNOB_IDS.length; j++) {
+    for (let j = 0; j < this.dial.length; j++) {
       if (!this.hasKnob[j]) continue;
       const d = this.dialTarget[j] - this.dial[j];
       if (d === 0) continue;
       moved = true;
       this.dial[j] = Math.abs(d) < SNAP_ROT ? this.dialTarget[j] : this.dial[j] + a * d;
     }
-    for (let i = 0; i < VALUE_IDS.length; i++) {
+    for (let i = 0; i < this.value.length; i++) {
       if (!this.has[i] || this.value[i] === this.valueTarget[i]) continue;
       moved = true;
       const r = Math.log(this.valueTarget[i] / this.value[i]);
@@ -156,11 +177,11 @@ class Slot {
    * keeps prior matrices on singularity and returns false.
    */
   rebuild(rampSamples = 0) {
-    const p = this.params;
-    for (let i = 0; i < VALUE_IDS.length; i++) if (this.has[i]) p[VALUE_IDS[i]] = this.value[i];
-    for (let j = 0; j < KNOB_IDS.length; j++) {
+    const p = this.params, { fractions, values } = this.network;
+    for (let i = 0; i < values.length; i++) if (this.has[i]) p[values[i]] = this.value[i];
+    for (let j = 0; j < fractions.length; j++) {
       if (!this.hasKnob[j]) continue;
-      p[FRACTION_OF[j]] = taper(this.tapers[j], this.dial[j] / 10);
+      p[fractions[j]] = taper(this.tapers[j], this.dial[j] / 10);
     }
     this.stack.apply(p);
     if (this.stack.probe) {
@@ -190,37 +211,39 @@ function clampDial(v) {
   return v >= 10 ? 10 : v > 0 ? v : 0;
 }
 
-function sameTapers(a, b) {
-  for (let j = 0; j < FRACTION_OF.length; j++) if (a[FRACTION_OF[j]] !== b[FRACTION_OF[j]]) return false;
+function sameTapers(a, b, fractions) {
+  for (let j = 0; j < fractions.length; j++) if (a[fractions[j]] !== b[fractions[j]]) return false;
   return true;
 }
 
 /** Same compiled circuit: a change of key, preset or tapers needs a new slot. */
-function sameCircuit(a, b) {
-  return a.key === b.key && a.preset === b.preset && sameTapers(a.tapers, b.tapers);
+function sameCircuit(a, b, { fractions }) {
+  return a.key === b.key && a.preset === b.preset && sameTapers(a.tapers, b.tapers, fractions);
 }
 
-export class StackEngine {
+export class NetworkEngine {
   /**
    * @param {number} fs sample rate (Hz)
+   * @param {Network} network
    * @param {Partial<typeof ENGINE_DEFAULTS>} [options]
    */
-  constructor(fs, options = {}) {
+  constructor(fs, network, options = {}) {
     const o = { ...ENGINE_DEFAULTS, ...options };
     this.fs = fs;
+    this.network = network;
     this.controlPeriod = Math.max(1, Math.round(fs / o.controlRateHz));
     this.smoothA = 1 - Math.exp(-this.controlPeriod / (o.smoothingMs * 1e-3 * fs));
     this.fadeLength = Math.max(1, Math.round(o.crossfadeMs * 1e-3 * fs));
     this.ramp = !!o.ramp;
     this.knobStride = Math.max(1, Math.round(o.knobStride));
 
-    this.slots = [new Slot(), new Slot()];
+    this.slots = [new Slot(network), new Slot(network)];
     for (const s of this.slots) s.fs = fs;
     this.active = 0;
     this.fadePos = -1;          // samples into the current crossfade, −1 if none
     this.incoming = null;       // latest spec not yet applied
     this.pending = null;        // a crossfade-type spec waiting for the current fade
-    this.knobTarget = new Float64Array(KNOB_IDS.length).fill(5);
+    this.knobTarget = new Float64Array(network.knobs.length).fill(5);
     this.untilControl = 0;
 
     const preroll = Math.max(1, Math.round(o.prerollMs * 1e-3 * fs));
@@ -228,9 +251,9 @@ export class StackEngine {
     this._preroll0 = preroll;
     this._warmup0 = warmup;
     // The input history holds the longest preroll any stack asks for.
-    this.history = new Float64Array(Math.max(preroll, Math.round(LONGEST_WARMUP.prerollMs * 1e-3 * fs)));
+    this.history = new Float64Array(Math.max(preroll, Math.round(network.longestWarmup.prerollMs * 1e-3 * fs)));
     this.historyPos = 0;
-    this._warmupMax = Math.max(warmup, Math.round(LONGEST_WARMUP.warmupMs * 1e-3 * fs));
+    this._warmupMax = Math.max(warmup, Math.round(network.longestWarmup.warmupMs * 1e-3 * fs));
 
     // Warm-up of a new circuit: the last `prerollLength` samples of input,
     // oldest first, then each block's input as it arrives; `warmPos` samples
@@ -281,7 +304,7 @@ export class StackEngine {
   }
 
   setKnob(name, value) {
-    const j = KNOB_IDS.indexOf(name);
+    const j = this.network.knobs.indexOf(name);
     if (j >= 0) this.knobTarget[j] = clampDial(value);
   }
 
@@ -316,7 +339,7 @@ export class StackEngine {
       this.untilControl = 0;
       return;
     }
-    const crossfade = !sameCircuit(spec, cur.spec);
+    const crossfade = !sameCircuit(spec, cur.spec, this.network);
     if (this.warming) {
       // The warming circuit isn't heard yet: retarget it freely.
       const warm = this.slots[1 - this.active];
@@ -324,7 +347,7 @@ export class StackEngine {
         this.warming = false;
         this._syncKnobs(spec);
         cur.setTargets(spec, false);
-      } else if (sameCircuit(spec, warm.spec)) {
+      } else if (sameCircuit(spec, warm.spec, this.network)) {
         warm.setTargets(spec, false);
       } else {
         this._startWarmup(spec);
@@ -402,8 +425,9 @@ export class StackEngine {
 
   /** Knob targets jump with a new circuit: it starts at its own positions. */
   _syncKnobs(spec) {
-    for (let j = 0; j < KNOB_IDS.length; j++) {
-      const v = spec.knobs[KNOB_IDS[j]];
+    const ids = this.network.knobs;
+    for (let j = 0; j < ids.length; j++) {
+      const v = spec.knobs[ids[j]];
       if (v !== undefined) this.knobTarget[j] = clampDial(v);
     }
   }
@@ -419,8 +443,9 @@ export class StackEngine {
 
   _control(knobs, i) {
     if (knobs) {
-      for (let j = 0; j < KNOB_IDS.length; j++) {
-        const arr = knobs[KNOB_IDS[j]];
+      const ids = this.network.knobs;
+      for (let j = 0; j < ids.length; j++) {
+        const arr = knobs[ids[j]];
         if (arr && arr.length) this.knobTarget[j] = clampDial(arr.length > 1 ? arr[(i / this.knobStride) | 0] : arr[0]);
       }
     }
@@ -524,5 +549,16 @@ export class StackEngine {
     this.historyPos = p;
 
     if (this.warming) this._warmStep(input, n);
+  }
+}
+
+/** The engine on Tone Stack Lab's circuits and knobs. */
+export class StackEngine extends NetworkEngine {
+  /**
+   * @param {number} fs sample rate (Hz)
+   * @param {Partial<typeof ENGINE_DEFAULTS>} [options]
+   */
+  constructor(fs, options) {
+    super(fs, TONE_STACK, options);
   }
 }

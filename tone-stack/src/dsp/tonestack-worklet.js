@@ -1,13 +1,13 @@
 /**
- * AudioWorklet adapters for the DSP classes (`AmpEngine` and `OutputStage`):
- *   "tonestack"     Params: treble/mid/bass/volume (0..10), specVersion; messages:
+ * AudioWorklet adapters for the DSP classes (`LabAmpEngine` and `OutputStage`):
+ *   "tonestack"     `LabProcessor` on Tone Stack Lab's network. Params: one per knob (0..10), specVersion; messages:
  *                   { type: "spec" | "tubeData" | "stats" }. Out 0: amp, Out 1: stack tap.
  *   "output-stage"  Output Level + safety limiter; message { type: "level", gain }.
  * Both post { type: "meter", ... } at ~30 Hz.
  */
 
-import { KNOB_IDS } from "./stack-engine.js";
-import { AmpEngine } from "./amp-engine.js";
+import { TONE_STACK } from "./stack-engine.js";
+import { LabAmpEngine } from "./amp-engine.js";
 import { OutputStage } from "../../../src/lab/dsp/output-stage.js";
 import { installTubeTables } from "../../../src/lab/dsp/snapshot-chain.js";
 import { decodeTubeData } from "../../../src/lab/dsp/tube-data.js";
@@ -19,10 +19,14 @@ const installTubeData = (data) => installTubeTables(decodeTubeData(data));
 const METER_HZ = 30;
 const HOLD = Object.freeze({});
 
-class ToneStackProcessor extends AudioWorkletProcessor {
+/** The amp engine on a lab's network: each lab registers a subclass with its own `network`. */
+class LabProcessor extends AudioWorkletProcessor {
+  /** @type {import('./stack-engine.js').Network} */
+  static network;
+
   static get parameterDescriptors() {
     return [
-      ...KNOB_IDS.map((name) => ({
+      ...this.network.knobs.map((name) => ({
         name, defaultValue: 5, minValue: 0, maxValue: 10, automationRate: "a-rate",
       })),
       { name: "specVersion", defaultValue: 0, minValue: 0, maxValue: 16777216, automationRate: "k-rate" },
@@ -36,7 +40,7 @@ class ToneStackProcessor extends AudioWorkletProcessor {
   constructor(options) {
     super();
     for (const data of options?.processorOptions?.tubeData ?? []) installTubeData(data);
-    this.engine = new AmpEngine(sampleRate, options?.processorOptions?.amp);
+    this.engine = new LabAmpEngine(sampleRate, new.target.network, options?.processorOptions?.amp);
     // Build and run every snapshot and circuit once now, while nothing plays
     // yet, so a first switch never pays for it inside an audio block.
     const prepare = options?.processorOptions?.prepare;
@@ -72,6 +76,10 @@ class ToneStackProcessor extends AudioWorkletProcessor {
     }
     return true;
   }
+}
+
+class ToneStackProcessor extends LabProcessor {
+  static network = TONE_STACK;
 }
 
 class OutputStageProcessor extends AudioWorkletProcessor {

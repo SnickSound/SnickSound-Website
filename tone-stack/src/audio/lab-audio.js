@@ -1,9 +1,10 @@
 /**
- * The lab's audio graph and transport:
+ * A lab's audio graph and transport (`createAudio` on any `AudioLab`; `createLabAudio`
+ * is Tone Stack Lab's):
  *
  *   clip (AudioBufferSource, looped) or test signal (audio/generator-nodes.js)
  *     → clip gain (DI calibration + fades)
- *     → "tonestack" worklet: amp snapshot around the stack (AmpEngine)
+ *     → the lab's worklet: amp snapshot around its network (LabAmpEngine)
  *         output 0, the amp:
  *     → cab paths: ConvolverNode (normalize = false) → IR gain → fader
  *                  or the dry "Cab off" fader
@@ -14,7 +15,7 @@
  * AudioContext is created lazily on the first `play()` user gesture at the device rate.
  * Changes are click-free (smoothed/crossfaded in the worklet or via GainNode ramps).
  * Tube data loads only for the amps selected (active and standby A/B sides),
- * plus at audio start the warm-up amps' (models/config.js WARMUP_PRESETS); a
+ * plus at audio start the warm-up amps' (`warmupAmps`); a
  * spec only posts to the worklet once its tube data arrives, and the amp before
  * it keeps playing meanwhile. Each cab's IR is synthesized on first selection.
  */
@@ -29,7 +30,32 @@ import { prepareSpecsOf, WARMUP_PRESETS } from "../models/config.js";
 import { analyserSize } from "../../../src/lab/ui/spectrum.js";
 import { createTubeDataLoader, tubeDataFilesFor, stockTubeDataFiles } from "./tube-data-loader.js";
 
-const WORKLET_URL = new URL("../dsp/tonestack-worklet.js", import.meta.url);
+/**
+ * @typedef {Object} AudioLab  what a lab gives its audio
+ * @property {URL} workletUrl       its worklet module, which also registers "output-stage"
+ * @property {string} processor     its amp processor's name there
+ * @property {readonly string[]} knobs  one AudioParam each
+ * @property {readonly Object[]} clips  DI clips; `defaultClip`, the one selected at first
+ * @property {readonly Object[]} testSignals
+ * @property {string} defaultClip
+ * @property {readonly Object[]} cabs   `defaultCab`, the one selected at first
+ * @property {string} defaultCab
+ * @property {(spec: Object) => string} ampOf  id of the amp a spec plays
+ * @property {(ampId: string) => Object[]} prepareSpecsOf  specs that build all of an amp ahead of use
+ * @property {readonly string[]} warmupAmps    amps prepared at audio start whatever is selected
+ * @property {() => { load: (name: string) => Promise<ArrayBuffer|null> }} createTubeDataLoader
+ * @property {(spec: Object) => string[]} tubeDataFilesFor  tube data files a spec needs
+ * @property {(ampIds: string[]) => string[]} stockTubeDataFiles
+ */
+
+/** @type {AudioLab} */
+const TONE_STACK_AUDIO = Object.freeze({
+  workletUrl: new URL("../dsp/tonestack-worklet.js", import.meta.url), processor: "tonestack", knobs: KNOB_IDS,
+  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP, cabs: CABS, defaultCab: DEFAULT_CAB,
+  ampOf: (spec) => spec.preset, prepareSpecsOf, warmupAmps: WARMUP_PRESETS,
+  createTubeDataLoader, tubeDataFilesFor, stockTubeDataFiles,
+});
+
 const FADE_S = 0.03;
 const CAB_FADE_S = 0.04;
 const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save power)
@@ -61,7 +87,10 @@ function holdParam(param, t) {
   }
 }
 
-export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabReset, onBusy }) {
+export const createLabAudio = (hooks) => createAudio(TONE_STACK_AUDIO, hooks);
+
+/** @param {AudioLab} lab  @param {Object} hooks  as listed above */
+export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onBusy }) {
   let ctx = null;
   let graph = null;
   let building = null;
@@ -72,20 +101,20 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
   let standby = null;          // the other A/B side's spec: its amp is prepared too
   let standbyCabId = null;
   let cabHeld = false;         // a cab change waits for the spec that goes with it
-  const tubeData = createTubeDataLoader();
+  const tubeData = lab.createTubeDataLoader();
   let sentData = new Set();    // tube data files the current worklet has
   let knobs = {};
-  let cabId = DEFAULT_CAB;
-  let fallbackCabId = DEFAULT_CAB;
-  let clipId = DEFAULT_CLIP;
+  let cabId = lab.defaultCab;
+  let fallbackCabId = lab.defaultCab;
+  let clipId = lab.defaultClip;
   let level = 1;
 
   /** id → { label, url?, file?, gen?, buffer?, gain? } (DI clips and test signals) */
-  const clips = new Map([...CLIPS, ...TEST_SIGNALS].map((c) => [c.id, { ...c }]));
+  const clips = new Map([...lab.clips, ...lab.testSignals].map((c) => [c.id, { ...c }]));
   /** Each tunable signal's frequency (Hz, by `toneKey`): kept while stopped, used at the next start. */
   const toneHz = { ...TONE_DEFAULT_HZ };
   /** id → { id, label, synth?, file?, buffer?, gain? } */
-  const cabs = new Map(CABS.map((c) => [c.id, { ...c }]));
+  const cabs = new Map(lab.cabs.map((c) => [c.id, { ...c }]));
   let playing = null;          // { src, gain, clipId, gen, t0, duration }
   let uploads = 0;
   let userIrGen = 0;
@@ -134,7 +163,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
       // to the clip that is playing, or to the default clip when stopped.
       if (clip.file) {
         clips.delete(id);
-        if (clipId === id) clipId = playing?.clipId ?? DEFAULT_CLIP;
+        if (clipId === id) clipId = playing?.clipId ?? lab.defaultClip;
         onClipReset(clipId);
       }
       throw new Error(`Could not decode "${clip.label}". Try WAV, MP3 or FLAC.`);
@@ -187,33 +216,33 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
 
   async function build() {
     ctx = new AudioContext({ latencyHint: "interactive" });
-    await ctx.audioWorklet.addModule(WORKLET_URL);
+    await ctx.audioWorklet.addModule(lab.workletUrl);
     // The initial circuit and knob positions go in at construction, so the
     // first block already runs them (see the worklet's constructor).
     specVersion = 0;
     const parameterData = { specVersion: 0 };
-    for (const name of KNOB_IDS) if (knobs[name] !== undefined) parameterData[name] = knobs[name];
+    for (const name of lab.knobs) if (knobs[name] !== undefined) parameterData[name] = knobs[name];
     // The opening amps' tube data, and only those amps prepared, with the
-    // warm-up amps (WARMUP_PRESETS) when their data loads. A spec that
+    // warm-up amps (`warmupAmps`) when their data loads. A spec that
     // changes meanwhile goes out at the end, after its own data (`postSpec`).
     const startSpec = spec;
-    const other = startSpec && standby && standby.preset !== startSpec.preset ? standby : null;
+    const other = startSpec && standby && lab.ampOf(standby) !== lab.ampOf(startSpec) ? standby : null;
     const opening = [startSpec, other].filter(Boolean);
-    const warmup = WARMUP_PRESETS.filter((id) => !opening.some((s) => s.preset === id));
-    const warmupFiles = stockTubeDataFiles(warmup);
-    const startFiles = [...new Set([...opening.flatMap(tubeDataFilesFor), ...warmupFiles])];
+    const warmup = lab.warmupAmps.filter((id) => !opening.some((s) => lab.ampOf(s) === id));
+    const warmupFiles = lab.stockTubeDataFiles(warmup);
+    const startFiles = [...new Set([...opening.flatMap((s) => lab.tubeDataFilesFor(s)), ...warmupFiles])];
     const startData = await Promise.all(startFiles.map((f) => tubeData.load(f)));
     sentData = new Set(startFiles.filter((f, i) => startData[i]));
     // Without its data a warm-up amp would solve its tube curves here: skipped.
-    const warmed = warmup.filter((id) => stockTubeDataFiles([id]).every((f) => sentData.has(f)));
-    const stack = new AudioWorkletNode(ctx, "tonestack", {
+    const warmed = warmup.filter((id) => lab.stockTubeDataFiles([id]).every((f) => sentData.has(f)));
+    const stack = new AudioWorkletNode(ctx, lab.processor, {
       numberOfInputs: 1, numberOfOutputs: 2, outputChannelCount: [1, 1],
       channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
       parameterData,
       processorOptions: {
         ...(startSpec ? { spec: startSpec } : {}), specVersion: 0,
         tubeData: startData.filter(Boolean),
-        prepare: [...opening.map((s) => s.preset), ...warmed].flatMap((id) => prepareSpecsOf(id)),
+        prepare: [...opening.map((s) => lab.ampOf(s)), ...warmed].flatMap((id) => lab.prepareSpecsOf(id)),
       },
     });
     if (startSpec) specJson = JSON.stringify({ ...startSpec, knobs: undefined });
@@ -263,7 +292,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
         if (gen === userIrGen) {
           cabs.delete(USER_IR_ID);
           userIrPending = null;
-          if (cabId === USER_IR_ID) cabId = cabs.has(fallbackCabId) ? fallbackCabId : DEFAULT_CAB;
+          if (cabId === USER_IR_ID) cabId = cabs.has(fallbackCabId) ? fallbackCabId : lab.defaultCab;
           onCabReset?.(cabId);
           onError(`Could not decode IR "${pendingFile.name}". Try WAV, FLAC or MP3.`);
         }
@@ -315,7 +344,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     specJson = json;
     specVersion++;
     const version = specVersion, s = spec, stack = graph.stack;
-    const missing = tubeDataFilesFor(s).filter((f) => !sentData.has(f));
+    const missing = lab.tubeDataFilesFor(s).filter((f) => !sentData.has(f));
     if (!missing.length) {
       stack.port.postMessage({ type: "spec", spec: s, version });
       specWait = 0;
@@ -346,7 +375,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
   function applyKnobs(updateVersion = false) {
     if (!graph) return;
     const t = ctx.currentTime;
-    for (const name of KNOB_IDS) {
+    for (const name of lab.knobs) {
       if (knobs[name] === undefined) continue;
       graph.stack.parameters.get(name).setValueAtTime(knobs[name], t);
     }
@@ -468,7 +497,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     setStack(nextSpec) {
       spec = nextSpec;
       knobs = nextSpec.knobs;
-      for (const f of tubeDataFilesFor(nextSpec)) tubeData.load(f);
+      for (const f of lab.tubeDataFilesFor(nextSpec)) tubeData.load(f);
       const changed = postSpec(false);
       applyKnobs(changed);
     },
@@ -480,7 +509,7 @@ export function createLabAudio({ onState, onMeter, onError, onClipReset, onCabRe
     setStandby(nextSpec, nextCabId) {
       standby = nextSpec;
       standbyCabId = nextCabId ?? null;
-      for (const f of tubeDataFilesFor(nextSpec)) tubeData.load(f).then((data) => sendTubeData(f, data));
+      for (const f of lab.tubeDataFilesFor(nextSpec)) tubeData.load(f).then((data) => sendTubeData(f, data));
       if (graph && standbyCabId) cabPath(standbyCabId);
     },
 
