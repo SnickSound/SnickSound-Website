@@ -40,7 +40,7 @@ export const matchingAmp = (preset) => PRESETS[preset].amp;
 /** The cab goes with the preset: its own amp's, whatever amp plays. */
 export const defaultCab = ({ config }) => ampCab(matchingAmp(config.preset));
 
-/** How the preset's own amp plays: its feedback closed, but for the Dual Rectifier. */
+/** How the preset's own amp plays: its feedback closed, but for the Dual Rectifiers. */
 export const stockSettings = (preset) => ({ ...AMP_SETTINGS, nfb: PRESETS[preset].nfb ?? true });
 /** Whether the NFB switch is a control of this side: its amp has one, or is only bypassed. */
 export const nfbApplies = ({ amp }) => amp === BYPASS || hasNfbSwitch(amp);

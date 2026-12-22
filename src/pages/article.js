@@ -34,6 +34,11 @@ function boot() {
       initBrightCapSection2();
     });
   }
+  if (document.querySelector('[data-bright-cap-plot="bright-wirings"]')) {
+    import('./bright-cap-section3.js').then(({ initBrightCapSection3 }) => {
+      initBrightCapSection3();
+    });
+  }
 }
 
 if (document.readyState === 'loading') {

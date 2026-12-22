@@ -10,7 +10,8 @@
  *  loadShare: V1's AC plate load at 1 kHz, RP included, as a share of RP (v1.js): at Gain 5, or in
  *    the middle of its range over the knob where Gain moves it more
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
- *    Only the parts the amp has: the others start from `SPARE_PARTS` when added
+ *    Only the parts the amp has: the others start from `SPARE_PARTS` when added. With the peaker
+ *    left out, its two parts are the values it goes back in with
  *  nfb: false where the matching amp plays with its feedback open (`hasNfbSwitch` in amps.js)
  *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
  *  peaker, bright: their modes. brightOn: the front panel's Bright switch
@@ -95,6 +96,26 @@ export const PRESETS = Object.freeze({
     }),
     branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
+    knobs: Object.freeze({ gain: 5 }),
+  }),
+  // Our own mod of the Red channel above, for a tighter low end: a 470 pF coupling cap, no peaker, a
+  // 2.2 nF bright cap through 100k, a 1M bleed and a 220k stopper. RPK and CPK are the stock amp's.
+  "dualrec-tight": Object.freeze({
+    id: "dualrec-tight",
+    name: "Dual Rectifier Tight Mod",
+    maker: "Snick's",
+    source: "Modded Mesa/Boogie Dual Rectifier, voiced for a tighter low end",
+    topology: "gain",
+    amp: "slo100",
+    nfb: false,
+    bPlus: 402,
+    loadShare: 0.77,
+    parts: Object.freeze({
+      RP: 220e3, RK: 1.8e3, CK: 1e-6, CC: 470e-12, RB: 1e6, RPK: 519.4e3, CPK: 2.082e-9,
+      RGP: Object.freeze({ value: 250e3, taper: "A" }), CB: 2.2e-9, RBS: 100e3, RG: 220e3, CM: 127e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
+    peaker: "off", bright: "series", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
   }),
   // Typical of modded Plexis, from one such drawing. B+ (Tone Stack Lab's Super Lead's)

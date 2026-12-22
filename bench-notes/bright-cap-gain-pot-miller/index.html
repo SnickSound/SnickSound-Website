@@ -213,7 +213,7 @@
             <ol>
               <li><a href="#imperfect-miller-fix">An imperfect fix for Miller capacitance</a></li>
               <li><a href="#grid-stopper-pot-progression">Grid stoppers &amp; pot values: JCM800 to SLO-100 to Dual Rectifier</a></li>
-              <li><a href="#alternative-wirings">Better than clipping: smaller cap, series R, and parallel R</a></li>
+              <li><a href="#alternative-wirings">Options other than clipping: cap size, series R, and parallel R</a></li>
               <li><a href="#non-mv-vs-mv">Non-MV vs. Master Volume amps (and the guitar volume knob)</a></li>
               <li><a href="#bench-guide">Symptom-to-mod bench guide</a></li>
               <li><a href="#try-in-lab">Try it in Gain Control Lab</a></li>
@@ -614,55 +614,63 @@
           </details>
 
           <!-- 3. Alternative bright branch wirings -->
-          <h2 id="alternative-wirings">3. Better than clipping: smaller cap, series R, and parallel R</h2>
+          <h2 id="alternative-wirings">3. Options other than clipping: cap size, series resistor, and parallel resistor</h2>
 
           <p>
-            <!-- DRAFT: Expand with exact verified numbers, shortcomings for each option, and 5150 schematic tracing -->
-            Once you see the mismatch across the dial, clipping the bright cap completely starts to look like a blunt fix. Depending on what bothers you about the low-Gain bite, the lab lets you compare every practical option—though each comes with its own trade-off:
+            You do not have to treat the bright cap as strictly all or nothing. Swapping the cap value or adding a single resistor changes how it behaves across the dial, though every tweak moves the compromise somewhere else.
           </p>
 
-          <ul>
-            <li><strong>Smaller cap (e.g. <code>1 nF &rarr; 470 pF / 250 pF / 100 pF</code>):</strong> Shifts the bypass corner up in frequency so you keep upper-end air and pick attack without honky upper mids at low Gain. Going the <em>other</em> direction shows why cap size matters so much: some modded Marshalls carry over a <code>4.7 nF</code> (<code>4n7</code>) cap from the Lead channel of later Plexis into cascading-stage builds—even at low Gain, everything from roughly <code>500 Hz</code> to <code>20 kHz</code> stays nearly pinned near full level (within a couple of dB of Gain <code>10</code>), so turning the knob mostly fades bass and low-mid mud in and out below ~<code>300–500 Hz</code>. <em>Trade-off:</em> [TBD from plots].</li>
-            <li><strong><code>Cap + series R</code>:</strong> Caps the maximum treble boost at low Gain, flattening the steep jump into a controlled shelf while leaving the corner frequency in place. <em>Trade-off:</em> [TBD from plots].</li>
-            <li><strong><code>Cap &parallel; R</code> — the original 5150 approach:</strong> Raises the low/mid floor at low Gain and reshapes the effective pot taper (and note: switching the bright cap off leaves the parallel resistor in circuit). The original <strong>5150</strong> is a classic factory example: while based on the SLO-100, it puts a <code>1M</code> resistor in parallel with a <code>1M</code> gain pot (giving an effective <code>500k</code> load) <em>and</em> places a <code>1M</code> resistor in parallel with the <code>1 nF</code> bright cap. <em>Trade-off:</em> [TBD from plots].
-              <!-- NOTE: Verify exact R_par_pot connection on the 5150 schematic during Phase 0. -->
-            </li>
-            <li><strong><code>Resistor only</code>:</strong> Removes the bright-cap bypass entirely while keeping a resistor across the upper leg of the pot to raise the low-Gain floor and alter the effective taper. <em>Trade-off:</em> [TBD from plots].</li>
-          </ul>
-
-          <div class="article-note">
-            <span class="article-note-label">Taper note</span>
-            <p>
-              A resistor across the <strong>whole</strong> gain pot (like the 5150's <code>1M &parallel; 1M</code>) loads the source uniformly and lowers total resistance without changing the taper on its own. A resistor in parallel with just the <strong>bright cap</strong> sits across <code>Pot_top</code> only—that is what raises low-Gain level and alters the effective taper.
-            </p>
-          </div>
-
-          <!-- Interactive Plot #3 placeholder (Gain Control Lab) -->
-          <!-- PLOT CONFIG NOTE: Use fully bypassed cathode + no treble peaker to isolate each bright branch wiring. Start x-axis at 50 Hz+ (or use 100 nF coupling cap). -->
-          <figure class="article-plot-card" data-gain-lab-plot="bright-wirings">
+          <!-- Interactive Plot #3 (Bright branch wirings vs. stock 1 nF) -->
+          <figure class="article-plot-card" data-bright-cap-plot="bright-wirings">
+            <div class="plot-controls" style="margin-bottom: 6px;">
+              <div class="plot-jump-group" role="group" aria-label="Bright branch wiring" style="flex-wrap: wrap;">
+                <span class="plot-slider-label" style="margin-right: 4px;">Compare</span>
+                <button type="button" class="plot-jump-btn" data-branch-mode="cap" aria-pressed="false">Cap size</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="series" aria-pressed="false">1 nF + series R</button>
+                <button type="button" class="plot-jump-btn is-active" data-branch-mode="parallel" aria-pressed="true">1 nF &parallel; parallel R</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="resistor" aria-pressed="false">Resistor only</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="off" aria-pressed="false">None (clipped)</button>
+              </div>
+              <div class="plot-jump-group" role="group" aria-label="Component value" data-branch-values style="flex-wrap: wrap;"></div>
+            </div>
             <div class="plot-controls">
-              <span class="plot-slider-label">[Interactive Plot #3 — Gain Control Lab]</span>
-              <span class="telemetry-chip">Cap</span>
-              <span class="telemetry-chip">Cap + series R</span>
-              <span class="telemetry-chip">Cap &parallel; R (5150-style)</span>
-              <span class="telemetry-chip">Resistor only</span>
-              <span class="telemetry-chip">None</span>
+              <label class="plot-slider-label" for="plot3-gain">Gain<span class="plot-slider-value" data-gain-value>2</span></label>
+              <input id="plot3-gain" class="plot-slider" type="range" min="1" max="10" step="0.1" value="2" data-gain-slider />
+              <div class="plot-jump-group" role="group" aria-label="Quick Gain settings">
+                <button type="button" class="plot-jump-btn is-active" data-gain-jump="2">2</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="5">5</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="7">7</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="8">8</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="10">10</button>
+              </div>
+              <div class="plot-jump-group" role="group" aria-label="Miller capacitance">
+                <span class="plot-slider-label">C_miller</span>
+                <button type="button" class="plot-jump-btn" data-cm="0" aria-pressed="false">None</button>
+                <button type="button" class="plot-jump-btn" data-cm="2e-11" aria-pressed="false">20 pF</button>
+                <button type="button" class="plot-jump-btn is-active" data-cm="1e-10" aria-pressed="true">100 pF</button>
+              </div>
+              <button type="button" class="plot-toggle-btn" data-toggle-norm aria-pressed="false">Norm 1 kHz: OFF</button>
             </div>
-            <div style="padding: 44px 20px; text-align: center; border-radius: 3px; border: 1px dashed rgba(100,125,148,0.45); background: #0f1d2c;">
-              <p style="margin: 0 0 8px; color: #ede8dc; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">
-                PLOT PLACEHOLDER: Alternative Bright Branch Wirings
-              </p>
-              <p style="margin: 0; color: #8aa3ba; font-size: 13.5px;">
-                Overlay stock cap, clipped, smaller cap, cap + series R, and cap &parallel; parallel R across selectable Gain settings (<code>2 / 4 / 6 / 8</code>).
-              </p>
+            <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 50 Hz to 20 kHz comparing a stock 1 nF bright cap against alternative bright branch wirings"></canvas>
+            <div class="plot-legend" role="group" aria-label="Toggle traces">
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="alt" aria-pressed="true" style="--trace-color: #e68a3e;">
+                <span class="plot-legend-swatch" aria-hidden="true"></span><span data-alt-legend-label>1 nF &parallel; 1M (5150)</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="stock" aria-pressed="true" style="--trace-color: #7fb4e0;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Stock 1 nF bright cap</span>
+              </button>
             </div>
+            <div class="plot-detail" data-plot-detail aria-live="polite"></div>
+            <div class="plot-detail" data-norm-note hidden style="margin-top: 4px; color: var(--amber);"></div>
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Stock vs. Clipped</button>
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Stock vs. Smaller Cap</button>
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Stock vs. Series R</button>
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Stock vs. Parallel R</button>
+              <a class="article-load-btn" data-sec3-lab-link href="/gain-control/?v=1&amp;p=jcm800&amp;g=2&amp;rk=1.5k&amp;ck=25u&amp;cm=100p&amp;pk=off&amp;ms=2&amp;off=ck&amp;b.p=jcm800&amp;b.g=2&amp;b.rk=1.5k&amp;b.ck=25u&amp;b.cm=100p&amp;b.pk=off&amp;b.ms=2&amp;b.off=ck&amp;b.br=parallel&amp;b.rbp=1M" data-ab-url="">&#9654; Open current A/B in Lab (1 nF vs. selected)</a>
             </div>
+            <figcaption class="article-table-caption" style="margin: 10px 0 0;">
+              Flat test bed (<code>1M</code> pot, unbypassed <code>1.5k</code> cathode, no treble peaker) comparing each bright branch against a stock <code>1 nF</code> cap. <code>20 pF</code> matches a JCM800 cold clipper; <code>100 pF</code> matches a typical bypassed 12AX7 stage (modded Marshall or SLO lineage).
+            </figcaption>
           </figure>
+
+          <!-- TODO: Insert approved Section 3 Q4 takeaway bullets & taper note under Plot #3 -->
 
           <!-- 4. Non-MV vs. MV -->
           <h2 id="non-mv-vs-mv">4. Non-MV vs. Master Volume amps (and the guitar volume knob)</h2>
