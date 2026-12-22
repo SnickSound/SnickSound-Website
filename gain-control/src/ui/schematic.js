@@ -129,21 +129,21 @@ function draw(g, addChip, { branches, peaker, bright }) {
   // --- The peaker -------------------------------------------------------------------
   const xMid = (PEAK.x0 + PEAK.x1) / 2;
   chip(g, "PK", xMid, 32, "PEAKER");
+  const alone = peaker === "c", peakerCap = peaker === "rc" || alone;   // alone, the cap carries the signal
   if (peaker === "off") wire(`M ${PEAK.x0} ${Y_S} L ${PEAK.x1} ${Y_S}`, true);
   else {
-    wire(`M ${PEAK.x0} ${Y_S} L ${PEAK.x0 + 24} ${Y_S}`, true);
-    partPath("RPK", resistorH(PEAK.x0 + 24, PEAK.x1 - 24, Y_S), true, g);
-    wire(`M ${PEAK.x1 - 24} ${Y_S} L ${PEAK.x1} ${Y_S}`, true);
-    chip(g, "RPK", xMid, 236, "RPK PEAKER");
+    const rk = branch(!alone);
+    wire(`M ${PEAK.x0} ${Y_S} L ${PEAK.x0 + 24} ${Y_S}`, !alone, rk);
+    partPath("RPK", resistorH(PEAK.x0 + 24, PEAK.x1 - 24, Y_S), !alone, rk);
+    wire(`M ${PEAK.x1 - 24} ${Y_S} L ${PEAK.x1} ${Y_S}`, !alone, rk);
+    if (!alone) chip(g, "RPK", xMid, 236, "RPK PEAKER");
   }
-  const pk = branch(peaker === "rc");
-  if (peaker === "rc") {
-    for (const x of [PEAK.x0, PEAK.x1]) nodeDot(g, x, Y_S, true);
-    chip(g, "CPK", xMid, 90, "CPK PEAKER");
-  }
-  wire(`M ${PEAK.x0} ${Y_S} L ${PEAK.x0} ${PEAK.y} L ${xMid - 5} ${PEAK.y}`, false, pk);
-  cap("CPK", capH(pk, xMid, PEAK.y, false));
-  wire(`M ${xMid + 5} ${PEAK.y} L ${PEAK.x1} ${PEAK.y} L ${PEAK.x1} ${Y_S}`, false, pk);
+  const pk = branch(peakerCap);
+  if (peaker === "rc") for (const x of [PEAK.x0, PEAK.x1]) nodeDot(g, x, Y_S, true);
+  if (peakerCap) chip(g, "CPK", xMid, 90, "CPK PEAKER");
+  wire(`M ${PEAK.x0} ${Y_S} L ${PEAK.x0} ${PEAK.y} L ${xMid - 5} ${PEAK.y}`, alone, pk);
+  cap("CPK", capH(pk, xMid, PEAK.y, alone));
+  wire(`M ${xMid + 5} ${PEAK.y} L ${PEAK.x1} ${PEAK.y} L ${PEAK.x1} ${Y_S}`, alone, pk);
 
   // --- The pot, and what sits across it ---------------------------------------------
   wire(`M ${PEAK.x1} ${Y_S} L ${X_POT} ${Y_S} L ${X_POT} ${POT.y0}`, true);

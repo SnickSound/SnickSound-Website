@@ -255,6 +255,7 @@ export class NetworkEngine {
     this.warmupLength = warmup;
     this.warmRatio = preroll / warmup;
     this.warming = false;
+    this.warmLater = false;     // the circuit loaded this block: its first share waits for the next
     this.warmPos = 0;
     this.warmEnd = 0;
 
@@ -267,8 +268,8 @@ export class NetworkEngine {
     this._bufA = new Float64Array(n);
     this._bufB = new Float64Array(n);
     this._zeros = new Float32Array(n);
-    // The warm-up catches up within its warm-up length + one block of input.
-    const warm = new Float64Array(this.history.length + this._warmupMax + 2 * n);
+    // The warm-up catches up within its warm-up length + one block of input, two when it starts after the load's.
+    const warm = new Float64Array(this.history.length + this._warmupMax + 3 * n);
     if (this.warming) warm.set(this._warmBuf.subarray(0, this.warmEnd));
     this._warmBuf = warm;
   }
@@ -378,6 +379,7 @@ export class NetworkEngine {
     this.prerollLength = own ? Math.max(1, Math.round(own.prerollMs * 1e-3 * this.fs)) : this._preroll0;
     this.warmupLength = own ? Math.max(1, Math.round(own.warmupMs * 1e-3 * this.fs)) : this._warmup0;
     this.warmRatio = this.prerollLength / this.warmupLength;
+    this.warmLater = !!own?.afterLoad;
   }
 
   /** The last `len` samples of input, oldest first, into `dst` from 0. */
@@ -400,6 +402,7 @@ export class NetworkEngine {
     const slot = this.slots[1 - this.active], w = this._warmBuf;
     for (let s = 0; s < n; s++) w[this.warmEnd + s] = input[s];
     this.warmEnd += n;
+    if (this.warmLater) { this.warmLater = false; return; }
     const stop = Math.min(this.warmEnd, this.warmPos + n + Math.ceil(this.warmRatio * n));
     slot.model.process(w, w, this.warmPos, stop);    // in place: the output isn't heard
     this.warmPos = stop;

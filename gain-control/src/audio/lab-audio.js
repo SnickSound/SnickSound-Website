@@ -4,6 +4,7 @@ import { createAudio } from "../../../src/lab/audio/lab-audio.js";
 import { CLIPS, TEST_SIGNALS, CABS } from "../../../src/lab/audio/assets.js";
 import { GAIN_CONTROL } from "../dsp/gain-engine.js";
 import { ampCab } from "../models/amps.js";
+import { neighbourSpec } from "../models/audio-spec.js";
 import { createTubeDataLoader, tubeDataFilesFor } from "./tube-data.js";
 
 /** Humbuckers into high gain, rather than the shared default's neck single coil. */
@@ -18,6 +19,8 @@ const GAIN_CONTROL_AUDIO = Object.freeze({
   clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP, cabs: CABS, defaultCab: ampCab("jcm800"),
   ampOf: (spec) => { opening.set(spec.snapshot.id, spec); return spec.snapshot.id; },
   prepareSpecsOf: (id) => [opening.get(id)],
+  // Switching parts is what this lab is for: the first one should be as light as the rest.
+  rehearse: (spec) => [spec, neighbourSpec(spec)],
   warmupAmps: [], stockTubeDataFiles: () => [],
   createTubeDataLoader, tubeDataFilesFor,
 });

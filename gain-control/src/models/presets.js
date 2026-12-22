@@ -7,9 +7,11 @@
  *  topology: "gain" (topologies.js)
  *  amp: its matching listening amp (amps.js)
  *  bPlus: V1's supply (V), from which its μ and rp are solved
- *  loadShare: V1's AC plate load at 1 kHz and Gain 5, RP included, as a share of RP (v1.js)
+ *  loadShare: V1's AC plate load at 1 kHz, RP included, as a share of RP (v1.js): at Gain 5, or in
+ *    the middle of its range over the knob where Gain moves it more
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
  *    Only the parts the amp has: the others start from `SPARE_PARTS` when added
+ *  nfb: false where the matching amp plays with its feedback open (`hasNfbSwitch` in amps.js)
  *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
  *  peaker, bright: their modes. brightOn: the front panel's Bright switch
  *  knobs: { gain } on the 0..10 dial scale
@@ -52,6 +54,65 @@ export const PRESETS = Object.freeze({
       RGP: Object.freeze({ value: 500e3, taper: "A" }), CB: 1e-9, RG: 470e3, CM: 110e-12,
     }),
     branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
+    peaker: "rc", bright: "cap", brightOn: true,
+    knobs: Object.freeze({ gain: 5 }),
+  }),
+  // Original 5150, Lead channel. B+ and CM (V1B's gain ≈ 58) are estimates, the taper
+  // ours (its drawing reads as 5 %). The idle Clean channel's load, 0.1 to 0.3 dB, is left out.
+  peavey5150: Object.freeze({
+    id: "peavey5150",
+    name: "5150",
+    maker: "Peavey",
+    source: "Based on the Peavey 5150",
+    topology: "gain",
+    amp: "peavey5150",
+    bPlus: 330,
+    loadShare: 0.64,
+    parts: Object.freeze({
+      RP: 220e3, RK: 1.82e3, CK: 1e-6, CC: 22e-9, RPK: 470e3, CPK: 2.2e-9, RPAR: 1e6,
+      RGP: Object.freeze({ value: 1e6, taper: "A" }), CB: 1e-9, RBP: 1e6, RG: 470e3, CM: 110e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "potLoad", "stopper", "miller"]),
+    peaker: "rc", bright: "parallel", brightOn: true,
+    knobs: Object.freeze({ gain: 5 }),
+  }),
+  // Red channel, 1993 drawing, but for the gain pot: 250k, as measured amps have, where it
+  // draws 1M. Both its peakers are in circuit, 680k ∥ 2 nF and 2.2M ∥ 82 pF: one of
+  // 519.4k ∥ 2.082 nF. CM is V2A's (gain ≈ 58) and the 20 pF drawn at its grid.
+  dualrec: Object.freeze({
+    id: "dualrec",
+    name: "Dual Rectifier",
+    maker: "Mesa/Boogie",
+    source: "Based on the Mesa/Boogie Dual Rectifier",
+    topology: "gain",
+    amp: "slo100",
+    nfb: false,
+    bPlus: 402,
+    loadShare: 0.55,
+    parts: Object.freeze({
+      RP: 220e3, RK: 1.8e3, CK: 1e-6, CC: 20e-9, RB: 2.2e6, RPK: 519.4e3, CPK: 2.082e-9,
+      RGP: Object.freeze({ value: 250e3, taper: "A" }), CB: 1e-9, RG: 470e3, CM: 127e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
+    peaker: "rc", bright: "cap", brightOn: true,
+    knobs: Object.freeze({ gain: 5 }),
+  }),
+  // Typical of modded Plexis, from one such drawing. B+ (Tone Stack Lab's Super Lead's)
+  // and CM (V1B's gain ≈ 52, less in the treble with its plate cap) are estimates.
+  plexi: Object.freeze({
+    id: "plexi",
+    name: "Modded Plexi",
+    maker: "Marshall",
+    source: "Typical of modded Marshall Plexi amps",
+    topology: "gain",
+    amp: "plexi",
+    bPlus: 260,
+    loadShare: 0.64,
+    parts: Object.freeze({
+      RP: 220e3, CP: 470e-12, RK: 2.7e3, CK: 0.68e-6, CC: 22e-9, RPK: 1e6, CPK: 1e-9, CT: 220e-12,
+      RGP: Object.freeze({ value: 1e6, taper: "A" }), CB: 470e-12, CM: 96e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "plateCap", "topCap", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
   }),

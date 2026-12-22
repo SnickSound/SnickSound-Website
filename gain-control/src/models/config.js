@@ -19,7 +19,7 @@ export const KNOB_POTS = Object.freeze({ gain: Object.freeze({ part: "RGP", frac
  * @property {number} bPlus  V1's supply (V)
  * @property {Object<string, number|{value:number,taper:string}>} parts  every part, in the circuit or not
  * @property {Object<string, boolean>} branches  each on/off branch (`BRANCHES`)
- * @property {"rc"|"r"|"off"} peaker
+ * @property {"rc"|"r"|"c"|"off"} peaker
  * @property {"off"|"cap"|"series"|"parallel"|"resistor"} bright  what the bright branch is made of
  * @property {boolean} brightOn  the front panel's Bright switch, on the cap: a resistor across it stays in (`brightMode`)
  * @property {Object<string, number>} knobs  0..10

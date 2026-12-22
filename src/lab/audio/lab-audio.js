@@ -38,6 +38,8 @@ import { analyserSize } from "../ui/spectrum.js";
  * @property {string} defaultCab
  * @property {(spec: Object) => string} ampOf  id of the amp a spec plays
  * @property {(ampId: string) => Object[]} prepareSpecsOf  specs that build all of an amp ahead of use
+ * @property {(spec: Object) => [Object, Object]} [rehearse]  the opening spec and one with another circuit, to switch
+ *           between unheard before the audio starts (`rehearseSwitches`); left out, there is no rehearsal
  * @property {readonly string[]} warmupAmps    amps prepared at audio start whatever is selected
  * @property {() => { load: (name: string) => Promise<ArrayBuffer|null> }} createTubeDataLoader
  * @property {(spec: Object) => string[]} tubeDataFilesFor  tube data files a spec needs
@@ -230,6 +232,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
         ...(startSpec ? { spec: startSpec } : {}), specVersion: 0,
         tubeData: startData.filter(Boolean),
         prepare: [...opening.map((s) => lab.ampOf(s)), ...warmed].flatMap((id) => lab.prepareSpecsOf(id)),
+        ...(startSpec && lab.rehearse && { rehearse: lab.rehearse(startSpec) }),
       },
     });
     if (startSpec) specJson = JSON.stringify({ ...startSpec, knobs: undefined });

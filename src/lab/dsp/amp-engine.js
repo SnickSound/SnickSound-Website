@@ -387,3 +387,20 @@ export class LabAmpEngine {
     }
   }
 }
+
+/** Quick switches a rehearsal makes, one block each: two already do most of it. */
+const REHEARSED_SWITCHES = 6;
+
+/**
+ * Switches a throwaway engine between two circuits, before the audio starts: the
+ * first load of another circuit runs slow until the JS engine has compiled its code,
+ * and would fall in the block of the first switch heard. `spec` and `other` share
+ * their snapshot and differ in their circuit's key.
+ */
+export function rehearseSwitches(fs, network, [spec, other], options) {
+  const e = new LabAmpEngine(fs, network, options), n = e.maxBlock, z = new Float64Array(n), out = new Float64Array(n), tap = new Float64Array(n);
+  for (let i = 0; i <= REHEARSED_SWITCHES; i++) {
+    e.setSpec(i % 2 ? other : spec);
+    e.process(z, out, tap, n);
+  }
+}

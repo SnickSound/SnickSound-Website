@@ -23,7 +23,9 @@
  * Options, each a branch in or out of the netlist:
  *   cathodeCap CK, plateCap CP, bleed RB, potLoad RPAR, topCap CT,
  *   wiperLoad RSH, dullCap CD, stopper RG, miller CM
- *   peaker: "rc" (RPK ∥ CPK), "r" (RPK alone) or "off" (c and t are one node)
+ *   peaker: "rc" (RPK ∥ CPK), "r" (RPK alone), "c" (CPK alone) or "off" (c and t are
+ *     one node). CPK alone with no bleed is in series with CC, nothing else between
+ *     them: one capacitor, "CC", from p to t, and no node c
  *   bright, across the pot's upper section: "off", "cap" (CB),
  *     "series" (CB with RBS in series), "parallel" (CB ∥ RBP) or "resistor"
  *     (RBP alone)
@@ -43,12 +45,17 @@ const SOURCE_RESISTANCE = 1;
 /**
  * Its own warm-up for a branch or preset switch (NetworkEngine). The slowest
  * mode is the coupling cap into the peaker and the pot: 35 ms stock on the
- * JCM800, 155 ms at 100 nF, the largest offered. Six time constants of input at 100 nF, replayed at
- * about ten blocks' worth per block.
+ * JCM800, and at 100 nF, the largest offered, 155 ms there and 207 ms on the
+ * Plexi, with its 1M peaker. Five of the longest of them or more, replayed at about ten blocks'
+ * worth per block, from the block after the load, which is heavy by itself.
  */
-export const WARMUP = Object.freeze({ prerollMs: 930, warmupMs: 95 });
+export const WARMUP = Object.freeze({ prerollMs: 1010, warmupMs: 103, afterLoad: true });
 
-export const PEAKER_MODES = Object.freeze(["rc", "r", "off"]);
+export const PEAKER_MODES = Object.freeze(["rc", "r", "c", "off"]);
+const hasPeakerR = (mode) => mode === "rc" || mode === "r";
+const hasPeakerC = (mode) => mode === "rc" || mode === "c";
+/** CC and CPK as one. */
+const seriesCaps = (o) => o.peaker === "c" && !o.bleed;
 export const BRIGHT_MODES = Object.freeze(["off", "cap", "series", "parallel", "resistor"]);
 /** The bright modes with the cap in. */
 const hasBrightCap = (mode) => mode !== "off" && mode !== "resistor";
@@ -87,14 +94,14 @@ function key(o) {
 }
 
 function netlist(o) {
-  const t = o.peaker === "off" ? "c" : "t", output = o.stopper ? "g" : "w";
-  const nodes = ["in", "p", "k", "c", ...(t === "t" ? ["t"] : []), ...(o.bright === "series" ? ["s"] : []), "w", ...(o.stopper ? ["g"] : [])];
+  const t = o.peaker === "off" ? "c" : "t", output = o.stopper ? "g" : "w", one = seriesCaps(o);
+  const nodes = ["in", "p", "k", ...(one ? [] : ["c"]), ...(t === "t" ? ["t"] : []), ...(o.bright === "series" ? ["s"] : []), "w", ...(o.stopper ? ["g"] : [])];
   const resistors = [
     { id: "RP", a: "p", b: "0" },
     { id: "rp", a: "p", b: "k" },
     { id: "RK", a: "k", b: "0" },
     ...(o.bleed ? [{ id: "RB", a: "c", b: "0" }] : []),
-    ...(o.peaker !== "off" ? [{ id: "RPK", a: "c", b: "t" }] : []),
+    ...(hasPeakerR(o.peaker) ? [{ id: "RPK", a: "c", b: "t" }] : []),
     ...(o.potLoad ? [{ id: "RPAR", a: t, b: "0" }] : []),
     { id: "RU", a: t, b: "w" },
     { id: "RL", a: "w", b: "0" },
@@ -105,8 +112,8 @@ function netlist(o) {
   ];
   const capacitors = [
     ...(o.cathodeCap ? [{ id: "CK", a: "k", b: "0" }] : []),
-    { id: "CC", a: "p", b: "c" },
-    ...(o.peaker === "rc" ? [{ id: "CPK", a: "c", b: "t" }] : []),
+    { id: "CC", a: "p", b: one ? t : "c" },
+    ...(hasPeakerC(o.peaker) && !one ? [{ id: "CPK", a: "c", b: "t" }] : []),
     ...(hasBrightCap(o.bright) ? [{ id: "CB", a: t, b: o.bright === "series" ? "s" : "w" }] : []),
     ...(o.plateCap ? [{ id: "CP", a: "p", b: "0" }] : []),
     ...(o.topCap ? [{ id: "CT", a: t, b: "0" }] : []),
@@ -123,8 +130,8 @@ function netlist(o) {
 function required(o) {
   return [
     "RP", "RK", "MU1", "RP1", "CC", "RGP",
-    ...(o.peaker !== "off" ? ["RPK"] : []),
-    ...(o.peaker === "rc" ? ["CPK"] : []),
+    ...(hasPeakerR(o.peaker) ? ["RPK"] : []),
+    ...(hasPeakerC(o.peaker) ? ["CPK"] : []),
     ...(hasBrightCap(o.bright) ? ["CB"] : []),
     ...(o.bright === "series" ? ["RBS"] : []),
     ...(hasBrightShunt(o.bright) ? ["RBP"] : []),
@@ -140,10 +147,11 @@ function apply(s, p) {
   r[i.RK] = p.RK;
   if (s.cathodeCap) c[i.CK] = p.CK;
   if (s.plateCap) c[i.CP] = p.CP;
-  c[i.CC] = p.CC;
+  const one = seriesCaps(s);
+  c[i.CC] = one ? (p.CC * p.CPK) / (p.CC + p.CPK) : p.CC;
   if (s.bleed) r[i.RB] = p.RB;
-  if (s.peaker !== "off") r[i.RPK] = p.RPK;
-  if (s.peaker === "rc") c[i.CPK] = p.CPK;
+  if (hasPeakerR(s.peaker)) r[i.RPK] = p.RPK;
+  if (hasPeakerC(s.peaker) && !one) c[i.CPK] = p.CPK;
   if (s.potLoad) r[i.RPAR] = p.RPAR;
   if (s.topCap) c[i.CT] = p.CT;
   r[i.RU] = (1 - p.gain) * p.RGP + e;

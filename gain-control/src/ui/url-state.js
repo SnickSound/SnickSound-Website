@@ -15,7 +15,8 @@
  *   bs            the Bright switch, 0 or 1
  *   amp           listening amp, or `bypass`
  *   sc, pr, dp, ms  its Scoop, Presence, Depth and Master, 0..10
- *   cab           cab, when not the amp's own
+ *   nf            its NFB switch, 0 or 1, on the amps that have one
+ *   cab           cab, when not the preset's
  *   mk            makeup trim (dB)
  * Shared:
  *   ab=b          side B shown
@@ -30,14 +31,14 @@ import { PRESETS, DEFAULT_PRESET } from "../models/presets.js";
 import { PEAKER_MODES, BRIGHT_MODES, BRANCHES } from "../models/topology-gain.js";
 import { PARTS, B_PLUS, samePart, stockValue, partValue } from "../models/parts.js";
 import { AMP_SETTINGS, AMP_IDS } from "../models/amps.js";
-import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, sameSide, setAmp, setTrim } from "../models/sides.js";
+import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, nfbApplies, sameSide, setAmp, setTrim, stockSettings } from "../models/sides.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../../src/lab/audio/assets.js";
 import { TAPERS } from "../../../src/lab/models/tapers.js";
 import { parseValue, encodeValue } from "../../../src/lab/models/units.js";
 
 export const URL_FORMAT_VERSION = 1;
 const B_PREFIX = "b.";
-const V1_SUPPLY_KEY = "vb", TAPER_KEY = "rgpt";
+const V1_SUPPLY_KEY = "vb", TAPER_KEY = "rgpt", NFB_KEY = "nf";
 const MODES = Object.freeze({ peaker: { key: "pk", values: PEAKER_MODES }, bright: { key: "br", values: BRIGHT_MODES } });
 const SETTING_KEYS = Object.freeze({ scoop: "sc", presence: "pr", depth: "dp", master: "ms" });
 
@@ -65,6 +66,7 @@ function writeSide(q, prefix, side) {
   if (config.brightOn !== preset.brightOn) set("bs", config.brightOn ? 1 : 0);
   if (side.amp !== matchingAmp(config.preset)) set("amp", side.amp);
   for (const [s, key] of Object.entries(SETTING_KEYS)) if (side.settings[s] !== AMP_SETTINGS[s]) set(key, side.settings[s]);
+  if (side.settings.nfb !== stockSettings(config.preset).nfb) set(NFB_KEY, side.settings.nfb ? 1 : 0);
   if (side.cab !== defaultCab(side) && side.cab !== USER_IR_ID) set("cab", side.cab);
   if (side.makeupTrimDb) set("mk", side.makeupTrimDb);
 }
@@ -98,6 +100,7 @@ function readSide(q, prefix, fallbackPreset) {
   if (get("bs") === "0" || get("bs") === "1") config.brightOn = get("bs") === "1";
 
   for (const [s, key] of Object.entries(SETTING_KEYS)) side.settings[s] = Math.round(numberIn(get(key), 0, 10) ?? side.settings[s]);
+  if (nfbApplies(side) && (get(NFB_KEY) === "0" || get(NFB_KEY) === "1")) side.settings.nfb = get(NFB_KEY) === "1";
   const cab = get("cab");
   side.cab = cab !== USER_IR_ID && CABS.some((c) => c.id === cab) ? cab : defaultCab(side);
   setTrim(side, numberIn(get("mk"), -Infinity, Infinity) ?? 0);

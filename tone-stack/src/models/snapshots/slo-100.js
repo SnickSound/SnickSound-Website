@@ -13,13 +13,14 @@
  * Bright toggle switches active channel's bright cap. Estimates: `SLO_ESTIMATES`.
  *
  * Gain Control Lab's SLO amp is the OD channel from V2A's grid on
- * (`sloFromV2a`, `sloPower`), its stack and masters aside.
+ * (`sloFromV2a`, `sloPower`), its stack and masters aside. Its 5150 plays
+ * through `sloPower` too.
  */
 
 import { taper } from "../../../../src/lab/models/tapers.js";
 import { TUBE_12AX7, TUBE_6L6GC } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "../../../../src/lab/models/snapshots/stages.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, wholeTail } from "../../../../src/lab/models/snapshots/stages.js";
 import { Z, zAtDc, rcLadder } from "../../../../src/lab/models/snapshots/rc-networks.js";
 
 // Supply (see dsp/supply.js): silicon bridge into 110 µF, choke (≈ 80 Ω)
@@ -186,11 +187,15 @@ export function sloFromV2a({ rSource, rsV1a = plateImpedance(triode("V1A", SLO_P
   ];
 }
 
-/** The PI and power stage, its presence at `presenceAt` (0–1). */
-export function sloPower(speaker, presenceAt = SLO_PARTS.presence.at) {
-  const P = SLO_PARTS;
+/**
+ * The PI and power stage, its presence at `presenceAt` (0–1). `presence`: another
+ * amp's pot and cap. `nfb` false opens the feedback resistor; the PI's tail is kept
+ * as with it (0.5k of 14k), so it stays on the same curve.
+ */
+export function sloPower(speaker, presenceAt = SLO_PARTS.presence.at, { presence = SLO_PARTS.presence, nfb = true } = {}) {
+  const P = SLO_PARTS, pi = { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(SLO_ESTIMATES) };
   return powerSection({
-    pi: { ...P.pi, bPlus: P.bPlusPi, rSource: masterSource(SLO_ESTIMATES) },
+    pi: nfb ? pi : wholeTail(pi, P.feedback),
     otLpHz: 9000,
     load: { ...SLO_LOAD, speaker },
     couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
@@ -198,10 +203,12 @@ export function sloPower(speaker, presenceAt = SLO_PARTS.presence.at) {
     adaa: true,
     blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
     tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-    feedback: {
-      ...P.feedback,
-      presence: { r: (1 - taper(P.presence.taper, presenceAt)) * P.presence.pot, c: P.presence.cap },
-    },
+    ...(nfb && {
+      feedback: {
+        ...P.feedback,
+        presence: { r: (1 - taper(presence.taper, presenceAt)) * presence.pot, c: presence.cap },
+      },
+    }),
   });
 }
 

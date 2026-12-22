@@ -34,7 +34,7 @@ export const PARTS = Object.freeze([
   part("CC", "C", "Coupling cap", [100e-12, 220e-12, 470e-12, 1e-9, 2.2e-9, 4.7e-9, 6.8e-9, 10e-9, 15e-9, 20e-9, 22e-9, 33e-9, 47e-9, 68e-9, 100e-9], { limits: CC_LIMITS }),
   part("RB", "R", "Bleed resistor", [470e3, 680e3, 820e3, 1e6, 1.5e6, 2.2e6, 3.3e6, 4.7e6], { branch: "bleed" }),
   part("RPK", "R", "Peaker resistor", [100e3, 150e3, 220e3, 330e3, 470e3, 680e3, 1e6, 2.2e6], { mode: inMode("peaker", "rc", "r") }),
-  part("CPK", "C", "Peaker cap", [100e-12, 220e-12, 330e-12, 470e-12, 680e-12, 1e-9, 2e-9, 2.2e-9, 4.7e-9, 10e-9], { mode: inMode("peaker", "rc") }),
+  part("CPK", "C", "Peaker cap", [100e-12, 220e-12, 330e-12, 470e-12, 680e-12, 1e-9, 2e-9, 2.2e-9, 4.7e-9, 10e-9], { mode: inMode("peaker", "rc", "c") }),
   part("RPAR", "R", "Load resistor", [100e3, 220e3, 330e3, 470e3, 680e3, 1e6, 2.2e6], { branch: "potLoad" }),
   part("CT", "C", "Top cap", [22e-12, 47e-12, 100e-12, 150e-12, 220e-12, 330e-12, 470e-12, 1e-9], { branch: "topCap" }),
   part("RGP", "pot", "Gain pot", [100e3, 220e3, 250e3, 500e3, 1e6, 2e6]),

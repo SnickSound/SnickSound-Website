@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- DRAFT SKELETON: Final title, slug, meta description, OG image, and copy need approval before launch. -->
   <title>Read This Before You Clip That Bright Cap | SnickSound</title>
-  <meta name="description" content="Why bright caps are an imperfect fix for Miller capacitance, how grid stoppers and pot values shift the response from JCM800 to SLO-100 to 5150 and Dual Rectifier, and better alternatives than clipping." />
+  <meta name="description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
   <link rel="canonical" href="https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="SnickSound" />
   <meta property="og:title" content="Read This Before You Clip That Bright Cap | SnickSound" />
-  <meta property="og:description" content="Why bright caps are an imperfect fix for Miller capacitance, how grid stoppers and pot values shift the response from JCM800 to SLO-100 to 5150 and Dual Rectifier, and better alternatives than clipping." />
+  <meta property="og:description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
   <meta property="og:url" content="https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/" />
   <!-- TODO: Replace with dedicated 1200x630 OG image before launch -->
   <meta property="og:image" content="https://www.snicksound.com/assets/og-preview.png" />
@@ -20,7 +20,7 @@
   <meta property="og:image:alt" content="Frequency response plots showing bright cap interaction with gain pot, grid stopper, and Miller capacitance" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Read This Before You Clip That Bright Cap | SnickSound" />
-  <meta name="twitter:description" content="Why bright caps are an imperfect fix for Miller capacitance, how grid stoppers and pot values shift the response from JCM800 to SLO-100 to 5150 and Dual Rectifier, and better alternatives than clipping." />
+  <meta name="twitter:description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-preview.png" />
   <meta name="twitter:image:alt" content="Frequency response plots showing bright cap interaction with gain pot, grid stopper, and Miller capacitance" />
   <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
@@ -42,7 +42,7 @@
         "@type": "TechArticle",
         "@id": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/#article",
         "headline": "Read This Before You Clip That Bright Cap",
-        "description": "Why bright caps are an imperfect fix for Miller capacitance, how grid stoppers and pot values shift the response from JCM800 to SLO-100 to 5150 and Dual Rectifier, and better alternatives than clipping.",
+        "description": "How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab.",
         "url": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/",
         "datePublished": "2026-12-21",
         "dateModified": "2026-12-21",
@@ -193,7 +193,7 @@
           <h1>Read this before you clip that <span>bright cap</span></h1>
 
           <p class="article-lead">
-            Compensating for the next tube's Miller capacitance might have been why bright caps ended up across gain and volume pots in the first place. The problem is that they behave very differently across the dial—here's what the plots actually show, how real high-gain amps evolved around it, and what to try before grabbing the flush cutters.
+            Why bright caps exist, how they actually behave as you turn the Gain knob, and what options you have if you do not like the stock treble boost at low settings.
           </p>
 
           <div class="article-byline">
@@ -214,6 +214,7 @@
               <li><a href="#imperfect-miller-fix">An imperfect fix for Miller capacitance</a></li>
               <li><a href="#grid-stopper-pot-progression">Grid stoppers &amp; pot values: JCM800 to SLO-100 to Dual Rectifier</a></li>
               <li><a href="#alternative-wirings">Better than clipping: smaller cap, series R, and parallel R</a></li>
+              <li><a href="#non-mv-vs-mv">Non-MV vs. Master Volume amps (and the guitar volume knob)</a></li>
               <li><a href="#bench-guide">Symptom-to-mod bench guide</a></li>
               <li><a href="#try-in-lab">Try it in Gain Control Lab</a></li>
               <li><a href="#faq">Quick FAQ</a></li>
@@ -222,58 +223,67 @@
 
           <!-- 0. Intro & Scope -->
           <p>
-            <!-- DRAFT: Expand intro once final copy is approved -->
-            Snipping the bright cap is one of the first mods builders reach for when an amp feels overly sharp at low Gain. Before you clip it, it helps to look at why the cap is there, how it fights—and misses—the next stage's Miller capacitance, and how classic high-gain designers tackled the exact same problem over the years.
+            Cutting one leg off the bright cap is a rite of passage for a lot of amp builders. Sometimes it fixes the problem. Other times it leaves the amp feeling dull or muddy once you turn the knob back up. Tracing the signal through a few real circuits makes it much easier to pick a mod that keeps what you liked about the cap.
           </p>
 
           <div class="article-note">
             <span class="article-note-label">Scope</span>
             <p>
-              All frequency plots and audio examples come directly from <strong>Gain Control Lab</strong>'s small-signal model (V1 &rarr; gain control &rarr; V2 grid + <code>C_miller</code>, using standard audio-taper pots<a href="#taper-note" aria-label="Pot taper note">*</a>) and real-time player.
-              New to voltage dividers, source impedance, or Miller capacitance? Check <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a> first.
+              Every plot and audio clip on this page comes straight from <strong>Gain Control Lab</strong>'s small-signal model (V1 into the gain control into V2's grid with <code>C_miller</code>, using standard 10A audio-taper pots<a href="#taper-note" aria-label="Pot taper note">*</a>).
+              To keep the bright cap easy to read, the comparison plots bypass V1's cathode fully and leave out the treble peaker, because those two parts otherwise tilt the slope even with Gain on 10. (Treble peakers will get their own Bench Note later.)
+              If you want a refresher on voltage dividers or Miller capacitance first, start with <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a>.
             </p>
           </div>
 
           <!-- 1. Imperfect fix for Miller capacitance -->
-          <h2 id="imperfect-miller-fix">1. An imperfect fix for Miller capacitance</h2>
+          <h2 id="imperfect-miller-fix">1. An imperfect fix for Miller capacitance (the 5F6-A example)</h2>
 
           <p>
             <!-- DRAFT: Tighten prose after Plot #1 is wired -->
-            One of the classic reasons for putting a bright cap across the upper leg of a gain or volume pot is to compensate for treble loss caused by the next stage's <strong>Miller capacitance</strong> (plus any grid stopper in front of it). The catch is that bright-cap boost and Miller roll-off peak at opposite ends of the useful sweep:
+            One of the classic reasons for putting a bright cap across the upper leg of a volume or gain pot is to compensate for treble loss caused by the next stage's <strong>Miller capacitance</strong>. The original <strong>5F6-A</strong> Bright channel with its <code>100 pF</code> bright cap is a clean textbook example—and it shows right away why a single cap is an imperfect fix across the dial:
           </p>
 
           <ul>
-            <li><strong>Bright-cap boost peaks at low Gain:</strong> With the knob turned down, the upper leg of the pot is large, so the bright cap bypasses most of it and lifts the upper mids and highs aggressively. As you turn Gain up, the upper leg shrinks and shorts the cap out.</li>
-            <li><strong>Miller roll-off tracks the wiper's source impedance:</strong> On a stock <code>1M</code> JCM800 2203 pot, wiper source impedance climbs from roughly <code>39k</code> at Gain <code>2</code> to <code>93k</code> at Gain <code>5</code>, peaking near <code>350k</code> at Gain <code>7.5</code> (and <code>338k</code> at <code>10</code>). That pushes the deepest Miller loss into the mid-to-upper dial—right where the bright cap has already backed off.</li>
-            <li><strong>The result:</strong> A single cap across <code>Pot_top</code> cannot flatten the response across the whole dial. It tends to over-brighten low Gain while leaving mid/upper Gain shaped by Miller capacitance and <code>R_grid</code>.</li>
+            <li><strong>At Volume <code>7</code>, it hits the sweet spot:</strong> Without the <code>100 pF</code> cap, the response rolls off noticeably in the top octave (down about <code>5 dB</code> at <code>10 kHz</code>). With the <code>100 pF</code> bright cap in place, the curve flattens out cleanly from the mids all the way out past <code>20 kHz</code>.</li>
+            <li><strong>Above <code>7</code>, it warms up:</strong> As the wiper climbs past <code>7</code>, the upper leg of the pot shrinks and shorts the cap out. By Volume <code>8</code>, the response actually slopes slightly warmer above <code>2 kHz</code> (and sits flat again at <code>10</code>, where source impedance drops back down).</li>
+            <li><strong>Below <code>5</code>, the cost shows up:</strong> With the upper leg of the pot large, the <code>100 pF</code> cap bypasses far more signal around it than Miller capacitance rolls off—by Volume <code>2</code>, the top end climbs roughly <code>11 dB</code> above the midrange.</li>
+            <li><strong>The result:</strong> A single cap across <code>Pot_top</code> can only cancel Miller loss accurately at <em>one</em> spot on the dial. Set it for Volume <code>7</code>, and lower settings get noticeably brighter.</li>
           </ul>
 
           <!-- Interactive Plot #1 placeholder (Gain Control Lab) -->
+          <!-- PLOT CONFIG NOTE: Use fully bypassed cathode + no treble peaker, and either start x-axis at 50 Hz+ or use a 100 nF coupling cap to minimize the sub-50 Hz dip. -->
           <figure class="article-plot-card" data-gain-lab-plot="miller-vs-bright">
             <div class="plot-controls">
-              <span class="plot-slider-label">[Interactive Plot #1 — Gain Control Lab]</span>
-              <span class="telemetry-chip">Gain sweep: 2 / 5 / 8 / 10</span>
-              <span class="telemetry-chip">Bright ON/OFF</span>
+              <span class="plot-slider-label">[Interactive Plot #1 — 5F6-A Bright Channel, 100 pF]</span>
+              <span class="telemetry-chip">Gain sweep: 2 / 5 / 7 / 8 / 10</span>
+              <span class="telemetry-chip">Bright 100 pF ON/OFF</span>
               <span class="telemetry-chip">C_miller ON/OFF</span>
               <span class="telemetry-chip">Normalize 1 kHz</span>
             </div>
             <div style="padding: 44px 20px; text-align: center; border-radius: 3px; border: 1px dashed rgba(100,125,148,0.45); background: #0f1d2c;">
               <p style="margin: 0 0 8px; color: #ede8dc; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">
-                PLOT PLACEHOLDER: Bright Cap Boost vs. Miller Roll-Off Across Gain
+                PLOT PLACEHOLDER: 5F6-A Bright Channel — With vs. Without 100 pF Bright Cap
               </p>
               <p style="margin: 0; color: #8aa3ba; font-size: 13.5px;">
-                Mount Gain Control Lab Bode view here: baseline (no bright, no Miller) vs. Miller only vs. bright + Miller.
+                Mount Gain Control Lab Bode view here: flat at Volume <code>7</code>, warmer past <code>7</code>, noticeably brighter below <code>5</code>.
               </p>
             </div>
             <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;">
               <!-- TODO: Populate data-ab-url once Gain Control Lab URL schema is finalized -->
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Gain 2 (Stock vs. Clipped)</button>
-              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Gain 7.5 (Stock vs. Clipped)</button>
+              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Vol 7 (100 pF vs. Off)</button>
+              <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: Vol 2 (100 pF vs. Off)</button>
             </div>
             <figcaption class="article-table-caption" style="margin: 10px 0 0;">
               TODO: Add solver-generated collapsible &lt;details&gt; data table once <code>topology-gain.js</code> is verified against <code>ngspice</code>.
             </figcaption>
           </figure>
+
+          <div class="article-note">
+            <span class="article-note-label">Not always about Miller</span>
+            <p>
+              Not every bright cap exists to fight Miller capacitance. On the <strong>JCM800 2203</strong>, V1B is an unbypassed <code>10k</code> cold clipper with only about <code>20 pF</code> of Miller capacitance and no grid stopper—it doesn't <em>need</em> a bright cap to stay open. Its <code>1 nF</code> bright cap is there purely as a <strong>tone shaper</strong> to keep lower-gain distortion from getting muddy.
+            </p>
+          </div>
 
           <!-- 2. Grid stopper & pot value progression -->
           <h2 id="grid-stopper-pot-progression">2. Grid stoppers &amp; pot values: JCM800 to SLO-100 to Dual Rectifier</h2>
@@ -300,7 +310,7 @@
                   <td><code>1M A</code></td>
                   <td><code>1 nF</code></td>
                   <td>None (<code>0 &Omega;</code>)</td>
-                  <td>V1B unbypassed <code>10k</code> cold clipper (<code>C_miller &approx; 20 pF</code>)</td>
+                  <td>Tone-shaping cap (avoids muddy distortion); V1B cold clipper has only <code>C_miller &approx; 20 pF</code></td>
                 </tr>
                 <tr>
                   <th scope="row">SLO-100 (OD)</th>
@@ -328,7 +338,7 @@
                   <td><code>1M</code> (typical)</td>
                   <td><code>4.7 nF</code> (<code>4n7</code>)</td>
                   <td>None / varies</td>
-                  <td>Carried over from some Plexis into cascading-stage mods; turns Gain into a "mud" control</td>
+                  <td>Shipped on the Lead channel of later Plexis and carried into some cascading-stage mods; leaves <code>500 Hz+</code> nearly flat even at low Gain, turning Gain into a "mud" control</td>
                 </tr>
               </tbody>
             </table>
@@ -341,6 +351,7 @@
           </ul>
 
           <!-- Interactive Plot #2 placeholder (Gain Control Lab) -->
+          <!-- PLOT CONFIG NOTE: Use fully bypassed cathode + no treble peaker so Gain 10 sits flat and differences isolate bright cap / R_grid / C_miller. Start x-axis at 50 Hz+ (or use 100 nF coupling cap). -->
           <figure class="article-plot-card" data-gain-lab-plot="pot-stopper-miller">
             <div class="plot-controls">
               <span class="plot-slider-label">[Interactive Plot #2 — Gain Control Lab]</span>
@@ -366,16 +377,17 @@
           <h2 id="alternative-wirings">3. Better than clipping: smaller cap, series R, and parallel R</h2>
 
           <p>
-            <!-- DRAFT: Expand with exact verified numbers and 5150 schematic tracing -->
-            Once you see the mismatch across the dial, clipping the bright cap completely starts to look like a blunt fix. Depending on what bothers you about the low-Gain bite, there are three cleaner options—all supported directly inside Gain Control Lab:
+            <!-- DRAFT: Expand with exact verified numbers, shortcomings for each option, and 5150 schematic tracing -->
+            Once you see the mismatch across the dial, clipping the bright cap completely starts to look like a blunt fix. Depending on what bothers you about the low-Gain bite, the lab lets you compare every practical option—though each comes with its own trade-off:
           </p>
 
           <ul>
-            <li><strong>Smaller cap (e.g. <code>1 nF &rarr; 470 pF / 250 pF / 100 pF</code>):</strong> Shifts the bypass corner up in frequency so you keep upper-end air and pick attack without honky upper mids at low Gain. Going the <em>other</em> direction shows why cap size matters so much: some modded Marshalls carry over a <code>4.7 nF</code> (<code>4n7</code>) bright cap from Plexis into cascading-stage builds, pushing the bypass so low that the Gain pot starts acting like a "mud" control.</li>
-            <li><strong>Series resistor (<code>C + R_s</code>):</strong> Caps the maximum treble boost at low Gain, flattening the steep jump into a controlled shelf while leaving the corner frequency in place.</li>
-            <li><strong>Parallel resistor (<code>C &parallel; R_p</code>) — the original 5150 approach:</strong> Raises the low/mid floor at low Gain and reshapes the effective pot taper. The original <strong>5150</strong> is a classic factory example: while based on the SLO-100, it puts a <code>1M</code> resistor in parallel with a <code>1M</code> gain pot (giving an effective <code>500k</code> load) <em>and</em> places a <code>1M</code> resistor in parallel with the <code>1 nF</code> bright cap.
+            <li><strong>Smaller cap (e.g. <code>1 nF &rarr; 470 pF / 250 pF / 100 pF</code>):</strong> Shifts the bypass corner up in frequency so you keep upper-end air and pick attack without honky upper mids at low Gain. Going the <em>other</em> direction shows why cap size matters so much: some modded Marshalls carry over a <code>4.7 nF</code> (<code>4n7</code>) cap from the Lead channel of later Plexis into cascading-stage builds—even at low Gain, everything from roughly <code>500 Hz</code> to <code>20 kHz</code> stays nearly pinned near full level (within a couple of dB of Gain <code>10</code>), so turning the knob mostly fades bass and low-mid mud in and out below ~<code>300–500 Hz</code>. <em>Trade-off:</em> [TBD from plots].</li>
+            <li><strong><code>Cap + series R</code>:</strong> Caps the maximum treble boost at low Gain, flattening the steep jump into a controlled shelf while leaving the corner frequency in place. <em>Trade-off:</em> [TBD from plots].</li>
+            <li><strong><code>Cap &parallel; R</code> — the original 5150 approach:</strong> Raises the low/mid floor at low Gain and reshapes the effective pot taper (and note: switching the bright cap off leaves the parallel resistor in circuit). The original <strong>5150</strong> is a classic factory example: while based on the SLO-100, it puts a <code>1M</code> resistor in parallel with a <code>1M</code> gain pot (giving an effective <code>500k</code> load) <em>and</em> places a <code>1M</code> resistor in parallel with the <code>1 nF</code> bright cap. <em>Trade-off:</em> [TBD from plots].
               <!-- NOTE: Verify exact R_par_pot connection on the 5150 schematic during Phase 0. -->
             </li>
+            <li><strong><code>Resistor only</code>:</strong> Removes the bright-cap bypass entirely while keeping a resistor across the upper leg of the pot to raise the low-Gain floor and alter the effective taper. <em>Trade-off:</em> [TBD from plots].</li>
           </ul>
 
           <div class="article-note">
@@ -386,14 +398,15 @@
           </div>
 
           <!-- Interactive Plot #3 placeholder (Gain Control Lab) -->
+          <!-- PLOT CONFIG NOTE: Use fully bypassed cathode + no treble peaker to isolate each bright branch wiring. Start x-axis at 50 Hz+ (or use 100 nF coupling cap). -->
           <figure class="article-plot-card" data-gain-lab-plot="bright-wirings">
             <div class="plot-controls">
               <span class="plot-slider-label">[Interactive Plot #3 — Gain Control Lab]</span>
-              <span class="telemetry-chip">Stock 1 nF</span>
-              <span class="telemetry-chip">Clipped</span>
-              <span class="telemetry-chip">Smaller Cap</span>
-              <span class="telemetry-chip">Series R</span>
-              <span class="telemetry-chip">Parallel R (5150-style)</span>
+              <span class="telemetry-chip">Cap</span>
+              <span class="telemetry-chip">Cap + series R</span>
+              <span class="telemetry-chip">Cap &parallel; R (5150-style)</span>
+              <span class="telemetry-chip">Resistor only</span>
+              <span class="telemetry-chip">None</span>
             </div>
             <div style="padding: 44px 20px; text-align: center; border-radius: 3px; border: 1px dashed rgba(100,125,148,0.45); background: #0f1d2c;">
               <p style="margin: 0 0 8px; color: #ede8dc; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">
@@ -411,8 +424,27 @@
             </div>
           </figure>
 
-          <!-- 4. Bench guide -->
-          <h2 id="bench-guide">4. Symptom-to-mod bench guide</h2>
+          <!-- 4. Non-MV vs. MV -->
+          <h2 id="non-mv-vs-mv">4. Non-MV vs. Master Volume amps (and the guitar volume knob)</h2>
+
+          <p>
+            <!-- DRAFT: Tighten prose and verify JCM800 MV ~7 callback against Bench Note #1 -->
+            How annoying—or useful—a bright cap feels depends heavily on whether the amp has a Master Volume:
+          </p>
+
+          <ul>
+            <li><strong>Non-MV amps (e.g., big Fender combos):</strong> Because the channel Volume is your loudness control, you often end up running it low—right where the bright cap bypasses the most signal and can sound overly sharp. That's a big reason classic Fenders put the bright cap on a switch.</li>
+            <li><strong>MV amps (e.g., JCM800):</strong> When you're chasing gain, you typically run the Gain knob higher, where the bright cap is far more useful and less aggressive. The catch is that it turns the Gain knob into more of a <em>texture</em> control, so you end up leaning on your <strong>guitar's volume knob</strong> to clean up—which brings its own capacitance interaction with the input triode.</li>
+            <li><strong>Fun level-matched A/B to wire here:</strong> Using Gain Control Lab's level-matched Master Volume, compare a <strong>JCM800</strong> with <strong>Gain high / Master low</strong> against <strong>Gain low / Master high</strong>. As noted in <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a>, the JCM800's Master is warmest around <code>7</code>—this lets you hear both controls interacting in real time.</li>
+          </ul>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 24px;">
+            <!-- TODO: Populate data-ab-url once Gain Control Lab URL schema is finalized -->
+            <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: JCM800 Gain High / Master Low vs. Gain Low / Master High</button>
+          </div>
+
+          <!-- 5. Bench guide -->
+          <h2 id="bench-guide">5. Symptom-to-mod bench guide</h2>
 
           <div class="article-table-wrap">
             <table class="article-table">
@@ -524,7 +556,7 @@
           </div>
 
           <p id="taper-note" class="article-table-caption" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(100, 125, 148, 0.25); font-family: var(--font-body); font-size: 13.5px; line-height: 1.55;">
-            <strong>* Pot taper:</strong> Dial "5" means different things on different curves, and older pots often had looser tapers. Taper doesn't change the bright-cap vs. Miller mechanics here—only where on the dial each transition lands.
+            <strong>* Pot taper:</strong> On a 10A audio-taper pot, turning the knob halfway ("5") gives you 10% of the total resistance from the wiper to ground, leaving 90% above it. Real amps also use 15A, 30A, or looser vintage tapers, so the same dial number can sit at a different spot electrically. The underlying circuit behavior stays the same.
           </p>
         </article>
       </div>

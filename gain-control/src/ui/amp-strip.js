@@ -3,9 +3,9 @@
  * the listening amp's stages with their drive lights, the makeup trim and the cab.
  */
 
-import { AMP_SETTINGS, ampBlocks } from "../models/amps.js";
+import { ampBlocks, hasNfbSwitch, playedSettings } from "../models/amps.js";
 import { bypassMakeupDb, makeupDb } from "../models/audio-spec.js";
-import { BYPASS, setTrim } from "../models/sides.js";
+import { BYPASS, setTrim, stockSettings } from "../models/sides.js";
 import { createMakeupTrim } from "../../../src/lab/ui/makeup-trim.js";
 import { createAmpControls } from "../../../src/lab/ui/amp-controls.js";
 
@@ -15,6 +15,13 @@ function el(tag, attrs = {}, ...children) {
   e.append(...children);
   return e;
 }
+
+/** What the feedback open changes in the dialog: Presence is the Dual Rectifier's, and Depth has nothing to act on. */
+const FEEDBACK_ON = Object.freeze({ hints: Object.freeze({ nfb: "On, as in the SLO-100 and the Dual Rectifier's Red channel in Vintage" }) });
+const FEEDBACK_OFF = Object.freeze({
+  idle: Object.freeze(["depth"]),
+  hints: Object.freeze({ nfb: "Off, as in the Dual Rectifier's Red channel in Modern", presence: "Treble after the tone stack", depth: "Needs NFB" }),
+});
 
 /** How hard a stage is driven, 0 to 3: its peak against its clipping point (dB). */
 const driveLevel = (drive) => { const db = drive > 0 ? 20 * Math.log10(drive) : -Infinity; return db > 6 ? 3 : db > -3 ? 2 : db > -12 ? 1 : 0; };
@@ -30,7 +37,7 @@ const driveLevel = (drive) => { const db = drive > 0 ? 20 * Math.log10(drive) : 
 export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }) {
   const makeup = createMakeupTrim({ networkName: "gain control", onInput: (db) => { setTrim(side(), db); onChange(); } });
   const controls = createAmpControls({
-    dialog, title: "Detailed amp control", stock: AMP_SETTINGS,
+    dialog, title: "Detailed amp control", stock: stockSettings(side().config.preset),
     note: "For listening only: none of this changes the plot.",
     settings: [
       { id: "scoop", label: "SCOOP", hint: "Mid control, reversed" },
@@ -38,6 +45,7 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
       { id: "depth", label: "DEPTH", hint: "Power amp bass" },
       { id: "master", label: "MASTER", hint: "Power amp drive, loudness matched" },
     ],
+    switches: [{ id: "nfb", label: "NFB", title: "Negative feedback around the power amp" }],
     onInput: (id, v) => { side().settings = { ...side().settings, [id]: v }; onChange(); },
   });
   settingsButton.addEventListener("click", controls.open);
@@ -76,8 +84,11 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
       strip.lastElementChild.dataset.on = String(cabOn);
       makeup.setValue(makeupTrimDb);
       makeup.setDiffers(differs.has("trim") && otherName);
-      makeup.setCalibrated(amp === BYPASS ? bypassMakeupDb(config.preset) : makeupDb(amp, settings.master), amp === BYPASS);
-      controls.show(settings);
+      makeup.setCalibrated(amp === BYPASS ? bypassMakeupDb(config.preset) : makeupDb(amp, settings), amp === BYPASS);
+      controls.show(settings, {
+        stock: stockSettings(config.preset),
+        ...(amp !== BYPASS && { switches: hasNfbSwitch(amp) ? ["nfb"] : [], ...(playedSettings(amp, settings).nfb ? FEEDBACK_ON : FEEDBACK_OFF) }),
+      });
       settingsButton.disabled = amp === BYPASS;
       settingsButton.dataset.modified = String(modified);
       settingsButton.dataset.differs = String(differs.has("settings"));

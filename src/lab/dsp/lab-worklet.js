@@ -6,7 +6,7 @@
  * Both post { type: "meter", ... } at ~30 Hz.
  */
 
-import { LabAmpEngine } from "./amp-engine.js";
+import { LabAmpEngine, rehearseSwitches } from "./amp-engine.js";
 import { OutputStage } from "./output-stage.js";
 import { installTubeTables } from "./snapshot-chain.js";
 import { decodeTubeData } from "./tube-data.js";
@@ -33,7 +33,7 @@ export class LabProcessor extends AudioWorkletProcessor {
   }
 
   /**
-   * processorOptions: { amp?, spec?, specVersion?, tubeData?, prepare? }.
+   * processorOptions: { amp?, spec?, specVersion?, tubeData?, prepare?, rehearse? }.
    * Pass initial `spec` and `parameterData` here so block 0 is already configured.
    */
   constructor(options) {
@@ -44,6 +44,8 @@ export class LabProcessor extends AudioWorkletProcessor {
     // yet, so a first switch never pays for it inside an audio block.
     const prepare = options?.processorOptions?.prepare;
     if (prepare) this.engine.prepare(prepare);
+    const rehearse = options?.processorOptions?.rehearse;
+    if (rehearse) rehearseSwitches(sampleRate, new.target.network, rehearse, options?.processorOptions?.amp);
     this.specVersion = options?.processorOptions?.specVersion ?? 0;
     if (options?.processorOptions?.spec) this.engine.setSpec(options.processorOptions.spec);
     this.meterEvery = Math.round(sampleRate / METER_HZ);

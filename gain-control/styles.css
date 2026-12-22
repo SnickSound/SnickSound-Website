@@ -79,6 +79,11 @@
 .amp-controls-knobs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 10px; padding: 6px 0; }
 .amp-controls-knob p { margin: 6px 0 0; color: var(--vellum-muted); font-size: 10.5px; line-height: 1.35; text-align: center; }
 .amp-controls-knob .knob-dial { width: 48px; height: 48px; }
+.amp-controls-knob:has(.knob[data-disabled="true"]) { opacity: 0.45; }
+.amp-controls-knob .knob[data-disabled="true"] .knob-dial { cursor: default; }
+.amp-controls-switch { display: flex; align-items: center; gap: 10px; }
+.amp-controls-switch[hidden] { display: none; }
+.amp-controls-switch p { margin: 0; color: var(--vellum-muted); font-size: 11.5px; }
 .amp-controls .editor-foot { justify-content: flex-end; }
 .amp-controls .btn {
   appearance: none;
@@ -97,6 +102,11 @@
 }
 .amp-controls .btn:hover:not(:disabled) { background: var(--amber); border-color: var(--amber); color: var(--navy); }
 .amp-controls .btn:disabled { opacity: 0.45; cursor: default; }
+.amp-controls .btn-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.amp-controls .btn-toggle[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+.amp-controls .btn-toggle[aria-pressed="true"] .led { background: var(--amber); box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25); }
+.amp-controls .btn-toggle:hover { background: var(--amber); color: var(--navy); }
+.amp-controls .btn-toggle:hover .led { background: var(--navy); box-shadow: none; }
 
 @media (max-width: 640px) {
   body[data-nav-section="gain-control"] .site-header { position: static; }

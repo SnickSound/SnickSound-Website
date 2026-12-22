@@ -20,9 +20,10 @@ export const POT_END_RESISTANCE = 1;
  * Each topology: its `label` (the schematic panel's title), `normalize(options)`,
  * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
  * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
- * Optional `warmup: { prerollMs, warmupMs }`: its own warm-up for a switch into
+ * Optional `warmup: { prerollMs, warmupMs, afterLoad? }`: its own warm-up for a switch into
  * it (NetworkEngine), in place of the engine's, for slow modes the engine's
- * preroll would leave unsettled. Optional `probe`: where a tube's AC load is
+ * preroll would leave unsettled; `afterLoad` starts it a block after the circuit
+ * loads, to keep the two apart. Optional `probe`: where a tube's AC load is
  * read (`LoadProbe`), or a function of the normalized options giving it.
  */
 export function topologyRegistry(defs) {

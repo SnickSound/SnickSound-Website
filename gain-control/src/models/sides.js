@@ -7,7 +7,7 @@
 
 import { cloneConfig, configFromPreset } from "./config.js";
 import { PRESETS } from "./presets.js";
-import { AMP_SETTINGS, ampCab, ampMiller } from "./amps.js";
+import { AMP_SETTINGS, ampCab, ampMiller, hasNfbSwitch } from "./amps.js";
 import { audioSpec } from "./audio-spec.js";
 import { differences, modCount, resetPart, sameNetwork } from "./parts.js";
 import { clampTrim } from "../../../src/lab/models/makeup.js";
@@ -20,7 +20,7 @@ export const BYPASS = "bypass";
  * @typedef {Object} Side
  * @property {import('./config.js').GainConfig} config
  * @property {string} amp  a listening amp (amps.js), or `BYPASS`
- * @property {typeof AMP_SETTINGS} settings
+ * @property {typeof AMP_SETTINGS & { nfb: boolean }} settings  `nfb`: the feedback closed, on the amps with a switch for it
  * @property {string} cab
  * @property {number} makeupTrimDb
  */
@@ -37,13 +37,21 @@ export const BYPASS = "bypass";
 
 export const matchingAmp = (preset) => PRESETS[preset].amp;
 
-/** The amp whose cab and speaker a side starts from: bypassed, the preset's own. */
-const cabAmp = (side) => (side.amp === BYPASS ? matchingAmp(side.config.preset) : side.amp);
-export const defaultCab = (side) => ampCab(cabAmp(side));
+/** The cab goes with the preset: its own amp's, whatever amp plays. */
+export const defaultCab = ({ config }) => ampCab(matchingAmp(config.preset));
+
+/** How the preset's own amp plays: its feedback closed, but for the Dual Rectifier. */
+export const stockSettings = (preset) => ({ ...AMP_SETTINGS, nfb: PRESETS[preset].nfb ?? true });
+/** Whether the NFB switch is a control of this side: its amp has one, or is only bypassed. */
+export const nfbApplies = ({ amp }) => amp === BYPASS || hasNfbSwitch(amp);
+/** The feedback goes with the preset, unlike the knobs. An amp without the switch leaves it there. */
+function fitNfb(side, keep) {
+  if (!keep || !nfbApplies(side)) side.settings.nfb = stockSettings(side.config.preset).nfb;
+}
 
 export function newSide(preset) {
   const config = configFromPreset(preset), amp = matchingAmp(config.preset);
-  return { config, amp, settings: { ...AMP_SETTINGS }, cab: ampCab(amp), makeupTrimDb: 0 };
+  return { config, amp, settings: stockSettings(config.preset), cab: ampCab(amp), makeupTrimDb: 0 };
 }
 
 export function cloneSide(side) {
@@ -99,6 +107,7 @@ export function loadPreset(side, preset, { ampLock = false } = {}) {
     side.cab = defaultCab(side);
     side.makeupTrimDb = 0;   // a level match made for the old amp means nothing here
   }
+  fitNfb(side, ampLock);
   fitMiller(side);
 }
 
@@ -109,11 +118,10 @@ export function resetParts(side) {
   fitMiller(side);
 }
 
-/** Another listening amp: its V2's CM, and its own cab unless another was picked. */
+/** Another listening amp: its V2's CM. The cab stays, going with the preset. */
 export function setAmp(side, amp) {
-  const ownCab = side.cab === defaultCab(side);
   side.amp = amp;
-  if (ownCab) side.cab = defaultCab(side);
+  fitNfb(side, true);
   fitMiller(side);
 }
 
@@ -121,13 +129,16 @@ export function setTrim(side, db) {
   side.makeupTrimDb = clampTrim(db);
 }
 
-export const settingsModified = (side) => Object.keys(AMP_SETTINGS).some((k) => side.settings[k] !== AMP_SETTINGS[k]);
+export function settingsModified({ config, settings }) {
+  const stock = stockSettings(config.preset);
+  return Object.keys(stock).some((k) => settings[k] !== stock[k]);
+}
 
 /** The controls outside the circuit that differ: "amp", "settings", "trim", "cab". @returns {Set<string>} */
 export function rigDifferences(a, b) {
   const out = new Set();
   if (a.amp !== b.amp) out.add("amp");
-  if (Object.keys(AMP_SETTINGS).some((k) => a.settings[k] !== b.settings[k])) out.add("settings");
+  if (Object.keys(AMP_SETTINGS).some((k) => a.settings[k] !== b.settings[k]) || (nfbApplies(a) && nfbApplies(b) && a.settings.nfb !== b.settings.nfb)) out.add("settings");
   if (a.makeupTrimDb !== b.makeupTrimDb) out.add("trim");
   if (a.cab !== b.cab) out.add("cab");
   return out;

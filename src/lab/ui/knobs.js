@@ -82,7 +82,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   const subEl = el("span", { class: "knob-sub" });
   root.append(labelEl, dial, valueEl, subEl);
 
-  let current = value;
+  let current = value, disabled = false;
 
   function render() {
     const deg = -SWEEP_DEG / 2 + (SWEEP_DEG * (current - MIN)) / (MAX - MIN);
@@ -104,7 +104,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
 
   let drag = null;
   dial.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || disabled) return;
     dial.focus({ preventScroll: true });
     // Capture keeps the drag alive when the pointer leaves the dial. It can
     // fail (e.g. the pointer is already gone); dragging still works without it.
@@ -122,7 +122,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   dial.addEventListener("pointerup", endDrag);
   dial.addEventListener("pointercancel", endDrag);
 
-  dial.addEventListener("dblclick", () => set(getStock(), true));
+  dial.addEventListener("dblclick", () => { if (!disabled) set(getStock(), true); });
 
   // Wheel: only when the dial has focus (click or Tab to it first), so
   // scrolling the page over a knob scrolls the page instead of turning it.
@@ -130,6 +130,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   dial.addEventListener("wheel", (e) => {
     if (!hoverWheel && document.activeElement !== dial) return;
     e.preventDefault();
+    if (disabled) return;
     if (detent) {
       // One step a notch; a trackpad's many small moves add up to one.
       const px = e.deltaMode === 0 ? e.deltaY : e.deltaY * 33;
@@ -144,6 +145,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   }, { passive: false });
 
   dial.addEventListener("keydown", (e) => {
+    if (disabled) return;
     const by = detent || 0.1, page = detent ? 2 * detent : 1;
     const steps = {
       ArrowUp: by, ArrowRight: by, ArrowDown: -by, ArrowLeft: -by,
@@ -168,6 +170,15 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
       set(v, false);
     },
     setModified(modified) { root.dataset.modified = String(modified); },
+    /** A knob that does nothing for now: greyed out, out of the tab order, its value kept. */
+    setDisabled(off) {
+      if (off === disabled) return;
+      disabled = off;
+      drag = null;
+      root.dataset.disabled = String(off);
+      dial.setAttribute("aria-disabled", String(off));
+      dial.tabIndex = off ? -1 : 0;
+    },
     /** Mark the knob as set differently on the other A/B side (its name, e.g. "A"), or not (false). */
     setDiffers(differs) {
       root.dataset.differs = String(!!differs);

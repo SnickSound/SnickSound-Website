@@ -13,14 +13,14 @@ const EXAMPLES = { R: "47k, 4k7, 220k, 1M", C: "250p, 680p, 22n, 0.033u", pot: "
 
 /** Each mode's name on its chip and in its editor, in the order offered. */
 const MODES = Object.freeze({
-  PK: { title: "PEAKER", labels: { rc: ["R ∥ C", "R ∥ C"], r: ["R ONLY", "Resistor only"], off: ["NONE", "None"] } },
+  PK: { title: "PEAKER", labels: { rc: ["R ∥ C", "R ∥ C"], r: ["R ONLY", "Resistor only"], c: ["C ONLY", "Cap only"], off: ["NONE", "None"] } },
   BR: {
     title: "BRIGHT",
     labels: { cap: ["CAP", "Cap"], series: ["CAP + R", "Cap + series R"], parallel: ["CAP ∥ R", "Cap ∥ R"], resistor: ["R ONLY", "Resistor only"], off: ["NONE", "None"] },
   },
 });
 
-/** One line on what a part does, under its editor's title. Each holds on both presets' curves over the Gain knob. */
+/** One line on what a part does, under its editor's title. Each holds on every preset's curves over the Gain knob. */
 const NOTES = Object.freeze({
   [B_PLUS]: "Sets V1's idle point, and with it the tube's gain and output impedance.",
   RP: "V1's plate load. Sets its gain and much of its output impedance, and with RK its operating point (the idle plate voltage).",
@@ -43,6 +43,10 @@ const NOTES = Object.freeze({
   PK: "In series between the coupling cap and the pot. Often used to cut bass ahead of the gain control.",
   BR: "What connects the pot's top to its wiper. The Bright switch works the cap; a resistor across it stays in.",
 });
+
+/** The peaker cap's with no resistor beside it. */
+const CPK_ALONE = "In series with the signal. Takes off bass: the smaller it is, the more.";
+const noteOf = (config, id) => (id === "CPK" && config.peaker === "c" ? CPK_ALONE : NOTES[id]);
 
 const isMode = (id) => Object.hasOwn(MODE_CHIPS, id);
 const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
@@ -81,7 +85,7 @@ export function editorFor(config, id, done) {
   const pick = (v) => { if (v === null) removePart(config, id); else setPart(config, id, v); done(); };
   return {
     title: id === B_PLUS ? name.toUpperCase() : `${id} · ${name.toUpperCase()}`,
-    subtitle: NOTES[id],
+    subtitle: noteOf(config, id),
     options: [
       ...(branch ? [{ label: NONE, value: null, pressed: !on, stock: !stockIn }] : []),
       ...offered.map((v) => ({ label: fmt(v), value: v, pressed: on && near(v, current), stock: stockIn && near(v, stock) })),

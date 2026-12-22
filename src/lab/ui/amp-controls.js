@@ -1,8 +1,10 @@
 /**
- * A dialog of stepped knobs for a listening amp's own settings: approximate,
- * and apart from the modeled circuit's controls. A lab gives it its settings.
+ * A dialog of stepped knobs, and on/off switches, for a listening amp's own
+ * settings: approximate, and apart from the modeled circuit's controls. A lab
+ * gives it its settings.
  */
 
+import { toggleButton } from "./controls.js";
 import { createKnob } from "./knobs.js";
 
 function el(tag, attrs = {}, ...children) {
@@ -18,13 +20,17 @@ function el(tag, attrs = {}, ...children) {
  * @param {string} o.title
  * @param {string} o.note  what these are, under the title
  * @param {{ id: string, label: string, hint: string }[]} o.settings  each a knob, 0..10 in whole steps
- * @param {Object<string, number>} o.stock
- * @param {(id: string, value: number) => void} o.onInput
+ * @param {{ id: string, label: string, title: string }[]} [o.switches]  each an on/off button, hidden until `show` asks for it
+ * @param {Object<string, number|boolean>} o.stock
+ * @param {(id: string, value: number|boolean) => void} o.onInput
  */
-export function createAmpControls({ dialog, title, note, settings, stock, onInput }) {
-  const knobs = new Map();
-  let values = { ...stock };
-  const reset = el("button", { type: "button", class: "btn", onclick: () => { for (const { id } of settings) { knobs.get(id).setValue(stock[id]); change(id, stock[id]); } } }, "Reset to default");
+export function createAmpControls({ dialog, title, note, settings, switches = [], stock: initial, onInput }) {
+  const knobs = new Map(), hints = new Map(), toggles = new Map();
+  let stock = initial, values = { ...initial };
+  const reset = el("button", { type: "button", class: "btn", onclick: () => {
+    for (const { id } of settings) { knobs.get(id).setValue(stock[id]); change(id, stock[id]); }
+    for (const { id } of switches) { toggles.get(id).set(stock[id]); change(id, stock[id]); }
+  } }, "Reset to default");
 
   function change(id, v) {
     if (values[id] === v) return;
@@ -34,25 +40,45 @@ export function createAmpControls({ dialog, title, note, settings, stock, onInpu
   }
   function mark() {
     for (const { id } of settings) knobs.get(id).setModified(values[id] !== stock[id]);
-    reset.disabled = settings.every(({ id }) => values[id] === stock[id]);
+    reset.disabled = [...settings, ...switches].every(({ id }) => values[id] === stock[id]);
   }
-  /** Shows a side's settings, without calling `onInput`. Only what changed: setting a knob ends a drag on it. */
-  function show(next) {
+  /**
+   * Shows a side's settings, without calling `onInput`. Only what changed: setting a knob ends a drag on it.
+   * @param {Object<string, number|boolean>} next
+   * @param {Object} [view]  what this amp makes of them
+   * @param {Object<string, number|boolean>} [view.stock]  its defaults, when not the ones given at first
+   * @param {string[]} [view.switches]  the switches it has
+   * @param {string[]} [view.idle]  knobs that do nothing now: greyed out
+   * @param {Object<string, string>} [view.hints]  a knob's or switch's line, in place of its own
+   */
+  function show(next, view = {}) {
+    stock = view.stock ?? initial;
     for (const { id } of settings) if (next[id] !== values[id]) knobs.get(id).setValue(next[id]);
     values = { ...next };
+    for (const { id, hint = "" } of [...settings, ...switches]) hints.get(id).textContent = view.hints?.[id] ?? hint;
+    for (const { id } of settings) knobs.get(id).setDisabled(!!view.idle?.includes(id));
+    for (const { id } of switches) { toggles.get(id).set(values[id]); toggles.get(id).row.hidden = !view.switches?.includes(id); }
     mark();
   }
 
   const bank = el("div", { class: "amp-controls-knobs" }, ...settings.map(({ id, label, hint }) => {
     const knob = createKnob({ label, value: stock[id], step: 1, hoverWheel: true, format: (v) => String(v), getStock: () => stock[id], onInput: (v) => change(id, v) });
     knobs.set(id, knob);
-    return el("div", { class: "amp-controls-knob" }, knob.element, el("p", {}, hint));
+    hints.set(id, el("p", {}, hint));
+    return el("div", { class: "amp-controls-knob" }, knob.element, hints.get(id));
   }));
+  const rows = switches.map(({ id, label, title: about }) => {
+    const btn = el("button", { type: "button", class: "btn btn-toggle", title: about, "aria-describedby": `amp-switch-${id}` }, el("span", { class: "led", "aria-hidden": "true" }), label);
+    hints.set(id, el("p", { id: `amp-switch-${id}` }));
+    const row = el("div", { class: "amp-controls-switch", hidden: "" }, btn, hints.get(id));
+    toggles.set(id, { row, set: toggleButton(btn, initial[id], (on) => change(id, on)) });
+    return row;
+  });
   dialog.setAttribute("aria-label", title);
   dialog.append(el("div", { class: "amp-controls" },
     el("div", { class: "chip-editor-head" }, el("h2", { class: "tape" }, title),
       el("button", { type: "button", class: "chip-editor-close", "aria-label": "Close", onclick: () => dialog.close() }, "✕")),
-    el("p", { class: "amp-controls-note" }, note), bank, el("div", { class: "editor-foot" }, reset)));
+    el("p", { class: "amp-controls-note" }, note), ...rows, bank, el("div", { class: "editor-foot" }, reset)));
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });   // on the backdrop
   // The page behind stays put under the wheel; a dialog too tall for the screen still scrolls itself.
   dialog.addEventListener("wheel", (e) => { if (e.target === dialog || dialog.scrollHeight <= dialog.clientHeight) e.preventDefault(); }, { passive: false });
