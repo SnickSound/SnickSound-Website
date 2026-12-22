@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-21 (Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
+> **Updated:** 2026-12-22 (Gain Control Lab launch page & reference; Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -11,6 +11,7 @@
 
 - **Hub Home:** https://www.snicksound.com/
 - **Tone Stack Lab (Web App):** https://www.snicksound.com/tone-stack/
+- **Gain Control Lab (Web App):** https://www.snicksound.com/gain-control/
 - **SnickSound Amp Workbench (VST3/AU Plugin):** https://www.snicksound.com/workbench/
 - **Amp Workbench FAQ & Factory Presets Guide:** https://www.snicksound.com/workbench/support.html
 - **Bench Notes (Articles Index):** https://www.snicksound.com/bench-notes/
@@ -59,7 +60,30 @@
 
 ---
 
-## 2. SnickSound Amp Workbench `v1.2.2` Specification
+## 2. Gain Control Lab Technical Specification
+
+- **URL:** https://www.snicksound.com/gain-control/
+- **Model Scope:** Exact MNA and trapezoidal state-space solver for V1 (12AX7 `μ` and `rp` derived from `B+`, `RP`, `RK`), coupling cap, bleed resistor, peaker network, gain pot and taper, bright branch, shunt/dull cap, grid stopper, and V2's input/Miller capacitance (`CM`), plus V2's grid current solved nonlinearly in audio.
+- **Verification:** `514` independent `ngspice` AC sweeps match within `±0.0001 dB` magnitude and `±0.001°` phase; `35` nonlinear `ngspice` grid-current transients match within `0.1%` of peak swing at `1.5 MHz` and `1%` at `192 kHz`; `8` listening-amp tone stack sweeps (`5150` and `Dual Rectifier`) match within `±0.0001 dB` and `±0.001°`.
+- **Plot & Audio Features:** Live magnitude and phase Bode plots with `0 dB` locked to each preset's unloaded stock V1 (cathode fully bypassed), toggleable Gain sweep curves at `2, 5, 8, 10`, real-time `AudioWorklet` listening amps (`Cold clipper / JCM800`, `Saturated lead / SLO` with NFB switch, `Tight high gain / 5150`, `Warm second stage / Plexi`, and `Bypass`), `Detailed amp control` modal (`Scoop`, `Presence`, `Depth`, level-matched `Master`), pickup level scaling for uploaded DIs, A/B comparison with per-side makeup trim, and `v=1` shareable query-string URLs.
+
+### Stock & Modded Presets (All Default to `10A` Gain Pot, Bright On)
+
+| Preset | B+ (V1 Idle) | `R_P` / `C_P` | `R_K` ∥ `C_K` | `C_C` | `R_B` (Bleed) | Peaker | Pot Top | Gain Pot | Bright | `R_G` | `C_M` | Listening Amp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **JCM800 2203** | `280 V` (`214 V`) | `100k` / — | `2.7k ∥ 0.68 µF` | `22 nF` | — | `470k ∥ 470 pF` | — | `1M 10A` | `1 nF` | — | `20 pF` | Cold clipper (JCM800) |
+| **SLO-100** | `359 V` (`188 V`) | `220k` / — | `1.8k ∥ 1 µF` | `20 nF` | `820k` (idle ch.) | `470k ∥ 2 nF` | — | `500k 10A` | `1 nF` | `470k` | `110 pF` | Saturated lead (SLO) |
+| **5150** | `330 V` (`174 V`) | `220k` / — | `1.82k ∥ 1 µF` | `22 nF` | — | `470k ∥ 2.2 nF` | `1M` load | `1M 10A` | `1 nF ∥ 1M` | `470k` | `110 pF` | Tight high gain (5150) |
+| **5150-II Inspired** | `330 V` (`174 V`) | `220k` / — | `1.82k ∥ 1 µF` | `22 nF` | `1M` | `470 pF` (C only) | `1M` load | `1M 10A` | `1 nF ∥ 1M` | `470k` | `110 pF` | Tight high gain (5150) |
+| **Dual Rectifier** | `402 V` (`209 V`) | `220k` / — | `1.8k ∥ 1 µF` | `20 nF` | `2.2M` | `519.4k ∥ 2.082 nF` | — | `250k 10A` | `1 nF` | `470k` | `127 pF` | Saturated lead (SLO, NFB off) |
+| **Dual Rectifier Tight Mod** | `402 V` (`209 V`) | `220k` / — | `1.8k ∥ 1 µF` | `470 pF` | `1M` | Off | — | `250k 10A` | `2.2 nF + 100k` | `220k` | `127 pF` | Saturated lead (SLO, NFB off) |
+| **Modded Plexi** | `260 V` (`157 V`) | `220k` / `470 pF` | `2.7k ∥ 0.68 µF` | `22 nF` | — | `1M ∥ 1 nF` | `220 pF` cap | `1M 10A` | `470 pF` | — | `96 pF` | Warm second stage (Plexi) |
+
+Notes: Dual Rectifier uses `250k 10A` rather than the `1M` printed on the 1993 RF-1F drawing, and its peaker combines `680k ∥ 2 nF` with `2.2M ∥ 82 pF` exactly (`519.4k ∥ 2.082 nF`). Its `CM = 127 pF` includes `20 pF` drawn from V2A's grid to ground.
+
+---
+
+## 3. SnickSound Amp Workbench `v1.2.2` Specification
 
 - **URL:** https://www.snicksound.com/workbench/
 - **Downloads & Checksums:** https://github.com/SnickSound/SnickSound-Website/releases
@@ -104,7 +128,7 @@
 
 ---
 
-## 3. All 9 Included Factory Presets (Workbench `v1.2.2`)
+## 4. All 9 Included Factory Presets (Workbench `v1.2.2`)
 
 ### Tweed Classic (Stock Amps)
 1. **5F1 Featherweight:** Classic late-50s 5W Tweed Champ-inspired — `12AX7` input, passive Volume, unbypassed `12AX7` 2nd stage (`22k` NFB), cathode-biased SE `6V6GT` (`470R/22uF`), 5W SE PT/OT (`8k : 4 Ohm`), `5Y3GT`, 110V mains, `1x8` Alnico load, built-in `1x8 Combo` IR.
@@ -121,7 +145,7 @@
 
 ---
 
-## 4. Key FAQ Highlights (Summary of `workbench/support.html`)
+## 5. Key FAQ Highlights (Summary of `workbench/support.html`)
 
 - **Licensing:** Free for personal and commercial recordings, live gigs, streams, and videos. Do not sell, modify, decompile, re-host, or directly redistribute `.zip`/`.vst3`/`.component` binaries—link to https://www.snicksound.com/ or GitHub Releases.
 - **Track & Pedal Routing:** Run Workbench on a **mono** guitar track; put overdrive/boost/fuzz/compressor plugins *before* Workbench and stereo time-based effects (delay/reverb) *after* Workbench.
@@ -131,7 +155,7 @@
 
 ---
 
-## 5. Bench Notes — Published Articles
+## 6. Bench Notes — Published Articles
 
 ### How the 5E3 Tweed Deluxe Preamp Controls Interact
 - **URL:** https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/
@@ -157,7 +181,7 @@
 
 ---
 
-## 6. About Snick & Official Channels
+## 7. About Snick & Official Channels
 
 - **Builder:** Snick — gigging guitarist since the 1990s and DIY tube amplifier builder with nearly 20 years of hands-on chassis and 400V+ benchtop prototyping experience.
 - **Contact:** `info@snicksound.com`

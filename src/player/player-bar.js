@@ -22,15 +22,12 @@ const LABS = Object.freeze({
 });
 
 const COPY = Object.freeze({
-  bar: 'Clip player', compare: 'Compare', amp: ['Full amp', 'Amp'], match: ['Same loudness', 'Loudness'], play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
+  bar: 'Clip player', compare: 'Compare', amp: 'Full amp', match: 'Same loudness', stackOnly: ', tone stack only', play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
   loading: 'Loading…', blocked: 'Tap Play to start', failed: 'Couldn’t load the clip. Tap Play to try again.',
 });
 
 /** How often a start that hangs is checked for the browser holding the sound back. */
 const BLOCKED_CHECK_MS = 300;
-
-/** A label and its short form, for a narrow bar. */
-const longOrShort = ([long, short]) => `<span data-long>${long}</span><span data-short>${short}</span>`;
 
 function buildBar() {
   const el = document.createElement('div');   // not a section: the site's sections have their own padding
@@ -44,8 +41,8 @@ function buildBar() {
       <div class="player-meta"><strong data-title></strong><span role="status" data-status></span></div>
       <div class="player-slots" role="radiogroup" aria-label="${COPY.compare}" data-slots></div>
       <div class="player-switches" data-switches>
-        <button type="button" aria-label="${COPY.amp[0]}" data-amp>${longOrShort(COPY.amp)}</button>
-        <button type="button" aria-label="${COPY.match[0]}" data-match>${longOrShort(COPY.match)}</button>
+        <button type="button" data-amp>${COPY.amp}</button>
+        <button type="button" data-match>${COPY.match}</button>
       </div>
       <a class="player-open" aria-label="${COPY.open.join('')}" data-open><span data-long>${COPY.open[0]}</span>${COPY.open[1]} <span aria-hidden="true">&rarr;</span></a>
       <button type="button" class="player-close" aria-label="${COPY.close}" data-close><span aria-hidden="true">&times;</span></button>
@@ -64,7 +61,7 @@ export function createPlayerBar() {
   let linkSlot = null;         // the one the link itself is
   let wanted = false;          // asked to play, whether or not it does yet
   let blocked = false, failed = false, checking = 0, frame = 0;
-  let ampOn = true, matched = false;   // the switches: kept from one example to the next
+  let ampOn = true, matched = false;   // the switches: each example starts with the whole amp, at real levels
   let showSlot = () => {};
 
   // --- What plays ---
@@ -77,8 +74,10 @@ export function createPlayerBar() {
 
   const slotQuery = (index) => withKeys(example.link.search, example.slots[index].keys);
 
+  const stackOnly = () => !ampOn && example.modes?.stack !== undefined;
+
   function modeKeys() {
-    const modes = example.modes ?? {}, mode = ampOn || modes.stack === undefined ? 'amp' : 'stack';
+    const modes = example.modes ?? {}, mode = stackOnly() ? 'stack' : 'amp';
     return (matched ? modes[`${mode}-match`] : undefined) ?? modes[mode] ?? '';
   }
 
@@ -169,6 +168,8 @@ export function createPlayerBar() {
 
   // --- The bar ---
 
+  const clipLine = () => (audio ? `${audio.clipLabel}${stackOnly() ? COPY.stackOnly : ''}` : '');
+
   function render() {
     if (!example) return;
     const playing = wanted && audio?.state === 'playing' && !audio.busy;
@@ -177,7 +178,7 @@ export function createPlayerBar() {
     const canPlay = state === 'stopped' || blocked;
     el.dataset.state = canPlay ? 'stopped' : state;
     part('play').setAttribute('aria-label', canPlay ? COPY.play : COPY.stop);
-    part('status').textContent = failed ? COPY.failed : blocked ? COPY.blocked : state === 'loading' ? COPY.loading : audio?.clipLabel ?? '';
+    part('status').textContent = failed ? COPY.failed : blocked ? COPY.blocked : state === 'loading' ? COPY.loading : clipLine();
     part('open').href = slot === null ? example.link.href : `${example.link.pathname}?${queryOf(slot)}`;
     part('title').textContent = example.title;
     showSlot();
@@ -195,9 +196,14 @@ export function createPlayerBar() {
       if (audio && linkSlot !== null) load();
       render();
     });
+    ampOn = true;
+    matched = false;
+    showAmp(ampOn);
+    showMatch(matched);
     part('amp').hidden = next.modes?.stack === undefined;
     part('match').hidden = next.modes?.['amp-match'] === undefined;
     part('switches').hidden = part('amp').hidden && part('match').hidden;
+    el.classList.toggle('has-switches', !part('switches').hidden);
     el.hidden = false;
     document.documentElement.classList.add('has-player');
   }
@@ -213,8 +219,8 @@ export function createPlayerBar() {
   }
 
   const switched = () => { if (audio && linkSlot !== null) load(); render(); };
-  toggleButton(part('amp'), ampOn, (on) => { ampOn = on; switched(); });
-  toggleButton(part('match'), matched, (on) => { matched = on; switched(); });
+  const showAmp = toggleButton(part('amp'), ampOn, (on) => { ampOn = on; switched(); });
+  const showMatch = toggleButton(part('match'), matched, (on) => { matched = on; switched(); });
   part('play').addEventListener('click', press);
   part('close').addEventListener('click', close);
   part('open').addEventListener('click', stop);

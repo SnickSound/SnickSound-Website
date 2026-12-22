@@ -48,6 +48,10 @@
   margin-bottom: 20px;
 }
 
+.visual-tool-card + .visual-tool-card {
+  margin-top: 20px;
+}
+
 .visual-tool-card {
   padding: 22px 24px 24px;
   gap: 14px;

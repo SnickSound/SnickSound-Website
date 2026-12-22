@@ -241,8 +241,7 @@
 }
 
 .player-switches[hidden],
-.player-switches [hidden],
-.player-switches [data-short] {
+.player-switches [hidden] {
   display: none;
 }
 
@@ -376,23 +375,32 @@
   .player-open {
     padding: 10px 0;
   }
-
-  /* With switches there, they take the lab link's place and it goes up, short. */
-  .player-inner:has(.player-switches:not([hidden])) .player-open { order: 0; }
-  .player-inner:has(.player-switches:not([hidden])) .player-meta { flex-basis: calc(100% - 200px); }
-  .player-switches { order: 3; }
-  .player-switches button { min-height: 40px; padding: 6px 9px; }
 }
 
-/* Two switches leave little room for the title: short labels up to here. */
+/* With switches, two rows sooner: title and lab link, then what to compare and the switches. A narrow phone gives those a third. */
 @media (max-width: 900px) {
-  .player-inner:has(.player-switches:not([hidden])) [data-long] {
-    display: none;
-  }
+  .has-switches .player-inner { flex-wrap: wrap; }
+  .has-switches .player-meta { flex-basis: calc(100% - 260px); }
+  .has-switches .player-open { order: 0; padding: 10px 0; }
+  .has-switches .player-close { order: 1; }
+  .has-switches .player-slots { order: 2; flex: 1 1 auto; }
+  .has-switches .player-slots button { flex: 1 1 auto; min-height: 40px; }
+  .has-switches .player-switches { order: 3; flex: 0 1 auto; }
+  .has-switches .player-switches button { min-height: 40px; justify-content: center; }
+}
 
-  .player-switches [data-short] {
-    display: inline;
-  }
+@media (max-width: 480px) {
+  .has-switches .player-inner { column-gap: 10px; }
+  .has-switches .player-meta { flex-basis: calc(100% - 200px); }
+  .has-switches .player-open [data-long] { display: none; }
+  .has-switches .player-slots button { padding: 6px 4px; font-size: 11.5px; }
+  .has-switches .player-switches button { padding: 6px 7px; font-size: 11.5px; }
+}
+
+@media (max-width: 410px) {
+  .has-switches .player-slots,
+  .has-switches .player-switches { flex-basis: 100%; }
+  .has-switches .player-switches button { flex: 1 1 auto; min-height: 36px; }
 }
 
 @media (max-width: 400px) {
