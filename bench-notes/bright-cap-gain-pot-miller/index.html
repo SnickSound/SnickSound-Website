@@ -229,7 +229,7 @@
           <div class="article-note">
             <span class="article-note-label">Scope</span>
             <p>
-              All frequency plots and audio examples come directly from <strong>Gain Control Lab</strong>'s small-signal model (V1 &rarr; gain control &rarr; V2 grid + <code>C_miller</code>) and real-time player.
+              All frequency plots and audio examples come directly from <strong>Gain Control Lab</strong>'s small-signal model (V1 &rarr; gain control &rarr; V2 grid + <code>C_miller</code>, using standard audio-taper pots<a href="#taper-note" aria-label="Pot taper note">*</a>) and real-time player.
               New to voltage dividers, source impedance, or Miller capacitance? Check <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a> first.
             </p>
           </div>
@@ -522,6 +522,10 @@
               </div>
             </details>
           </div>
+
+          <p id="taper-note" class="article-table-caption" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(100, 125, 148, 0.25); font-family: var(--font-body); font-size: 13.5px; line-height: 1.55;">
+            <strong>* Pot taper:</strong> Dial "5" means different things on different curves, and older pots often had looser tapers. Taper doesn't change the bright-cap vs. Miller mechanics here—only where on the dial each transition lands.
+          </p>
         </article>
       </div>
     </section>

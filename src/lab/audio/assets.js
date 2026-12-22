@@ -1,7 +1,7 @@
 /** Built-in DI clips, test signals (`gen`), and cabinet catalog (`models/cabs.js`,
  *  with single-slot `USER_IR_ID` override). URLs are relative to index.html. */
 
-export { CABS, DEFAULT_CAB, USER_IR_ID } from "../../../src/lab/models/cabs.js";
+export { CABS, DEFAULT_CAB, USER_IR_ID } from "../models/cabs.js";
 
 export const CLIPS = Object.freeze([
   Object.freeze({ id: "strat-neck", label: "Strat neck DI", url: "../assets/demos/strat-neck-di.mp3" }),

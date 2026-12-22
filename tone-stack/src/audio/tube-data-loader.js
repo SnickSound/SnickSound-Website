@@ -1,10 +1,6 @@
-/**
- * Fetches shipped tube tables (`assets/tube-data/`) on demand for the AudioWorklet
- * (worklets cannot fetch). Each file is cached once fetched; a failed fetch is tried
- * once more, then resolves to null and retries on the next request (the worklet falls
- * back to solving curves directly).
- */
+/** Tone Stack Lab's tube data files: which ones a spec needs, and their loader (src/lab/audio/tube-data-loader.js). */
 
+import { createTubeDataLoader as createLoader } from "../../../src/lab/audio/tube-data-loader.js";
 import { TUBE_DATA_FILES } from "../dsp/tube-data-files.js";
 
 const BASE = new URL("../../assets/tube-data/", import.meta.url);
@@ -29,27 +25,5 @@ export function allTubeDataFiles() {
   return [...index.map((f) => f.stock), ...index.flatMap((f) => (f.cabs ? [f.cabs] : []))];
 }
 
-/**
- * @param {typeof fetch} [fetchImpl]
- * @param {{ retryMs?: number, base?: URL }} [opts]  wait before the second attempt; the folder the files are in
- * @returns {{ load: (name: string) => Promise<ArrayBuffer|null> }}
- */
-export function createTubeDataLoader(fetchImpl = (url) => fetch(url), { retryMs = 500, base = BASE } = {}) {
-  const files = new Map();
-  const attempt = (name) => Promise.resolve()
-    .then(() => fetchImpl(new URL(name, base)))
-    .then((r) => (r.ok ? r.arrayBuffer() : null))
-    .catch(() => null);
-  return {
-    load(name) {
-      let p = files.get(name);
-      if (!p) {
-        p = attempt(name)
-          .then((data) => data ?? new Promise((r) => setTimeout(r, retryMs)).then(() => attempt(name)))
-          .then((data) => { if (!data) files.delete(name); return data; });
-        files.set(name, p);
-      }
-      return p;
-    },
-  };
-}
+/** @param {typeof fetch} [fetchImpl]  @param {{ retryMs?: number }} [opts] */
+export const createTubeDataLoader = (fetchImpl, opts) => createLoader(fetchImpl, { base: BASE, ...opts });

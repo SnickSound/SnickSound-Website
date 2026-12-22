@@ -11,7 +11,7 @@ import {
   hasBright, hasMiller, hasSource, hasSwitch, modCount, PRESETS, STACK_SWITCHES, SWITCH_CONTROLS,
 } from "./config.js";
 import { FAMILIES, fullName } from "./presets.js";
-import { MAKEUP_TRIM, clampTrim } from "./makeup.js";
+import { MAKEUP_TRIM, clampTrim } from "../../../src/lab/models/makeup.js";
 import { defaultLevel, hasAmpBright } from "./snapshots.js";
 import { DEFAULT_CAB } from "../../../src/lab/models/cabs.js";
 
