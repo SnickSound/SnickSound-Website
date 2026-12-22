@@ -1,0 +1,130 @@
+/**
+ * Shareable links: the whole lab state in the query string, `v=1`.
+ *
+ * Side A's keys are plain, side B's start with `b.` and are written only when
+ * A/B is in use and B differs. Anything at its preset or default value is left
+ * out, apart from `p` and `g`.
+ *
+ *   p             circuit preset
+ *   g             Gain, 0..10
+ *   vb            V1's supply (V)
+ *   rp, rk, ck …  a part's value: its id in lower case (`PARTS` in models/parts.js)
+ *   rgpt          the gain pot's taper
+ *   on, off       parts in or out of the circuit against the preset: ids joined by "-"
+ *   pk, br        what the peaker and the bright branch are made of
+ *   bs            the Bright switch, 0 or 1
+ *   amp           listening amp, or `bypass`
+ *   sc, pr, dp, ms  its Scoop, Presence, Depth and Master, 0..10
+ *   cab           cab, when not the amp's own
+ *   mk            makeup trim (dB)
+ * Shared:
+ *   ab=b          side B shown
+ *   clip          input clip or test signal
+ *
+ * A user's own files are never in a link, nor their pickup type. Decoding checks every value, falls
+ * back to the preset's, and ignores keys it doesn't know, so new ones can be
+ * added without a new version.
+ */
+
+import { PRESETS, DEFAULT_PRESET } from "../models/presets.js";
+import { PEAKER_MODES, BRIGHT_MODES, BRANCHES } from "../models/topology-gain.js";
+import { PARTS, B_PLUS, samePart, stockValue, partValue } from "../models/parts.js";
+import { AMP_SETTINGS, AMP_IDS } from "../models/amps.js";
+import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, sameSide, setAmp, setTrim } from "../models/sides.js";
+import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../../src/lab/audio/assets.js";
+import { TAPERS } from "../../../src/lab/models/tapers.js";
+import { parseValue, encodeValue } from "../../../src/lab/models/units.js";
+
+export const URL_FORMAT_VERSION = 1;
+const B_PREFIX = "b.";
+const V1_SUPPLY_KEY = "vb", TAPER_KEY = "rgpt";
+const MODES = Object.freeze({ peaker: { key: "pk", values: PEAKER_MODES }, bright: { key: "br", values: BRIGHT_MODES } });
+const SETTING_KEYS = Object.freeze({ scoop: "sc", presence: "pr", depth: "dp", master: "ms" });
+
+const keyOf = (id) => (id === B_PLUS ? V1_SUPPLY_KEY : id.toLowerCase());
+const branchKeys = Object.freeze(Object.fromEntries(Object.entries(BRANCHES).map(([branch, id]) => [keyOf(id), branch])));
+const round = (x, digits) => Math.round(x * 10 ** digits) / 10 ** digits;
+
+function writeSide(q, prefix, side) {
+  const set = (k, v) => q.append(prefix + k, String(v)), { config } = side, preset = PRESETS[config.preset];
+  set("p", config.preset);
+  set("g", round(config.knobs.gain, 2));
+  for (const { id, kind } of PARTS) {
+    const now = partValue(config, id), stock = stockValue(config, id);
+    if (samePart(now, stock)) continue;
+    if (kind === "V") set(keyOf(id), round(now, 1));
+    else if (kind !== "pot") set(keyOf(id), encodeValue(now));
+    else {
+      if (!samePart(now.value, stock.value)) set(keyOf(id), encodeValue(now.value));
+      if (now.taper !== stock.taper) set(TAPER_KEY, now.taper);
+    }
+  }
+  const changed = (on) => Object.entries(branchKeys).filter(([, b]) => config.branches[b] === on && preset.branches.includes(b) !== on).map(([k]) => k);
+  for (const [key, on] of [["on", true], ["off", false]]) if (changed(on).length) set(key, changed(on).join("-"));
+  for (const [option, { key }] of Object.entries(MODES)) if (config[option] !== preset[option]) set(key, config[option]);
+  if (config.brightOn !== preset.brightOn) set("bs", config.brightOn ? 1 : 0);
+  if (side.amp !== matchingAmp(config.preset)) set("amp", side.amp);
+  for (const [s, key] of Object.entries(SETTING_KEYS)) if (side.settings[s] !== AMP_SETTINGS[s]) set(key, side.settings[s]);
+  if (side.cab !== defaultCab(side) && side.cab !== USER_IR_ID) set("cab", side.cab);
+  if (side.makeupTrimDb) set("mk", side.makeupTrimDb);
+}
+
+/** A number in range from a link, or undefined. */
+function numberIn(text, min, max) {
+  if (text === null || text.trim() === "") return undefined;
+  const v = Number(text);
+  return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : undefined;
+}
+
+function readSide(q, prefix, fallbackPreset) {
+  const get = (k) => q.get(prefix + k);
+  const asked = get("p") ?? fallbackPreset, side = newSide(Object.hasOwn(PRESETS, asked) ? asked : fallbackPreset), { config } = side;
+  if (get("amp") === BYPASS || AMP_IDS.includes(get("amp"))) setAmp(side, get("amp"));   // first: CM's default goes with it
+  config.knobs.gain = numberIn(get("g"), 0, 10) ?? config.knobs.gain;
+  for (const { id, kind, limits } of PARTS) {
+    const text = get(keyOf(id)), v = text === null ? NaN : parseValue(text);
+    if (!(v > 0) || !Number.isFinite(v)) continue;
+    const value = Math.min(limits.max, Math.max(limits.min, v));
+    if (id === B_PLUS) config.bPlus = value;
+    else if (kind === "pot") config.parts[id].value = value;
+    else config.parts[id] = value;
+  }
+  const taper = get(TAPER_KEY);
+  if (taper !== null && Object.hasOwn(TAPERS, taper)) config.parts.RGP.taper = taper;
+  for (const [key, on] of [["on", true], ["off", false]]) {
+    for (const k of (get(key) ?? "").split("-")) if (Object.hasOwn(branchKeys, k)) config.branches[branchKeys[k]] = on;
+  }
+  for (const [option, { key, values }] of Object.entries(MODES)) if (values.includes(get(key))) config[option] = get(key);
+  if (get("bs") === "0" || get("bs") === "1") config.brightOn = get("bs") === "1";
+
+  for (const [s, key] of Object.entries(SETTING_KEYS)) side.settings[s] = Math.round(numberIn(get(key), 0, 10) ?? side.settings[s]);
+  const cab = get("cab");
+  side.cab = cab !== USER_IR_ID && CABS.some((c) => c.id === cab) ? cab : defaultCab(side);
+  setTrim(side, numberIn(get("mk"), -Infinity, Infinity) ?? 0);
+  return side;
+}
+
+/** @param {import('../models/sides.js').LabState} lab */
+export function encodeLab(lab) {
+  const q = new URLSearchParams({ v: String(URL_FORMAT_VERSION) }), { a, b } = lab.sides;
+  writeSide(q, "", a);
+  if (lab.engaged && !sameSide(a, b)) writeSide(q, B_PREFIX, b);
+  if (lab.active === "b") q.set("ab", "b");
+  if (isShareableClip(lab.clip)) q.set("clip", lab.clip);
+  return q.toString();
+}
+
+const isShareableClip = (id) => [...CLIPS, ...TEST_SIGNALS].some((c) => c.id === id);
+
+/** @param {string | URLSearchParams} search  @returns {import('../models/sides.js').LabState} */
+export function decodeLab(search) {
+  const q = typeof search === "string" ? new URLSearchParams(search) : search;
+  const a = readSide(q, "", DEFAULT_PRESET), hasB = [...q.keys()].some((k) => k.startsWith(B_PREFIX));
+  const lab = newLab(a);
+  if (hasB) lab.sides.b = readSide(q, B_PREFIX, a.config.preset);
+  else lab.sides.b = cloneSide(a);
+  lab.active = q.get("ab") === "b" ? "b" : "a";
+  lab.engaged = hasB || lab.active === "b";
+  if (isShareableClip(q.get("clip"))) lab.clip = q.get("clip");
+  return lab;
+}

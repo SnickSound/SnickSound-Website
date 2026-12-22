@@ -5,12 +5,13 @@
 
 import { networkSpec } from "./config.js";
 import { v1Stages, v1Load } from "./v1.js";
-import { ampStages, ampCab, v2Grid, AMP_SETTINGS } from "./amps.js";
+import { ampStages, ampCab, masterLoudness, v2Grid, AMP_SETTINGS } from "./amps.js";
 import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 
-/** Playback gain (dB) by amp: the stock preset at Gain 5 near −20 dBFS through its cab (calcs/p3/levels.mjs). */
-const MAKEUP_DB = Object.freeze({ jcm800: -11.5, slo100: -15.1 });
-const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 17.1, slo100: 16.7 });
+/** Playback gain (dB) by amp: the default clip through the stock preset at Gain 5, near −20 dBFS after its cab (calcs/p4/levels.mjs). */
+const MAKEUP_DB = Object.freeze({ jcm800: -12.7, slo100: -15.5 });
+/** The same by circuit, with the amp bypassed. */
+const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7 });
 
 /**
  * @typedef {Object} AmpChoice
@@ -19,6 +20,10 @@ const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 17.1, slo100: 16.7 });
  * @property {string} [cab]     the amp's own by default, also for a cab without a speaker load
  * @property {boolean} [bypass]  the network and the cab alone
  */
+
+/** The playback gain a side's trim adds to (dB), level-matched over the Master's steps. */
+export const makeupDb = (amp, master) => MAKEUP_DB[amp] - masterLoudness(amp, master);
+export const bypassMakeupDb = (preset) => BYPASS_MAKEUP_DB[preset];
 
 /**
  * The snapshot's id names all it is built from: V1's parts, the amp, its settings
@@ -30,7 +35,7 @@ const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 17.1, slo100: 16.7 });
  */
 export function audioSpec(config, { amp, settings, cab, bypass = false }, { makeupTrimDb = 0 } = {}) {
   const network = networkSpec(config);
-  if (bypass) return { ...network, snapshot: { id: `bypass/${amp}`, bypass: true, makeupDb: BYPASS_MAKEUP_DB[amp] }, makeupTrimDb };
+  if (bypass) return { ...network, snapshot: { id: `bypass/${config.preset}`, bypass: true, makeupDb: bypassMakeupDb(config.preset) }, makeupTrimDb };
   const s = { ...AMP_SETTINGS, ...settings }, cabId = CAB_SPECS[cab]?.speaker ? cab : ampCab(amp);
   const { RP, RK, CK } = network.values;
   const v1 = { RP, RK, CK, bPlus: config.bPlus, load: v1Load(config.preset, RP) };
@@ -40,7 +45,7 @@ export function audioSpec(config, { amp, settings, cab, bypass = false }, { make
     gridLoad: v2Grid(post),
     snapshot: {
       id: `${amp}/${s.scoop}-${s.presence}-${s.depth}-${s.master}@${cabId}/v1:${RP}:${RK}:${CK ?? "open"}:${config.bPlus}:${v1.load}`,
-      pre: v1Stages(v1), post, makeupDb: MAKEUP_DB[amp],
+      pre: v1Stages(v1), post, makeupDb: makeupDb(amp, s.master),
     },
     makeupTrimDb,
   };

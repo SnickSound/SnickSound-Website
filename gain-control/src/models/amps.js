@@ -27,10 +27,27 @@ const DEPTH = Object.freeze({ pot: 1e6, taper: "A", cap: 4.7e-9 });
 /** Feedback resistor and its shunt, 100k / 4.7k and 39k / 4.7k, in series as the depth network sees them. */
 const FEEDBACK_SERIES = Object.freeze({ jcm800: 104.7e3, slo100: 43.7e3 });
 
+/**
+ * `blocks`: the chain strip after the gain control, each with a drive light but the stack.
+ * `miller`: V2's input capacitance, the network's CM when this amp plays another circuit.
+ * `masterDb`: loudness at each Master step against 5 (K-weighted, the mean of Gain 2, 5
+ * and 8: calcs/p4/master-levels.mjs), taken back out so Master changes the tone alone.
+ * Step 0 is silent; it takes step 1's.
+ */
 const AMPS = Object.freeze({
-  jcm800: Object.freeze({ fromV2: jcm800FromV1b, power: jcm800Power, cab: "greenback-4x12" }),
-  slo100: Object.freeze({ fromV2: sloFromV2a, power: sloPower, cab: "v30-4x12" }),
+  jcm800: Object.freeze({
+    label: "Cold clipper (JCM800)", blocks: Object.freeze(["V1B", "V2A", "CF", "STACK", "PI", "POWER"]), miller: 20e-12,
+    masterDb: Object.freeze([-8.7, -8.7, -3.7, -1.5, -0.6, 0, 1.2, 1.7, 2.1, 2.3, 2.4]),
+    fromV2: jcm800FromV1b, power: jcm800Power, cab: "greenback-4x12",
+  }),
+  slo100: Object.freeze({
+    label: "Saturated lead (SLO)", blocks: Object.freeze(["V2A", "V2B", "V4B", "CF", "STACK", "PI", "POWER"]), miller: 110e-12,
+    masterDb: Object.freeze([-9.6, -9.6, -4.2, -1.7, -0.6, 0, 0.7, 0.9, 0.9, 1.0, 1.0]),
+    fromV2: sloFromV2a, power: sloPower, cab: "v30-4x12",
+  }),
 });
+
+export const AMP_IDS = Object.freeze(Object.keys(AMPS));
 
 /** The amp's tone stack and master volume, Treble and Bass at 5. */
 function stackStage(id, { scoop, master }) {
@@ -75,6 +92,11 @@ export function ampStages(id, settings, speaker) {
 export function v2Grid(stages) {
   return stages.find((s) => s.type === "shape").curve;
 }
+
+export const ampLabel = (id) => AMPS[id].label;
+export const ampBlocks = (id) => AMPS[id].blocks;
+export const ampMiller = (id) => AMPS[id].miller;
+export const masterLoudness = (id, master) => AMPS[id].masterDb[master];
 
 export function ampCab(id) {
   return AMPS[id].cab;

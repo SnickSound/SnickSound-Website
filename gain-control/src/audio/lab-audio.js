@@ -1,10 +1,13 @@
 /** Gain Control Lab's audio: the shared graph and transport (src/lab/audio/lab-audio.js) with its worklet, clips, cabs and amps. */
 
 import { createAudio } from "../../../src/lab/audio/lab-audio.js";
-import { CLIPS, TEST_SIGNALS, CABS, DEFAULT_CLIP } from "../../../src/lab/audio/assets.js";
+import { CLIPS, TEST_SIGNALS, CABS } from "../../../src/lab/audio/assets.js";
 import { GAIN_CONTROL } from "../dsp/gain-engine.js";
 import { ampCab } from "../models/amps.js";
 import { createTubeDataLoader, tubeDataFilesFor } from "./tube-data.js";
+
+/** Humbuckers into high gain, rather than the shared default's neck single coil. */
+export const DEFAULT_CLIP = "lp-bridge-rhythm";
 
 /** Specs by snapshot, as audio starts: what plays first is built ahead of the first block. */
 const opening = new Map();

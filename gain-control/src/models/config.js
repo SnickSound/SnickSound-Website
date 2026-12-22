@@ -23,6 +23,7 @@ export const KNOB_POTS = Object.freeze({ gain: Object.freeze({ part: "RGP", frac
  * @property {"off"|"cap"|"series"|"parallel"|"resistor"} bright  what the bright branch is made of
  * @property {boolean} brightOn  the front panel's Bright switch, on the cap: a resistor across it stays in (`brightMode`)
  * @property {Object<string, number>} knobs  0..10
+ * @property {{CM: number}} defaults  parts whose default isn't always the preset's: CM goes with the listening amp (sides.js)
  */
 
 const copyPart = (v) => (typeof v === "object" ? { ...v } : v);
@@ -40,12 +41,13 @@ export function configFromPreset(id = DEFAULT_PRESET) {
     bright: p.bright,
     brightOn: p.brightOn,
     knobs: { ...p.knobs },
+    defaults: { CM: p.parts.CM },
   };
 }
 
 /** @param {GainConfig} c */
 export function cloneConfig(c) {
-  return { ...c, parts: copyParts(c.parts), branches: { ...c.branches }, knobs: { ...c.knobs } };
+  return { ...c, parts: copyParts(c.parts), branches: { ...c.branches }, knobs: { ...c.knobs }, defaults: { ...c.defaults } };
 }
 
 export function topologyOf(config) {

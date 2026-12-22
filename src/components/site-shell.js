@@ -27,7 +27,7 @@ function renderHeader(headerEl, activeSection, ctaHref) {
   const isWorkbench = activeSection === 'workbench';
   const versionLabel = RELEASE_CONFIG.isPublished && RELEASE_CONFIG.version ? RELEASE_CONFIG.version : 'Plugin';
   const ctaLabel = isWorkbench ? `Download ${versionLabel}` : 'Get Amp Workbench';
-  const ctaClass = activeSection === 'tone-stack'
+  const ctaClass = ['tone-stack', 'gain-control'].includes(activeSection)
     ? 'btn btn-ghost btn-sm nav-workbench-cta'
     : 'btn btn-primary btn-sm';
   const ctaMode = isWorkbench ? 'download' : 'discover';

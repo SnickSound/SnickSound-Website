@@ -94,6 +94,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   let fallbackCabId = lab.defaultCab;
   let clipId = lab.defaultClip;
   let level = 1;
+  const clipLevels = new Map();   // a DI clip's gain over the nominal level, for its pickup
 
   /** id → { label, url?, file?, gen?, buffer?, gain? } (DI clips and test signals) */
   const clips = new Map([...lab.clips, ...lab.testSignals].map((c) => [c.id, { ...c }]));
@@ -403,6 +404,8 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     return handle;
   }
 
+  const playGain = (clip) => clip.gain * (clipLevels.get(clip.id) ?? 1);
+
   function startClip(clip) {
     const t = ctx.currentTime;
     const gain = new GainNode(ctx, { gain: 0 });
@@ -411,7 +414,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       : clipSource(clip.buffer);
     src.output.connect(gain).connect(graph.stack);
     gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(clip.gain, t + FADE_S);
+    gain.gain.linearRampToValueAtTime(playGain(clip), t + FADE_S);
     src.start(t);
     const old = playing;
     playing = { src, gain, clipId: clip.id, gen: clip.gen ?? null, t0: t, duration: clip.buffer?.duration ?? 0 };
@@ -502,6 +505,15 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     setKnobs(nextKnobs) {
       knobs = { ...nextKnobs };
       applyKnobs(false);
+    },
+
+    /** A DI clip's gain (linear) over its nominal level, for a hotter pickup. */
+    setClipLevel(id, gain) {
+      clipLevels.set(id, gain);
+      if (playing?.clipId !== id) return;
+      const t = ctx.currentTime;
+      holdParam(playing.gain.gain, t);
+      playing.gain.gain.linearRampToValueAtTime(playGain(clips.get(id)), t + FADE_S);
     },
 
     /** Output Level, linear gain (0 = mute). */

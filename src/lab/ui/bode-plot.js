@@ -5,6 +5,7 @@
  * Optional layers:
  * - Spectrum (`setSpectrum`): output dBFS behind curves, auto-scaled in 10 dB steps (2 s hold).
  * - Ghost (`update`'s `ghost`): dashed trace with volume/master at 10.
+ * - Sweep (`update`'s `sweep`): thin labelled traces, one per setting of a knob.
  * - A/B (`update`'s `other`): solid blue trace when the other side differs.
  * - Markers & tuning (`setMarkers`, `setTuning`): test-signal frequencies; click/drag/keys tune.
  */
@@ -19,6 +20,7 @@ const COLORS = {
   trace: "#e68a3e",
   glow: "rgba(230,138,62,0.28)",
   ghost: "rgba(230,138,62,0.45)",
+  sweep: "rgba(184,197,209,0.55)",
   other: "#7fb4e0",
   zero: "rgba(237,232,220,0.35)",
   cursor: "rgba(237,232,220,0.55)",
@@ -40,7 +42,7 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
   let data = null;
   let showPhase = false;
   phaseCanvas.hidden = true;
-  Object.assign(magCanvas.dataset, { ghost: "off", other: "off", spectrum: "off", spectrumProbes: "", markers: "", tuning: "false" });
+  Object.assign(magCanvas.dataset, { ghost: "off", sweep: "off", other: "off", spectrum: "off", spectrumProbes: "", markers: "", tuning: "false" });
   let hoverX = null;
   let magRange = { min: -40, max: 6 };
   let spectrum = null;     // { levels: dBFS per analyser bin, binHz } or null
@@ -150,6 +152,39 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
     ctx.restore();
   }
 
+  /**
+   * The sweep's traces, each labelled on its own line at the left. A label too close to the
+   * one under it moves right, so both stay readable.
+   */
+  function sweepTraces(ctx, w, yOf, freqs, sweep) {
+    ctx.save();
+    ctx.strokeStyle = COLORS.sweep;
+    ctx.lineWidth = 1.1;
+    ctx.lineJoin = "round";
+    for (const { db } of sweep) {
+      ctx.beginPath();
+      freqs.forEach((f, i) => { if (i === 0) ctx.moveTo(xOf(f, w), yOf(db[i])); else ctx.lineTo(xOf(f, w), yOf(db[i])); });
+      ctx.stroke();
+    }
+    ctx.font = "500 9.5px 'IBM Plex Mono', ui-monospace, monospace";
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    const placed = [];
+    for (const { label, db } of sweep) {
+      const width = ctx.measureText(label).width + 6;
+      let x = PAD.left + 10, y = yOf(valueAt(freqs, db, fOf(x + width / 2, w)));
+      while (placed.some((p) => Math.abs(p.y - y) < 12 && x < p.x + p.width + 4) && x < w / 2) {
+        x += 6;
+        y = yOf(valueAt(freqs, db, fOf(x + width / 2, w)));
+      }
+      placed.push({ x, y, width });
+      ctx.fillStyle = COLORS.field;
+      ctx.fillRect(x, y - 6, width, 12);
+      ctx.fillStyle = COLORS.label;
+      ctx.fillText(label, x + 3, y);
+    }
+    ctx.restore();
+  }
+
   /** Bottom-left reference tag (`row` 0 = bottom); `label` is text or `sideLabel`. */
   function drawTag(ctx, w, h, label, { color, dash, row = 0 }) {
     ctx.save();
@@ -211,9 +246,9 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
         if (f >= F_MIN && f <= F_MAX && Number.isFinite(v)) hi = Math.max(hi, v);
       }
     }
-    if (data.other) {
+    for (const ref of [...(data.sweep ?? []), ...(data.other ? [data.other] : [])]) {
       for (let i = 0; i < data.freqs.length; i++) {
-        const f = data.freqs[i], v = data.other.db[i];
+        const f = data.freqs[i], v = ref.db[i];
         if (f < F_MIN || f > F_MAX || !Number.isFinite(v)) continue;
         lo = Math.min(lo, v); hi = Math.max(hi, v);
       }
@@ -379,7 +414,7 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
 
   function draw() {
     if (!data) return;
-    const { freqs, response, ghost, other } = data;
+    const { freqs, response, ghost, sweep, other } = data;
     const fmtDb = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)} dB`;
 
     {
@@ -390,6 +425,7 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
       drawSpectrum(ctx, w, h, yOf, yStep);
       if (ghost) drawTag(ctx, w, h, ghost.label, { color: COLORS.ghost, dash: [5, 4] });
       if (other) drawTag(ctx, w, h, other.tag, { color: COLORS.other, row: ghost ? 1 : 0 });
+      if (sweep) sweepTraces(ctx, w, yOf, freqs, sweep);
       if (ghost) ghostTrace(ctx, w, yOf, freqs, ghost.db);
       if (other) otherTrace(ctx, w, yOf, freqs, other.db);
       trace(ctx, w, yOf, freqs, response.db);
@@ -411,6 +447,7 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
         } else {
           rows.push(`${here.toFixed(2)} dB`);
         }
+        for (const s of sweep ?? []) rows.push([`${s.label}: ${valueAt(freqs, s.db, f).toFixed(2)} dB`, COLORS.label]);
         if (ghost) rows.push(`${other ? `${data.name} ` : ""}at 10: ${valueAt(freqs, ghost.db, f).toFixed(2)} dB`);
         if (showPhase) {
           if (sides) for (const s of sides) rows.push([`${s.name} ${valueAt(freqs, s.phase, f).toFixed(1)}°`, s.color]);
@@ -423,6 +460,7 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
       magCanvas.setAttribute("aria-label",
         `Magnitude response of the analog circuit, from ${magRange.min} to ${magRange.max} dB${
           ghost ? `, with a dashed trace for ${ghost.label}` : ""}${
+          sweep ? `, with thin traces for ${sweep.map((s) => s.label).join(", ")}` : ""}${
           other ? `, with a blue trace for side ${other.label}` : ""}${tone}`);
     }
 
@@ -584,11 +622,12 @@ export function createBodePlot({ magCanvas, phaseCanvas }) {
   document.fonts?.addEventListener?.("loadingdone", schedule);
 
   return {
-    /** @param {{freqs:Float64Array, response:{db,phase}, ghost?:{db, label:string}|null, name?:string, other?:{db, phase, name:string, label:string, tag:object}|null}} next */
+    /** @param {{freqs:Float64Array, response:{db,phase}, ghost?:{db, label:string}|null, sweep?:{db, label:string}[]|null, name?:string, other?:{db, phase, name:string, label:string, tag:object}|null}} next */
     update(next) {
       data = next;
       // For checks: the ghost's and the other side's level at 1 kHz (dB), or "off".
       magCanvas.dataset.ghost = next.ghost ? valueAt(next.freqs, next.ghost.db, 1000).toFixed(2) : "off";
+      magCanvas.dataset.sweep = next.sweep ? next.sweep.map((s) => `${s.label}:${valueAt(next.freqs, s.db, 1000).toFixed(2)}`).join(",") : "off";
       magCanvas.dataset.other = next.other ? valueAt(next.freqs, next.other.db, 1000).toFixed(2) : "off";
       updateMagRange();
       schedule();

@@ -61,8 +61,10 @@ function buildDial() {
  * @param {()=>number} opts.getStock dial value to return to on double-click
  * @param {(v:number)=>string} [opts.format]  readout text (default "5.0")
  * @param {string} [opts.className]  extra class, e.g. "knob-mini"
+ * @param {number} [opts.step]  a stepped knob: every move lands on a multiple, arrows and wheel go one step
+ * @param {boolean} [opts.hoverWheel]  the wheel turns it without a click first, for where nothing scrolls behind it
  */
-export function createKnob({ label, value, onInput, getStock, format = (v) => v.toFixed(1), className }) {
+export function createKnob({ label, value, onInput, getStock, format = (v) => v.toFixed(1), className, step: detent = 0, hoverWheel = false }) {
   const root = el("div", { class: className ? `knob ${className}` : "knob" });
   const labelEl = el("span", { class: "knob-label", id: `knob-${++gradientCount}-label` });
   labelEl.textContent = label;
@@ -92,7 +94,8 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   }
 
   function set(v, emit) {
-    const next = Math.round(Math.min(MAX, Math.max(MIN, v)) * 100) / 100;
+    const to = detent ? Math.round(v / detent) * detent : v;
+    const next = Math.round(Math.min(MAX, Math.max(MIN, to)) * 100) / 100;
     if (next === current) return;
     current = next;
     render();
@@ -123,19 +126,30 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
 
   // Wheel: only when the dial has focus (click or Tab to it first), so
   // scrolling the page over a knob scrolls the page instead of turning it.
+  let turned = 0;   // wheel travel (px) not yet worth a step
   dial.addEventListener("wheel", (e) => {
-    if (document.activeElement !== dial) return;
+    if (!hoverWheel && document.activeElement !== dial) return;
     e.preventDefault();
+    if (detent) {
+      // One step a notch; a trackpad's many small moves add up to one.
+      const px = e.deltaMode === 0 ? e.deltaY : e.deltaY * 33;
+      turned = turned * px < 0 ? px : turned + px;
+      if (Math.abs(turned) < 50) return;
+      set(current + (turned < 0 ? detent : -detent), true);
+      turned = 0;
+      return;
+    }
     const step = e.shiftKey ? 0.02 : 0.1;
     set(current + (e.deltaY < 0 ? step : -step) * Math.max(1, Math.min(5, Math.abs(e.deltaY) / 50)), true);
   }, { passive: false });
 
   dial.addEventListener("keydown", (e) => {
+    const by = detent || 0.1, page = detent ? 2 * detent : 1;
     const steps = {
-      ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1,
-      PageUp: 1, PageDown: -1,
+      ArrowUp: by, ArrowRight: by, ArrowDown: -by, ArrowLeft: -by,
+      PageUp: page, PageDown: -page,
     };
-    if (e.key in steps) set(current + steps[e.key] * (e.shiftKey ? 0.1 : 1), true);
+    if (e.key in steps) set(current + steps[e.key] * (e.shiftKey && !detent ? 0.1 : 1), true);
     else if (e.key === "Home") set(MIN, true);
     else if (e.key === "End") set(MAX, true);
     else return;

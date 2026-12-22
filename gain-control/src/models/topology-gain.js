@@ -4,7 +4,7 @@
  *
  * Nodes and parts (optional ones in brackets):
  *   in  the input u: V1's open-circuit plate voltage with its cathode fully
- *       bypassed, 0 dB on the plot. Only the source's conductance is on it, so
+ *       bypassed: 0 dB on the plot with the preset's own V1. Only the source's conductance is on it, so
  *       it sits at u
  *   p   V1's plate: RP to AC ground, rp to k, [CP] to ground, CC to c
  *   k   V1's cathode: RK, [CK]

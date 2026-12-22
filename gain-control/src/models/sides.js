@@ -1,0 +1,154 @@
+/**
+ * A/B comparison: two complete setups, one heard and edited, the other drawn
+ * on the plot and marked on the schematic. Until A/B is used, B follows A.
+ * Each side has its own circuit, listening amp, amp settings, cab and makeup
+ * trim. The clip is shared.
+ */
+
+import { cloneConfig, configFromPreset } from "./config.js";
+import { PRESETS } from "./presets.js";
+import { AMP_SETTINGS, ampCab, ampMiller } from "./amps.js";
+import { audioSpec } from "./audio-spec.js";
+import { differences, modCount, resetPart, sameNetwork } from "./parts.js";
+import { clampTrim } from "../../../src/lab/models/makeup.js";
+
+export const SIDES = Object.freeze(["a", "b"]);
+/** The listening amp left out: the network and the cab alone. */
+export const BYPASS = "bypass";
+
+/**
+ * @typedef {Object} Side
+ * @property {import('./config.js').GainConfig} config
+ * @property {string} amp  a listening amp (amps.js), or `BYPASS`
+ * @property {typeof AMP_SETTINGS} settings
+ * @property {string} cab
+ * @property {number} makeupTrimDb
+ */
+
+/**
+ * @typedef {Object} LabState
+ * @property {{a: Side, b: Side}} sides
+ * @property {"a"|"b"} active  the side heard and edited
+ * @property {boolean} engaged  A/B in use; until then B follows A
+ * @property {boolean} knobSync  Gain moves on both sides together
+ * @property {boolean} ampLock  a new preset keeps the listening amp, its cab and the trim
+ * @property {string|null} clip  the clip or test signal selected; null, the default one
+ */
+
+export const matchingAmp = (preset) => PRESETS[preset].amp;
+
+/** The amp whose cab and speaker a side starts from: bypassed, the preset's own. */
+const cabAmp = (side) => (side.amp === BYPASS ? matchingAmp(side.config.preset) : side.amp);
+export const defaultCab = (side) => ampCab(cabAmp(side));
+
+export function newSide(preset) {
+  const config = configFromPreset(preset), amp = matchingAmp(config.preset);
+  return { config, amp, settings: { ...AMP_SETTINGS }, cab: ampCab(amp), makeupTrimDb: 0 };
+}
+
+export function cloneSide(side) {
+  return { ...side, config: cloneConfig(side.config), settings: { ...side.settings } };
+}
+
+export function newLab(a = newSide()) {
+  return { sides: { a, b: cloneSide(a) }, active: "a", engaged: false, knobSync: false, ampLock: false, clip: null };
+}
+
+export const otherOf = (id) => (id === "a" ? "b" : "a");
+
+export function engage(lab) {
+  if (lab.engaged) return;
+  lab.sides.b = cloneSide(lab.sides.a);
+  lab.engaged = true;
+}
+
+/** The side compared with: the one shown until A/B is used. */
+export function comparedSide(lab) {
+  return lab.sides[lab.engaged ? otherOf(lab.active) : lab.active];
+}
+
+export function copyActive(lab) {
+  lab.sides[otherOf(lab.active)] = cloneSide(lab.sides[lab.active]);
+  lab.engaged = true;
+}
+
+/** The side's Gain onto the other. @returns {boolean} whether it moved */
+export function syncGain(lab) {
+  const from = lab.sides[lab.active].config.knobs, to = lab.sides[otherOf(lab.active)].config.knobs;
+  if (from.gain === to.gain) return false;
+  to.gain = from.gain;
+  return true;
+}
+
+/**
+ * V2 is the listening amp's, so its input capacitance is too: CM's default is the
+ * amp's, or the preset's own with its matching amp or none. A new default replaces the value.
+ */
+function fitMiller({ config, amp }) {
+  const { preset } = config, cm = amp === BYPASS || amp === matchingAmp(preset) ? PRESETS[preset].parts.CM : ampMiller(amp);
+  if (config.defaults.CM === cm) return;
+  config.defaults.CM = cm;
+  resetPart(config, "CM");
+}
+
+/** Loads a preset, with its matching amp and cab unless the amp is locked. */
+export function loadPreset(side, preset, { ampLock = false } = {}) {
+  side.config = configFromPreset(preset);
+  if (!ampLock) {
+    if (side.amp !== BYPASS) side.amp = matchingAmp(preset);
+    side.cab = defaultCab(side);
+    side.makeupTrimDb = 0;   // a level match made for the old amp means nothing here
+  }
+  fitMiller(side);
+}
+
+/** Every part back to its default; the front panel stays. */
+export function resetParts(side) {
+  const { preset, knobs, brightOn } = side.config;
+  side.config = { ...configFromPreset(preset), knobs, brightOn };
+  fitMiller(side);
+}
+
+/** Another listening amp: its V2's CM, and its own cab unless another was picked. */
+export function setAmp(side, amp) {
+  const ownCab = side.cab === defaultCab(side);
+  side.amp = amp;
+  if (ownCab) side.cab = defaultCab(side);
+  fitMiller(side);
+}
+
+export function setTrim(side, db) {
+  side.makeupTrimDb = clampTrim(db);
+}
+
+export const settingsModified = (side) => Object.keys(AMP_SETTINGS).some((k) => side.settings[k] !== AMP_SETTINGS[k]);
+
+/** The controls outside the circuit that differ: "amp", "settings", "trim", "cab". @returns {Set<string>} */
+export function rigDifferences(a, b) {
+  const out = new Set();
+  if (a.amp !== b.amp) out.add("amp");
+  if (Object.keys(AMP_SETTINGS).some((k) => a.settings[k] !== b.settings[k])) out.add("settings");
+  if (a.makeupTrimDb !== b.makeupTrimDb) out.add("trim");
+  if (a.cab !== b.cab) out.add("cab");
+  return out;
+}
+
+export function sameSide(a, b) {
+  return sameNetwork(a.config, b.config) && !differences(b.config, a.config).size && !rigDifferences(a, b).size;
+}
+
+/** What the audio plays for a side. */
+export function sideSpec(side) {
+  const { config, amp, settings, cab, makeupTrimDb } = side;
+  const bypass = amp === BYPASS;
+  return audioSpec(config, { amp: bypass ? matchingAmp(config.preset) : amp, settings, cab, bypass }, { makeupTrimDb });
+}
+
+export const fullName = (preset) => `${PRESETS[preset].maker} ${PRESETS[preset].name}`;
+
+/** A side's name for the plot, with shorter forms for a narrow one (`drawTag` in bode-plot.js). */
+export function sideLabel(id, side) {
+  const { preset } = side.config, { name } = PRESETS[preset], n = modCount(side.config), letter = id.toUpperCase();
+  const mods = n ? ` · ${n} mod${n > 1 ? "s" : ""}` : "";
+  return { label: `${letter} · ${fullName(preset)}${mods}`, short: `${letter} · ${name}${mods}`, side: `${letter} · `, name, mods };
+}

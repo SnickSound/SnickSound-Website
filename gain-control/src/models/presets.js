@@ -5,6 +5,7 @@
  * Preset shape:
  *  source: the label shown on the page
  *  topology: "gain" (topologies.js)
+ *  amp: its matching listening amp (amps.js)
  *  bPlus: V1's supply (V), from which its μ and rp are solved
  *  loadShare: V1's AC plate load at 1 kHz and Gain 5, RP included, as a share of RP (v1.js)
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
@@ -23,6 +24,7 @@ export const PRESETS = Object.freeze({
     maker: "Marshall",
     source: "Based on the Marshall JCM800 2203",
     topology: "gain",
+    amp: "jcm800",
     bPlus: 280,
     loadShare: 0.88,
     parts: Object.freeze({
@@ -42,6 +44,7 @@ export const PRESETS = Object.freeze({
     maker: "Soldano",
     source: "Based on the Soldano SLO-100",
     topology: "gain",
+    amp: "slo100",
     bPlus: 359,
     loadShare: 0.55,
     parts: Object.freeze({

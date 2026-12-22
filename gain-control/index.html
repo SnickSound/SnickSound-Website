@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound</title>
+  <meta name="description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <link rel="canonical" href="https://www.snicksound.com/gain-control/" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-nav-section="gain-control">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm nav-workbench-cta" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero lab-section">
+      <div class="container">
+        <div class="lab-bench">
+          <div class="lab-topbar" id="lab-topbar">
+            <div class="lab-loading badge" id="lab-loading" role="status" hidden><span class="led" aria-hidden="true"></span><span data-text></span></div>
+            <div class="lab-topbar-brand">
+              <h1 class="lab-title">Gain Control <span>Lab</span></h1>
+              <span class="lab-subtitle">Coupling cap · Peaker · Bright cap · Grid stopper</span>
+            </div>
+            <div class="lab-ab-field">
+              <span class="field-label" id="ab-label">Compare</span>
+              <div class="segmented ab-toggle" role="radiogroup" aria-labelledby="ab-label" id="ab-toggle"
+                title="Two complete setups, A and B: circuit, Gain, every mod, amp and cab. You hear and edit the side selected. The other side's curve is drawn in blue, and what is set differently is outlined in blue."></div>
+              <button class="btn btn-compact" type="button" id="ab-copy" title="Make the other side a copy of the one selected">Copy A→B</button>
+              <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
+                title="Keep Gain the same on A and B: turning one turns both. Turned on, the other side takes this side's Gain."><span class="led" aria-hidden="true"></span>Sync Gain</button>
+            </div>
+            <div class="lab-preset-field">
+              <span class="preset-label-wrap">
+                <label class="field-label" for="preset-select">Preset</label><a class="footnote-ref" href="#lab-disclaimer" title="Educational use &amp; trademark notice" aria-label="Educational use and trademark notice">*</a>
+              </span>
+              <select class="select" id="preset-select"></select>
+            </div>
+          </div>
+
+          <div class="lab">
+            <noscript><p class="noscript">The Gain Control Lab needs JavaScript enabled.</p></noscript>
+
+            <div class="lab-hero-grid">
+              <section class="panel area-schematic" aria-labelledby="schem-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="schem-title">Gain control</h2>
+                  <span class="panel-caption"><span id="preset-source"></span> · Click any value to mod<span class="narrow-only"> · swipe sideways for the full circuit</span></span>
+                </div>
+                <div class="panel-body schematic-shell" id="schematic-shell">
+                  <div class="schematic-wrap" id="schematic-wrap">
+                    <div class="schematic-stage" id="schematic-host"></div>
+                  </div>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-left" aria-hidden="true">‹</span>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-right" aria-hidden="true">›</span>
+                </div>
+                <div class="front-panel">
+                  <div class="front-panel-controls" role="group" aria-label="Front panel">
+                    <span id="gain-knob-host"></span>
+                    <button class="btn btn-toggle" type="button" id="bright-btn" aria-pressed="true" title="Connects the bright cap"><span class="led" aria-hidden="true"></span>Bright</button>
+                  </div>
+                  <div class="front-panel-actions">
+                    <button class="btn" type="button" id="reset-btn">Reset to default</button>
+                    <button class="btn" type="button" id="share-btn">Copy share link</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel area-plot" aria-labelledby="plot-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="plot-title">Frequency response</h2>
+                  <button class="btn btn-compact btn-toggle" type="button" id="sweep-btn" aria-pressed="true" title="Thin curves with Gain at 2, 5, 8 and 10. Hidden while the other A/B side's curve is shown."><span class="led" aria-hidden="true"></span>Gain sweep</button>
+                  <button class="btn btn-compact btn-toggle" type="button" id="phase-btn" aria-pressed="false"><span class="led" aria-hidden="true"></span>Display Phase</button>
+                </div>
+                <div class="panel-body plot-wrap">
+                  <p class="plot-note" id="plot-note">What reaches V2's grid from V1's plate, losses included. The listening amp only adds its Miller capacitance.</p>
+                  <canvas class="plot-canvas" id="mag-canvas" role="img" aria-label="Magnitude response plot" aria-describedby="plot-note"></canvas>
+                  <canvas class="plot-canvas phase" id="phase-canvas" role="img" aria-label="Phase response plot" hidden></canvas>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel area-chain" aria-labelledby="chain-title">
+              <div class="panel-head">
+                <h2 class="tape" id="chain-title">Listening amp</h2>
+                <span class="panel-caption">A lightweight approximation, for hearing the gain control in context</span>
+                <div class="panel-tools">
+                  <label class="field-label" for="amp-select">Amp</label>
+                  <select class="select amp-select" id="amp-select"></select>
+                  <button class="btn btn-compact btn-toggle" type="button" id="amp-lock-btn" aria-pressed="false" title="Keep this amp, its cab and the makeup trim when you load another preset"><span class="led" aria-hidden="true"></span>Lock amp</button>
+                  <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <ol class="chain" id="chain-strip" aria-label="Signal chain"></ol>
+              </div>
+            </section>
+
+            <div class="lab-footer">
+              <ul class="lab-footer-notes">
+                <li><strong>Gain control model:</strong> Exact simulation of the circuit between V1 and V2's grid, checked against SPICE: V1's output impedance, pot loading and Miller capacitance, plus V2's grid current in the audio.</li>
+                <li><strong>Presets:</strong> Based on published schematics. Values they leave out, like some supply voltages and Miller capacitance, are our estimates.</li>
+                <li><strong>Audio preview:</strong> Plays the same model through a lightweight amp and cab, so you can hear how it drives the stages after it.</li>
+                <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser. Nothing is uploaded.</li>
+              </ul>
+              <p id="lab-disclaimer" class="lab-disclaimer"><sup>*</sup> Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.</p>
+            </div>
+
+            <div class="lab-dock">
+              <div class="transport lab-transport" role="group" aria-label="Audio">
+                <button class="hw-block hw-play" type="button" id="play-btn" data-state="stopped">
+                  <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
+                </button>
+                <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
+                <div class="hw-block dock-input" title="What plays into V1: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal.">
+                  <label class="hw-label" for="clip-select">INPUT</label>
+                  <select class="hw-select" id="clip-select"></select>
+                  <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1." hidden>
+                  <label class="hw-label" for="pickup-select">PICKUP</label>
+                  <select class="hw-select" id="pickup-select"></select>
+                </div>
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                  <span class="led" aria-hidden="true"></span>
+                  <label class="hw-label" for="cab-select">CAB</label>
+                  <select class="hw-select" id="cab-select"></select>
+                  <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                </div>
+                <div class="dock-meters">
+                  <div class="hw-block" title="Input level (peak), with the pickup's level">
+                    <span class="hw-label">IN</span>
+                    <span class="hw-value" id="in-value">−∞</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
+                  </div>
+                  <div class="hw-block" id="out-block" title="Output Level: the playback volume, after the cab. A safety limiter holds peaks at −1 dBFS.">
+                    <span id="out-knob-host"></span>
+                    <span class="hw-label">OUT</span>
+                    <span class="hw-value" id="out-value">0.0dB</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
+                  </div>
+                  <button type="button" class="badge badge-warn" id="out-auto" hidden
+                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. It never turns itself back up; turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
+  <div class="toast badge" id="toast" role="status" hidden></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -17,9 +17,11 @@ export function formatHz(f) {
 /**
  * @param {{select: HTMLSelectElement, fileInput: HTMLInputElement, audio: object,
  *   plot: object, toast: (msg: string) => void, clips: readonly object[],
- *   testSignals: readonly object[], defaultClip: string}} deps
+ *   testSignals: readonly object[], defaultClip: string, onChoose?: (id: string) => void,
+ *   onUpload?: (id: string) => void}} deps
+ *   `onChoose`: the clip selected changed; `onUpload`: right after it, for a file just loaded
  */
-export function createInputSelect({ select, fileInput, audio, plot, toast, clips, testSignals, defaultClip }) {
+export function createInputSelect({ select, fileInput, audio, plot, toast, clips, testSignals, defaultClip, onChoose, onUpload }) {
   const group = (label) => {
     const g = document.createElement("optgroup");
     g.label = label;
@@ -42,6 +44,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast, clips
     select.value = id;
     audio.setClip(id).then(refresh);
     refresh();
+    onChoose?.(id);
   }
 
   select.addEventListener("change", () => {
@@ -61,6 +64,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast, clips
     diGroup.append(new Option(file.name, id));
     choose(id);
     if (audio.state === "stopped") toast("Press PLAY to hear your DI");
+    onUpload?.(id);
   });
 
   let tuned = false;
@@ -120,6 +124,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast, clips
       lastClipId = id;
       select.value = id;
       refresh();
+      onChoose?.(id);
     },
   };
 }
