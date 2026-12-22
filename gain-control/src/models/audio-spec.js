@@ -15,7 +15,7 @@ const MAKEUP_DB = Object.freeze({ jcm800: -12.7, slo100: -15.5, peavey5150: -13.
 /** The same with the feedback open, on the Dual Rectifier. */
 const OPEN_MAKEUP_DB = Object.freeze({ slo100: -16.8 });
 /** By circuit, with the amp bypassed. */
-const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7, peavey5150: 7.1, dualrec: 16.6, "dualrec-tight": 20.4, plexi: 14.9 });
+const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7, peavey5150: 7.1, peavey5150ii: 12.0, dualrec: 16.6, "dualrec-tight": 20.4, plexi: 14.9 });
 
 /**
  * @typedef {Object} AmpChoice

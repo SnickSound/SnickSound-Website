@@ -625,13 +625,16 @@
             <div class="plot-controls" style="margin-bottom: 6px;">
               <div class="plot-jump-group" role="group" aria-label="Bright branch wiring" style="flex-wrap: wrap;">
                 <span class="plot-slider-label" style="margin-right: 4px;">Compare</span>
-                <button type="button" class="plot-jump-btn" data-branch-mode="cap" aria-pressed="false">Cap size</button>
-                <button type="button" class="plot-jump-btn" data-branch-mode="series" aria-pressed="false">1 nF + series R</button>
-                <button type="button" class="plot-jump-btn is-active" data-branch-mode="parallel" aria-pressed="true">1 nF &parallel; parallel R</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="cap" aria-pressed="false">Cap only</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="series" aria-pressed="false">Cap + series R</button>
+                <button type="button" class="plot-jump-btn is-active" data-branch-mode="parallel" aria-pressed="true">Cap &parallel; parallel R</button>
                 <button type="button" class="plot-jump-btn" data-branch-mode="resistor" aria-pressed="false">Resistor only</button>
                 <button type="button" class="plot-jump-btn" data-branch-mode="off" aria-pressed="false">None (clipped)</button>
               </div>
-              <div class="plot-jump-group" role="group" aria-label="Component value" data-branch-values style="flex-wrap: wrap;"></div>
+            </div>
+            <div class="plot-controls" style="margin-bottom: 6px;">
+              <div class="plot-jump-group" role="group" aria-label="Bright cap value" data-cap-group style="flex-wrap: wrap;"></div>
+              <div class="plot-jump-group" role="group" aria-label="Resistor value" data-r-group style="flex-wrap: wrap;"></div>
             </div>
             <div class="plot-controls">
               <label class="plot-slider-label" for="plot3-gain">Gain<span class="plot-slider-value" data-gain-value>2</span></label>
@@ -658,6 +661,9 @@
               </button>
               <button type="button" class="plot-legend-item is-active" data-trace-toggle="stock" aria-pressed="true" style="--trace-color: #7fb4e0;">
                 <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Stock 1 nF bright cap</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="none" aria-pressed="true" style="--trace-color: #8ea3b7;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>No bright cap</span>
               </button>
             </div>
             <div class="plot-detail" data-plot-detail aria-live="polite"></div>

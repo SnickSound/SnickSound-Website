@@ -1,8 +1,7 @@
 /**
  * Section 3 interactive Bode plot for the Bright Cap & Miller Capacitance Bench Note.
- * Compares a stock 1 nF bright cap against alternative bright branch wirings
- * (smaller/larger cap, series resistor, parallel resistor, resistor only, none)
- * on the flat 1M test bed.
+ * Compares bright branch wirings against a fixed stock 1 nF bright cap on the
+ * flat 1M test bed while keeping chosen cap and resistor values consistent across modes.
  */
 
 import {
@@ -28,6 +27,7 @@ const COLORS = {
   tipBg: 'rgba(9,17,26,0.94)',
   tipText: '#ede8dc',
   stock: '#7fb4e0',
+  none: '#8ea3b7',
   alt: '#e68a3e',
 };
 
@@ -35,48 +35,25 @@ const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
 const PAD = { left: 48, right: 14, top: 14, bottom: 26 };
 const FREQ_LABELS = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
-const BRANCH_MODES = Object.freeze({
-  cap: Object.freeze({
-    label: 'Cap size',
-    options: Object.freeze([
-      Object.freeze({ label: '100 pF', cb: 100e-12, qs: 'cb=100p' }),
-      Object.freeze({ label: '250 pF', cb: 250e-12, qs: 'cb=250p' }),
-      Object.freeze({ label: '470 pF', cb: 470e-12, qs: 'cb=470p' }),
-      Object.freeze({ label: '4.7 nF', cb: 4.7e-9, qs: 'cb=4.7n' }),
-    ]),
-    defaultIdx: 1,
-  }),
-  series: Object.freeze({
-    label: '1 nF + series R',
-    options: Object.freeze([
-      Object.freeze({ label: '47k', rbs: 47e3, qs: 'br=series&rbs=47k' }),
-      Object.freeze({ label: '100k', rbs: 100e3, qs: 'br=series&rbs=100k' }),
-      Object.freeze({ label: '220k', rbs: 220e3, qs: 'br=series&rbs=220k' }),
-    ]),
-    defaultIdx: 1,
-  }),
-  parallel: Object.freeze({
-    label: '1 nF ∥ parallel R',
-    options: Object.freeze([
-      Object.freeze({ label: '470k', rbp: 470e3, qs: 'br=parallel&rbp=470k' }),
-      Object.freeze({ label: '1M (5150)', rbp: 1e6, qs: 'br=parallel&rbp=1M' }),
-      Object.freeze({ label: '2.2M', rbp: 2.2e6, qs: 'br=parallel&rbp=2.2M' }),
-    ]),
-    defaultIdx: 1,
-  }),
-  resistor: Object.freeze({
-    label: 'Resistor only',
-    options: Object.freeze([
-      Object.freeze({ label: '1M', rbp: 1e6, qs: 'br=resistor&rbp=1M' }),
-    ]),
-    defaultIdx: 0,
-  }),
-  off: Object.freeze({
-    label: 'None (clipped)',
-    options: Object.freeze([]),
-    defaultIdx: 0,
-  }),
-});
+const CAP_OPTIONS = Object.freeze([
+  Object.freeze({ label: '100 pF', value: 100e-12, qs: '100p' }),
+  Object.freeze({ label: '250 pF', value: 250e-12, qs: '250p' }),
+  Object.freeze({ label: '470 pF', value: 470e-12, qs: '470p' }),
+  Object.freeze({ label: '1 nF', value: 1e-9, qs: '1n' }),
+  Object.freeze({ label: '4.7 nF', value: 4.7e-9, qs: '4.7n' }),
+]);
+
+const SERIES_R_OPTIONS = Object.freeze([
+  Object.freeze({ label: '47k', value: 47e3, qs: '47k' }),
+  Object.freeze({ label: '100k', value: 100e3, qs: '100k' }),
+  Object.freeze({ label: '220k', value: 220e3, qs: '220k' }),
+]);
+
+const PARALLEL_R_OPTIONS = Object.freeze([
+  Object.freeze({ label: '470k', value: 470e3, qs: '470k' }),
+  Object.freeze({ label: '1M', value: 1e6, qs: '1M' }),
+  Object.freeze({ label: '2.2M', value: 2.2e6, qs: '2.2M' }),
+]);
 
 function fmtHz(f) {
   return f >= 1000 ? `${+(f / 1000).toFixed(f >= 10000 ? 1 : 2)}k` : `${Math.round(f)}`;
@@ -101,46 +78,44 @@ function valueAt(freqs, values, f) {
   return values[values.length - 1];
 }
 
-function altLabel(mode, optIdx) {
-  const def = BRANCH_MODES[mode];
-  const opt = def.options[optIdx];
-  if (mode === 'cap') return `Cap: ${opt.label}`;
-  if (mode === 'series') return `1 nF + ${opt.label}`;
-  if (mode === 'parallel') return `1 nF ∥ ${opt.label}`;
-  if (mode === 'resistor') return `${opt.label} resistor only`;
+function altLabel(state) {
+  const cap = CAP_OPTIONS[state.capIdx].label;
+  if (state.mode === 'cap') return `${cap} only`;
+  if (state.mode === 'series') return `${cap} + ${SERIES_R_OPTIONS[state.rbsIdx].label}`;
+  if (state.mode === 'parallel') return `${cap} ∥ ${PARALLEL_R_OPTIONS[state.rbpIdx].label}`;
+  if (state.mode === 'resistor') return `${PARALLEL_R_OPTIONS[state.rbpIdx].label} resistor only`;
   return 'None (clipped)';
 }
 
-function evalTrace(freqs, gain, mode, optIdx, cmValue, norm1k) {
+function evalTrace(freqs, state, override) {
   const cfg = configFromPreset('jcm800');
   cfg.parts.RK = 1.5e3;
   cfg.branches.cathodeCap = false;
   cfg.peaker = 'off';
-  cfg.branches.miller = cmValue > 0;
-  if (cmValue > 0) cfg.parts.CM = cmValue;
-  cfg.knobs.gain = gain;
-  cfg.parts.CB = 1e-9;
+  cfg.branches.miller = state.cm > 0;
+  if (state.cm > 0) cfg.parts.CM = state.cm;
+  cfg.knobs.gain = state.gain;
 
-  if (mode === 'stock') {
+  if (override === 'stock') {
     cfg.bright = 'cap';
     cfg.brightOn = true;
-  } else if (mode === 'off') {
+    cfg.parts.CB = 1e-9;
+  } else if (override === 'none' || state.mode === 'off') {
     cfg.bright = 'off';
     cfg.brightOn = false;
   } else {
-    const opt = BRANCH_MODES[mode].options[optIdx];
-    cfg.bright = mode;
+    cfg.bright = state.mode;
     cfg.brightOn = true;
-    if (opt.cb) cfg.parts.CB = opt.cb;
-    if (opt.rbs) cfg.parts.RBS = opt.rbs;
-    if (opt.rbp) cfg.parts.RBP = opt.rbp;
+    cfg.parts.CB = CAP_OPTIONS[state.capIdx].value;
+    cfg.parts.RBS = SERIES_R_OPTIONS[state.rbsIdx].value;
+    cfg.parts.RBP = PARALLEL_R_OPTIONS[state.rbpIdx].value;
   }
 
   const gc = new GainCircuit('gain', topologyOptions(cfg));
   gc.apply(resolveParams(cfg));
   const rawDb = toDb(analogDirect(gc.circuit, freqs));
   const rawAt1k = valueAt(freqs, rawDb, 1000);
-  const ref = norm1k ? rawAt1k : 0;
+  const ref = state.norm1k ? rawAt1k : 0;
   const db = new Float64Array(rawDb.length);
   for (let i = 0; i < rawDb.length; i++) db[i] = rawDb[i] - ref;
   return { db, rawAt1k };
@@ -152,7 +127,8 @@ function mountSec3Plot(root) {
   const normNoteEl = root.querySelector('[data-norm-note]');
   const slider = root.querySelector('[data-gain-slider]');
   const valueEl = root.querySelector('[data-gain-value]');
-  const valRow = root.querySelector('[data-branch-values]');
+  const capGroup = root.querySelector('[data-cap-group]');
+  const rGroup = root.querySelector('[data-r-group]');
   const altLegendLabel = root.querySelector('[data-alt-legend-label]');
   const labLinkEl = root.querySelector('[data-sec3-lab-link]');
   const normBtn = root.querySelector('[data-toggle-norm]');
@@ -161,56 +137,88 @@ function mountSec3Plot(root) {
   const freqs = logFrequencies(F_MIN, F_MAX, POINT_COUNT);
   const state = {
     mode: 'parallel',
-    optIdx: 1,
+    capIdx: 3, // 1 nF
+    rbsIdx: 1, // 100k
+    rbpIdx: 1, // 1M
     gain: 2,
     cm: 100e-12,
     norm1k: false,
     showStock: true,
+    showNone: true,
     showAlt: true,
     hoverFreq: null,
   };
 
   let traceStock = null;
+  let traceNone = null;
   let traceAlt = null;
 
   function buildLabUrl() {
     const cmOff = state.cm > 0 ? 'ck' : 'ck-cm';
     const cmPf = state.cm > 0 ? Math.round(state.cm * 1e12) : 20;
     const base = `p=jcm800&g=${state.gain}&rk=1.5k&ck=25u&cm=${cmPf}p&pk=off&ms=2`;
+    const capQs = CAP_OPTIONS[state.capIdx].qs;
     let bBranch = '&b.bs=0';
-    if (state.mode !== 'off') {
-      const opt = BRANCH_MODES[state.mode].options[state.optIdx];
-      bBranch = `&b.${opt.qs}`;
-    }
+    if (state.mode === 'cap') bBranch = `&b.cb=${capQs}`;
+    else if (state.mode === 'series') bBranch = `&b.br=series&b.cb=${capQs}&b.rbs=${SERIES_R_OPTIONS[state.rbsIdx].qs}`;
+    else if (state.mode === 'parallel') bBranch = `&b.br=parallel&b.cb=${capQs}&b.rbp=${PARALLEL_R_OPTIONS[state.rbpIdx].qs}`;
+    else if (state.mode === 'resistor') bBranch = `&b.br=resistor&b.rbp=${PARALLEL_R_OPTIONS[state.rbpIdx].qs}`;
     return `/gain-control/?v=1&${base}&off=${cmOff}&b.${base}&b.off=${cmOff}${bBranch}`;
   }
 
-  function renderValueButtons() {
-    if (!valRow) return;
-    const opts = BRANCH_MODES[state.mode].options;
-    valRow.innerHTML = '';
-    if (opts.length <= 1) {
-      valRow.hidden = true;
-      return;
-    }
-    valRow.hidden = false;
-    const lbl = document.createElement('span');
-    lbl.className = 'plot-slider-label';
-    lbl.textContent = 'Value';
-    valRow.appendChild(lbl);
-    opts.forEach((opt, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `plot-jump-btn${idx === state.optIdx ? ' is-active' : ''}`;
-      btn.setAttribute('aria-pressed', String(idx === state.optIdx));
-      btn.textContent = opt.label;
-      btn.addEventListener('click', () => {
-        state.optIdx = idx;
-        renderValueButtons();
-        recompute();
+  function renderPartGroups() {
+    if (capGroup) {
+      const usesCap = state.mode === 'cap' || state.mode === 'series' || state.mode === 'parallel';
+      capGroup.style.opacity = usesCap ? '1' : '0.4';
+      capGroup.innerHTML = '';
+      const lbl = document.createElement('span');
+      lbl.className = 'plot-slider-label';
+      lbl.textContent = 'Bright cap';
+      capGroup.appendChild(lbl);
+      CAP_OPTIONS.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `plot-jump-btn${idx === state.capIdx ? ' is-active' : ''}`;
+        btn.disabled = !usesCap;
+        btn.setAttribute('aria-pressed', String(idx === state.capIdx));
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          state.capIdx = idx;
+          renderPartGroups();
+          recompute();
+        });
+        capGroup.appendChild(btn);
       });
-      valRow.appendChild(btn);
-    });
+    }
+
+    if (rGroup) {
+      const isSeries = state.mode === 'series';
+      const isPar = state.mode === 'parallel' || state.mode === 'resistor';
+      const active = isSeries || isPar;
+      rGroup.hidden = !active;
+      if (!active) return;
+      const opts = isSeries ? SERIES_R_OPTIONS : PARALLEL_R_OPTIONS;
+      const curIdx = isSeries ? state.rbsIdx : state.rbpIdx;
+      rGroup.innerHTML = '';
+      const lbl = document.createElement('span');
+      lbl.className = 'plot-slider-label';
+      lbl.textContent = isSeries ? 'R series' : 'R parallel';
+      rGroup.appendChild(lbl);
+      opts.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `plot-jump-btn${idx === curIdx ? ' is-active' : ''}`;
+        btn.setAttribute('aria-pressed', String(idx === curIdx));
+        btn.textContent = opt.label;
+        btn.addEventListener('click', () => {
+          if (isSeries) state.rbsIdx = idx;
+          else state.rbpIdx = idx;
+          renderPartGroups();
+          recompute();
+        });
+        rGroup.appendChild(btn);
+      });
+    }
   }
 
   function updateUi() {
@@ -219,25 +227,26 @@ function mountSec3Plot(root) {
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     }
-    if (slider) slider.value = String(state.gain);
-    if (valueEl) valueEl.textContent = fmtGain(state.gain);
-    for (const btn of root.querySelectorAll('[data-gain-jump]')) {
-      btn.classList.toggle('is-active', Math.abs(Number(btn.dataset.gainJump) - state.gain) < 0.05);
-    }
     for (const btn of root.querySelectorAll('[data-cm]')) {
       const active = Number(btn.dataset.cm) === state.cm;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
+    }
+    if (slider) slider.value = String(state.gain);
+    if (valueEl) valueEl.textContent = fmtGain(state.gain);
+    for (const btn of root.querySelectorAll('[data-gain-jump]')) {
+      btn.classList.toggle('is-active', Math.abs(Number(btn.dataset.gainJump) - state.gain) < 0.05);
     }
     if (normBtn) {
       normBtn.classList.toggle('is-active', state.norm1k);
       normBtn.setAttribute('aria-pressed', String(state.norm1k));
       normBtn.textContent = `Norm 1 kHz: ${state.norm1k ? 'ON' : 'OFF'}`;
     }
-    const label = altLabel(state.mode, state.optIdx);
+    const label = altLabel(state);
     if (altLegendLabel) altLegendLabel.textContent = label;
     for (const btn of root.querySelectorAll('[data-trace-toggle]')) {
-      const active = btn.dataset.traceToggle === 'stock' ? state.showStock : state.showAlt;
+      const key = btn.dataset.traceToggle;
+      const active = key === 'stock' ? state.showStock : key === 'none' ? state.showNone : state.showAlt;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
       btn.classList.toggle('is-dimmed', !active);
@@ -257,8 +266,8 @@ function mountSec3Plot(root) {
       const s10k = valueAt(freqs, traceStock.db, 10000);
       const a10k = valueAt(freqs, traceAlt.db, 10000);
       detailEl.innerHTML =
-        `<strong>Gain ${fmtGain(state.gain)}</strong> · 100 Hz: <span style="color:${COLORS.stock}">1 nF ${fmtDb(s100)}</span> vs <span style="color:${COLORS.alt}">${label} ${fmtDb(a100)}</span> · ` +
-        `10 kHz: <span style="color:${COLORS.stock}">${fmtDb(s10k)}</span> vs <span style="color:${COLORS.alt}">${fmtDb(a10k)}</span>`;
+        `<strong>Gain ${fmtGain(state.gain)}</strong> · 100 Hz: <span style="color:${COLORS.alt}">${label} ${fmtDb(a100)}</span> vs <span style="color:${COLORS.stock}">1 nF ${fmtDb(s100)}</span> · ` +
+        `10 kHz: <span style="color:${COLORS.alt}">${fmtDb(a10k)}</span> vs <span style="color:${COLORS.stock}">${fmtDb(s10k)}</span>`;
     }
     if (labLinkEl) {
       const url = buildLabUrl();
@@ -268,8 +277,9 @@ function mountSec3Plot(root) {
   }
 
   function recompute() {
-    traceStock = evalTrace(freqs, state.gain, 'stock', 0, state.cm, state.norm1k);
-    traceAlt = evalTrace(freqs, state.gain, state.mode, state.optIdx, state.cm, state.norm1k);
+    traceStock = evalTrace(freqs, state, 'stock');
+    traceNone = evalTrace(freqs, state, 'none');
+    traceAlt = evalTrace(freqs, state, 'alt');
     updateUi();
     draw();
   }
@@ -344,12 +354,12 @@ function mountSec3Plot(root) {
     ctx.rect(PAD.left, PAD.top, pw, ph);
     ctx.clip();
 
-    function strokeTrace(db, color, dashed) {
+    function strokeTrace(db, color, dash, width = 2.4) {
       ctx.beginPath();
       ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = width;
       ctx.lineJoin = 'round';
-      ctx.setLineDash(dashed ? [6, 4] : []);
+      ctx.setLineDash(dash);
       for (let i = 0; i < freqs.length; i++) {
         const x = xOf(freqs[i]);
         const y = PAD.top + ((yMax - db[i]) / (yMax - yMin)) * ph;
@@ -360,8 +370,9 @@ function mountSec3Plot(root) {
       ctx.setLineDash([]);
     }
 
-    if (state.showStock && traceStock) strokeTrace(traceStock.db, COLORS.stock, true);
-    if (state.showAlt && traceAlt) strokeTrace(traceAlt.db, COLORS.alt, false);
+    if (state.showNone && traceNone) strokeTrace(traceNone.db, COLORS.none, [4, 4], 1.8);
+    if (state.showStock && traceStock) strokeTrace(traceStock.db, COLORS.stock, [6, 4], 2.2);
+    if (state.showAlt && traceAlt) strokeTrace(traceAlt.db, COLORS.alt, [], 2.5);
 
     if (state.norm1k) {
       const rx = xOf(1000);
@@ -389,10 +400,11 @@ function mountSec3Plot(root) {
       ctx.restore();
     }
 
-    if (state.hoverFreq !== null && traceStock && traceAlt) {
+    if (state.hoverFreq !== null && traceStock && traceNone && traceAlt) {
       const f = state.hoverFreq;
       const x = xOf(f);
       const yS = valueAt(freqs, traceStock.db, f);
+      const yN = valueAt(freqs, traceNone.db, f);
       const yA = valueAt(freqs, traceAlt.db, f);
       ctx.strokeStyle = COLORS.cursor;
       ctx.lineWidth = 1;
@@ -401,6 +413,12 @@ function mountSec3Plot(root) {
       ctx.lineTo(x, PAD.top + ph);
       ctx.stroke();
 
+      if (state.showNone) {
+        ctx.fillStyle = COLORS.none;
+        ctx.beginPath();
+        ctx.arc(x, yOf(yN), 3.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (state.showStock) {
         ctx.fillStyle = COLORS.stock;
         ctx.beginPath();
@@ -415,9 +433,10 @@ function mountSec3Plot(root) {
       }
 
       const lines = [`${fmtHz(f)} Hz`];
+      if (state.showAlt) lines.push(`Mod:  ${fmtDb(yA)}`);
       if (state.showStock) lines.push(`1 nF: ${fmtDb(yS)}`);
-      if (state.showAlt) lines.push(`Alt:  ${fmtDb(yA)}`);
-      if (state.showStock && state.showAlt) lines.push(`Δ:    ${fmtDb(yA - yS)}`);
+      if (state.showNone) lines.push(`None: ${fmtDb(yN)}`);
+      if (state.showStock && state.showAlt) lines.push(`Δ1nF: ${fmtDb(yA - yS)}`);
 
       ctx.font = FONT;
       const lineH = 15;
@@ -439,11 +458,13 @@ function mountSec3Plot(root) {
       lines.forEach((line, idx) => {
         ctx.fillStyle = idx === 0
           ? COLORS.tipText
-          : line.startsWith('1 nF:')
-            ? COLORS.stock
-            : line.startsWith('Alt:')
-              ? COLORS.alt
-              : '#c9d6e3';
+          : line.startsWith('Mod:')
+            ? COLORS.alt
+            : line.startsWith('1 nF:')
+              ? COLORS.stock
+              : line.startsWith('None:')
+                ? COLORS.none
+                : '#c9d6e3';
         ctx.fillText(line, boxX + 8, boxY + 6 + idx * lineH);
       });
     }
@@ -453,8 +474,7 @@ function mountSec3Plot(root) {
   for (const btn of root.querySelectorAll('[data-branch-mode]')) {
     btn.addEventListener('click', () => {
       state.mode = btn.dataset.branchMode;
-      state.optIdx = BRANCH_MODES[state.mode].defaultIdx;
-      renderValueButtons();
+      renderPartGroups();
       recompute();
     });
   }
@@ -486,9 +506,11 @@ function mountSec3Plot(root) {
     btn.addEventListener('click', () => {
       const key = btn.dataset.traceToggle;
       if (key === 'stock') state.showStock = !state.showStock;
+      else if (key === 'none') state.showNone = !state.showNone;
       else state.showAlt = !state.showAlt;
-      if (!state.showStock && !state.showAlt) {
+      if (!state.showStock && !state.showNone && !state.showAlt) {
         state.showStock = true;
+        state.showNone = true;
         state.showAlt = true;
       }
       updateUi();
@@ -512,7 +534,7 @@ function mountSec3Plot(root) {
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => draw()).observe(canvas);
   }
-  renderValueButtons();
+  renderPartGroups();
   recompute();
 }
 

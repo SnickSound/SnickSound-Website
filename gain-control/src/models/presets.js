@@ -10,8 +10,8 @@
  *  loadShare: V1's AC plate load at 1 kHz, RP included, as a share of RP (v1.js): at Gain 5, or in
  *    the middle of its range over the knob where Gain moves it more
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
- *    Only the parts the amp has: the others start from `SPARE_PARTS` when added. With the peaker
- *    left out, its two parts are the values it goes back in with
+ *    Only the parts the amp has: the others start from `SPARE_PARTS` when added. A peaker
+ *    part left out by its mode is the value it goes back in with
  *  nfb: false where the matching amp plays with its feedback open (`hasNfbSwitch` in amps.js)
  *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
  *  peaker, bright: their modes. brightOn: the front panel's Bright switch
@@ -75,6 +75,25 @@ export const PRESETS = Object.freeze({
     }),
     branches: Object.freeze(["cathodeCap", "potLoad", "stopper", "miller"]),
     peaker: "rc", bright: "parallel", brightOn: true,
+    knobs: Object.freeze({ gain: 5 }),
+  }),
+  // The 5150 above with the 5150-II's 1M bleed and its peaker, a 470 pF cap alone. The rest of the
+  // II's differences are left out, its small cap after the second triode among them. RPK is the 5150's.
+  peavey5150ii: Object.freeze({
+    id: "peavey5150ii",
+    name: "5150-II Inspired",
+    maker: "Peavey",
+    source: "Inspired by the Peavey 5150-II",
+    topology: "gain",
+    amp: "peavey5150",
+    bPlus: 330,
+    loadShare: 0.70,
+    parts: Object.freeze({
+      RP: 220e3, RK: 1.82e3, CK: 1e-6, CC: 22e-9, RB: 1e6, RPK: 470e3, CPK: 470e-12, RPAR: 1e6,
+      RGP: Object.freeze({ value: 1e6, taper: "A" }), CB: 1e-9, RBP: 1e6, RG: 470e3, CM: 110e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "bleed", "potLoad", "stopper", "miller"]),
+    peaker: "c", bright: "parallel", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
   }),
   // Red channel, 1993 drawing, but for the gain pot: 250k, as measured amps have, where it
