@@ -77,7 +77,7 @@
             "name": "Were bright caps added to compensate for Miller capacitance?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Compensating for high-frequency loss from the next stage's Miller capacitance across the gain pot is a common reason bright caps were used. The catch is that they behave very differently across the dial: bright-cap boost peaks at low Gain while Miller roll-off tracks the wiper's source impedance and peaks at mid to upper Gain."
+              "text": "Bright caps might have originally been used to offset high-frequency loss from the next stage's Miller capacitance. The catch is that they behave very differently across the dial: the cap's bypass peaks at low Gain, while Miller roll-off peaks in the middle of the track around 7 on a 10A pot."
             }
           },
           {
@@ -85,7 +85,7 @@
             "name": "Why did later high-gain amps move from 1M down to 500k or 250k gain pots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Dropping the pot value from 1M (JCM800) to 500k (SLO-100) to 250k (Dual Rectifier) lowers the wiper's peak source impedance, reduces how much Miller roll-off moves across the dial, shifts the bright cap's bypass corner higher for the same capacitance, and loads the preceding stage and peaker network harder."
+              "text": "Hard to say for sure why each designer changed it, and plenty of amp tweaks simply came from trying parts until it sounded right. Lowering the pot from 1M to 500k to 250k does a few things at once: it keeps the Miller roll-off steadier across the dial (rather than removing it, especially with a 470k stopper in line), shifts a fixed 1 nF bright cap higher in frequency, and loads the peaker and V1 harder. Some builders also point to lower hiss, though reducing gain changes noise anyway."
             }
           },
           {
@@ -93,7 +93,7 @@
             "name": "How do the grid stopper and Miller capacitance change what I hear from a bright cap?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A grid stopper sits directly ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. Moving from no grid stopper on a JCM800 to 470k on an SLO-100 dramatically increases how much top end disappears before the next triode."
+              "text": "A grid stopper sits right ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. On an SLO-100 (where C_miller is roughly 110 pF), removing the 470k stopper opens up the top end and turns the bright cap's mid-focused peak into a much brighter, more aggressive response. The stopper also limits grid current when V2 is driven hard, helping prevent blocking distortion."
             }
           },
           {
@@ -109,7 +109,7 @@
             "name": "Does a resistor across the whole gain pot do the same thing as a parallel bright resistor?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A resistor across the entire pot loads the source uniformly and lowers the total resistance without changing the pot's taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, so it raises the level at low Gain and changes the effective taper."
+              "text": "No. A resistor across the whole pot (like the 5150's first 1M resistor) loads the source evenly and drops the effective pot value without changing the taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, raising the low-Gain level and reshaping the effective taper."
             }
           }
         ]
@@ -676,28 +676,27 @@
             </figcaption>
           </figure>
 
-          <!-- TODO: Insert approved Section 3 Q4 takeaway bullets & taper note under Plot #3 -->
+          <div class="article-draft-banner" data-sec3-todo>
+            TODO: Finalize Section 3 takeaways (cap size, series R, parallel R, resistor only, clipped) and Taper note after listening to the live audio player A/B clips.
+          </div>
 
           <!-- 4. Non-MV vs. MV -->
           <h2 id="non-mv-vs-mv">4. Non-MV vs. Master Volume amps (and the guitar volume knob)</h2>
 
           <p>
-            <!-- DRAFT: Tighten prose and verify JCM800 MV ~7 callback against Bench Note #1 -->
-            How annoying—or useful—a bright cap feels depends heavily on whether the amp has a Master Volume:
+            Whether a bright cap feels helpful or gets in your way depends a lot on whether the amp has a Master Volume. On a non-MV amp like a big Fender combo, the channel Volume is also your loudness knob, so you often end up running it low, right where the bright cap bypasses the most signal. That is a big reason Fender put it on a Bright switch. On a Master Volume amp like a JCM800, you tend to run the Gain knob higher where the cap is doing tighter, more useful shaping. It turns Gain into more of a texture control though, so plenty of players leave it parked and roll back the guitar's volume knob to clean up instead, which brings its own capacitance interaction with the input tube.
           </p>
 
-          <ul>
-            <li><strong>Non-MV amps (e.g., big Fender combos):</strong> Because the channel Volume is your loudness control, you often end up running it low—right where the bright cap bypasses the most signal and can sound overly sharp. That's a big reason classic Fenders put the bright cap on a switch.</li>
-            <li><strong>MV amps (e.g., JCM800):</strong> When you're chasing gain, you typically run the Gain knob higher, where the bright cap is far more useful and less aggressive. The catch is that it turns the Gain knob into more of a <em>texture</em> control, so you end up leaning on your <strong>guitar's volume knob</strong> to clean up—which brings its own capacitance interaction with the input triode.</li>
-            <li><strong>Fun level-matched A/B to wire here:</strong> Using Gain Control Lab's level-matched Master Volume, compare a <strong>JCM800</strong> with <strong>Gain high / Master low</strong> against <strong>Gain low / Master high</strong>. As noted in <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a>, the JCM800's Master is warmest around <code>7</code>—this lets you hear both controls interacting in real time.</li>
-          </ul>
+          <p>
+            For a fun comparison, Gain Control Lab's Master Volume is level-matched, so you can pit a JCM800 with <strong>Gain <code>8</code> / Master <code>2</code></strong> straight against <strong>Gain <code>3</code> / Master <code>7</code></strong>. As covered in <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a>, the JCM800's Master is warmest right around <code>7</code>, so flipping between the two lets you hear both pots working against each other in real time.
+          </p>
 
           <div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 24px;">
-            <!-- TODO: Populate data-ab-url once Gain Control Lab URL schema is finalized -->
-            <button type="button" class="article-load-btn" data-ab-url="" disabled>&#9654; Listen A/B: JCM800 Gain High / Master Low vs. Gain Low / Master High</button>
+            <a class="article-load-btn" href="/gain-control/?v=1&amp;p=jcm800&amp;g=8&amp;ms=2&amp;b.p=jcm800&amp;b.g=3&amp;b.ms=7" data-ab-url="/gain-control/?v=1&amp;p=jcm800&amp;g=8&amp;ms=2&amp;b.p=jcm800&amp;b.g=3&amp;b.ms=7">&#9654; Open A/B in Lab: JCM800 Gain 8 / Master 2 vs. Gain 3 / Master 7</a>
           </div>
 
           <!-- 5. Bench guide -->
+          <!-- TODO: Add A/B audio comparison links to each row once the shared Bench Notes audio player is wired (matching 5E3 Section 8). -->
           <h2 id="bench-guide">5. Symptom-to-mod bench guide</h2>
 
           <div class="article-table-wrap">
@@ -711,24 +710,24 @@
               </thead>
               <tbody>
                 <tr>
-                  <th scope="row">Ice-picky only at low Gain</th>
-                  <td>Smaller cap or series resistor (<code>C + R_s</code>)</td>
-                  <td>Keeps air/attack while limiting the low-Gain treble shelf</td>
+                  <th scope="row">Overly bright only at low Gain</th>
+                  <td>Series resistor (<code>C + R_s</code>) or smaller cap</td>
+                  <td>A series resistor caps how high the treble shelf can climb. A smaller cap shifts the corner up in frequency, which pulls back upper-mid push yet can still sound sharper on top at very low settings.</td>
                 </tr>
                 <tr>
-                  <th scope="row">Sudden jump from whisper to bright</th>
+                  <th scope="row">Too thin and quiet right above zero</th>
                   <td>Parallel resistor (<code>C &parallel; R_p</code>)</td>
-                  <td>Raises low-Gain floor and smooths the effective taper (5150-style)</td>
+                  <td>Raises the low-Gain floor and smooths the effective taper (5150-style).</td>
                 </tr>
                 <tr>
                   <th scope="row">Too dark everywhere</th>
                   <td>Check <code>R_grid</code> and <code>C_miller</code> before chasing bigger caps</td>
-                  <td>High grid stoppers amplify Miller roll-off across the upper dial</td>
+                  <td>Large grid stoppers amplify Miller roll-off across the whole dial.</td>
                 </tr>
                 <tr>
                   <th scope="row">Want zero bright-cap bypass</th>
-                  <td>Clip / remove the bright cap</td>
-                  <td>Removes the low-Gain lift altogether—cleanest when you always play at higher Gain anyway</td>
+                  <td>Clip or remove the bright cap</td>
+                  <td>Removes the treble bypass completely, which makes sense when you spend a lot of time at low to mid Gain and want a more even drop across frequencies (just remember Miller loss still softens the top end around Gain <code>7</code> on higher-gain stages).</td>
                 </tr>
               </tbody>
             </table>
@@ -764,7 +763,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Compensating for high-frequency loss from the next stage's Miller capacitance across the gain pot is a common reason bright caps were used. The catch is that they behave very differently across the dial: bright-cap boost peaks at low Gain while Miller roll-off tracks the wiper's source impedance and peaks at mid to upper Gain.</p>
+                <p>Bright caps might have originally been used to offset high-frequency loss from the next stage's Miller capacitance. The catch is that they behave very differently across the dial: the cap's bypass peaks at low Gain, while Miller roll-off peaks in the middle of the track around <code>7</code> on a 10A pot.</p>
               </div>
             </details>
 
@@ -774,7 +773,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Dropping the pot value from <code>1M</code> (JCM800) to <code>500k</code> (SLO-100) to <code>250k</code> (Dual Rectifier) lowers the wiper's peak source impedance, reduces how much Miller roll-off moves across the dial, shifts the bright cap's bypass corner higher for the same capacitance, and loads the preceding stage and peaker network harder.</p>
+                <p>Hard to say for sure why each designer changed it, and plenty of amp tweaks simply came from trying parts until it sounded right. Lowering the pot from <code>1M</code> to <code>500k</code> to <code>250k</code> does a few things at once: it keeps the Miller roll-off steadier across the dial (rather than removing it, especially with a <code>470k</code> stopper in line), shifts a fixed <code>1 nF</code> bright cap higher in frequency, and loads the peaker and V1 harder. Some builders also point to lower hiss, though reducing gain changes noise anyway.</p>
               </div>
             </details>
 
@@ -784,7 +783,8 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>A grid stopper sits directly ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. Moving from no grid stopper on a JCM800 to <code>470k</code> on an SLO-100 dramatically increases how much top end disappears before the next triode.</p>
+                <p>A grid stopper sits right ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. On an SLO-100 (where <code>C_miller</code> is roughly <code>110 pF</code>), removing the <code>470k</code> stopper opens up the top end and turns the bright cap's mid-focused peak into a much brighter, more aggressive response. The stopper also limits grid current when V2 is driven hard, helping prevent blocking distortion.</p>
+                <a class="article-load-btn" href="/gain-control/?v=1&amp;p=slo100&amp;g=7&amp;b.p=slo100&amp;b.g=7&amp;b.off=rg" data-ab-url="/gain-control/?v=1&amp;p=slo100&amp;g=7&amp;b.p=slo100&amp;b.g=7&amp;b.off=rg">&#9654; Open A/B in Lab: SLO-100 (470k stopper vs. none)</a>
               </div>
             </details>
 
@@ -804,13 +804,16 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>No. A resistor across the entire pot loads the source uniformly and lowers the total resistance without changing the pot's taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, so it raises the level at low Gain and changes the effective taper.</p>
+                <p>No. A resistor across the whole pot (like the 5150's first <code>1M</code> resistor) loads the source evenly and drops the effective pot value without changing the taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, raising the low-Gain level and reshaping the effective taper.</p>
               </div>
             </details>
           </div>
 
           <p id="taper-note" class="article-table-caption" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(100, 125, 148, 0.25); font-family: var(--font-body); font-size: 13.5px; line-height: 1.55;">
-            <strong>* Pot taper:</strong> On a 10A audio-taper pot, turning the knob halfway ("5") gives you 10% of the total resistance from the wiper to ground, leaving 90% above it. Real amps also use 15A, 30A, or looser vintage tapers, so the same dial number can sit at a different spot electrically. The underlying circuit behavior stays the same.
+            <strong>* Pot taper:</strong> On a 10A audio-taper pot, turning the knob halfway ("5") gives you 10% of the total resistance from the wiper to ground, leaving 90% above it. Various amps may also use anything from 05A to 30A, either by choice or depending on part availability at the time, so the same dial number can sit at a different spot electrically. The underlying circuit behavior stays the same.
+          </p>
+          <p class="article-table-caption" style="margin-top: 10px; font-family: var(--font-body); font-size: 12.5px; line-height: 1.55;">
+            Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.
           </p>
         </article>
       </div>

@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../../src/styles/article.css?v=20261220f" />
+  <link rel="stylesheet" href="../../src/styles/player.css?v=20261222g" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -202,7 +203,7 @@
               <li><a href="#insertion-loss">Insertion loss: why passive tone stacks sit below 0 dB</a></li>
               <li><a href="#source-impedance">Source impedance: cathode follower vs. plate-driven</a></li>
               <li><a href="#miller-capacitance">Miller capacitance: where the missing treble goes</a></li>
-              <li><a href="#try-it">Hearing these changes yourself</a></li>
+              <li><a href="#try-it">Explore more in Tone Stack Lab</a></li>
               <li><a href="#faq">Quick FAQ</a></li>
             </ol>
           </nav>
@@ -277,13 +278,13 @@
               <strong>The 1959 sits slightly above the JCM800 even at Master 10.</strong> It's essentially the same tone stack. The <code>470 pF</code> vs. <code>500 pF</code> treble cap (&lt;0.3 dB) and pot taper differences (0.7 dB at 82 Hz low E, negligible above 200 Hz) come down to parts available in different eras, not a retuning. Most of the gap across the guitar band comes from the JCM800's <code>1M</code> Master pot still loading the output in parallel with <code>2.2M</code> (<code>1M ∥ 2.2M ≈ 688k</code>). The SLO-100 drops another step below it from its <code>47k</code> slope resistor and second parallel <code>1M</code> Master.
             </li>
             <li>
-              <strong>The AC30/6 Top Boost has the lowest driving impedance here (<code>324 Ω</code>), yet sits lowest overall</strong> because its <code>220k</code> mixing resistor meets the Normal channel's <code>220k</code> at the phase inverter (<code>RL = 197k</code>). Take the mixing resistors out (dashed line) and you recover ~9–10.5 dB, though the <code>1M</code> pots and fixed <code>10k</code> mid shunt still leave it below the other cathode-follower stacks above ~150 Hz.
+              <strong>The AC30/6 Top Boost has the lowest driving impedance here (<code>324 Ω</code>), yet sits lowest overall</strong> because its <code>220k</code> mixing resistor meets the Normal channel's <code>220k</code> at the phase inverter (<code>RL = 197k</code>). Take the mixing resistors out (dashed line) and you recover ~9–10.5 dB, though the <code>1M</code> pots and fixed <code>10k</code> mid shunt still leave it below the other cathode-follower stacks above ~150 Hz. <a hidden href="/tone-stack/?v=2&amp;p=ac30tb&amp;t=5&amp;b=5&amp;d=chime&amp;b.p=ac30tb&amp;b.t=5&amp;b.b=5&amp;b.rl=1.91M&amp;b.rx=10&amp;b.d=chime" data-listen="AC30/6 mixing resistors" data-listen-traces='["ac30tb", "ac30tb-nomix"]' data-listen-slots='[["Stock", ""], ["No mixing R", "ab=b"]]' data-listen-modes='{"amp":"","amp-match":"mk=1.5","stack":"bp=1&amp;mk=-8&amp;b.mk=-8","stack-match":"bp=1&amp;b.mk=-10"}'>Open in Tone Stack Lab</a>
             </li>
             <li>
               <strong>Without the AC30/6's mixing resistors, the plate-fed stacks (ODS #124 and AB763) take the deepest insertion-loss hit</strong>—especially the AB763 around 500 Hz, dipping near <strong>-26 dB</strong> even with the Volume pot wide open.
             </li>
             <li>
-              <strong>PAB completely changes the ODS #124 response.</strong> Opening the relay contacts lifts the tone stack off ground, recovering up to ~8 dB in the mids and highs (<strong>+8.2 dB at 1 kHz</strong>, <strong>+5.4 dB at 5 kHz</strong>). The tradeoff is a steep low-end roll-off (<strong>-26.9 dB at 100 Hz</strong>) because the bass/mid path is lifted out of the circuit.
+              <strong>PAB completely changes the ODS #124 response.</strong> Opening the relay contacts lifts the tone stack off ground, recovering up to ~8 dB in the mids and highs (<strong>+8.2 dB at 1 kHz</strong>, <strong>+5.4 dB at 5 kHz</strong>). The tradeoff is a steep low-end roll-off (<strong>-26.9 dB at 100 Hz</strong>) because the bass/mid path is lifted out of the circuit. <a hidden href="/tone-stack/?v=2&amp;p=ods124&amp;t=5&amp;m=5&amp;b=5&amp;vol=10&amp;d=od&amp;b.p=ods124&amp;b.t=5&amp;b.m=5&amp;b.b=5&amp;b.vol=10&amp;b.pab=1&amp;b.d=od" data-listen="ODS #124 PAB, OD channel" data-listen-traces='["ods124", "ods124-pab"]' data-listen-slots='[["PAB off", ""], ["PAB on", "ab=b"]]' data-listen-modes='{"amp":"","amp-match":"mk=2.5","stack":"bp=1&amp;mk=-12&amp;b.mk=-12","stack-match":"bp=1&amp;mk=-8&amp;b.mk=-12"}'>Open in Tone Stack Lab</a>
             </li>
           </ul>
 
@@ -311,10 +312,12 @@
           </p>
 
           <div class="article-plot-card" data-source-impedance-plot>
+            <div class="listen-spot listen-spot-top" id="sourceListen"></div>
             <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 20 Hz to 20 kHz comparing the 5F6-A Bassman tone stack driven by a 1.3k cathode follower versus a 38k plate stage"></canvas>
             <div class="plot-legend" data-plot-legend role="group" aria-label="Highlight driver trace"></div>
             <div class="plot-detail" data-plot-detail aria-live="polite"></div>
           </div>
+          <a hidden href="/tone-stack/?v=2&amp;p=5f6a&amp;t=5&amp;m=5&amp;b=5&amp;d=crunch&amp;b.p=5f6a&amp;b.t=5&amp;b.m=5&amp;b.b=5&amp;b.src=plate&amp;b.d=crunch" data-listen="5F6-A: what drives the stack" data-listen-traces='["cf", "plate"]' data-listen-spot="sourceListen" data-listen-slots='[["CF (1.3k)", ""], ["Plate (38k)", "ab=b"]]' data-listen-modes='{"amp":"","amp-match":"b.mk=1","stack":"bp=1&amp;mk=1.5&amp;b.mk=1.5","stack-match":"bp=1&amp;mk=1.5&amp;b.mk=4.5"}'>Open in Tone Stack Lab</a>
           <p class="article-table-caption">Same 5F6-A tone stack, T/M/B at 5, RL = 2.2M, CM = 50 pF. Only R<sub>src</sub> changed from 1.3k to 38k.</p>
 
           <details class="article-data-details">
@@ -480,6 +483,10 @@
           </details>
 
           <p>
+            Hear Miller loss come and go with the Volume at 7. It's subtle through a guitar speaker, so listen to the pick attack: AB763 <a hidden href="/tone-stack/?v=2&amp;p=ab763&amp;t=5&amp;m=5&amp;b=5&amp;vol=7&amp;br=0&amp;d=hi&amp;b.p=ab763&amp;b.t=5&amp;b.m=5&amp;b.b=5&amp;b.vol=7&amp;b.br=0&amp;b.ml=0&amp;b.d=hi" data-listen="AB763 Miller loss, Volume 7" data-listen-slots='[["Miller on", ""], ["Miller off", "ab=b"]]' data-listen-modes='{"amp":"","stack":"bp=1&amp;mk=-1.5&amp;b.mk=-1.5"}'>Open in Tone Stack Lab</a> ODS #124 <a hidden href="/tone-stack/?v=2&amp;p=ods124&amp;t=5&amp;m=5&amp;b=5&amp;vol=7&amp;br=0&amp;d=clean&amp;b.p=ods124&amp;b.t=5&amp;b.m=5&amp;b.b=5&amp;b.vol=7&amp;b.br=0&amp;b.ml=0&amp;b.d=clean" data-listen="ODS #124 Miller loss, Volume 7" data-listen-slots='[["Miller on", ""], ["Miller off", "ab=b"]]' data-listen-modes='{"amp":"","stack":"bp=1"}'>Open in Tone Stack Lab</a>
+          </p>
+
+          <p>
             Takeaways from the sweep:
           </p>
 
@@ -488,10 +495,7 @@
               <strong>Why Master Volumes rarely get bright caps.</strong> Because the JCM800's Master feeds a long-tail-pair phase inverter (<code>~50 pF</code> instead of <code>~100 pF</code>), Miller loss stays gentle and mostly above 10 kHz (only <strong>-0.60 dB at 5 kHz</strong> and <strong>-1.93 dB at 10 kHz</strong> even at its worst, Master 7). There just isn't enough top-end loss to call for a bright cap.
             </li>
             <li>
-              <strong>Bright caps help, but they don't compensate cleanly.</strong> Toggle <strong>Bright ON</strong> and the steep dive above 10 kHz flattens out: on the AB763 at Volume 7, 20 kHz recovers from <strong>-10.74 dB</strong> to <strong>-5.43 dB</strong> as the bright cap (<code>120 pF</code>) and Miller cap (<code>100 pF</code>) form a capacitive divider. Notice the curve actually dips slightly lower from 1–5 kHz: Bright ON is still louder overall, it just boosts more when Miller is OFF, leaving a bigger relative gap in the upper mids.
-            </li>
-            <li>
-              <strong>Why a JCM800 often sounds best around 7.</strong> Miller loss peaks near 7 on the Master, while low settings leave the highs nearly untouched. On an amp that can sound ice-picky turned down, that mild treble roll-off around 7 may be part of the appeal.
+              <strong>Bright caps help, but they don't compensate cleanly.</strong> Toggle <strong>Bright ON</strong> and the steep dive above 10 kHz flattens out: on the AB763 at Volume 7, 20 kHz recovers from <strong>-10.74 dB</strong> to <strong>-5.43 dB</strong> as the bright cap (<code>120 pF</code>) and Miller cap (<code>100 pF</code>) form a capacitive divider. Notice the curve actually dips slightly lower from 1–5 kHz: Bright ON is still louder overall, it just boosts more when Miller is OFF, leaving a bigger relative gap in the upper mids. Turn down to Volume 3 and the same cap adds <strong>7.6 dB at 5 kHz</strong>, which is why Bright can feel harsh at bedroom levels. <a hidden href="/tone-stack/?v=2&amp;p=ab763&amp;t=5&amp;m=5&amp;b=5&amp;vol=3&amp;br=0&amp;d=hi&amp;b.p=ab763&amp;b.t=5&amp;b.m=5&amp;b.b=5&amp;b.vol=3&amp;b.d=hi" data-listen="AB763 Bright switch, Volume 3" data-listen-slots='[["Bright off", ""], ["Bright on", "ab=b"]]' data-listen-modes='{"amp":"","stack":"bp=1&amp;mk=5.5&amp;b.mk=5.5"}'>Open in Tone Stack Lab</a>
             </li>
             <li>
               <strong>Why the ODS #124 still drops at Volume 10.</strong> V1B's <code>220k</code> grid stopper and <code>500 pF</code> bypass cap still sit in front of <code>103.8 pF</code> of Miller capacitance. Without the bypass cap, 10 kHz would fall <strong>-4.33 dB</strong> instead of <strong>-2.27 dB</strong>. With it, <code>500 pF</code> and <code>CM</code> form a capacitive divider (<code>500 / (500 + 103.8) ≈ -1.64 dB</code>), and the stack's output impedance adds the remaining drop.
@@ -499,18 +503,12 @@
           </ol>
 
           <div class="article-cta-box" id="try-it">
-            <h3>Hear the differences yourself</h3>
+            <h3>Want to explore more options?</h3>
             <p>
-              If you want to hear what these curves actually sound like, load any preset below in <strong>Tone Stack Lab</strong>. Copy it to <strong>B</strong>, toggle <strong>Miller</strong>, <strong>Bright</strong>, or <strong>CF / PLATE</strong>, and A/B it live with your own guitar clip or the built-in DI.
+              Open <strong>Tone Stack Lab</strong> to swap any part, toggle <strong>Miller</strong>, <strong>Bright</strong>, or <strong>CF / PLATE</strong>, and A/B it live with your own guitar clip or the built-in DIs.
             </p>
             <div class="article-cta-links">
-              <a class="btn btn-primary btn-sm" href="/tone-stack/?v=2&amp;p=5f6a">5F6-A Bassman</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=1959">1959 Super Lead</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ab763">AB763 Twin Reverb</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=jcm800">JCM800 2203</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=slo100">SLO-100</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ods124">ODS #124</a>
-              <a class="btn btn-ghost btn-sm" href="/tone-stack/?v=2&amp;p=ac30tb">AC30/6 Top Boost</a>
+              <a class="btn btn-primary btn-sm" href="/tone-stack/">Open Tone Stack Lab</a>
             </div>
             <p style="margin-top: 16px; margin-bottom: 0; font-size: 14.5px;">
               For dynamic loading across full tube stages (cathode bypass caps, phase inverters, output transformers, and B+ sag), check out <a href="/workbench/">SnickSound Amp Workbench</a> (free VST3, AU, and Windows Standalone). A tone stack module is on the way, so it doesn't model the specific amps covered here yet.
@@ -588,5 +586,6 @@
   </footer>
 
   <script type="module" src="../../src/pages/article.js?v=20261220i"></script>
+  <script type="module" src="../../src/pages/listen-links.js?v=20261222g"></script>
 </body>
 </html>

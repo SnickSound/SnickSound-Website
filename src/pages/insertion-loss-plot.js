@@ -11,6 +11,7 @@ import {
 } from '../../tone-stack/src/models/config.js';
 import { ToneStackCircuit } from '../../tone-stack/src/models/topologies.js';
 import { logFrequencies, analogDirect, toDb } from '../lab/dsp/response.js';
+import { SPEAKER_ICON } from './speaker-icon.js';
 
 const F_MIN = 20;
 const F_MAX = 20000;
@@ -237,6 +238,7 @@ function mountMultiTracePlot(root, {
   let legendHoverId = null;
   let canvasHoverId = null;
   let hoverX = null;
+  let heard = null;   // what the article player plays: { id, pair }, its curve and the ones compared with it
 
   const legendButtons = new Map();
   for (const s of series) {
@@ -246,7 +248,7 @@ function mountMultiTracePlot(root, {
     btn.dataset.presetId = s.id;
     btn.setAttribute('aria-pressed', 'false');
     btn.style.setProperty('--trace-color', s.color);
-    btn.innerHTML = `<span class="plot-legend-swatch${s.dash ? ' is-dashed' : ''}" aria-hidden="true"></span><span>${s.label}</span>`;
+    btn.innerHTML = `${swatchOf(s)}<span>${s.label}</span>`;
 
     btn.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') {
@@ -279,8 +281,25 @@ function mountMultiTracePlot(root, {
     legendButtons.set(s.id, btn);
   }
 
+  /** The curve the reader points at or has pinned. */
+  const pickedId = () => legendHoverId || canvasHoverId || pinnedId;
+
   function activeId() {
-    return legendHoverId || canvasHoverId || pinnedId;
+    return pickedId() || heard?.id;
+  }
+
+  function swatchOf(s) {
+    return `<span class="plot-legend-swatch${s.dash ? ' is-dashed' : ''}" aria-hidden="true"></span>`;
+  }
+
+  /** The curve heard stands out as a pinned one does, until the reader points at another. */
+  function setHeard(next) {
+    if (heard?.id === next?.id) return;
+    for (const [id, mark] of [[heard?.id, (s) => swatchOf(s)], [next?.id, () => SPEAKER_ICON]]) {
+      if (id) legendButtons.get(id).firstElementChild.outerHTML = mark(byId.get(id));
+    }
+    heard = next;
+    syncState();
   }
 
   function xOf(f, w) {
@@ -319,7 +338,7 @@ function mountMultiTracePlot(root, {
       const isActive = current === id;
       btn.setAttribute('aria-pressed', String(isPinned));
       btn.classList.toggle('is-active', isActive);
-      btn.classList.toggle('is-dimmed', Boolean(current && !isActive));
+      btn.classList.toggle('is-dimmed', Boolean(current && !isActive && !heard?.pair.includes(id)));
     }
 
     if (detailEl) {
@@ -457,8 +476,9 @@ function mountMultiTracePlot(root, {
       if (s.id === current) continue;
       tracePath(ctx, w, h, s.db);
       ctx.setLineDash(s.dash ?? []);
-      ctx.strokeStyle = hexToRgba(s.color, current ? 0.18 : idleAlpha);
-      ctx.lineWidth = current ? 1.3 : idleWidth;
+      const faded = current && !heard?.pair.includes(s.id);
+      ctx.strokeStyle = hexToRgba(s.color, faded ? 0.18 : idleAlpha);
+      ctx.lineWidth = faded ? 1.3 : idleWidth;
       ctx.stroke();
     }
 
@@ -489,7 +509,7 @@ function mountMultiTracePlot(root, {
       ctx.stroke();
       ctx.setLineDash([]);
 
-      if (pairCompare && !current && series.length === 2) {
+      if (pairCompare && !pickedId() && series.length === 2) {
         const [a, b] = series;
         const va = valueAt(freqs, a.db, f);
         const vb = valueAt(freqs, b.db, f);
@@ -587,6 +607,16 @@ function mountMultiTracePlot(root, {
   }
 
   syncState();
+
+  // Examples of this graph's own curves (`data-listen-traces`: one per slot) mark the one playing.
+  for (const link of document.querySelectorAll('a[data-listen-traces]')) {
+    const pair = JSON.parse(link.dataset.listenTraces);
+    if (!pair.every((id) => legendButtons.has(id))) continue;
+    link.addEventListener('listen', ({ detail: { state, slot } }) => {
+      if (state === 'playing') setHeard({ id: pair[slot], pair });
+      else if (heard?.pair.join() === pair.join()) setHeard(null);
+    });
+  }
 
   return {
     setSeries(nextSeries) {

@@ -8,11 +8,13 @@
  * @property {HTMLAnchorElement} link
  * @property {string} title  read again at each change of the link
  * @property {{ label: string, keys: string }[]} slots
- * @property {(state: 'stopped'|'loading'|'playing', query?: string|null) => void} onState  with the query of the slot up
+ * @property {Object<string, string>|null} modes  keys each mode of the bar's switches adds, for every slot: `amp`, and
+ *           `stack` for Full amp off, `amp-match` and `stack-match` for Same loudness on. No switch for a mode left out.
+ * @property {(state: 'stopped'|'loading'|'playing', query?: string|null, slot?: number|null) => void} onState  with the slot up and its query
  * @property {() => void} focus  back to the button that started it
  */
 
-import { segmented } from '../lab/ui/controls.js';
+import { segmented, toggleButton } from '../lab/ui/controls.js';
 
 /** Each lab's audio, by the path of its links: loaded for the first example that needs it. */
 const LABS = Object.freeze({
@@ -20,12 +22,15 @@ const LABS = Object.freeze({
 });
 
 const COPY = Object.freeze({
-  bar: 'Clip player', compare: 'Compare', play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
+  bar: 'Clip player', compare: 'Compare', amp: ['Full amp', 'Amp'], match: ['Same loudness', 'Loudness'], play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
   loading: 'Loading…', blocked: 'Tap Play to start', failed: 'Couldn’t load the clip. Tap Play to try again.',
 });
 
 /** How often a start that hangs is checked for the browser holding the sound back. */
 const BLOCKED_CHECK_MS = 300;
+
+/** A label and its short form, for a narrow bar. */
+const longOrShort = ([long, short]) => `<span data-long>${long}</span><span data-short>${short}</span>`;
 
 function buildBar() {
   const el = document.createElement('div');   // not a section: the site's sections have their own padding
@@ -38,6 +43,10 @@ function buildBar() {
       <button type="button" class="player-play" data-play><span class="player-icon" aria-hidden="true"></span></button>
       <div class="player-meta"><strong data-title></strong><span role="status" data-status></span></div>
       <div class="player-slots" role="radiogroup" aria-label="${COPY.compare}" data-slots></div>
+      <div class="player-switches" data-switches>
+        <button type="button" aria-label="${COPY.amp[0]}" data-amp>${longOrShort(COPY.amp)}</button>
+        <button type="button" aria-label="${COPY.match[0]}" data-match>${longOrShort(COPY.match)}</button>
+      </div>
       <a class="player-open" aria-label="${COPY.open.join('')}" data-open><span data-long>${COPY.open[0]}</span>${COPY.open[1]} <span aria-hidden="true">&rarr;</span></a>
       <button type="button" class="player-close" aria-label="${COPY.close}" data-close><span aria-hidden="true">&times;</span></button>
     </div>`;
@@ -55,19 +64,30 @@ export function createPlayerBar() {
   let linkSlot = null;         // the one the link itself is
   let wanted = false;          // asked to play, whether or not it does yet
   let blocked = false, failed = false, checking = 0, frame = 0;
+  let ampOn = true, matched = false;   // the switches: kept from one example to the next
   let showSlot = () => {};
 
   // --- What plays ---
 
-  function queryOf(index) {
-    const q = new URLSearchParams(example.link.search);
-    for (const [k, v] of new URLSearchParams(example.slots[index].keys)) q.set(k, v);
+  function withKeys(query, keys) {
+    const q = new URLSearchParams(query);
+    for (const [k, v] of new URLSearchParams(keys)) q.set(k, v);
     return q.toString();
   }
 
+  const slotQuery = (index) => withKeys(example.link.search, example.slots[index].keys);
+
+  function modeKeys() {
+    const modes = example.modes ?? {}, mode = ampOn || modes.stack === undefined ? 'amp' : 'stack';
+    return (matched ? modes[`${mode}-match`] : undefined) ?? modes[mode] ?? '';
+  }
+
+  /** What a slot plays, and what Open in Lab opens for it. */
+  const queryOf = (index) => withKeys(slotQuery(index), modeKeys());
+
   function findLinkSlot() {
     const own = example.link.search;
-    return Math.max(0, example.slots.findIndex((_, i) => audio.same(queryOf(i), own)));
+    return Math.max(0, example.slots.findIndex((_, i) => audio.same(slotQuery(i), own)));
   }
 
   /** The slot heard goes to the audio, the next one ready behind it. */
@@ -151,7 +171,7 @@ export function createPlayerBar() {
 
   function render() {
     if (!example) return;
-    const playing = wanted && audio?.state === 'playing';
+    const playing = wanted && audio?.state === 'playing' && !audio.busy;
     const state = playing ? 'playing' : wanted ? 'loading' : 'stopped';
     watchBlocked(state === 'loading');
     const canPlay = state === 'stopped' || blocked;
@@ -161,7 +181,7 @@ export function createPlayerBar() {
     part('open').href = slot === null ? example.link.href : `${example.link.pathname}?${queryOf(slot)}`;
     part('title').textContent = example.title;
     showSlot();
-    example.onState(canPlay ? 'stopped' : state, slot === null ? null : queryOf(slot));
+    example.onState(canPlay ? 'stopped' : state, slot === null ? null : queryOf(slot), slot);
   }
 
   function show(next) {
@@ -175,6 +195,9 @@ export function createPlayerBar() {
       if (audio && linkSlot !== null) load();
       render();
     });
+    part('amp').hidden = next.modes?.stack === undefined;
+    part('match').hidden = next.modes?.['amp-match'] === undefined;
+    part('switches').hidden = part('amp').hidden && part('match').hidden;
     el.hidden = false;
     document.documentElement.classList.add('has-player');
   }
@@ -189,6 +212,9 @@ export function createPlayerBar() {
     if (inside) focus();
   }
 
+  const switched = () => { if (audio && linkSlot !== null) load(); render(); };
+  toggleButton(part('amp'), ampOn, (on) => { ampOn = on; switched(); });
+  toggleButton(part('match'), matched, (on) => { matched = on; switched(); });
   part('play').addEventListener('click', press);
   part('close').addEventListener('click', close);
   part('open').addEventListener('click', stop);

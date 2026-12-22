@@ -6,11 +6,13 @@
  *   data-listen        the example's title in the player bar
  *   data-listen-slots  what to compare, a JSON list of [label, keys]: the keys are added to the
  *                      link's own query ("" for the link as it is, "ab=b" for its B side)
+ *   data-listen-modes  what the bar's Full amp and Same loudness switches add to the query, a JSON object
+ *                      (`Example.modes` in player-bar.js); without it, no switches
  *   data-listen-spot   id of the element the button goes in, large; without it, in front of the link
  *
  * For a page with more to it than a link:
  *   `listen`          the link gets one whenever its example's state or slot changes: `detail.state`,
- *                     and `detail.query`, the lab query of the slot (or null)
+ *                     and `detail.query` and `detail.slot`, the slot's lab query and index (or null)
  *   `listenrequest`   sent to the link within a press of another button (`detail.opener`), it does
  *                     what the Listen button does
  */
@@ -30,11 +32,11 @@ function addButton(link) {
     button.querySelector('[data-text]').textContent = text;
     button.setAttribute('aria-label', `${text}: ${link.dataset.listen}`);
   };
-  /** @param {'stopped'|'loading'|'playing'} state  @param {string|null} [query] */
-  const onState = (state, query = null) => {
+  /** @param {'stopped'|'loading'|'playing'} state  @param {string|null} [query]  @param {number|null} [slot] */
+  const onState = (state, query = null, slot = null) => {
     button.dataset.state = state;
     say(state === 'stopped' ? COPY.listen : COPY.stop);
-    link.dispatchEvent(new CustomEvent('listen', { detail: { state, query } }));
+    link.dispatchEvent(new CustomEvent('listen', { detail: { state, query, slot } }));
   };
   onState('stopped');
 
@@ -43,6 +45,7 @@ function addButton(link) {
     link,
     get title() { return link.dataset.listen; },
     slots: JSON.parse(link.dataset.listenSlots).map(([label, keys]) => ({ label, keys })),
+    modes: link.dataset.listenModes ? JSON.parse(link.dataset.listenModes) : null,
     onState,
     onFail: () => { onState('stopped'); say(COPY.failed); },
     focus: () => opener.focus(),

@@ -14,6 +14,7 @@ import { TWEED5E3 } from '../../tone-stack/src/models/topology-5e3.js';
 import { analogDirect, logFrequencies, toDb } from '../lab/dsp/response.js';
 import { LoadProbe } from '../lab/dsp/load-probe.js';
 import { complexSolveInPlace } from '../lab/dsp/linalg.js';
+import { SPEAKER_ICON } from './speaker-icon.js';
 import { newSide } from '../../tone-stack/src/models/ab.js';
 import { encodeLab } from '../../tone-stack/src/ui/url-state.js';
 
@@ -35,8 +36,6 @@ const COLORS = {
   normal: '#7fb4e0',
   jumped: '#4fd18b',
 };
-
-const SPEAKER_ICON = '<svg width="16" height="11" viewBox="-1 0 14 11" style="color: var(--trace-color); flex: none;" aria-hidden="true"><path d="M0 3.6h2.4L5.6 1v9L2.4 7.4H0z" fill="currentColor"/><path d="M7.4 3.3a3 3 0 0 1 0 4.4M9.2 1.6a5.4 5.4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
 
 const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
 const PAD = { left: 46, right: 14, top: 14, bottom: 26 };

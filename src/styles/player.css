@@ -85,6 +85,10 @@
   max-width: 220px;
 }
 
+.listen-spot-top {
+  margin-bottom: 12px;
+}
+
 .listen-spot .listen-btn {
   flex: 1;
   justify-content: center;
@@ -229,6 +233,59 @@
   color: var(--vellum);
 }
 
+/* Full amp and Same loudness: each with a lamp, lit when on. */
+.player-switches {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+.player-switches[hidden],
+.player-switches [hidden],
+.player-switches [data-short] {
+  display: none;
+}
+
+.player-switches button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  background: var(--navy-sunken);
+  color: var(--vellum-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.player-switches button::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--steel-text);
+  border-radius: 50%;
+}
+
+.player-switches button:hover {
+  background: var(--steel-line);
+  color: var(--vellum);
+}
+
+.player-switches button[aria-pressed="true"] {
+  border-color: var(--amber);
+  color: var(--vellum);
+}
+
+.player-switches button[aria-pressed="true"]::before {
+  border-color: var(--amber);
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+
 .player-open {
   flex: none;
   color: var(--vellum);
@@ -318,6 +375,23 @@
 
   .player-open {
     padding: 10px 0;
+  }
+
+  /* With switches there, they take the lab link's place and it goes up, short. */
+  .player-inner:has(.player-switches:not([hidden])) .player-open { order: 0; }
+  .player-inner:has(.player-switches:not([hidden])) .player-meta { flex-basis: calc(100% - 200px); }
+  .player-switches { order: 3; }
+  .player-switches button { min-height: 40px; padding: 6px 9px; }
+}
+
+/* Two switches leave little room for the title: short labels up to here. */
+@media (max-width: 900px) {
+  .player-inner:has(.player-switches:not([hidden])) [data-long] {
+    display: none;
+  }
+
+  .player-switches [data-short] {
+    display: inline;
   }
 }
 

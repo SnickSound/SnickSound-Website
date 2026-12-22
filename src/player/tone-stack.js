@@ -38,13 +38,38 @@ export function setupOf(query) {
   };
 }
 
+/** Silence kept after another amp comes in: its first blocks are the ones a phone may not keep up with. */
+const SETTLE_MS = 200;
+
 /** @param {Object} hooks  as `createAudio`'s */
 export function createLabPlayer(hooks) {
-  const audio = createAudio(AUDIO, hooks);
+  let preset = null, busy = false, hushed = false, settling = 0;
+  const audio = createAudio(AUDIO, {
+    ...hooks,
+    onBusy(now) {
+      busy = now;
+      if (hushed) settle();
+      hooks.onState({ state: audio.state });
+    },
+  });
+
+  /** From one amp to another the sound stops until the new one plays: the old one would play on under its name. */
+  function hush() {
+    hushed = true;
+    audio.setLevel(0);
+    settle();
+  }
+  function settle() {
+    clearTimeout(settling);
+    if (!busy) settling = setTimeout(() => { hushed = false; audio.setLevel(1); }, SETTLE_MS);
+  }
+
   return {
     play: audio.play,
     stop: audio.stop,
     get state() { return audio.state; },
+    /** Playing, but what was asked last still loads. */
+    get busy() { return busy; },
     get clipLabel() { return audio.clipLabel(audio.clipId); },
     /** The browser holds the sound back until the page is tapped again. */
     get blocked() { return audio.state === 'loading' && !!audio.analyser && audio.analyser.context.state !== 'running'; },
@@ -52,7 +77,9 @@ export function createLabPlayer(hooks) {
     same: (a, b) => JSON.stringify(setupOf(a)) === JSON.stringify(setupOf(b)),
     /** Plays `query` from now on, with `next` made ready for a switch. */
     load(query, next) {
-      const now = setupOf(query), then = setupOf(next);
+      const now = setupOf(query), then = setupOf(next), other = preset !== null && preset !== now.spec.preset;
+      preset = now.spec.preset;
+      if (other) hush();
       audio.setCab(now.cab);
       audio.setStack(now.spec);
       audio.setStandby(then.spec, then.cab);
