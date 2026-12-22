@@ -3,6 +3,7 @@
  * to V2's grid. V1 is a 12AX7 in all of them.
  *
  * Preset shape:
+ *  source: the label shown on the page
  *  topology: "gain" (topologies.js)
  *  bPlus: V1's supply (V), from which its μ and rp are solved
  *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
@@ -19,6 +20,7 @@ export const PRESETS = Object.freeze({
     id: "jcm800",
     name: "JCM800 2203",
     maker: "Marshall",
+    source: "Based on the Marshall JCM800 2203",
     topology: "gain",
     bPlus: 280,
     parts: Object.freeze({
@@ -36,6 +38,7 @@ export const PRESETS = Object.freeze({
     id: "slo100",
     name: "SLO-100",
     maker: "Soldano",
+    source: "Based on the Soldano SLO-100",
     topology: "gain",
     bPlus: 359,
     parts: Object.freeze({

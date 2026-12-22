@@ -20,8 +20,8 @@ export const KNOB_POTS = Object.freeze({ gain: Object.freeze({ part: "RGP", frac
  * @property {Object<string, number|{value:number,taper:string}>} parts  every part, in the circuit or not
  * @property {Object<string, boolean>} branches  each on/off branch (`BRANCHES`)
  * @property {"rc"|"r"|"off"} peaker
- * @property {"off"|"cap"|"series"|"parallel"} bright  what the bright branch is made of
- * @property {boolean} brightOn  the front panel's Bright switch: off takes the whole branch out
+ * @property {"off"|"cap"|"series"|"parallel"|"resistor"} bright  what the bright branch is made of
+ * @property {boolean} brightOn  the front panel's Bright switch, on the cap: a resistor across it stays in (`brightMode`)
  * @property {Object<string, number>} knobs  0..10
  */
 
@@ -52,8 +52,14 @@ export function topologyOf(config) {
   return PRESETS[config.preset].topology;
 }
 
+/** The bright branch as the switch leaves it: off opens the cap, so only a resistor across it still conducts. */
+export function brightMode({ bright, brightOn }) {
+  if (brightOn || bright === "resistor") return bright;
+  return bright === "parallel" ? "resistor" : "off";
+}
+
 export function topologyOptions(config) {
-  return { ...config.branches, peaker: config.peaker, bright: config.brightOn ? config.bright : "off" };
+  return { ...config.branches, peaker: config.peaker, bright: brightMode(config) };
 }
 
 export function topologyKeyFor(config) {

@@ -25,7 +25,8 @@
  *   wiperLoad RSH, dullCap CD, stopper RG, miller CM
  *   peaker: "rc" (RPK ∥ CPK), "r" (RPK alone) or "off" (c and t are one node)
  *   bright, across the pot's upper section: "off", "cap" (CB),
- *     "series" (CB with RBS in series) or "parallel" (CB ∥ RBP)
+ *     "series" (CB with RBS in series), "parallel" (CB ∥ RBP) or "resistor"
+ *     (RBP alone)
  *
  * Values: the parts above, RGP (the gain pot, fraction `gain` from ground to
  * the wiper), and V1's MU1 and RP1. The transconductances are derived from MU1,
@@ -42,13 +43,17 @@ const SOURCE_RESISTANCE = 1;
 /**
  * Its own warm-up for a branch or preset switch (NetworkEngine). The slowest
  * mode is the coupling cap into the peaker and the pot: 35 ms stock on the
- * JCM800, 155 ms at 100 nF. Six time constants of input at 100 nF, replayed at
+ * JCM800, 155 ms at 100 nF, the largest offered. Six time constants of input at 100 nF, replayed at
  * about ten blocks' worth per block.
  */
 export const WARMUP = Object.freeze({ prerollMs: 930, warmupMs: 95 });
 
 export const PEAKER_MODES = Object.freeze(["rc", "r", "off"]);
-export const BRIGHT_MODES = Object.freeze(["off", "cap", "series", "parallel"]);
+export const BRIGHT_MODES = Object.freeze(["off", "cap", "series", "parallel", "resistor"]);
+/** The bright modes with the cap in. */
+const hasBrightCap = (mode) => mode !== "off" && mode !== "resistor";
+/** The bright modes with a resistor from the pot's top to its wiper. */
+const hasBrightShunt = (mode) => mode === "parallel" || mode === "resistor";
 
 /** The on/off branches: each option and the part it puts in. */
 export const BRANCHES = Object.freeze({
@@ -94,7 +99,7 @@ function netlist(o) {
     { id: "RU", a: t, b: "w" },
     { id: "RL", a: "w", b: "0" },
     ...(o.bright === "series" ? [{ id: "RBS", a: "s", b: "w" }] : []),
-    ...(o.bright === "parallel" ? [{ id: "RBP", a: t, b: "w" }] : []),
+    ...(hasBrightShunt(o.bright) ? [{ id: "RBP", a: t, b: "w" }] : []),
     ...(o.wiperLoad ? [{ id: "RSH", a: "w", b: "0" }] : []),
     ...(o.stopper ? [{ id: "RG", a: "w", b: "g" }] : []),
   ];
@@ -102,7 +107,7 @@ function netlist(o) {
     ...(o.cathodeCap ? [{ id: "CK", a: "k", b: "0" }] : []),
     { id: "CC", a: "p", b: "c" },
     ...(o.peaker === "rc" ? [{ id: "CPK", a: "c", b: "t" }] : []),
-    ...(o.bright !== "off" ? [{ id: "CB", a: t, b: o.bright === "series" ? "s" : "w" }] : []),
+    ...(hasBrightCap(o.bright) ? [{ id: "CB", a: t, b: o.bright === "series" ? "s" : "w" }] : []),
     ...(o.plateCap ? [{ id: "CP", a: "p", b: "0" }] : []),
     ...(o.topCap ? [{ id: "CT", a: t, b: "0" }] : []),
     ...(o.dullCap ? [{ id: "CD", a: "w", b: "0" }] : []),
@@ -120,9 +125,9 @@ function required(o) {
     "RP", "RK", "MU1", "RP1", "CC", "RGP",
     ...(o.peaker !== "off" ? ["RPK"] : []),
     ...(o.peaker === "rc" ? ["CPK"] : []),
-    ...(o.bright !== "off" ? ["CB"] : []),
+    ...(hasBrightCap(o.bright) ? ["CB"] : []),
     ...(o.bright === "series" ? ["RBS"] : []),
-    ...(o.bright === "parallel" ? ["RBP"] : []),
+    ...(hasBrightShunt(o.bright) ? ["RBP"] : []),
     ...BRANCH_IDS.filter((id) => o[id]).map((id) => BRANCHES[id]),
   ];
 }
@@ -143,9 +148,9 @@ function apply(s, p) {
   if (s.topCap) c[i.CT] = p.CT;
   r[i.RU] = (1 - p.gain) * p.RGP + e;
   r[i.RL] = p.gain * p.RGP + e;
-  if (s.bright !== "off") c[i.CB] = p.CB;
+  if (hasBrightCap(s.bright)) c[i.CB] = p.CB;
   if (s.bright === "series") r[i.RBS] = p.RBS;
-  if (s.bright === "parallel") r[i.RBP] = p.RBP;
+  if (hasBrightShunt(s.bright)) r[i.RBP] = p.RBP;
   if (s.wiperLoad) r[i.RSH] = p.RSH;
   if (s.dullCap) c[i.CD] = p.CD;
   if (s.stopper) r[i.RG] = p.RG;
