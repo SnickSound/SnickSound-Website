@@ -36,21 +36,24 @@ const COLORS = {
   jumped: '#4fd18b',
 };
 
+const SPEAKER_ICON = '<svg width="16" height="11" viewBox="-1 0 14 11" style="color: var(--trace-color); flex: none;" aria-hidden="true"><path d="M0 3.6h2.4L5.6 1v9L2.4 7.4H0z" fill="currentColor"/><path d="M7.4 3.3a3 3 0 0 1 0 4.4M9.2 1.6a5.4 5.4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+
 const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
 const PAD = { left: 46, right: 14, top: 14, bottom: 26 };
 const FREQ_LABELS = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 const FREQS = logFrequencies(F_MIN, F_MAX, POINT_COUNT);
 
+/** `labMode`: the input a preset is about. Without one, the input stays where it is. */
 const PRESETS = Object.freeze({
-  stock: { label: '5 / 5 / 5', vb: 5, vn: 5, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright' },
+  stock: { label: '5 / 5 / 5', vb: 5, vn: 5, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false },
   scoop150: { label: '150 Hz scoop', vb: 1, vn: 5, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright' },
   unused10: { label: 'Unused @ 10', vb: 5, vn: 10, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright' },
   jumped510: { label: 'Jumpered 5/10', vb: 5, vn: 10, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'jumped' },
   normalT10: { label: 'B9 / N5 / T10', vb: 9, vn: 5, tn: 10, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'normal' },
-  tone0: { label: 'Tone 0', vb: 5, vn: 5, tn: 0, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright' },
+  tone0: { label: 'Tone 0', vb: 5, vn: 5, tn: 0, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'normal' },
   bright10: { label: 'Bright 10 / T10', vb: 10, vn: 5, tn: 10, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright' },
   cathode110: { label: 'B1 / N10 (cathode)', vb: 1, vn: 10, tn: 5, miller: true, ccb: 100e-9, split: true, norm: false, labMode: 'bright' },
-  midscoop: { label: 'CCB 2.2n scoop', vb: 1, vn: 10, tn: 5, miller: true, ccb: 2.2e-9, split: false, norm: true, labMode: 'bright' },
+  midscoop: { label: 'CCB 2.2n scoop', vb: 2, vn: 10, tn: 5, miller: true, ccb: 2.2e-9, split: false, norm: true, labMode: 'bright' },
 });
 
 function fmtDb(v, signed = false) {
@@ -207,6 +210,17 @@ function labHref(state) {
   return `/tone-stack/?${encodeLab(lab)}`;
 }
 
+/** The settings as the player's title, for when the plot is out of sight. */
+function settingsTitle({ vb, vn, tn, miller, ccb }) {
+  return `5E3: B${vb} / N${vn} / T${tn}${ccb < 50e-9 ? ', CCB 2.2 nF' : ''}${miller ? '' : ', Miller off'}`;
+}
+
+/** The input a lab query plays. */
+function modeOfQuery(query) {
+  const q = new URLSearchParams(query);
+  return q.get('jp') === '1' ? 'jumped' : q.get('ni') === '1' ? 'normal' : 'bright';
+}
+
 function pickYRange(_traces, norm) {
   if (norm) return { min: -24, max: 24, step: 6 };
   return { min: -50, max: 0, step: 10 };
@@ -231,11 +245,14 @@ export function initTweed5e3Explorer() {
   const splitBtn = root.querySelector('[data-toggle="split"]');
   const normBtn = root.querySelector('[data-toggle="norm"]');
   const loadBtns = [...document.querySelectorAll('[data-load-preset]')];
+  const listenBtns = [...document.querySelectorAll('[data-listen-preset]')];
 
   if (!canvas) return;
 
   const state = { vb: 5, vn: 5, tn: 5, miller: true, ccb: 100e-9, split: false, norm: false, labMode: 'bright', preset: 'stock' };
   let traces = [];
+  let playState = 'stopped';   // the article player's, for this plot
+  let heard = null;   // the input playing there
   let yRange = { min: -25, max: 0, step: 5 };
   let hoverX = null;
 
@@ -311,10 +328,10 @@ export function initTweed5e3Explorer() {
     ctx.rect(PAD.left, PAD.top, w - PAD.left - PAD.right, h - PAD.top - PAD.bottom);
     ctx.clip();
 
-    for (const t of traces) {
+    const strokeTrace = (t, width, alpha) => {
       ctx.strokeStyle = t.color;
-      ctx.lineWidth = t.width ?? 2.3;
-      ctx.globalAlpha = t.alpha ?? 1;
+      ctx.lineWidth = width;
+      ctx.globalAlpha = alpha;
       ctx.setLineDash(t.dash || []);
       ctx.beginPath();
       for (let i = 0; i < FREQS.length; i++) {
@@ -324,6 +341,16 @@ export function initTweed5e3Explorer() {
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
+    };
+    // The curve heard goes on top, wider and with a halo, the other inputs faded behind it.
+    for (const t of traces) {
+      if (heard && t.mode === heard && !t.dash) continue;
+      strokeTrace(t, t.width ?? 2.3, (t.alpha ?? 1) * (heard && t.mode !== heard ? 0.4 : 1));
+    }
+    const played = heard && traces.find((t) => t.mode === heard && !t.dash);
+    if (played) {
+      strokeTrace(played, 11, 0.24);
+      strokeTrace(played, 3.6, 1);
     }
     ctx.setLineDash([]);
     ctx.globalAlpha = 1;
@@ -374,6 +401,10 @@ export function initTweed5e3Explorer() {
       span.style.cursor = 'default';
       span.style.setProperty('--trace-color', t.color);
       span.innerHTML = `<span class="plot-legend-swatch${t.dash ? ' is-dashed' : ''}" aria-hidden="true"></span><span>${t.label}</span>`;
+      if (t.mode === heard && !t.dash) {
+        span.classList.add('is-active');
+        span.firstElementChild.outerHTML = SPEAKER_ICON;   // as wide as the dash it replaces: nothing moves
+      }
       legendEl.appendChild(span);
     }
   }
@@ -404,6 +435,7 @@ export function initTweed5e3Explorer() {
     normBtn.textContent = `Norm @ 1k: ${state.norm ? 'ON' : 'OFF'}`;
 
     loadBtns.forEach((b) => b.classList.toggle('is-active', b.dataset.loadPreset === state.preset));
+    showListenState();
 
     const mapDb = (d) => (state.norm ? normalizeAt1k(d) : d);
     const bright = eval5e3({ mode: 'bright', ...state });
@@ -411,14 +443,14 @@ export function initTweed5e3Explorer() {
     const jumped = eval5e3({ mode: 'jumped', ...state });
 
     traces = [
-      { label: 'Bright Only', shortLabel: 'Bright Only', db: mapDb(bright.db), color: COLORS.bright, width: 2.4 },
-      { label: 'Normal Only', shortLabel: 'Normal Only', db: mapDb(normal.db), color: COLORS.normal, width: 2.4 },
-      { label: 'Jumpered', shortLabel: 'Jumpered', db: mapDb(jumped.db), color: COLORS.jumped, width: 2.3 },
+      { mode: 'bright', label: 'Bright Only', shortLabel: 'Bright Only', db: mapDb(bright.db), color: COLORS.bright, width: 2.4 },
+      { mode: 'normal', label: 'Normal Only', shortLabel: 'Normal Only', db: mapDb(normal.db), color: COLORS.normal, width: 2.4 },
+      { mode: 'jumped', label: 'Jumpered', shortLabel: 'Jumpered', db: mapDb(jumped.db), color: COLORS.jumped, width: 2.3 },
     ];
     if (state.split) {
       traces.push(
-        { label: 'Bright (split)', shortLabel: 'B split', db: mapDb(evalSplitCathodeDb({ mode: 'bright', ...state })), color: COLORS.bright, dash: [5, 4], width: 1.4, alpha: 0.72, skipTip: true },
-        { label: 'Normal (split)', shortLabel: 'N split', db: mapDb(evalSplitCathodeDb({ mode: 'normal', ...state })), color: COLORS.normal, dash: [5, 4], width: 1.4, alpha: 0.72, skipTip: true }
+        { mode: 'bright', label: 'Bright (split)', shortLabel: 'B split', db: mapDb(evalSplitCathodeDb({ mode: 'bright', ...state })), color: COLORS.bright, dash: [5, 4], width: 1.4, alpha: 0.72, skipTip: true },
+        { mode: 'normal', label: 'Normal (split)', shortLabel: 'N split', db: mapDb(evalSplitCathodeDb({ mode: 'normal', ...state })), color: COLORS.normal, dash: [5, 4], width: 1.4, alpha: 0.72, skipTip: true }
       );
     }
 
@@ -431,6 +463,7 @@ export function initTweed5e3Explorer() {
       detailEl.innerHTML = `<strong>V1B load @ 1 kHz:</strong> ${(zB / 1000).toFixed(1)}k &middot; <strong>CCB HPF:</strong> ${fcB >= 10 ? fcB.toFixed(0) : fcB.toFixed(1)} Hz`;
     }
     if (labLinkEl) {
+      labLinkEl.dataset.listen = settingsTitle(state);
       labLinkEl.href = labHref(state);
     }
     draw();
@@ -440,7 +473,7 @@ export function initTweed5e3Explorer() {
     const p = PRESETS[id];
     if (!p) return;
     Object.assign(state, {
-      vb: p.vb, vn: p.vn, tn: p.tn, miller: p.miller, ccb: p.ccb, split: p.split, norm: p.norm, labMode: p.labMode, preset: id,
+      vb: p.vb, vn: p.vn, tn: p.tn, miller: p.miller, ccb: p.ccb, split: p.split, norm: p.norm, labMode: p.labMode ?? state.labMode, preset: id,
     });
     render();
     if (shouldScroll && window.innerWidth <= 1020) {
@@ -455,6 +488,39 @@ export function initTweed5e3Explorer() {
   ccbBtn.addEventListener('click', () => { state.ccb = state.ccb < 50e-9 ? 100e-9 : 2.2e-9; state.preset = ''; render(); });
   splitBtn.addEventListener('click', () => { state.split = !state.split; state.preset = ''; render(); });
   normBtn.addEventListener('click', () => { state.norm = !state.norm; state.preset = ''; render(); });
+
+  // The article player plays this plot's lab link: an input picked there is picked here too.
+  labLinkEl?.addEventListener('listen', ({ detail }) => {
+    const mode = detail.query === null ? state.labMode : modeOfQuery(detail.query);
+    const now = detail.state === 'playing' ? mode : null;
+    playState = detail.state;
+    showListenState();
+    if (mode === state.labMode && now === heard) return;
+    state.labMode = mode;
+    heard = now;
+    render();
+  });
+
+  /** A preset's own Listen button reads Stop while that preset plays. */
+  function showListenState() {
+    for (const btn of listenBtns) {
+      const id = btn.dataset.listenPreset, on = id === state.preset && playState !== 'stopped', text = on ? 'Stop' : 'Listen';
+      btn.dataset.state = on ? playState : 'stopped';
+      btn.querySelector('[data-text]').textContent = text;
+      btn.setAttribute('aria-label', `${text}: ${PRESETS[id].label}`);
+    }
+  }
+
+  // Heard where the reader is: the preset goes to the player, and the page stays put.
+  listenBtns.forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      const id = btn.dataset.listenPreset, stopping = id === state.preset && playState !== 'stopped';
+      if (!stopping) applyPreset(id, false);
+      if (stopping || playState === 'stopped') {
+        labLinkEl?.dispatchEvent(new CustomEvent('listenrequest', { detail: { opener: btn, fromKeyboard: e.detail === 0 } }));
+      }
+    });
+  });
 
   loadBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
