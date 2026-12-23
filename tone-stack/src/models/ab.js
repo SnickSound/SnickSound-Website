@@ -205,6 +205,17 @@ export function differences(cfg, other) {
 }
 
 /**
+ * What differs around the stack: "cab", and "level", the drive level, compared only on the same amp.
+ * @returns {Set<string>}
+ */
+export function rigDifferences(a, b) {
+  const out = new Set();
+  if (a.cab !== b.cab) out.add("cab");
+  if (a.config.preset === b.config.preset && levelOfSide(a) !== levelOfSide(b)) out.add("level");
+  return out;
+}
+
+/**
  * Formatted side label and shortened variants for narrow plots.
  * @returns {{label: string, short: string, side: string, name: string, mods: string}}
  */

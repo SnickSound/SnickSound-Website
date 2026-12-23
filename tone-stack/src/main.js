@@ -16,7 +16,7 @@ import { MENU_GROUPS, fullName } from "./models/presets.js";
 import { SNAPSHOTS, levelOf, levelMakeupDb, blocksOf } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
-  ampBrightOf, setMakeupTrim, loadPreset, setDriveLevel,
+  ampBrightOf, setMakeupTrim, loadPreset, setDriveLevel, rigDifferences,
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
@@ -495,9 +495,20 @@ function schematicMasterLabel() {
 
 const ampSettings = createAmpSettings({ button: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: () => update() });
 
+/** A/B: the snapshot and cab outlined when the other side's differ. */
+function markRig() {
+  const differs = rigDifferences(side(), otherSide()), other = otherOf(lab.active).toUpperCase();
+  for (const [what, box, control] of [["level", $("drive-toggle"), $("drive-toggle")], ["cab", cabSelect.closest(".hw-block"), cabSelect]]) {
+    box.dataset.differs = String(differs.has(what));
+    if (differs.has(what)) control.setAttribute("aria-description", `differs from ${other}`);
+    else control.removeAttribute("aria-description");
+  }
+}
+
 function renderChain() {
   ampSettings.render(otherSide(), lab.bypass);
   syncMakeup();
+  markRig();
   const fam = familyOf(config.preset);
   const snap = SNAPSHOTS[config.preset];
   const preset = PRESETS[config.preset];

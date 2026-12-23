@@ -35,8 +35,7 @@
 .hw-block[hidden] { display: none; }
 
 /* A/B: set differently on the other side (blue, as the knobs and chips). */
-.amp-select[data-differs="true"],
-.hw-block[data-differs="true"] .hw-select {
+.amp-select[data-differs="true"] {
   border-color: var(--signal-blue);
   box-shadow: 0 0 0 1px var(--signal-blue);
 }

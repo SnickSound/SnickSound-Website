@@ -1323,7 +1323,9 @@
 }
 
 /* The listening amp's settings (src/lab/ui/amp-controls.js), in any lab. */
-.lab .btn[data-differs="true"] { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
+.lab .btn[data-differs="true"],
+.segmented[data-differs="true"],
+.hw-block[data-differs="true"] .hw-select { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
 .lab .btn[data-modified="true"] { color: var(--amber); }
 @media (hover: hover) {
   .lab .btn[data-modified="true"]:hover:not(:disabled) { color: var(--navy); }
