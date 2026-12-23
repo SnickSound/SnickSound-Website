@@ -77,6 +77,11 @@ function holdParam(param, t) {
   }
 }
 
+/** The specs to prepare, with the one that plays first when it isn't one of them (another cab, or an amp's knobs moved). */
+export function withOpening(specs, first) {
+  return !first || specs.some((s) => s.snapshot.id === first.snapshot.id) ? specs : [...specs, first];
+}
+
 /** @param {AudioLab} lab  @param {Object} hooks  as listed above */
 export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onBusy }) {
   let ctx = null;
@@ -231,7 +236,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       processorOptions: {
         ...(startSpec ? { spec: startSpec } : {}), specVersion: 0,
         tubeData: startData.filter(Boolean),
-        prepare: [...opening.map((s) => lab.ampOf(s)), ...warmed].flatMap((id) => lab.prepareSpecsOf(id)),
+        prepare: withOpening([...opening.map((s) => lab.ampOf(s)), ...warmed].flatMap((id) => lab.prepareSpecsOf(id)), startSpec),
         ...(startSpec && lab.rehearse && { rehearse: lab.rehearse(startSpec) }),
       },
     });

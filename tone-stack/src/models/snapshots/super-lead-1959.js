@@ -15,13 +15,13 @@
  * Gain Control Lab's modded Plexi plays through the same power section (`plexiPower`).
  */
 
-import { taper } from "../../../../src/lab/models/tapers.js";
+import { taper, inverseTaper } from "../../../../src/lab/models/tapers.js";
 import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "../../../../src/lab/models/snapshots/stages.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock, offStops } from "../../../../src/lab/models/snapshots/stages.js";
 
 const PLEXI_PARTS = {
-  rPlate: 100e3, volTrack: 1e6, rMix: 470e3,
+  rPlate: 100e3, volTrack: 1e6, volTaper: "A", rMix: 470e3,
   normal: { rk: 820, ck: 330e-6 },
   lead: { rk: 2.7e3, ck: 0.68e-6, bright: 500e-12, mixCap: 500e-12 },
   v2a: { rk: 820 },   // unbypassed (by ear: the 0.68 µF bypass was harsh on high notes, Cranked)
@@ -35,7 +35,7 @@ const PLEXI_PARTS = {
   inputStopper: 34e3, cfRk: 100e3, stackLoad: 50e3,
   power: { count: 2, bPlus: 470, screenV: 460, raa: 1.7e3, idleMa: 35 },
   // Feedback: 100k from the 4 Ω tap into a 5k linear presence pot (shunt to
-  // ground, wiper to ground through 0.1 µF), fixed at 5.
+  // ground, wiper to ground through 0.1 µF), at 5 unless set.
   feedback: { rSeries: 100e3, rShunt: 5e3, tapOhm: 4 },
   presence: { taper: "B", at: 0.5, cap: 0.1e-6 },
 };
@@ -61,11 +61,31 @@ function plexiV1({ rk, ck }) {
   return { tube: TUBE_12AX7, bPlus: P.bPlusV1, rPlate: P.rPlate, rLoad: P.volTrack, rk, ck, rSource: P.inputStopper };
 }
 
-function plexiChannel(lv, { label, rk, ck, bright, mix, share }) {
+/** The levels' mix of a channel: 0.5 as wired. */
+const mixOf = (lv, channel) => (channel === "lead" ? lv.lead : 1 - lv.lead);
+/** The wiper position that gives a channel, as wired, the level its volume and mix give it. */
+const wiredShare = (lv, channel) => 2 * mixOf(lv, channel) * lv.vol;
+
+/**
+ * A channel's wiper `a` and mix `share` for its volume knob, a wiper position as wired
+ * (`lv.normalVol`, `lv.leadVol`), or the level's own. `2·share·a` is the knob's position,
+ * so the balance is what the two knobs say; the split between them starts at the level's,
+ * voiced by ear, and reaches the amp's wiring (0.5) at 10. It only moves the bright cap's
+ * corner and the wiper's impedance.
+ */
+function channelVolume(lv, channel) {
+  const mix = mixOf(lv, channel), knob = lv[`${channel}Vol`];
+  if (knob === undefined) return { a: lv.vol, share: mix };
+  const own = wiredShare(lv, channel), t = Math.max(0, Math.log(knob / own) / Math.log(1 / own));
+  const share = mix + (0.5 - mix) * t;
+  return { a: offStops(knob / (2 * share)), share };
+}
+
+function plexiChannel({ a, share }, { label, rk, ck, bright, mix }) {
   const P = PLEXI_PARTS, tri = plexiV1({ rk, ck });
   return [
     ...tubeTriode({ label, led: "V1", ...tri, lpHz: 20000, hpHz: 7 }),
-    ...volumePot({ a: lv.vol, track: P.volTrack, rs: plateImpedance(tri), bright }),
+    ...volumePot({ a, track: P.volTrack, rs: plateImpedance(tri), bright }),
     ...mix,
     attenuate(2 * share),
   ];
@@ -102,6 +122,17 @@ export const SUPER_LEAD_1959 = {
     { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, default: true, makeupDb: -13.4 },
     { id: "cranked", label: "CRANKED", vol: 0.35, lead: 0.5, makeupDb: -15.4 },
   ],
+  controls: [
+    {
+      id: "normal", label: () => "NORMAL VOLUME", hint: "Preamp gain, loudness matched",
+      at: (lv) => 10 * inverseTaper(PLEXI_PARTS.volTaper, wiredShare(lv, "normal")), set: (v) => ({ normalVol: offStops(taper(PLEXI_PARTS.volTaper, v / 10)) }),
+    },
+    {
+      id: "lead", label: () => "LEAD VOLUME", hint: "Preamp gain, loudness matched",
+      at: (lv) => 10 * inverseTaper(PLEXI_PARTS.volTaper, wiredShare(lv, "lead")), set: (v) => ({ leadVol: offStops(taper(PLEXI_PARTS.volTaper, v / 10)) }),
+    },
+    { id: "presence", label: () => "PRESENCE", hint: "Power amp treble", at: () => 10 * PLEXI_PARTS.presence.at, set: (v) => ({ presence: v }) },
+  ],
   build: (lv, speaker) => {
     const P = PLEXI_PARTS, E = PLEXI_ESTIMATES;
     const [mixNormal, mixLead] = mixingNetwork({ r: P.rMix, caps: [0, P.lead.mixCap], miller: E.millerV2a });
@@ -110,16 +141,19 @@ export const SUPER_LEAD_1959 = {
     // channels' caps charge alike (same pot position): twice the cap through
     // half the resistance, the same time constants.
     const rsN = plateImpedance(plexiV1(P.normal)), rsL = plateImpedance(plexiV1(P.lead));
-    const lower = lv.vol * P.volTrack, wiper = (rs) => par(lower, P.volTrack - lower + rs);
+    const normal = { rs: rsN, ...channelVolume(lv, "normal") }, lead = { rs: rsL, ...channelVolume(lv, "lead") };
+    const wiper = ({ rs, a }) => { const lower = a * P.volTrack; return par(lower, P.volTrack - lower + rs); };
+    // With the volumes apart, through the higher one's.
+    const [through, other] = lead.a > normal.a ? [lead, normal] : [normal, lead];
     const v2aBlock = potMixerBlock({
-      a: lv.vol, track: P.volTrack, rs: rsN, rMix: P.rMix, c: P.v1Coupling,
-      rShunt: P.rMix + wiper(rsL),
+      a: through.a, track: P.volTrack, rs: through.rs, rMix: P.rMix, c: P.v1Coupling,
+      rShunt: P.rMix + wiper(other),
     });
     // What drives V2A's grid: both wipers through their 470k. DC-coupled to
     // the cathode follower: no load beyond its plate resistor.
     const v2a = {
       label: "V2A", tube: TUBE_12AX7, bPlus: P.bPlusV2, rPlate: P.rPlate, rLoad: null, rk: P.v2a.rk,
-      rSource: par(wiper(rsN) + P.rMix, wiper(rsL) + P.rMix),
+      rSource: par(wiper(normal) + P.rMix, wiper(lead) + P.rMix),
     };
     return {
       pre: [
@@ -127,15 +161,15 @@ export const SUPER_LEAD_1959 = {
         {
           type: "split",
           branches: [
-            plexiChannel(lv, { label: "V1 NORMAL", ...P.normal, mix: mixNormal, share: 1 - lv.lead }),
-            plexiChannel(lv, { label: "V1 LEAD", ...P.lead, mix: mixLead, share: lv.lead }),
+            plexiChannel(normal, { label: "V1 NORMAL", ...P.normal, mix: mixNormal }),
+            plexiChannel(lead, { label: "V1 LEAD", ...P.lead, mix: mixLead }),
           ],
         },
         ...tubeTriode({ ...v2a, lpHz: 16000, block: v2aBlock }),
         ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV2, rk: P.cfRk, rLoad: P.stackLoad, from: v2a }),
         ...decimatorGuard(PLEXI_GUARD_HZ),
       ],
-      post: plexiPower(speaker),
+      post: plexiPower(speaker, (lv.presence ?? 10 * P.presence.at) / 10),
     };
   },
 };

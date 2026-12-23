@@ -40,8 +40,8 @@
  * sheet. Bias: 60 % of 30 W at 440 V. Generic, as the other amps: V1A's and
  * V1B's plate low-passes, the transformer low-pass. Left out: the shielded
  * leads at the Level's and Ratio's lugs (≤ 0.4 dB at 15 kHz on the OD level).
- * Tuned by ear: each level's master, presence, Level and Ratio (fixed: not
- * stack parts, so no knobs).
+ * Tuned by ear: each level's master, presence, Level and Ratio (`controls`: not
+ * stack parts, so their knobs are the listening amp's).
  */
 
 import { TUBE_12AX7, TUBE_6L6GC, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../../../src/lab/dsp/tubes.js";
@@ -165,6 +165,7 @@ const ODS_OD_BLOCKS = ["V1A", "STACK", "V1B", "OD1", "LEVEL", "OD2", "RATIO", "M
 
 /** The master's knob (8/3: its wiper at 8 % of the track on 15A), to the last digit so the shipped tube curves match. */
 const ODS_MASTER = 2.666666666666667;
+const ODS_RATIO = 4;
 
 /** Volts rounded to 1 mV: a solved B+ is part of shipped tube-curve keys (engines differ in the last bits). */
 const mV = (v) => Math.round(v * 1e3) / 1e3;
@@ -251,10 +252,16 @@ export const ODS_124 = {
   bypassMakeupDb: 23.8,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
-  // knobs (0–10). The master is the same on every level (one knob on the amp).
+  // knobs (0–10), out of the circuit on CLEAN. The master is the same on every level (one knob on the amp).
   levels: [
-    { id: "clean", label: "CLEAN", master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: 4, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.8, blocks: ODS_OD_BLOCKS },
+    { id: "clean", label: "CLEAN", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.8, blocks: ODS_OD_BLOCKS },
+  ],
+  controls: [
+    { id: "level", label: () => "LEVEL", hint: "Second OD stage drive, loudness matched", idleHint: "OD only", when: (lv) => lv.channel === "od", at: (lv) => lv.odLevel, set: (v) => ({ odLevel: v }) },
+    { id: "ratio", label: () => "RATIO", hint: "OD output, loudness matched", idleHint: "OD only", when: (lv) => lv.channel === "od", at: (lv) => lv.ratio, set: (v) => ({ ratio: v }) },
+    { id: "master", label: () => "MASTER", hint: "Power amp drive, loudness matched", at: (lv) => lv.master, set: (v) => ({ master: v }) },
+    { id: "presence", label: () => "PRESENCE", hint: "Power amp treble", at: (lv) => lv.presence, set: (v) => ({ presence: v }) },
   ],
   build: (lv, speaker) => {
     const P = ODS_PARTS, E = ODS_ESTIMATES;
@@ -270,14 +277,17 @@ export const ODS_124 = {
     // The master: its top fed from V1B's plate (CLEAN) or the Ratio's wiper
     // (OD), its upper track with the 15 pF across it, its wiper loaded by its
     // lower track, the PI's input and the PI's Miller cap.
-    const lower = taper(P.master.taper, lv.master / 10) * P.master.track;
-    const upper = P.master.track - lower;
+    const masterAt = (dial) => { const lower = taper(P.master.taper, dial / 10) * P.master.track; return { lower, upper: P.master.track - lower }; };
+    const wiperAt = ({ lower, upper }, channel) => par(lower, upper + (channel ? channel.rRatio : rsV1b));
+    const { lower, upper } = masterAt(lv.master);
     const odc = od ? odChannel(lv, rsV1b) : null;
-    const rWiper = par(lower, upper + (od ? odc.rRatio : rsV1b));
+    const rWiper = wiperAt({ lower, upper }, odc);
 
     // The PI, driven from the wiper; its input impedance is the grid leak
-    // bootstrapped by the tail.
-    const pi = { ...P.pi, bPlus: mV(piBPlus()), rSource: rWiper };
+    // bootstrapped by the tail. Its curve keeps the source impedance of the levels' Master and
+    // Ratio (only its grid current sees it): each of their steps would solve the feedback's anew.
+    const rSource = wiperAt(masterAt(ODS_MASTER), od ? odChannel({ ...lv, ratio: ODS_RATIO }, rsV1b) : null);
+    const pi = { ...P.pi, bPlus: mV(piBPlus()), rSource };
     const tail = wholeTail(pi, P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });

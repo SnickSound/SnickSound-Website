@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261223a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -45,7 +45,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-23",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -77,7 +77,7 @@
         "@id": "https://www.snicksound.com/tone-stack/#faq",
         "url": "https://www.snicksound.com/tone-stack/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-23",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -111,7 +111,7 @@
             "name": "Why does the AC30/6 Top Boost have no Mid or Volume knob?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack."
+              "text": "The 1965 AC30/6 Top Boost has no Mid pot: a fixed 10k resistor (RM) sits in its place, and you can edit it on the schematic. Its Volume and Cut are outside the tone stack, so they're in Detailed amp control instead of on the schematic."
             }
           },
           {
@@ -156,10 +156,10 @@
           },
           {
             "@type": "Question",
-            "name": "What is the difference between Amp bypass and the Drive snapshots?",
+            "name": "What is the difference between Amp bypass and the Snapshots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Drive snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
+              "text": "Snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
             }
           },
           {
@@ -238,7 +238,7 @@
             <div class="lab-ab-field">
               <span class="field-label" id="ab-label">Compare</span>
               <div class="segmented ab-toggle" role="radiogroup" aria-labelledby="ab-label" id="ab-toggle"
-                title="Two complete setups, A and B: preset, knobs, every mod, drive level and cab. You hear and edit the side selected; the other side's curve is drawn in blue, and the parts and knobs set differently are outlined in blue."></div>
+                title="Two complete setups, A and B: preset, knobs, every mod, snapshot and cab. You hear and edit the side selected; the other side's curve is drawn in blue, and the parts and knobs set differently are outlined in blue."></div>
               <button class="btn btn-compact" type="button" id="ab-copy">Copy A→B</button>
               <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
                 title="Keep the knobs the same on A and B: turning one turns both, so both curves move together. Turned on, the other side takes this side's positions. A knob syncs only when both amps have it: Volume / Master on the amps that have one, and the 5E3's Bright, Normal and Tone with another 5E3."><span class="led" aria-hidden="true"></span>Sync knobs</button>
@@ -305,10 +305,10 @@
                 <h2 class="tape" id="chain-title">Signal chain</h2>
                 <span class="panel-caption">Amp models are lightweight approximations for listening to the tone stack in context</span>
                 <div class="panel-tools">
-                  <span class="field-label" id="drive-label">Drive</span>
+                  <span class="field-label" id="drive-label">Snapshot</span>
                   <div class="segmented" role="radiogroup" aria-labelledby="drive-label" id="drive-toggle"
-                    title="Fixed amp snapshots: each level sets the gain stages around the stack. The plot shows the stack alone."></div>
-                  <button class="btn btn-compact btn-toggle" type="button" id="amp-bright-btn" aria-pressed="true" hidden><span class="led" aria-hidden="true"></span>Bright</button>
+                    title="Amp snapshots: each level sets the amp around the stack. Fine-tune it in Detailed amp control. The plot shows the stack alone."></div>
+                  <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
                   <button class="btn btn-compact btn-toggle" type="button" id="bypass-btn" aria-pressed="false"
                     title="Bypass the amp's gain stages: hear the tone stack alone, through the cab. Real insertion loss is kept, so Volume / Master gets much louder with nothing to saturate."><span class="led" aria-hidden="true"></span>Amp bypass</button>
                 </div>
@@ -424,7 +424,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">D-style · 1988</span>
               <h4>Overdrive Special #124 (Skyliner)</h4>
-              <p>V1A plate-driven (~34k) into 30A treble, bass and volume tapers (15A mid), Rock / Mid Boost off / PAB off / Bright on by default, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots fix Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
+              <p>V1A plate-driven (~34k) into 30A treble, bass and volume tapers (15A mid), Rock / Mid Boost off / PAB off / Bright on by default, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots start with Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ods124">Load ODS #124 in Lab</a>
               </div>
@@ -432,7 +432,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">Vox · 1965</span>
               <h4>AC30/6 Top Boost</h4>
-              <p>Two-knob Treble/Bass stack (no Mid control) driven by a 324&nbsp;Ω cathode follower into dual 1M 30A pots, fixed 10k mid resistor (RM), and 220k mixing resistor (RX). Output sees RL&nbsp;=&nbsp;197k (1.91M PI input ∥ 220k Normal channel at 0) and CM&nbsp;=&nbsp;30&nbsp;pF. Volume sits before the Top Boost stage and Cut in the power section, fixed per drive level, through an Alnico Blue 2×12 cab.</p>
+              <p>Two-knob Treble/Bass stack (no Mid control) driven by a 324&nbsp;Ω cathode follower into dual 1M 30A pots, fixed 10k mid resistor (RM), and 220k mixing resistor (RX). Output sees RL&nbsp;=&nbsp;197k (1.91M PI input ∥ 220k Normal channel at 0) and CM&nbsp;=&nbsp;30&nbsp;pF. Volume sits before the Top Boost stage and Cut in the power section, both set by the snapshot and adjustable in Detailed amp control, through an Alnico Blue 2×12 cab.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ac30tb">Load AC30 in Lab</a>
               </div>
@@ -496,7 +496,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack.</p>
+                <p>The 1965 AC30/6 Top Boost has no Mid pot: a fixed 10k resistor (RM) sits in its place, and you can edit it on the schematic. Its Volume and Cut are outside the tone stack, so they're in <strong>Detailed amp control</strong> instead of on the schematic.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -546,11 +546,11 @@
             </details>
             <details class="accordion-item">
               <summary class="accordion-trigger">
-                <span>What is the difference between Amp bypass and the Drive snapshots?</span>
+                <span>What is the difference between Amp bypass and the Snapshots?</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p><strong>Drive</strong> snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
+                <p><strong>Snapshots</strong> place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -591,8 +591,9 @@
   </footer>
 
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261221g"></script>
+  <script type="module" src="src/main.js?v=20261223c"></script>
 </body>
 </html>

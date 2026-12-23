@@ -38,7 +38,7 @@
   - Live magnitude and optional phase Bode plots (`20 Hz – 20 kHz`).
   - Real-time `AudioWorklet` listening inside lightweight amp snapshots and speaker cabinet IRs (or `Amp bypass` to hear the tone stack + cab alone).
   - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; nothing is uploaded.
-  - Full A/B comparison (independent presets, knobs, component mods, drive levels, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
+  - Full A/B comparison (independent presets, knobs, component mods, snapshots, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
 
 ### Live Stock Presets (TMB, Skyliner, Top Boost & 5E3 Stock Values)
 

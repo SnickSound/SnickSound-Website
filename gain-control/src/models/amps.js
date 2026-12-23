@@ -17,9 +17,9 @@
  * ground (22k, 3 nF and a 25k pot), and Depth does nothing.
  */
 
-import { tubePoint } from "../../../src/lab/dsp/tubes.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { networkStage } from "../../../src/lab/models/snapshots/rc-networks.js";
+import { withDepth } from "../../../src/lab/models/snapshots/stages.js";
 import { ToneStackCircuit } from "../../../tone-stack/src/models/topologies.js";
 import { PRESETS as STACKS } from "../../../tone-stack/src/models/presets.js";
 import { jcm800FromV1b, jcm800Power } from "../../../tone-stack/src/models/snapshots/jcm800-2203.js";
@@ -29,7 +29,6 @@ import { peavey5150FromV1b, peavey5150Stack, peavey5150Recovery, plexiFromV1b } 
 
 export const AMP_SETTINGS = Object.freeze({ scoop: 5, presence: 5, depth: 0, master: 5 });
 
-const DEPTH = Object.freeze({ pot: 1e6, taper: "A" });
 const PRESENCE_5150 = Object.freeze({ pot: 10e3, taper: "A", cap: 133e-9 });
 
 /**
@@ -117,25 +116,12 @@ function stackStage(a, s) {
   return s.nfb ? stage : withRedPresence(stage, circuit.nodeNames.indexOf("out") + 1, s.presence);
 }
 
-/**
- * Depth: Z = R ∥ C in series with the feedback divider scales β by
- * (1 + sτ) / (1 + xsτ)·x, x = Rt / (Rt + R), τ = R·C, so the closed loop, with F
- * its feedback factor, rises below the corner by F / (1 + (F − 1)·x): a shelf.
- */
-function depthStage({ series, cap }, depth, feedbackFactor) {
-  const r = taper(DEPTH.taper, depth / 10) * DEPTH.pot;
-  if (!(r > 0)) return [];
-  const rt = series, x = rt / (rt + r), tau = r * cap, f = feedbackFactor, closed = 1 + (f - 1) * x;
-  return [{ type: "shelf", hz: closed / (f * x * tau) / (2 * Math.PI), dcDb: 20 * Math.log10(f / closed) }];
-}
-
 /** From V2's grid to the speaker. */
 export function ampStages(id, settings, speaker) {
   const a = AMPS[id], s = playedSettings(id, settings);
-  const power = a.power(speaker, s.presence / 10, s.nfb), nfb = power.find((d) => d.type === "nfb");
   return [
     ...a.fromV2(), stackStage(a, s), ...(a.afterStack?.() ?? []),
-    ...(nfb ? depthStage(a.depth, s.depth, tubePoint(nfb.curve).feedback) : []), ...power,
+    ...withDepth(a.power(speaker, s.presence / 10, s.nfb), a.depth, s.depth),
   ];
 }
 

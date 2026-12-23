@@ -24,7 +24,7 @@
 
 import { TUBE_12AX7, TUBE_EL84, triodeCurrent, triodeSmallSignal, solveIncreasing, ltpBias, tubePoint } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_GZ34 } from "../../../../src/lab/dsp/supply.js";
-import { taper } from "../../../../src/lab/models/tapers.js";
+import { taper, inverseTaper } from "../../../../src/lab/models/tapers.js";
 import {
   DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedance, powerSection, bPlusForPlate, decimatorGuard,
   CAPS_12AX7, GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
@@ -49,7 +49,7 @@ const AC30_PARTS = {
   vr2: { track: 500e3, taper: "A30", bright: 100e-12 },
   mixer: 220e3,                        // R7, the Normal channel's mixing resistor (its volume at 0)
   powerCoupling: 0.15e-6, biasFeed: 220e3, gridStopper: 1.5e3,
-  cut: { least: 250e3, c: 4.7e-9 },    // VR3 250K log, a rheostat, and C10
+  cut: { least: 250e3, taper: "A", c: 4.7e-9 },    // VR3 250K log, a rheostat, and C10
   // 4 × EL84 on one 50Ω ∥ 250µF, T1 4K. The plates sit on the reservoir: the sheet's 320 V
   // (C40, after the choke) plus the choke's drop (150 Ω × the screens' ≈ 22 mA and the
   // preamp's 15 mA); the screens 320 V less their 100Ω's drop (≈ 5.5 mA a tube).
@@ -72,6 +72,12 @@ const AC30_SUPPLY = {
 };
 
 const AC30_GUARD_HZ = 14000;
+/**
+ * The Volume past the highest level's, where the Top Boost stage is a square wave: it and
+ * the follower are antialiased, and its grid's cap charges no faster than this (s; 27 µs at
+ * 10, a few samples), or harmonics past 170 kHz fold down to within 47 dB of the note.
+ */
+const AC30_HOT = Object.freeze({ above: 4, leastCharge: 0.2e-3 });
 
 /** Volts rounded to 1 mV: a solved B+ is part of shipped tube-curve keys (engines differ in the last bits). */
 const mV = (v) => Math.round(v * 1e3) / 1e3;
@@ -113,12 +119,12 @@ export function ac30PiGridLoad(cut = AC30_TOP_BOOST.levels[0].cut) {
  * The follower with its grid `vgk` under its cathode at rest (its plate at `bPlus`), its
  * output the cathode's open-circuit voltage scaled by 1 + Zout / rLoad, as `tubeFollower`'s.
  */
-function followerAt({ tube, bPlus, rk, rLoad, vgk, rSource }) {
+function followerAt({ tube, bPlus, rk, rLoad, vgk, rSource, adaa }) {
   const i = solveIncreasing((x) => x - triodeCurrent(tube, vgk, bPlus - x * rk), 0, bPlus / rk);
   const curve = { kind: "follower", tube, bPlus, rk, rLoad, gridV: mV(i * rk + vgk), rSource };
   const cf = tubePoint(curve);
   return [
-    { type: "shape", label: "CF", pos: cf.pos, neg: cf.neg, curve },
+    { type: "shape", label: "CF", pos: cf.pos, neg: cf.neg, curve, ...(adaa && { adaa }) },
     { type: "gain", g: cf.gain * (1 + cf.zout / rLoad) },
   ];
 }
@@ -141,6 +147,15 @@ export const AC30_TOP_BOOST = {
     { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, default: true, makeupDb: -15.5 },
     { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.3 },
   ],
+  // Cut: 0 is VR3's whole track (the least cut), 25K half way. The stack keeps the levels' `CM`.
+  controls: [
+    { id: "gain", label: () => "VOLUME", hint: "Preamp gain, loudness matched", at: (lv) => lv.volume, set: (v) => ({ volume: v }) },
+    {
+      id: "cut", label: () => "CUT", hint: "Power amp treble cut",
+      at: (lv) => 10 * (1 - inverseTaper(AC30_PARTS.cut.taper, lv.cut / AC30_PARTS.cut.least)),
+      set: (v) => ({ cut: Math.max(1, taper(AC30_PARTS.cut.taper, 1 - v / 10) * AC30_PARTS.cut.least) }),
+    },
+  ],
   build: (lv, speaker) => {
     const P = AC30_PARTS, E = AC30_ESTIMATES, T = TUBE_12AX7;
     const v1 = { label: "V1", ...AC30_V1, bPlus: mV(bPlusForPlate(AC30_V1)), rLoad: P.vr2.track, rSource: P.inputStopper };
@@ -156,6 +171,7 @@ export const AC30_TOP_BOOST = {
     const tb = {
       label: "TB", ...AC30_TB, bPlus: tbBPlus, rLoad: null, rSource: par(lower, upper + rsV1),
     };
+    const adaa = lv.volume > AC30_HOT.above;
     return {
       pre: [
         { type: "gain", g: DI_VOLTS_PER_FS },
@@ -165,10 +181,10 @@ export const AC30_TOP_BOOST = {
           { series: Z.par(Z.r(upper), Z.c(P.vr2.bright)) }, { shunt: Z.par(Z.r(lower), Z.c(tbMiller)) },
         ]),
         ...tubeTriode({
-          ...tb, lpHz: 16000,
-          block: { c: P.c3, rCharge: rsV1 + upper + par(lower, GRID_R_12AX7), rRelease: rsV1 + P.vr2.track },
+          ...tb, lpHz: 16000, ...(adaa && { adaa }),
+          block: { c: P.c3, rCharge: Math.max(AC30_HOT.leastCharge / P.c3, rsV1 + upper + par(lower, GRID_R_12AX7)), rRelease: rsV1 + P.vr2.track },
         }),
-        ...followerAt({ tube: T, bPlus: AC30_CF.bPlus, rk: AC30_CF.rk, rLoad: E.stackLoad, vgk: E.followerVgk, rSource: plateImpedance(tb) }),
+        ...followerAt({ tube: T, bPlus: AC30_CF.bPlus, rk: AC30_CF.rk, rLoad: E.stackLoad, vgk: E.followerVgk, rSource: plateImpedance(tb), adaa }),
         ...decimatorGuard(AC30_GUARD_HZ),
       ],
       post: powerSection({

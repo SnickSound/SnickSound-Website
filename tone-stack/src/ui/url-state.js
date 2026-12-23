@@ -2,7 +2,8 @@
  * URL query-string serialization (`v=1` single config, `v=2` A/B lab state).
  *
  * v=2 (`encodeLab`/`decodeLab`): writes Side A with v=1 keys plus `d` (drive),
- * `bright=0` (amp Bright when off), `cab` (if non-default built-in), `mk`
+ * `bright` (the amp's Bright switch, 0 or 1, away from its default), the amp's own knobs moved from the drive
+ * level (`AMP_KNOB_KEYS`), `cab` (if non-default built-in), `mk`
  * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
  * and B differs; `ab=b` and `bp=1` (bypass).
  *
@@ -21,10 +22,10 @@ import {
 } from "../models/config.js";
 import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../../../src/lab/models/units.js";
-import { SNAPSHOTS } from "../models/snapshots.js";
+import { AMP_KNOB_STEP, SNAPSHOTS, ampBrightStock, ampControls } from "../models/snapshots.js";
 import { CABS, USER_IR_ID } from "../../../src/lab/models/cabs.js";
 import {
-  newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setMakeupTrim,
+  newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setAmpSetting, setMakeupTrim,
 } from "../models/ab.js";
 
 export const URL_FORMAT_VERSION = 1;
@@ -33,6 +34,11 @@ const B_PREFIX = "b.";
 /** Each knob's link key. */
 export const KNOB_KEYS = Object.freeze({
   treble: "t", mid: "m", bass: "b", volume: "vol", brightVolume: "vb", normalVolume: "vn", tone: "tn",
+});
+
+/** Each of the amps' own knobs' link key (`ampControls`): none is a part's, a taper's or a switch's. */
+export const AMP_KNOB_KEYS = Object.freeze({
+  gain: "ag", normal: "an", lead: "ad", level: "al", ratio: "ar", master: "am", presence: "pr", cut: "ac", depth: "dp",
 });
 
 /** @param {import('../models/config.js').LabConfig} config */
@@ -132,7 +138,8 @@ function round(x, digits) {
 function appendSide(q, prefix, side) {
   for (const [k, v] of new URLSearchParams(encodeConfig(side.config))) if (k !== "v") q.append(prefix + k, v);
   q.append(`${prefix}d`, levelOfSide(side));
-  if (!ampBrightOf(side)) q.append(`${prefix}bright`, "0");
+  if (ampBrightOf(side) !== ampBrightStock(side.config.preset)) q.append(`${prefix}bright`, ampBrightOf(side) ? "1" : "0");
+  for (const [id, key] of Object.entries(AMP_KNOB_KEYS)) if (side.settings[id] !== undefined) q.append(prefix + key, String(side.settings[id]));
   if (side.cab !== presetCab(side.config.preset) && side.cab !== USER_IR_ID) q.append(`${prefix}cab`, side.cab);
   if (side.makeupTrimDb) q.append(`${prefix}mk`, String(side.makeupTrimDb));
 }
@@ -160,6 +167,12 @@ function decodeSide(q, prefix, fallbackPreset) {
   if (d !== null && SNAPSHOTS[preset].levels.some((l) => l.id === d)) side.drive[familyOf(preset).id] = d;
   const bright = sub.get("bright");
   if (bright === "0" || bright === "1") setAmpBright(side, bright === "1");
+  // The amp's own knobs, on their steps; those its drive level has.
+  for (const { id, idle } of ampControls(preset, levelOfSide(side))) {
+    if (idle) continue;
+    const raw = sub.get(AMP_KNOB_KEYS[id]), v = Number(raw);
+    if (raw !== null && raw.trim() !== "" && Number.isFinite(v)) setAmpSetting(side, id, Math.round(Math.min(10, Math.max(0, v)) / AMP_KNOB_STEP) * AMP_KNOB_STEP);
+  }
   const cab = sub.get("cab");
   if (cab !== null && cab !== USER_IR_ID && CABS.some((c) => c.id === cab)) side.cab = cab;
   const mk = sub.get("mk");

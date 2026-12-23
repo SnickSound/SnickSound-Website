@@ -18,7 +18,7 @@
 
 import { taper } from "../../../../src/lab/models/tapers.js";
 import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard } from "../../../../src/lab/models/snapshots/stages.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, offStops } from "../../../../src/lab/models/snapshots/stages.js";
 import { rcDivider } from "../../../../src/lab/models/snapshots/rc-networks.js";
 import { PLEXI_SUPPLY } from "./super-lead-1959.js";
 
@@ -41,7 +41,7 @@ export const JCM800_PARTS = {
   inputStopper: 68e3, cfRk: 100e3, stackLoad: 50e3,
   power: { count: 2, bPlus: 470, screenV: 460, raa: 1.7e3, idleMa: 35 },
   // Feedback: 100k from the 4 Ω tap into 4.7k to ground; presence (22k
-  // linear rheostat in series with 0.1 µF) across the 4.7k, fixed at 5.
+  // linear rheostat in series with 0.1 µF) across the 4.7k, at 5 unless set.
   feedback: { rSeries: 100e3, rShunt: 4.7e3, tapOhm: 4 },
   presence: { pot: 22e3, taper: "B", at: 0.5, cap: 0.1e-6 },
 };
@@ -116,7 +116,7 @@ export const JCM800_2203 = {
   blocks: ["V1A", "GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
   caption: "Cold-clipper cascade ahead of the stack; the master feeds the phase inverter",
   bypassMakeupDb: 22.9,
-  bright: { title: () => "1000 pF bright cap across the Gain pot: more treble, most at low Gain." },
+  bright: { title: () => "1 nF bright cap across the Gain pot: more treble, most at low Gain." },
   // input: the jack. gain: the GAIN knob's position (0–10, audio taper).
   levels: [
     {
@@ -126,10 +126,14 @@ export const JCM800_2203 = {
     { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -13.1 },
     { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, default: true, makeupDb: -14.8 },
   ],
+  controls: [
+    { id: "gain", label: () => "GAIN", hint: "Preamp gain, loudness matched", at: (lv) => lv.gain, set: (v) => ({ gain: v }) },
+    { id: "presence", label: () => "PRESENCE", hint: "Power amp treble", at: () => 10 * JCM800_PARTS.presence.at, set: (v) => ({ presence: v }) },
+  ],
   build: (lv, speaker, { bright = true } = {}) => {
     const P = JCM800_PARTS, E = JCM800_ESTIMATES;
     const hi = lv.input === "hi";
-    const a = taper(P.gainPot.taper, lv.gain / 10);
+    const a = offStops(taper(P.gainPot.taper, lv.gain / 10));
     // V1A into the peaker and the gain pot (its wiper drives V1B unloaded).
     const v1a = {
       label: "V1A", tube: TUBE_12AX7, bPlus: P.bPlusV1, rPlate: P.rPlate, rLoad: P.peaker.r + P.gainPot.track,
@@ -156,7 +160,7 @@ export const JCM800_2203 = {
         ]),
         ...jcm800FromV1b({ rSource }),
       ],
-      post: jcm800Power(speaker),
+      post: jcm800Power(speaker, (lv.presence ?? 10 * P.presence.at) / 10),
     };
   },
 };

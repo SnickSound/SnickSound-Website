@@ -13,10 +13,10 @@ import {
   familyOf, PARTS, KNOBS, KNOB_PART, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
 import { MENU_GROUPS, fullName } from "./models/presets.js";
-import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
+import { SNAPSHOTS, levelOf, levelMakeupDb, blocksOf } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
-  ampBrightOf, setAmpBright, setMakeupTrim,
+  ampBrightOf, setMakeupTrim, loadPreset, setDriveLevel,
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
@@ -28,6 +28,7 @@ import { knobSubLabels } from "./ui/knob-subs.js";
 import { createMakeupTrim } from "../../src/lab/ui/makeup-trim.js";
 import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
+import { createAmpSettings } from "./ui/amp-settings.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
 import { binLevelsDb } from "../../src/lab/ui/spectrum.js";
@@ -121,8 +122,8 @@ for (const menuGroup of MENU_GROUPS) {
 }
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
-  setConfig(configFromPreset(presetSelect.value));
-  setMakeupTrim(side(), 0);   // a level match made for the old amp means nothing here
+  loadPreset(side(), presetSelect.value);
+  config = side().config;
   syncKnobs();
   selectCab(PRESETS[config.preset].cab ?? DEFAULT_CAB);
   update();
@@ -192,7 +193,7 @@ function syncAb() {
   syncAbToggle();
   const from = lab.active.toUpperCase(), to = otherOf(lab.active).toUpperCase();
   $("ab-copy").textContent = `Copy ${from}→${to}`;
-  $("ab-copy").title = `Make ${to} a copy of ${from}: preset, knobs, every mod, drive level and cab`;
+  $("ab-copy").title = `Make ${to} a copy of ${from}: preset, knobs, every mod, snapshot and cab`;
 }
 function switchSide(id) {
   if (id === lab.active) return;
@@ -451,32 +452,12 @@ function startFftLoop() {
 }
 
 const FIXED_BLOCKS = new Set(["VOL", "GAIN", "LEVEL", "RATIO", "MASTER"]);
-/** The readout's note on what the drive level sets: per amp, or per level (a function of the level). */
-const DRIVE_CONTROL_NOTE = {
-  "5f6a": "Volume set by drive selection",
-  "1959": "Volume set by drive selection",
-  jcm800: "Gain set by drive selection",
-  slo100: "Gain set by drive selection",
-  ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
-  ac30tb: "Volume and cut set by drive selection",
-};
+/** The Drive selector's tooltip; only amps with knobs of their own have the dialog it names. */
+const driveTitle = (presetId) => `Amp snapshots: each level sets the amp around the stack. ${SNAPSHOTS[presetId].controls ? "Fine-tune it in Detailed amp control. " : ""}The plot shows the stack alone.`;
 let chainKey = "";
 let syncDrive = () => {};
 /** Amp bypass (`lab.bypass`): stack alone without snapshot stages; shared across A/B and stored in URL (`bp=1`). */
 toggleButton($("bypass-btn"), lab.bypass, (v) => { lab.bypass = v; renderChain(); pushAudioSpec(); writeUrl(lab); });
-/** Amp Bright switch (JCM800 / SLO-100): per-side, per-amp, on by default; disabled when bypassed. */
-$("amp-bright-btn").addEventListener("click", () => {
-  setAmpBright(side(), !ampBrightOf(side()));
-  update();
-});
-function syncAmpBright() {
-  const btn = $("amp-bright-btn");
-  btn.hidden = !hasAmpBright(config.preset);
-  if (btn.hidden) return;
-  btn.setAttribute("aria-pressed", String(ampBrightOf(side())));
-  btn.disabled = lab.bypass;
-  btn.title = ampBrightTitle(config.preset, levelOfSide(side()));
-}
 let driveLeds = new Map();
 
 /** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
@@ -493,7 +474,7 @@ function syncMakeup() {
   const id = config.preset, o = otherSide();
   makeup.setValue(side().makeupTrimDb);
   makeup.setDiffers(o !== side() && o.makeupTrimDb !== side().makeupTrimDb && otherOf(lab.active).toUpperCase());
-  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelOf(id, levelOfSide(side())).makeupDb;
+  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelMakeupDb(id, levelOfSide(side()), side().settings);
   makeup.setCalibrated(calibrated, lab.bypass);
 }
 
@@ -506,8 +487,10 @@ function schematicMasterLabel() {
   return PRESETS[config.preset].output.schematicLabel ?? masterLabel();
 }
 
+const ampSettings = createAmpSettings({ button: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: () => update() });
+
 function renderChain() {
-  syncAmpBright();
+  ampSettings.render(otherSide(), lab.bypass);
   syncMakeup();
   const fam = familyOf(config.preset);
   const snap = SNAPSHOTS[config.preset];
@@ -526,9 +509,10 @@ function renderChain() {
     syncDrive = segmented($("drive-toggle"),
       snap.levels.map((l) => ({ id: l.id, label: l.label })),
       (id) => drive[familyOf(config.preset).id] === id,
-      (id) => { drive[familyOf(config.preset).id] = id; update(); });
+      (id) => { setDriveLevel(side(), id); update(); });
   }
   syncDrive();
+  $("drive-toggle").title = driveTitle(config.preset);
   for (const b of $("drive-toggle").querySelectorAll("button")) b.disabled = lab.bypass;
 
   const strip = $("chain-strip");
@@ -586,8 +570,6 @@ function renderChain() {
       : item("Amp snapshot", `${fullName(preset)} · ${level.label}`),
     item("Cab", cabLabel),
   ];
-  const note = DRIVE_CONTROL_NOTE[config.preset];
-  if (!lab.bypass && note) items.push(item(typeof note === "function" ? note(level) : note));
   $("chain-readout").replaceChildren(...items);
 }
 
@@ -855,7 +837,7 @@ function update({ knobsOnly = false } = {}) {
 
 /** Push active and standby A/B specs to the audio engine. */
 function pushAudioSpec() {
-  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), makeupTrimDb: s.makeupTrimDb });
+  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), ampSettings: s.settings, makeupTrimDb: s.makeupTrimDb });
   audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
   audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)), o.cab);

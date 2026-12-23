@@ -209,6 +209,11 @@ export function wholeTail(pi, { rSeries, rShunt }) {
 
 export const attenuate = (g) => ({ type: "gain", g });
 
+/** A pot's end stops, as shares of its track: 0 and 10 leave a trace of it, so no network divides by zero. */
+const END_STOP = 1e-6;
+/** A share of a pot's track, kept off its end stops. */
+export const offStops = (share) => Math.min(1 - END_STOP, Math.max(END_STOP, share));
+
 export const par = (a, b) => (a * b) / (a + b);
 
 /**
@@ -510,4 +515,21 @@ export function potMixerBlock({ a, track, rs, rMix, rShunt, c }) {
     rCharge: rs + upper + par(lower, rMix + GRID_R_12AX7),
     rRelease: rs + upper + par(lower, rMix + rShunt),
   };
+}
+
+/** The Depth pot added to a feedback amp: at 0 it is out of the circuit. */
+const DEPTH = Object.freeze({ pot: 1e6, taper: "A" });
+
+/**
+ * A `powerSection` with a Depth control (0–10) in its feedback, or as it is without
+ * feedback or at 0. Z = R ∥ C in series with the feedback divider scales β by
+ * (1 + sτ) / (1 + xsτ)·x, x = Rt / (Rt + R), τ = R·C, so the closed loop, with F
+ * its feedback factor, rises below the corner by F / (1 + (F − 1)·x): a shelf.
+ * `series`: the feedback resistor and its shunt, in series as the network sees them.
+ */
+export function withDepth(power, { series, cap }, depth) {
+  const nfb = power.find((d) => d.type === "nfb"), r = taper(DEPTH.taper, depth / 10) * DEPTH.pot;
+  if (!nfb || !(r > 0)) return power;
+  const rt = series, x = rt / (rt + r), tau = r * cap, f = tubePoint(nfb.curve).feedback, closed = 1 + (f - 1) * x;
+  return [{ type: "shelf", hz: closed / (f * x * tau) / (2 * Math.PI), dcDb: 20 * Math.log10(f / closed) }, ...power];
 }

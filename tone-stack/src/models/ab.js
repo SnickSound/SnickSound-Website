@@ -2,7 +2,7 @@
  * A/B comparison: two sides (A and B), where the active side is heard/edited
  * and the other is plotted/marked on the schematic. Until engaged (selected or
  * copied), B follows A. Each side stores config, per-family drive, per-preset
- * amp Bright state, cab id, and makeup trim; INPUT, Output Level, phase view,
+ * amp Bright state, the amp's own knobs, cab id, and makeup trim; INPUT, Output Level, phase view,
  * and Amp bypass are shared.
  */
 
@@ -12,7 +12,7 @@ import {
 } from "./config.js";
 import { FAMILIES, fullName } from "./presets.js";
 import { MAKEUP_TRIM, clampTrim } from "../../../src/lab/models/makeup.js";
-import { defaultLevel, hasAmpBright } from "./snapshots.js";
+import { ampBrightStock, ampSettings, defaultLevel, hasAmpBright } from "./snapshots.js";
 import { DEFAULT_CAB } from "../../../src/lab/models/cabs.js";
 
 export const SIDES = Object.freeze(["a", "b"]);
@@ -21,7 +21,8 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @typedef {Object} Side
  * @property {import('./config.js').LabConfig} config
  * @property {Object<string, string>} drive  drive level id by family id
- * @property {Object<string, boolean>} ampBright  the amp's Bright switch by preset id (absent: on)
+ * @property {Object<string, boolean>} ampBright  the amp's Bright switch by preset id (absent: its default)
+ * @property {Object<string, number>} settings  the amp's own knobs (`ampControls`) moved from the drive level's positions
  * @property {string} cab
  * @property {number} makeupTrimDb  playback gain over the calibrated makeup (dB, `MAKEUP_TRIM`)
  */
@@ -46,13 +47,13 @@ export function presetCab(presetId) {
 export { MAKEUP_TRIM, clampTrim };
 
 export function newSide(config = configFromPreset(), cab = presetCab(config.preset)) {
-  return { config, drive: defaultDrives(), ampBright: {}, cab, makeupTrimDb: 0 };
+  return { config, drive: defaultDrives(), ampBright: {}, settings: {}, cab, makeupTrimDb: 0 };
 }
 
 export function cloneSide(side) {
   return {
-    config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright }, cab: side.cab,
-    makeupTrimDb: side.makeupTrimDb,
+    config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright },
+    settings: { ...side.settings }, cab: side.cab, makeupTrimDb: side.makeupTrimDb,
   };
 }
 
@@ -62,12 +63,45 @@ export function setMakeupTrim(side, db) {
 
 export function ampBrightOf(side) {
   const id = side.config.preset;
-  return !hasAmpBright(id) || side.ampBright[id] !== false;
+  return (hasAmpBright(id) ? side.ampBright[id] : undefined) ?? ampBrightStock(id);
 }
 
 export function setAmpBright(side, on) {
   const id = side.config.preset;
   if (hasAmpBright(id)) side.ampBright[id] = !!on;
+}
+
+/** Another preset, its amp's knobs and the makeup trim at their defaults: a level match made for the old amp means nothing on it. */
+export function loadPreset(side, presetId) {
+  side.config = configFromPreset(presetId);
+  side.settings = {};
+  side.makeupTrimDb = 0;
+}
+
+/** A drive level: the amp's knobs go to its positions, wherever they were. */
+export function setDriveLevel(side, levelId) {
+  side.drive[familyOf(side.config.preset).id] = levelId;
+  side.settings = {};
+}
+
+/** Where each of the amp's own knobs is. @returns {Object<string, number>} */
+export function ampSettingsOf(side) {
+  return ampSettings(side.config.preset, levelOfSide(side), side.settings);
+}
+
+export function setAmpSetting(side, id, value) {
+  const { [id]: _, ...rest } = side.settings;
+  side.settings = ampSettings(side.config.preset, levelOfSide(side))[id] === value ? rest : { ...rest, [id]: value };
+}
+
+/** Whether anything in the amp's dialog is away from the drive level's: a knob, or its Bright switch from its default. */
+export const ampSettingsModified = (side) => Object.keys(side.settings).length > 0 || ampBrightOf(side) !== ampBrightStock(side.config.preset);
+
+/** Whether two sides on the same amp have one of its knobs, or its Bright switch, in different places. */
+export function ampSettingsDiffer(a, b) {
+  if (a.config.preset !== b.config.preset) return false;
+  const x = ampSettingsOf(a), y = ampSettingsOf(b);
+  return ampBrightOf(a) !== ampBrightOf(b) || Object.keys({ ...x, ...y }).some((k) => x[k] !== y[k]);
 }
 
 export function newLab(a = newSide()) {
@@ -135,8 +169,8 @@ export function sameStack(a, b) {
 }
 
 export function sameSide(a, b) {
-  return sameStack(a.config, b.config) && levelOfSide(a) === levelOfSide(b) && ampBrightOf(a) === ampBrightOf(b)
-    && a.cab === b.cab && a.makeupTrimDb === b.makeupTrimDb;
+  return sameStack(a.config, b.config) && levelOfSide(a) === levelOfSide(b)
+    && !ampSettingsDiffer(a, b) && a.cab === b.cab && a.makeupTrimDb === b.makeupTrimDb;
 }
 
 /**

@@ -8,7 +8,7 @@ import { PRESETS, SOURCES, MID_WIRINGS, FAMILIES, DEFAULT_PRESET } from "./prese
 import { taper, TAPERS } from "../../../src/lab/models/tapers.js";
 import { STANDARD_VALUES } from "../../../src/lab/models/units.js";
 import { topologyKey, requiredValues } from "./topologies.js";
-import { snapshotSpec, bypassSpec, hasAmpBright, SNAPSHOTS } from "./snapshots.js";
+import { snapshotSpec, bypassSpec, hasAmpBright, ampBrightStock, SNAPSHOTS } from "./snapshots.js";
 import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 
 /**
@@ -344,25 +344,27 @@ export function stackSpec(config) {
  * @param {LabConfig} config
  * @param {string} [level]
  * @param {string} [cabId]  defaults to the preset's cab (also for "off" / user IR)
- * @param {{bypass?: boolean, ampBright?: boolean, makeupTrimDb?: number}} [opts]
+ * @param {{bypass?: boolean, ampBright?: boolean, ampSettings?: Object<string, number>, makeupTrimDb?: number}} [opts]
+ *        `ampSettings`: the amp's own knobs (`ampControls`) away from the drive level's positions;
  *        `makeupTrimDb`: playback gain over the snapshot's (or bypass) makeup,
  *        applied by `AmpEngine` per lane; not part of the snapshot or its id
  * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../../../src/lab/dsp/snapshot-chain.js').SnapshotSpec, makeupTrimDb: number}}
  */
-export function audioSpec(config, level, cabId, { bypass = false, ampBright = true, makeupTrimDb = 0 } = {}) {
+export function audioSpec(config, level, cabId, { bypass = false, ampBright, ampSettings, makeupTrimDb = 0 } = {}) {
   const id = config.preset;
   return {
     ...stackSpec(config),
-    snapshot: bypass ? bypassSpec(id) : snapshotSpec(id, level, cabId, { bright: ampBright }),
+    snapshot: bypass ? bypassSpec(id) : snapshotSpec(id, level, cabId, { bright: ampBright, settings: ampSettings }),
     makeupTrimDb,
   };
 }
 
 function ampBrightStates(presetId, all) {
-  return all && hasAmpBright(presetId) ? [true, false] : [true];
+  const stock = ampBrightStock(presetId);
+  return all && hasAmpBright(presetId) ? [stock, !stock] : [stock];
 }
 
-/** Audio specs for a preset at stock across all drive levels (`allSwitches`: include Bright off). */
+/** Audio specs for a preset at stock across all drive levels (`allSwitches`: include Bright switched). */
 export function audioSpecsOf(presetId, { allSwitches = false } = {}) {
   return ampBrightStates(presetId, allSwitches).flatMap((ampBright) =>
     SNAPSHOTS[presetId].levels.map((lv) => audioSpec(configFromPreset(presetId), lv.id, undefined, { ampBright })));
@@ -391,7 +393,7 @@ export function allAudioSpecs() {
   return LIVE_PRESETS.flatMap((id) => audioSpecsOf(id));
 }
 
-/** Stock specs across all drive levels into each non-default speaker cab (`allSwitches`: include Bright off). */
+/** Stock specs across all drive levels into each non-default speaker cab (`allSwitches`: include Bright switched). */
 export function cabAudioSpecsOf(presetId, { allSwitches = false } = {}) {
   const own = PRESETS[presetId].cab;
   const cabs = Object.keys(CAB_SPECS).filter((id) => id !== own && CAB_SPECS[id].speaker);

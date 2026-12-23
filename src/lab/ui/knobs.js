@@ -61,7 +61,8 @@ function buildDial() {
  * @param {()=>number} opts.getStock dial value to return to on double-click
  * @param {(v:number)=>string} [opts.format]  readout text (default "5.0")
  * @param {string} [opts.className]  extra class, e.g. "knob-mini"
- * @param {number} [opts.step]  a stepped knob: every move lands on a multiple, arrows and wheel go one step
+ * @param {number} [opts.step]  a stepped knob: every move lands on a multiple, arrows and wheel go one step.
+ *                    A value it is given, or its stock one, can sit between two
  * @param {boolean} [opts.hoverWheel]  the wheel turns it without a click first, for where nothing scrolls behind it
  */
 export function createKnob({ label, value, onInput, getStock, format = (v) => v.toFixed(1), className, step: detent = 0, hoverWheel = false }) {
@@ -93,8 +94,8 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
     dial.setAttribute("aria-valuetext", `${text}${subEl.textContent ? `, ${subEl.textContent}` : ""}`);
   }
 
-  function set(v, emit) {
-    const to = detent ? Math.round(v / detent) * detent : v;
+  function set(v, emit, snap = emit) {
+    const to = detent && snap ? Math.round(v / detent) * detent : v;
     const next = Math.round(Math.min(MAX, Math.max(MIN, to)) * 100) / 100;
     if (next === current) return;
     current = next;
@@ -122,7 +123,7 @@ export function createKnob({ label, value, onInput, getStock, format = (v) => v.
   dial.addEventListener("pointerup", endDrag);
   dial.addEventListener("pointercancel", endDrag);
 
-  dial.addEventListener("dblclick", () => { if (!disabled) set(getStock(), true); });
+  dial.addEventListener("dblclick", () => { if (!disabled) set(getStock(), true, false); });
 
   // Wheel: only when the dial has focus (click or Tab to it first), so
   // scrolling the page over a knob scrolls the page instead of turning it.
