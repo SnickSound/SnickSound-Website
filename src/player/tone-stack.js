@@ -34,7 +34,7 @@ export function setupOf(query) {
   return {
     cab: side.cab,
     spec: audioSpec(side.config, levelOfSide(side), side.cab, {
-      bypass: lab.bypass, ampBright: ampBrightOf(side), makeupTrimDb: side.makeupTrimDb,
+      bypass: lab.bypass, ampBright: ampBrightOf(side), ampSettings: side.settings, makeupTrimDb: side.makeupTrimDb,
     }),
   };
 }

@@ -16,7 +16,13 @@
  *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
  *  peaker, bright: their modes. brightOn: the front panel's Bright switch
  *  knobs: { gain } on the 0..10 dial scale
+ *  partNotes: a line of the amp's own on a part, by id, after the shared one in its editor (ui/part-editor.js)
+ *  base: the preset this one is a mod of: it has that one's `partNotes`, and its editors say what was stock
  */
+
+const SUPPLY_ESTIMATED = "Estimated, as no official value was found.";
+const RECTIFIER_PEAKERS = "The amp has two peakers in parallel, 680k ∥ 2nF and 2.2M ∥ 82pF. This is their exact sum.";
+
 export const PRESETS = Object.freeze({
   // Issue 4 drawing (1988). B+ and CM (V1B's gain ≈ 8, cathode unbypassed) are
   // estimates. The drawing's 100 pF from V1's plate to its cathode is left out:
@@ -37,6 +43,10 @@ export const PRESETS = Object.freeze({
     branches: Object.freeze(["cathodeCap", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
+    partNotes: Object.freeze({
+      BPLUS: SUPPLY_ESTIMATED,
+      CM: "Low, because V2 is a cold clipper, with a gain of only about 8.",
+    }),
   }),
   // Overdrive channel, revised drawing. RB stands for the idle Normal channel's
   // load: within 0.25 dB of it from 40 Hz to 12 kHz. CM is an estimate (V2A's
@@ -57,6 +67,10 @@ export const PRESETS = Object.freeze({
     branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
+    partNotes: Object.freeze({
+      RB: "Stands for the idle channel's load.",
+      CB: "Taking it out is known as the Warren Haynes mod.",
+    }),
   }),
   // Original 5150, Lead channel. B+ and CM (V1B's gain ≈ 58) are estimates, the taper
   // ours (its drawing reads as 5 %). The idle Clean channel's load, 0.1 to 0.3 dB, is left out.
@@ -76,11 +90,15 @@ export const PRESETS = Object.freeze({
     branches: Object.freeze(["cathodeCap", "potLoad", "stopper", "miller"]),
     peaker: "rc", bright: "parallel", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
+    partNotes: Object.freeze({
+      BPLUS: SUPPLY_ESTIMATED,
+    }),
   }),
   // The 5150 above with the 5150-II's 1M bleed and its peaker, a 470 pF cap alone. The rest of the
   // II's differences are left out, its small cap after the second triode among them. RPK is the 5150's.
   peavey5150ii: Object.freeze({
     id: "peavey5150ii",
+    base: "peavey5150",
     name: "5150-II Inspired",
     maker: "Peavey",
     source: "Inspired by the Peavey 5150-II",
@@ -116,11 +134,17 @@ export const PRESETS = Object.freeze({
     branches: Object.freeze(["cathodeCap", "bleed", "stopper", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
+    partNotes: Object.freeze({
+      RPK: RECTIFIER_PEAKERS,
+      CPK: RECTIFIER_PEAKERS,
+      CM: "Includes the 20pF cap drawn at V2's grid.",
+    }),
   }),
   // Our own mod of the Red channel above, for a tighter low end: a 470 pF coupling cap, no peaker, a
   // 2.2 nF bright cap through 100k, a 1M bleed and a 220k stopper. RPK and CPK are the stock amp's.
   "dualrec-tight": Object.freeze({
     id: "dualrec-tight",
+    base: "dualrec",
     name: "Dual Rectifier Tight Mod",
     maker: "Snick's",
     source: "Modded Mesa/Boogie Dual Rectifier, voiced for a tighter low end",
@@ -155,6 +179,9 @@ export const PRESETS = Object.freeze({
     branches: Object.freeze(["cathodeCap", "plateCap", "topCap", "miller"]),
     peaker: "rc", bright: "cap", brightOn: true,
     knobs: Object.freeze({ gain: 5 }),
+    partNotes: Object.freeze({
+      BPLUS: SUPPLY_ESTIMATED,
+    }),
   }),
 });
 

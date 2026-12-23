@@ -15,7 +15,6 @@ import { createSchematic } from "./ui/schematic.js";
 import { createAmpStrip } from "./ui/amp-strip.js";
 import { DEFAULT_CLIP, createLabAudio } from "./audio/lab-audio.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../src/lab/audio/assets.js";
-import { DEFAULT_PICKUP, PICKUPS, clipPickup, pickupGain } from "../../src/lab/models/pickups.js";
 import { taper } from "../../src/lab/models/tapers.js";
 import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createCabSelect } from "../../src/lab/ui/cab-select.js";
@@ -23,6 +22,7 @@ import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createToast, segmented, toggleButton } from "../../src/lab/ui/controls.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
 import { createKnob } from "../../src/lab/ui/knobs.js";
+import { createPickupSelect } from "../../src/lab/ui/pickup-select.js";
 import { createShareLink } from "../../src/lab/ui/share-link.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
 import { createTransport } from "../../src/lab/ui/transport.js";
@@ -104,7 +104,7 @@ const audio = createLabAudio({
   ...transport.hooks,
   onError: (message) => toast(message),
   onClipReset: (id) => {
-    if (editor.openId === "pickup") editor.close({ restoreFocus: false });   // its file couldn't be read
+    pickup.dismiss();
     input.syncClipSelect(id);
   },
   onCabReset: (id) => {
@@ -120,6 +120,7 @@ const cabSelect = createCabSelect({
   select: $("cab-select"), fileInput: $("cab-file"), audio, cabs: CABS, toast,
   onPick: (id) => { side().cab = id; update(); },
 });
+toggleButton($("cab-lock-btn"), lab.cabLock, (on) => { lab.cabLock = on; });
 
 const strip = createAmpStrip({ strip: $("chain-strip"), settingsButton: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: update });
 
@@ -132,38 +133,15 @@ toggleButton($("amp-lock-btn"), lab.ampLock, (on) => { lab.ampLock = on; });
 // --- Input: the clip, and how hot its pickup plays -------------------------------------
 
 const currentClip = () => lab.clip ?? DEFAULT_CLIP;
-for (const { id } of CLIPS) audio.setClipLevel(id, pickupGain(clipPickup(id)));
-
-/** The pickup given to each of the user's own clips: the selector is there for those only. */
-const pickups = new Map();
-const pickupSelect = $("pickup-select");
-for (const { id, label } of Object.values(PICKUPS)) pickupSelect.append(new Option(label, id));
-function setPickup(id) {
-  if (!pickups.has(currentClip())) return;
-  pickups.set(currentClip(), id);
-  audio.setClipLevel(currentClip(), pickupGain(id));
-  showPickup();
-}
-function showPickup() {
-  const id = pickups.get(currentClip());
-  $("pickup-block").hidden = !id;
-  if (id) pickupSelect.value = id;
-}
-pickupSelect.addEventListener("change", () => setPickup(pickupSelect.value));
-
+const pickup = createPickupSelect({
+  block: $("pickup-block"), select: $("pickup-select"), clipSelect: $("clip-select"), editor, audio, clips: CLIPS, currentClip,
+  effect: "It sets how hard the clip drives V1.",
+});
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast, clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: currentClip(),
-  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; showPickup(); writeUrl(); },
-  onUpload: (id) => { pickups.set(id, DEFAULT_PICKUP); showPickup(); askPickup(); },
+  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; pickup.show(); writeUrl(); },
+  onUpload: pickup.ask,
 });
-function askPickup() {
-  editor.open({
-    id: "pickup", anchor: $("clip-select"), title: "WHICH PICKUP IS ON THIS DI?", columns: 2, foot: false,
-    subtitle: "It sets how hard the clip drives V1.",
-    options: Object.values(PICKUPS).map(({ id, label }) => ({ label, value: id, pressed: pickupSelect.value === id, stock: false })),
-    onPick: setPickup,
-  });
-}
 audio.setClip(currentClip());
 
 // --- Presets and A/B -------------------------------------------------------------------
@@ -172,7 +150,7 @@ const presetSelect = $("preset-select");
 for (const id of Object.keys(PRESETS)) presetSelect.append(new Option(fullName(id), id));
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
-  loadPreset(side(), presetSelect.value, { ampLock: lab.ampLock });
+  loadPreset(side(), presetSelect.value, { ampLock: lab.ampLock, cabLock: lab.cabLock });
   showSide();
   update();
 });
@@ -241,12 +219,14 @@ function update({ gainOnly = false } = {}) {
   const rig = rigDifferences(side(), o);
   ampSelect.value = side().amp;
   ampSelect.dataset.differs = String(rig.has("amp"));
-  $("cab-select").closest(".hw-block").dataset.differs = String(rig.has("cab"));
+  const cab = $("cab-select");
+  cab.closest(".hw-block").dataset.differs = String(rig.has("cab"));
+  if (rig.has("cab")) cab.setAttribute("aria-description", `differs from ${otherName}`);
+  else cab.removeAttribute("aria-description");
   strip.render({ differs: rig, otherName, cabOn: side().cab !== "off", modified: settingsModified(side()), matchingAmp: matchingAmp(c.preset) });
 
   audio.setStack(sideSpec(side()));
   audio.setStandby(sideSpec(o), o.cab);
-  transport.setBypassed(side().amp === BYPASS);
 }
 
 initSiteShell({ activeSection: "gain-control" });

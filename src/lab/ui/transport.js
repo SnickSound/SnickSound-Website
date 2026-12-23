@@ -1,6 +1,6 @@
 /**
  * A lab's audio dock: PLAY, the IN and OUT meters, Output Level with its
- * automatic cut, the loading note, and the output spectrum on the plot.
+ * automatic cut and its warning, the loading note, and the output spectrum on the plot.
  * Give `hooks` to the lab's audio, then `attach` it.
  */
 
@@ -11,8 +11,8 @@ import { createLoadingNote } from "./loading-note.js";
 const OUT_STOCK = 8;             // 0 dB
 const METER_FLOOR_DB = -60;
 const METER_FALL_DB_S = 20;
-/** From an amp taking over from Bypass until nothing of the bypassed sound is left: the engine's crossfade and the cab's tail. */
-const HANDOVER_MS = 400;
+/** How long the message of a cut shows, and how long until the next cut is a new one. The warning itself stays. */
+const CUT_TOAST_MS = 8000, NEW_CUT_MS = 4000;
 /** The dial, 0..10, to −48..+12 dB in 6 dB steps per division; 0 mutes. */
 const levelDb = (v) => (v <= 0 ? -Infinity : -48 + 6 * v);
 const dialOf = (db) => (Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) / 6) * 100) / 100) : 0);
@@ -23,7 +23,7 @@ export const dbText = (db) => (Number.isFinite(db) ? `${db > 0 ? "+" : db < 0 ? 
 /**
  * @param {Object} o
  * @param {Object<string, HTMLElement>} o.el  play, playLabel, badge, loading, inValue, inMeter, outBlock,
- *        outKnob (replaced by the knob), outValue, outMeter, outAuto
+ *        outKnob (replaced by the knob), outValue, outMeter, outAuto (the warning, a button around a `[data-text]`)
  * @param {{ setSpectrum: Function }} o.plot
  * @param {(text: string, ms?: number) => void} o.toast
  * @param {(state: string) => void} [o.onState]  after the dock follows a state change
@@ -36,56 +36,47 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
   const syncLoading = () => loadingNote(audio.state === "loading" || (audio.state === "playing" && busy));
 
   // --- Output Level ---
-  let userDial = OUT_STOCK, userLevelDb = levelDb(OUT_STOCK), levelNowDb = userLevelDb, lastAutoToast = -Infinity;
+  let userDial = OUT_STOCK, userLevelDb = levelDb(OUT_STOCK), levelNowDb = userLevelDb, lastCut = -Infinity;
   const outKnob = createKnob({
     label: "OUTPUT LEVEL", value: OUT_STOCK, className: "knob-mini", format: (v) => dbText(levelDb(v)), getStock: () => OUT_STOCK,
     onInput: (v) => {
       userDial = v;
       userLevelDb = levelDb(v);
-      beforeCutDb = null;
       showLevel(userLevelDb);
       sendLevel();
     },
   });
   el.outKnob.replaceWith(outKnob.element);
-  el.outAuto.addEventListener("click", () => {
-    toast("Output Level was lowered automatically when a peak hit the limiter. Turn OUT up to raise it again.", 5000);
+  // One click undoes the cut: back to 0 dB, or to where it was set by hand when that is lower.
+  el.outAuto.addEventListener("click", (e) => {
+    if (userLevelDb > 0) { userDial = OUT_STOCK; userLevelDb = levelDb(OUT_STOCK); }
+    outKnob.setValue(userDial);
+    showLevel(userLevelDb);
+    sendLevel();
+    if (e.detail === 0) outKnob.element.querySelector("[role=slider]").focus({ preventScroll: true });   // from the keyboard: the button is gone
   });
   const sendLevel = () => audio.setLevel(Number.isFinite(levelNowDb) ? 10 ** (levelNowDb / 20) : 0);
   /** The level now, with the warning while it is under the one set by hand. */
   function showLevel(db) {
     levelNowDb = db;
     el.outValue.textContent = dbText(db);
-    el.outAuto.textContent = `⚠ AUTO ${dbText(db - userLevelDb)}`;
+    el.outAuto.querySelector("[data-text]").textContent = `⚠ OUT LOWERED ${dbText(db - userLevelDb)}`;
     el.outAuto.hidden = db === userLevelDb;
   }
-  /** Not from the knob itself: setting it ends a drag on it. */
-  function moveKnob(db) {
-    outKnob.setValue(db === userLevelDb ? userDial : dialOf(db));
-    showLevel(db);
-  }
-  /** The worklet lowered the level: shown, not sent back, which could undo a deeper cut. */
+  /**
+   * The worklet lowered the level: shown, not sent back, which could undo a deeper cut. It never comes back
+   * up by itself, since the speakers may have been turned up meanwhile: the warning stays until it is clicked
+   * or OUT is turned.
+   */
   function showAutoReduction(gain) {
     const db = toDb(gain), now = performance.now();
-    if (bypassHeard) beforeCutDb ??= levelNowDb;
-    moveKnob(db);
-    if (now - lastAutoToast <= 4000) return;
-    lastAutoToast = now;
-    toast(`Output Level lowered automatically to ${dbText(db)}: a peak hit the limiter`);
-  }
-
-  // --- Bypass: far louder than an amp with Gain up, so what it cut from the level comes back with the amp ---
-  let bypassed = false, bypassHeard = false, beforeCutDb = null, handover = 0;
-  function followHandover() {
-    clearTimeout(handover);
-    if (bypassed || !bypassHeard || busy || audio.state !== "playing") return;
-    handover = setTimeout(() => {
-      bypassHeard = false;
-      if (beforeCutDb === null) return;
-      moveKnob(beforeCutDb);
-      beforeCutDb = null;
-      sendLevel();
-    }, HANDOVER_MS);
+    outKnob.setValue(dialOf(db));   // ends a drag on it
+    showLevel(db);
+    if (now - lastCut > NEW_CUT_MS) {
+      toast("OUT lowered", CUT_TOAST_MS);
+      for (const a of el.outAuto.getAnimations()) { a.cancel(); a.play(); }   // its pulse, again if it was already there
+    }
+    lastCut = now;
   }
 
   // --- Meters ---
@@ -134,7 +125,6 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
   const hooks = {
     onState: ({ state }) => {
       syncLoading();
-      followHandover();
       el.play.dataset.state = state;
       clearTimeout(loadingTimer);
       // A short load keeps "PLAY": it changes only after 200 ms.
@@ -154,20 +144,15 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
       if (m.autoReduced) showAutoReduction(m.level);
       scheduleMeters();
     },
-    onBusy: (now) => { busy = now; syncLoading(); followHandover(); },
+    onBusy: (now) => { busy = now; syncLoading(); },
   };
 
   return {
     hooks,
-    /** Whether the side playing has its amp bypassed. Call it after the audio has the change. */
-    setBypassed(on) {
-      if (on === bypassed) return;
-      bypassed = on;
-      if (on) bypassHeard = true;
-      followHandover();
-    },
     attach(a) {
       audio = a;
+      const dock = el.play.closest(".lab-dock");
+      new ResizeObserver(() => document.documentElement.style.setProperty("--dock-height", `${dock.offsetHeight}px`)).observe(dock);
       el.play.addEventListener("click", () => { if (audio.state === "stopped") audio.play(); else audio.stop(); });
     },
   };

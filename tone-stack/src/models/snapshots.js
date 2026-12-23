@@ -21,6 +21,7 @@ import { SLO_100 } from "./snapshots/slo-100.js";
 import { ODS_124 } from "./snapshots/ods-124.js";
 import { AC30_TOP_BOOST } from "./snapshots/ac30-tb.js";
 import { TWEED_5E3 } from "./snapshots/tweed-5e3.js";
+import { matchDb } from "./snapshots/loudness.js";
 
 export { DI_VOLTS_PER_FS, speakerLoad } from "../../../src/lab/models/snapshots/stages.js";
 export { rcDivider, Z, rcLadder } from "../../../src/lab/models/snapshots/rc-networks.js";
@@ -31,7 +32,11 @@ export { rcDivider, Z, rcLadder } from "../../../src/lab/models/snapshots/rc-net
  *   caption         one-line summary under the strip
  *   levels          drive levels with `makeupDb` (optional `default`, `blocks`, `masterLabel`)
  *   build           (lv, speaker, { bright }) => { pre, post } around the stack
- *   bright          optional Bright toggle (`hasAmpBright`) with `{ title(level) }`
+ *   controls        optional knobs of the amp's own outside the stack, 0–10 (`ampControls`):
+ *                   { id, label(lv), hint, when?(lv), idleHint?, at(lv), set(v, lv) }, `at` the
+ *                   level's position, `set` the level fields a position stands for, `when` the
+ *                   levels it does something on
+ *   bright          optional Bright switch (`hasAmpBright`): `{ title(level, on), stock }`, `stock` false where it is off by default
  *   bypassMakeupDb  playback gain for stack-only bypass (`bypassSpec`)
  */
 
@@ -74,27 +79,83 @@ export function hasAmpBright(presetId) {
   return !!SNAPSHOTS[presetId]?.bright;
 }
 
-export function ampBrightTitle(presetId, levelId) {
-  return hasAmpBright(presetId) ? SNAPSHOTS[presetId].bright.title(levelOf(presetId, levelId)) : null;
+/** Where an amp's Bright switch is by default (an amp without one counts as on). */
+export function ampBrightStock(presetId) {
+  return SNAPSHOTS[presetId]?.bright?.stock ?? true;
 }
 
-const BRIGHT_OFF_TAG = ":bright-off";
+export function ampBrightTitle(presetId, levelId, on = ampBrightStock(presetId)) {
+  return hasAmpBright(presetId) ? SNAPSHOTS[presetId].bright.title(levelOf(presetId, levelId), on) : null;
+}
+
+/** The amp knobs' step: each position is a version of the amp, crossfaded to. A level's own can sit between two. */
+export const AMP_KNOB_STEP = 0.5;
+
+/** Knob positions of the amp's own controls, to the knobs' resolution. */
+const dial = (v) => Math.round(v * 100) / 100;
 
 /**
- * Structured-cloneable snapshot spec (`amp/level[:bright-off][@cab]`).
+ * The knobs an amp has outside its stack at a drive level, `stock` their positions there;
+ * `idle` ones are out of the circuit on it.
+ * @returns {{ id: string, label: string, hint: string, stock: number, idle: boolean }[]}
+ */
+export function ampControls(presetId, levelId) {
+  const lv = levelOf(presetId, levelId);
+  return (SNAPSHOTS[presetId].controls ?? []).map((c) => {
+    const idle = !(c.when?.(lv) ?? true);
+    return { id: c.id, label: c.label(lv), hint: idle ? c.idleHint : c.hint, stock: dial(c.at(lv)), idle };
+  });
+}
+
+/** The settings away from the level's own, in the controls' order. @returns {[string, number][]} */
+function changedSettings(presetId, levelId, settings = {}) {
+  return ampControls(presetId, levelId).filter((c) => !c.idle && settings[c.id] !== undefined && settings[c.id] !== c.stock).map((c) => [c.id, settings[c.id]]);
+}
+
+/** Every knob's position at a level: `settings` over the level's own. @returns {Object<string, number>} */
+export function ampSettings(presetId, levelId, settings = {}) {
+  return Object.fromEntries(ampControls(presetId, levelId).map((c) => [c.id, settings[c.id] ?? c.stock]));
+}
+
+/** The playback gain of a level (dB), loudness matched over its gain and volume knobs. */
+export function levelMakeupDb(presetId, levelId, settings) {
+  const lv = levelOf(presetId, levelId);
+  return changedSettings(presetId, levelId, settings).length
+    ? lv.makeupDb + matchDb(presetId, lv.id, ampSettings(presetId, levelId), ampSettings(presetId, levelId, settings)) : lv.makeupDb;
+}
+
+/** In a snapshot's id when its Bright switch isn't where it is by default. */
+const brightTag = (on) => `:bright-${on ? "on" : "off"}`;
+
+/**
+ * Structured-cloneable snapshot spec (`amp/level[:bright-off|:bright-on][~knob:position,…][@cab]`).
+ * A volume or gain away from the level's drives the next grid from another impedance, which
+ * moves its curve: the shipped files don't have it (audio/tube-data-loader.js).
  * @param {string} presetId
  * @param {string} [levelId]
  * @param {string} [cabId]
- * @param {{bright?: boolean}} [opts]
+ * @param {{bright?: boolean, settings?: Object<string, number>}} [opts]  `bright`: by default, the amp's own
  * @returns {import('../../../src/lab/dsp/snapshot-chain.js').SnapshotSpec}
  */
-export function snapshotSpec(presetId, levelId, cabId, { bright = true } = {}) {
+export function snapshotSpec(presetId, levelId, cabId, { bright, settings } = {}) {
   const lv = levelOf(presetId, levelId);
   const load = speakerFor(presetId, cabId);
-  const off = !bright && hasAmpBright(presetId);
-  const { pre, post } = SNAPSHOTS[presetId].build(lv, load.speaker, { bright: !off });
-  const suffix = load.cabId === PRESETS[presetId].cab ? "" : `@${load.cabId}`;
-  return { id: `${presetId}/${lv.id}${off ? BRIGHT_OFF_TAG : ""}${suffix}`, pre, post, makeupDb: lv.makeupDb };
+  const stockBright = ampBrightStock(presetId), on = hasAmpBright(presetId) ? bright ?? stockBright : stockBright;
+  const build = (level) => SNAPSHOTS[presetId].build(level, load.speaker, { bright: on });
+  const suffix = load.cabId === PRESETS[presetId].cab ? "" : `@${load.cabId}`, stem = `${presetId}/${lv.id}${on === stockBright ? "" : brightTag(on)}`;
+  const changed = changedSettings(presetId, lv.id, settings);
+  if (!changed.length) return { id: `${stem}${suffix}`, ...build(lv), makeupDb: lv.makeupDb };
+  const set = Object.fromEntries(SNAPSHOTS[presetId].controls.map((c) => [c.id, c.set]));
+  return {
+    id: `${stem}~${changed.map(([id, v]) => `${id}:${v}`).join()}${suffix}`,
+    ...build(Object.assign({ ...lv }, ...changed.map(([id, v]) => set[id](v, lv)))), makeupDb: levelMakeupDb(presetId, lv.id, settings),
+  };
+}
+
+/** The spec of the drive level a snapshot's knobs started from, or null when none moved. */
+export function levelSpecOf({ id }) {
+  const parts = /^([^/]+)\/([^:~@]+)(:bright-(?:on|off))?~[^@]*(?:@(.+))?$/.exec(id);
+  return parts && snapshotSpec(parts[1], parts[2], parts[4], parts[3] && { bright: parts[3] === brightTag(true) });
 }
 
 /**

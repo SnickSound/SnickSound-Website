@@ -206,6 +206,7 @@
 }
 
 .dock-input { border-left: 0; padding-left: 0; }
+.hw-block[hidden] { display: none; }
 
 .dock-meters {
   display: inline-flex;
@@ -246,10 +247,13 @@
   background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
   box-shadow: inset 0 1px 0 rgba(237, 232, 220, 0.1), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
-.hw-play:hover { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+/* Buttons light up only under a pointer that hovers: a touch screen keeps the style after a tap, and hides whether one is on. */
+@media (hover: hover) {
+  .hw-play:hover { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+}
 .hw-play[data-state="playing"] { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
 .hw-play[data-state="playing"] .led,
-.hw-block[data-on="true"] .led {
+.hw-block[data-on="true"] > .led {
   background: var(--amber);
   box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
 }
@@ -298,7 +302,6 @@
 .badge-warn {
   appearance: none;
   align-self: center;
-  padding: 6px 8px;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.08em;
@@ -307,6 +310,16 @@
   border-color: var(--amber);
   box-shadow: 0 0 8px var(--amber-glow);
   cursor: pointer;
+  margin-left: 8px;
+  padding: 0;
+  gap: 0;
+  animation: warn-pulse 0.6s ease-in-out 6 alternate;
+}
+.badge-warn > span { padding: 6px 9px; }
+.badge-warn .badge-action { background: var(--navy); color: var(--amber); }
+@keyframes warn-pulse {
+  from { box-shadow: 0 0 0 0 rgba(230, 138, 62, 0.9); }
+  to { box-shadow: 0 0 0 7px rgba(230, 138, 62, 0); }
 }
 #out-block[data-limiting="true"] .hw-value { color: var(--amber); }
 #out-block[data-limiting="true"] .meter { border-color: var(--amber); }
@@ -682,7 +695,9 @@
 /* Taper picker (7 options): full popover width, equal-width buttons. */
 .chip-editor .segmented { display: flex; width: 100%; }
 .chip-editor .segmented button { flex: 1 1 0; padding: 6px 0; letter-spacing: 0.04em; }
-.segmented button:hover:not(:disabled) { color: var(--vellum); background: var(--steel-line); }
+@media (hover: hover) {
+  .segmented button:hover:not(:disabled) { color: var(--vellum); background: var(--steel-line); }
+}
 .segmented button:disabled { opacity: 0.4; cursor: default; }
 
 .segmented button[aria-checked="true"] {
@@ -737,18 +752,20 @@
   background: var(--amber);
   box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
 }
-.lab .btn:hover,
-.lab-topbar .btn:hover,
-.chip-editor .btn:hover {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--navy);
-  box-shadow: 0 0 10px var(--amber-glow);
-}
-.lab .btn-toggle:hover .led,
-.lab-topbar .btn-toggle:hover .led {
-  background: var(--navy);
-  box-shadow: none;
+@media (hover: hover) {
+  .lab .btn:hover,
+  .lab-topbar .btn:hover,
+  .chip-editor .btn:hover {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--navy);
+    box-shadow: 0 0 10px var(--amber-glow);
+  }
+  .lab .btn-toggle:hover .led,
+  .lab-topbar .btn-toggle:hover .led {
+    background: var(--navy);
+    box-shadow: none;
+  }
 }
 .lab .btn:active,
 .lab-topbar .btn:active,
@@ -763,12 +780,14 @@
   transform: none;
   box-shadow: none;
 }
-.lab .btn:disabled:hover,
-.chip-editor .btn:disabled:hover {
-  background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
-  border-color: var(--steel);
-  color: var(--vellum);
-  box-shadow: none;
+@media (hover: hover) {
+  .lab .btn:disabled:hover,
+  .chip-editor .btn:disabled:hover {
+    background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
+    border-color: var(--steel);
+    color: var(--vellum);
+    box-shadow: none;
+  }
 }
 
 .control-row {
@@ -1126,7 +1145,10 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 74px;
+  bottom: calc(var(--dock-height, 66px) + 10px);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
   transform: translateX(-50%);
   z-index: 60;
   font-family: var(--font-mono);
@@ -1252,6 +1274,16 @@
   .wide-only { display: none; }
 }
 
+/* The cab's lock: a light and its word, a padlock alone on a phone. */
+.dock-lock { flex: none; }
+.dock-lock svg { display: none; width: 15px; height: 15px; }
+.dock-lock[aria-pressed="false"] .dock-lock-shackle { transform: rotate(-32deg); transform-origin: 5px 7.5px; }
+
+/* When the level's warning takes a second line, it is under OUT. */
+@media (min-width: 1001px) {
+  .lab-dock .lab-transport { justify-content: flex-end; }
+  .dock-cab { margin-right: auto; }
+}
 @media (max-width: 1000px) {
   .dock-meters { margin-left: 0; }
 }
@@ -1282,7 +1314,7 @@
   .dock-meters { order: 2; margin-left: auto; gap: 4px 8px; }
   .dock-meters .hw-block { padding: 2px 0; gap: 5px; min-height: 30px; }
   .hw-value { min-width: 44px; font-size: 10px; }
-  .dock-input, .dock-cab {
+  .dock-input, .dock-pickup, .dock-cab {
     order: 3;
     flex: 1 1 calc(50% - 4px);
     min-width: 0;
@@ -1290,14 +1322,185 @@
     gap: 6px;
     min-height: 30px;
   }
-  .dock-input .hw-select, .dock-cab .hw-select {
+  .dock-input .hw-select, .dock-pickup .hw-select, .dock-cab .hw-select {
     flex: 1;
     min-width: 0;
     max-width: none;
   }
-  .toast { bottom: 96px; }
+  .lab .dock-lock { justify-content: center; width: 30px; min-height: 27px; padding: 0; }
+  /* INPUT gives the lock half its room, so both menus stay the same width. PICKUP takes the cab's place beside it. */
+  .dock-input, .dock-pickup { flex-basis: calc(50% - 22px); }
+  .dock-cab { flex-basis: calc(50% + 14px); }
+  .dock-lock svg { display: block; }
+  .dock-lock .led, .dock-lock-text { display: none; }
+  /* Its own line, under PLAY and the meters. */
+  .badge-warn { order: 2; flex: 1 1 100%; justify-content: space-between; margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* The listening amp's settings (src/lab/ui/amp-controls.js), in any lab. */
+.lab .btn[data-differs="true"],
+.segmented[data-differs="true"],
+.hw-block[data-differs="true"] .hw-select { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
+.lab .btn[data-modified="true"] { color: var(--amber); }
+@media (hover: hover) {
+  .lab .btn[data-modified="true"]:hover:not(:disabled) { color: var(--navy); }
+}
+.amp-controls-dialog {
+  width: min(560px, calc(100vw - 24px));
+  margin: auto;
+  padding: 0;
+  background: var(--navy-elevated);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius-md);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  color: var(--vellum);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.amp-controls-dialog { overscroll-behavior: contain; }
+.amp-controls-dialog::backdrop { background: rgba(9, 17, 26, 0.55); }
+.amp-controls { display: grid; gap: 12px; padding: 14px; }
+.amp-controls-note { margin: 0; color: var(--vellum-muted); font-size: 11.5px; }
+.amp-controls-knobs { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 10px; padding: 6px 0; }
+.amp-controls-knob { flex: 0 0 calc(25% - 7.5px); min-width: 0; }
+.amp-controls-knob p { margin: 6px 0 0; color: var(--vellum-muted); font-size: 10.5px; line-height: 1.35; text-align: center; }
+.amp-controls-knob .knob-dial { width: 48px; height: 48px; }
+.amp-controls-knob:has(.knob[data-disabled="true"]) { opacity: 0.45; }
+.amp-controls-knob .knob[data-disabled="true"] .knob-dial { cursor: default; }
+.amp-controls-knob[hidden] { display: none; }
+.amp-controls-switch { display: flex; align-items: center; gap: 10px; }
+.amp-controls-switch[hidden] { display: none; }
+.amp-controls-switch p { margin: 0; color: var(--vellum-muted); font-size: 11.5px; }
+.amp-controls .editor-foot { justify-content: flex-end; }
+.amp-controls .btn {
+  appearance: none;
+  padding: 6px 12px;
+  min-height: 30px;
+  background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .amp-controls .btn:hover:not(:disabled) { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+}
+.amp-controls .btn:disabled { opacity: 0.45; cursor: default; }
+.amp-controls .btn-toggle { display: inline-flex; align-items: center; gap: 6px; }
+.amp-controls .btn-toggle[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+.amp-controls .btn-toggle[aria-pressed="true"] .led { background: var(--amber); box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25); }
+@media (hover: hover) {
+  .amp-controls .btn-toggle:hover { background: var(--amber); color: var(--navy); }
+  .amp-controls .btn-toggle:hover .led { background: var(--navy); box-shadow: none; }
+}
+@media (max-width: 640px) {
+  .amp-controls-knob { flex-basis: calc(50% - 5px); }
+}
+
+/* Static preset reference table below the lab. */
+.lab-preset-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+  background: var(--navy-sunken);
+}
+
+.lab-preset-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.lab-preset-table th,
+.lab-preset-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid rgba(100, 125, 148, 0.22);
+  vertical-align: top;
+}
+
+.lab-preset-table thead th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vellum);
+  background: var(--navy);
+  border-bottom: 1px solid var(--steel);
+  white-space: nowrap;
+}
+
+.lab-preset-table tbody th {
+  font-weight: 600;
+  color: var(--vellum);
+  white-space: nowrap;
+  padding-left: 10px;
+}
+
+.lab-preset-table tbody td:last-child,
+.lab-preset-table thead th:last-child {
+  padding-right: 10px;
+}
+
+.lab-preset-table tbody th a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lab-preset-table tbody th a:hover {
+  color: var(--amber-hover);
+}
+
+.lab-preset-table td {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--vellum-muted);
+  white-space: nowrap;
+}
+
+.lab-preset-table td.amp-cell {
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: normal;
+  min-width: 106px;
+}
+
+.lab-preset-table tbody tr:last-child th,
+.lab-preset-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lab-preset-table-caption {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--steel-text);
+}
+
+.lab-preset-subnote {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--steel-text);
+  margin-top: 2px;
+}
+
+/* Raised marks don't move their line, and a circuit that fits no column gets the whole row. */
+.lab-preset-table sup, .lab-preset-table-caption sup { line-height: 0; }
+.lab-preset-table td.wide-cell { white-space: normal; line-height: 1.6; }

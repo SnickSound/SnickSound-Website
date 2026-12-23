@@ -49,7 +49,8 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
  *    config.js) at their stock positions; a preset has only those it lists
- *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
+ *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal,
+ *    in place of the shared ones (ui/part-notes.js)
  *  knobs: { treble[, mid], bass[, volume] } on the 0..10 dial scale (the
  *    5E3: { brightVolume, normalVolume, tone })
  */
@@ -171,7 +172,7 @@ export const PRESETS = Object.freeze({
       "The wiper drives the long-tail-pair phase inverter, whose bootstrapped input looks like about 2.2M (RW), in parallel with its Miller capacitance (CM).",
       "Miller switch (on, as in the amp): the long-tail-pair phase inverter's input capacitance Cgk·(1 − Ak) + (1 + A)·Cgp. Its gain to its own plate is about half a normal 12AX7 stage's (A ≈ 25), and its cathode follows the grid at about half (Ak ≈ 0.5): 1.6 × 0.5 + 26 × 1.7 ≈ 45pF, ≈ 50pF with wiring (estimated).",
       "Treble pot 250k linear (chosen for this lab's 1959; some units used 220k audio taper).",
-      "Bass and master tapers 15A (chosen). Treble cap, bass/mid caps, other pot values and tapers, mid wiring and load are typical.",
+      "Caps, slope resistor, mid wiring, and the bass and master pots' values are those of the 1988 drawing, which has a 220k linear treble pot and a 22k linear mid pot. Bass and master tapers 15A (chosen; the drawing says log).",
     ],
   },
   slo100: {
@@ -192,7 +193,7 @@ export const PRESETS = Object.freeze({
       R1: { value: 250e3, taper: "B" },
       R2: { value: 1e6, taper: "A15" },
       R3: { value: 25e3, taper: "B" },
-      R4: 47e3, C1: 470e-12, C2: 22e-9, C3: 22e-9,
+      R4: 47e3, C1: 470e-12, C2: 20e-9, C3: 20e-9,
       RV: { value: 1e6, taper: "A15" }, RL2: 1e6, RW: 2.2e6, CM: 50e-12,
     },
     partNotes: {
@@ -200,12 +201,12 @@ export const PRESETS = Object.freeze({
       RW: PI_LOAD_NOTE,
     },
     knobs: { treble: 5, mid: 5, bass: 5, volume: 5 },
-    sources: ["Soldano SLO-100 schematic"],
+    sources: ["Soldano SLO-100 schematic (1996)"],
     notes: [
-      "Identical to the Marshall JCM800 stack except for the 47k Tone Slope resistor.",
+      "The Marshall JCM800 stack with a 47k slope resistor and 0.02µF bass and mid caps, as drawn.",
       "The stack output feeds both master volume pots (Normal and OD) in parallel; the selected channel's wiper is the output. The other master is modeled as RL2, a fixed 1M load to ground (its full track). The wiper drives the bootstrapped long-tail-pair phase inverter input, about 2.2M (RW), with its ≈ 50pF Miller capacitance (CM, as on the JCM800).",
       "Treble pot 250k linear (chosen for this lab's 1959 and JCM800; some units used 220k audio taper).",
-      "All other values inherit the JCM800 preset and are typical.",
+      "Every part value is the drawing's. It gives no tapers: bass and master 15A, mid linear (chosen, as the JCM800's).",
     ],
   },
   ods124: {
@@ -234,6 +235,7 @@ export const PRESETS = Object.freeze({
     // The stack's own switches (topology-skyliner.js), at their stock positions.
     switches: { midBoost: false, jazz: false, pab: false },
     partNotes: {
+      C1: "In series with C1B, which is much smaller and sets most of the pair's value. Changing this one does little until Mid Boost or PAB is on.",
       C1B: "In series with C1 (2nF + 300pF = 261pF). The Mid Boost switch shorts it.",
       CX: "Across the bass pot's outer lugs.",
       RT: "From the bass pot's bottom lug to ground.",

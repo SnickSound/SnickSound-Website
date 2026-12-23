@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261223g" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -45,7 +45,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-23",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -77,7 +77,7 @@
         "@id": "https://www.snicksound.com/tone-stack/#faq",
         "url": "https://www.snicksound.com/tone-stack/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-21",
+        "dateModified": "2026-12-23",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -111,7 +111,7 @@
             "name": "Why does the AC30/6 Top Boost have no Mid or Volume knob?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack."
+              "text": "The 1965 AC30/6 Top Boost has no Mid pot: a fixed 10k resistor (RM) sits in its place, and you can edit it on the schematic. Its Volume and Cut are outside the tone stack, so they're in Detailed amp control instead of on the schematic."
             }
           },
           {
@@ -156,10 +156,10 @@
           },
           {
             "@type": "Question",
-            "name": "What is the difference between Amp bypass and the Drive snapshots?",
+            "name": "What is the difference between Amp bypass and the Snapshots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Drive snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
+              "text": "Snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. Amp bypass removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's Makeup trim (-12 to +6 dB) to match loudness during A/B tests."
             }
           },
           {
@@ -238,7 +238,7 @@
             <div class="lab-ab-field">
               <span class="field-label" id="ab-label">Compare</span>
               <div class="segmented ab-toggle" role="radiogroup" aria-labelledby="ab-label" id="ab-toggle"
-                title="Two complete setups, A and B: preset, knobs, every mod, drive level and cab. You hear and edit the side selected; the other side's curve is drawn in blue, and the parts and knobs set differently are outlined in blue."></div>
+                title="Two complete setups, A and B: preset, knobs, every mod, snapshot and cab. You hear and edit the side selected. The other side's curve is drawn in blue, and what is set differently is outlined in blue."></div>
               <button class="btn btn-compact" type="button" id="ab-copy">Copy A→B</button>
               <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
                 title="Keep the knobs the same on A and B: turning one turns both, so both curves move together. Turned on, the other side takes this side's positions. A knob syncs only when both amps have it: Volume / Master on the amps that have one, and the 5E3's Bright, Normal and Tone with another 5E3."><span class="led" aria-hidden="true"></span>Sync knobs</button>
@@ -305,10 +305,10 @@
                 <h2 class="tape" id="chain-title">Signal chain</h2>
                 <span class="panel-caption">Amp models are lightweight approximations for listening to the tone stack in context</span>
                 <div class="panel-tools">
-                  <span class="field-label" id="drive-label">Drive</span>
+                  <span class="field-label" id="drive-label">Snapshot</span>
                   <div class="segmented" role="radiogroup" aria-labelledby="drive-label" id="drive-toggle"
-                    title="Fixed amp snapshots: each level sets the gain stages around the stack. The plot shows the stack alone."></div>
-                  <button class="btn btn-compact btn-toggle" type="button" id="amp-bright-btn" aria-pressed="true" hidden><span class="led" aria-hidden="true"></span>Bright</button>
+                    title="Amp snapshots: each level sets the amp around the stack. Fine-tune it in Detailed amp control. The plot shows the stack alone."></div>
+                  <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
                   <button class="btn btn-compact btn-toggle" type="button" id="bypass-btn" aria-pressed="false"
                     title="Bypass the amp's gain stages: hear the tone stack alone, through the cab. Real insertion loss is kept, so Volume / Master gets much louder with nothing to saturate."><span class="led" aria-hidden="true"></span>Amp bypass</button>
                 </div>
@@ -334,19 +334,25 @@
                   <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
                 </button>
                 <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
-                <div class="hw-block dock-input" title="What plays into the amp and tone stack: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal. Every input plays at the same nominal level. Tones are tuned on the plot.">
+                <div class="hw-block dock-input" title="What plays into the amp and tone stack: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal. DIs play at their pickup's level. Tones are tuned on the plot.">
                   <label class="hw-label" for="clip-select">INPUT</label>
                   <select class="hw-select" id="clip-select"></select>
                   <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip hits the first stage." hidden>
+                  <label class="hw-label" for="pickup-select">PICKUP</label>
+                  <select class="hw-select" id="pickup-select"></select>
                 </div>
                 <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
                   <span class="led" aria-hidden="true"></span>
                   <label class="hw-label" for="cab-select">CAB</label>
                   <select class="hw-select" id="cab-select"></select>
                   <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                  <button class="btn btn-compact btn-toggle dock-lock" type="button" id="cab-lock-btn" aria-pressed="false" aria-label="Lock cab"
+                    title="Keep this cab when you load another preset"><span class="led" aria-hidden="true"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dock-lock-shackle" d="M5 7.5V5a3 3 0 0 1 6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7.5" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="dock-lock-text">Lock</span></button>
                 </div>
                 <div class="dock-meters">
-                  <div class="hw-block" title="DI input level (peak), after calibration to the nominal pickup level">
+                  <div class="hw-block" title="Input level (peak), with the pickup's level">
                     <span class="hw-label">IN</span>
                     <span class="hw-value" id="in-value">−∞</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
@@ -357,9 +363,9 @@
                     <span class="hw-value" id="out-value">0.0dB</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
                   </div>
-                  <button type="button" class="badge badge-warn" id="out-auto" hidden
-                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. It never turns itself back up; turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
                 </div>
+                <button type="button" class="badge badge-warn" id="out-auto" hidden
+                        title="A peak hit the limiter, so OUT was lowered. Click to reset it."><span data-text>⚠ OUT LOWERED −0.0dB</span> <span class="badge-action">RESET</span></button>
               </div>
             </div>
           </div>
@@ -373,6 +379,170 @@
           <p class="section-kicker">Circuit Reference</p>
           <h2 id="reference-heading">Classic Guitar Amp Tone Stack Values &amp; Circuit Notes</h2>
           <p>Every component value, driving impedance, and output load modeled in Tone Stack Lab—from the 1957 5E3 Tweed Deluxe and 5F6-A Bassman to the JCM800 TMB stack, the 1988 ODS #124 Skyliner, and the 1965 Vox AC30/6 Top Boost. Launch any stock circuit directly into the lab to test part swaps and listen in real time.</p>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
+            <h3 id="values-heading">Stock Tone Stack Values</h3>
+            <p>Every value the lab starts from. Select an amp to load it.</p>
+          </div>
+          <div class="lab-preset-table-wrap" role="region" aria-labelledby="values-heading" tabindex="0">
+            <table class="lab-preset-table">
+              <thead>
+                <tr>
+                  <th scope="col">Preset</th>
+                  <th scope="col">R<sub>SRC</sub></th>
+                  <th scope="col">R4 Slope</th>
+                  <th scope="col">C1 Treble</th>
+                  <th scope="col">C2 Bass</th>
+                  <th scope="col">C3 Mid</th>
+                  <th scope="col">Treble Pot</th>
+                  <th scope="col">Bass Pot</th>
+                  <th scope="col">Mid Pot</th>
+                  <th scope="col">Vol / Master</th>
+                  <th scope="col">C<sub>B</sub></th>
+                  <th scope="col">Load</th>
+                  <th scope="col">C<sub>M</sub></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=5f6a">5F6-A Bassman</a>
+                    <span class="lab-preset-subnote">Fender · 1958–60</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>56k</td>
+                  <td>250pF</td>
+                  <td>20nF</td>
+                  <td>20nF</td>
+                  <td>250k B</td>
+                  <td>1M 30A</td>
+                  <td>25k B</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=1959">1959 Super Lead</a>
+                    <span class="lab-preset-subnote">Marshall · 1968+</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>33k</td>
+                  <td>500pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>250k B</td>
+                  <td>1M 25A</td>
+                  <td>25k B</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ab763">AB763 Twin Reverb</a>
+                    <span class="lab-preset-subnote">Fender · 1963–67</span>
+                  </th>
+                  <td>38k<sup>*</sup> plate</td>
+                  <td>100k</td>
+                  <td>250pF</td>
+                  <td>100nF</td>
+                  <td>47nF</td>
+                  <td>250k 30A</td>
+                  <td>250k 30A</td>
+                  <td>10k B VR</td>
+                  <td>1M 30A</td>
+                  <td>120pF</td>
+                  <td>—</td>
+                  <td>100pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=jcm800">JCM800 2203</a>
+                    <span class="lab-preset-subnote">Marshall · 1981–89</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>33k</td>
+                  <td>470pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>250k B</td>
+                  <td>1M 15A</td>
+                  <td>25k B</td>
+                  <td>1M 15A</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=slo100">SLO-100</a>
+                    <span class="lab-preset-subnote">Soldano · 1987+</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>47k</td>
+                  <td>470pF</td>
+                  <td>20nF</td>
+                  <td>20nF</td>
+                  <td>250k B</td>
+                  <td>1M 15A</td>
+                  <td>25k B</td>
+                  <td>1M 15A</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*†</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ods124">ODS #124 Skyliner</a>
+                    <span class="lab-preset-subnote">D-style · 1988</span>
+                  </th>
+                  <td>34k<sup>*</sup> plate</td>
+                  <td>150k</td>
+                  <td>2nF + 300pF<sup>‡</sup></td>
+                  <td>100nF</td>
+                  <td>10nF</td>
+                  <td>250k 30A</td>
+                  <td>500k 30A</td>
+                  <td>250k 15A VR</td>
+                  <td>1M 30A</td>
+                  <td>300pF</td>
+                  <td>1.3M<sup>*</sup></td>
+                  <td>103.8pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ac30tb">AC30/6 Top Boost</a>
+                    <span class="lab-preset-subnote">Vox · 1965</span>
+                  </th>
+                  <td>324Ω<sup>*</sup> CF</td>
+                  <td>100k</td>
+                  <td>50pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>1M 30A</td>
+                  <td>1M 30A</td>
+                  <td>10k fixed</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>197k<sup>*§</sup></td>
+                  <td>30pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=5e3">5E3 Tweed Deluxe</a>
+                    <span class="lab-preset-subnote">Fender · 1957</span>
+                  </th>
+                  <td class="wide-cell" colspan="12">No tone stack. 100nF from each 12AY7 plate (100k) into two 1M 30A volumes, one 1M 30A Tone, 500pF bright and 5nF shunt caps, 820Ω ∥ 25µF shared cathode, C<sub>M</sub> 106pF<sup>*</sup></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lab-preset-table-caption"><sup>*</sup> Calculated or estimated, as it isn't on the drawings. VR: wired as a variable resistor; on the other mid pots, C3 feeds the wiper. Taper percentages are our choice, since drawings rarely give them. <sup>†</sup> Plus the second Master, 1M across the stack's output. <sup>‡</sup> The ODS #124 also has a 4.7M bleed between these caps, 1nF across the bass pot and 10k below it, a 220k&nbsp;∥&nbsp;500pF grid stopper and, on Jazz, 5nF and 100k. <sup>§</sup> Through the 220k mixing resistor.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -424,7 +594,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">D-style · 1988</span>
               <h4>Overdrive Special #124 (Skyliner)</h4>
-              <p>V1A plate-driven (~34k) into 30A treble, bass and volume tapers (15A mid), Rock / Mid Boost off / PAB off / Bright on by default, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots fix Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
+              <p>V1A plate-driven (~34k) into 30A treble, bass and volume tapers (15A mid), Rock / Mid Boost off / PAB off / Bright on by default, a 25&nbsp;pF shielded lead, and V1B plate-to-grid feedback (CM&nbsp;=&nbsp;103.8&nbsp;pF). Snapshots start with Master at 2.7 (with OD Level at 2 and Ratio at 4) so PAB or Mid Boost won't clip the output prematurely; use Makeup trim to lift pure cleans, or crank Volume and flip the switches to drive either mode harder.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ods124">Load ODS #124 in Lab</a>
               </div>
@@ -432,7 +602,7 @@
             <article class="panel-card lab-preset-card">
               <span class="panel-card-code">Vox · 1965</span>
               <h4>AC30/6 Top Boost</h4>
-              <p>Two-knob Treble/Bass stack (no Mid control) driven by a 324&nbsp;Ω cathode follower into dual 1M 30A pots, fixed 10k mid resistor (RM), and 220k mixing resistor (RX). Output sees RL&nbsp;=&nbsp;197k (1.91M PI input ∥ 220k Normal channel at 0) and CM&nbsp;=&nbsp;30&nbsp;pF. Volume sits before the Top Boost stage and Cut in the power section, fixed per drive level, through an Alnico Blue 2×12 cab.</p>
+              <p>Two-knob Treble/Bass stack (no Mid control) driven by a 324&nbsp;Ω cathode follower into dual 1M 30A pots, fixed 10k mid resistor (RM), and 220k mixing resistor (RX). Output sees RL&nbsp;=&nbsp;197k (1.91M PI input ∥ 220k Normal channel at 0) and CM&nbsp;=&nbsp;30&nbsp;pF. Volume sits before the Top Boost stage and Cut in the power section, both set by the snapshot and adjustable in Detailed amp control, through an Alnico Blue 2×12 cab.</p>
               <div class="panel-card-actions">
                 <a class="btn btn-ghost btn-sm" href="?v=2&amp;p=ac30tb">Load AC30 in Lab</a>
               </div>
@@ -455,7 +625,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
             <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
           </div>
-          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, 5E3, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded. For a closer look at passive insertion loss, cathode-follower vs. plate drive, and how Volume pots turn Miller capacitance into a moving treble roll-off, read the <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note on tone stack loading</a>.</p>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, 5E3, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -496,7 +666,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Tone Stack Lab gives knobs only to pots inside the modelled tone stack network. On the 1965 AC30/6 Top Boost, a fixed 10k resistor (RM) sits where a Mid pot would be (still editable on the schematic), while the Brilliant Volume comes before the Top Boost stage and the Cut sits in the power section—so Clean, Chime, and Cranked fix both around the stack.</p>
+                <p>The 1965 AC30/6 Top Boost has no Mid pot: a fixed 10k resistor (RM) sits in its place, and you can edit it on the schematic. Its Volume and Cut are outside the tone stack, so they're in <strong>Detailed amp control</strong> instead of on the schematic.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -546,11 +716,11 @@
             </details>
             <details class="accordion-item">
               <summary class="accordion-trigger">
-                <span>What is the difference between Amp bypass and the Drive snapshots?</span>
+                <span>What is the difference between Amp bypass and the Snapshots?</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p><strong>Drive</strong> snapshots place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
+                <p><strong>Snapshots</strong> place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full tube and B+ power supply simulation of tweed amps, 5F1 to 5E3, in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -591,8 +761,9 @@
   </footer>
 
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261221g"></script>
+  <script type="module" src="src/main.js?v=20261223j"></script>
 </body>
 </html>

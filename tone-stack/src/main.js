@@ -13,28 +13,30 @@ import {
   familyOf, PARTS, KNOBS, KNOB_PART, PRESETS, SOURCES, MID_WIRINGS, TAPERS,
 } from "./models/config.js";
 import { MENU_GROUPS, fullName } from "./models/presets.js";
-import { SNAPSHOTS, levelOf, blocksOf, hasAmpBright, ampBrightTitle } from "./models/snapshots.js";
+import { SNAPSHOTS, levelOf, levelMakeupDb, blocksOf } from "./models/snapshots.js";
 import {
   SIDES, otherOf, engage, comparedSide, copyActive, syncKnobPositions, sameStack, differences, levelOfSide, sideLabel,
-  ampBrightOf, setAmpBright, setMakeupTrim,
+  ampBrightOf, setMakeupTrim, loadPreset, setDriveLevel, rigDifferences,
 } from "./models/ab.js";
 import {
   parseValue, clampValue, formatResistance, formatCapacitance, LIMITS,
 } from "../../src/lab/models/units.js";
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
 import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
+import { partNote } from "./ui/part-notes.js";
 import { createKnob } from "../../src/lab/ui/knobs.js";
 import { knobSubLabels } from "./ui/knob-subs.js";
 import { createMakeupTrim } from "../../src/lab/ui/makeup-trim.js";
 import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createSchematic } from "./ui/schematic.js";
+import { createAmpSettings } from "./ui/amp-settings.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
-import { binLevelsDb } from "../../src/lab/ui/spectrum.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID, CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../../src/lab/audio/assets.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
+import { createPickupSelect } from "../../src/lab/ui/pickup-select.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
-import { createLoadingNote } from "../../src/lab/ui/loading-note.js";
+import { createTransport } from "../../src/lab/ui/transport.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -121,10 +123,10 @@ for (const menuGroup of MENU_GROUPS) {
 }
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
-  setConfig(configFromPreset(presetSelect.value));
-  setMakeupTrim(side(), 0);   // a level match made for the old amp means nothing here
+  loadPreset(side(), presetSelect.value, { cabLock: lab.cabLock });
+  config = side().config;
   syncKnobs();
-  selectCab(PRESETS[config.preset].cab ?? DEFAULT_CAB);
+  setCabControl(side().cab);   // the cab first, then one spec for the whole side
   update();
 });
 
@@ -192,7 +194,7 @@ function syncAb() {
   syncAbToggle();
   const from = lab.active.toUpperCase(), to = otherOf(lab.active).toUpperCase();
   $("ab-copy").textContent = `Copy ${from}→${to}`;
-  $("ab-copy").title = `Make ${to} a copy of ${from}: preset, knobs, every mod, drive level and cab`;
+  $("ab-copy").title = `Make ${to} a copy of ${from}: preset, knobs, every mod, snapshot and cab`;
 }
 function switchSide(id) {
   if (id === lab.active) return;
@@ -232,54 +234,35 @@ function toast(text, duration = 3500) {
   toastTimer = setTimeout(() => { t.hidden = true; }, duration);
 }
 
-let loadingTimer = 0;
-// While audio is on, an amp or clip download shows the note; what was playing carries on.
-const loadingNote = createLoadingNote($("lab-loading"));
-let audioBusy = false;
-const syncLoadingNote = () => loadingNote(audio.state === "loading" || (audio.state === "playing" && audioBusy));
+const transport = createTransport({
+  el: {
+    play: $("play-btn"), playLabel: $("play-label"), badge: $("audio-badge"), loading: $("lab-loading"),
+    inValue: $("in-value"), inMeter: $("in-meter"),
+    outBlock: $("out-block"), outKnob: $("out-knob-host"), outValue: $("out-value"), outMeter: $("out-meter"), outAuto: $("out-auto"),
+  },
+  plot, toast, onState: () => input.refresh(), onDrive: showDrive,
+});
 const audio = createLabAudio({
-  onState: ({ state }) => {
-    syncLoadingNote();
-    const btn = $("play-btn");
-    btn.dataset.state = state;
-    clearTimeout(loadingTimer);
-    if (state === "loading") {
-      // Keep "PLAY" steady during brief loads; only swap if loading takes >200 ms.
-      loadingTimer = setTimeout(() => {
-        if (audio.state === "loading") $("play-label").textContent = "…";
-      }, 200);
-    } else {
-      $("play-label").textContent = state === "playing" ? "STOP" : "PLAY";
-    }
-    const badge = $("audio-badge");
-    badge.dataset.state = state;
-    badge.textContent = { stopped: "AUDIO OFF", loading: "LOADING", playing: "PLAYING" }[state];
-    if (state === "playing") startFftLoop(); else plot.setSpectrum(null);
-    if (state !== "playing") showDrive({});
-    input.refresh();
-  },
-  onMeter: (m) => {
-    if (m.inputPeak !== undefined) meters.in.peak = Math.max(meters.in.peak, m.inputPeak);
-    if (m.drive) showDrive(m.drive);
-    if (m.peak !== undefined) meters.out.peak = Math.max(meters.out.peak, m.peak);
-    if (m.gain !== undefined && m.gain < 0.989) meters.limitUntil = performance.now() + 400;   // > 0.1 dB
-    if (m.autoReduced) showAutoReduction(m.level);
-    scheduleMeters();
-  },
+  ...transport.hooks,
   onError: (message) => toast(message),
-  onClipReset: (id) => { input.syncClipSelect(id); },
+  onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); },
   onCabReset: (id) => { syncCabSelect(id); },
-  onBusy: (busy) => { audioBusy = busy; syncLoadingNote(); },
 });
+transport.attach(audio);
 
-$("play-btn").addEventListener("click", () => {
-  if (audio.state === "stopped") audio.play(); else audio.stop();
+const currentClip = () => lab.clip ?? DEFAULT_CLIP;
+const pickup = createPickupSelect({
+  block: $("pickup-block"), select: $("pickup-select"), clipSelect: $("clip-select"), editor, audio, clips: CLIPS, currentClip,
+  effect: "It sets how hard the clip hits the first stage.",
+  applies: () => !lab.bypass,   // no amp to drive: a hotter clip would only be louder, into the limiter
 });
-
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast,
-  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP,
+  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: currentClip(),
+  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; pickup.show(); writeUrl(lab); },
+  onUpload: pickup.ask,
 });
+audio.setClip(currentClip());
 
 const UPLOAD_CAB_OPT = "__upload_cab__";
 const cabSelect = $("cab-select");
@@ -337,6 +320,8 @@ cabSelect.addEventListener("change", () => {
   }
   selectCab(cabSelect.value);
 });
+/** Lock cab (`lab.cabLock`): shared by A and B; page-only setting (not in URL). */
+toggleButton($("cab-lock-btn"), lab.cabLock, (on) => { lab.cabLock = on; });
 $("cab-file").addEventListener("change", () => {
   const file = $("cab-file").files?.[0];
   $("cab-file").value = "";
@@ -360,123 +345,13 @@ $("cab-file").addEventListener("change", () => {
   if (audio.state === "stopped") toast("Press PLAY to hear your IR");
 });
 
-// Output Level: dial 0..10 → −48..+12 dB in 6 dB steps per division; 0 = mute.
-const OUT_STOCK = 8;   // 0 dB
-const levelDb = (v) => (v <= 0 ? -Infinity : -48 + 6 * v);
-const dbText = (db) => (Number.isFinite(db) ? `${db > 0 ? "+" : db < 0 ? "−" : ""}${Math.abs(db).toFixed(1)}dB` : "−∞");
-const outKnob = createKnob({
-  label: "OUTPUT LEVEL",
-  value: OUT_STOCK,
-  className: "knob-mini",
-  format: (v) => dbText(levelDb(v)),
-  getStock: () => OUT_STOCK,
-  onInput: (v) => {
-    const db = levelDb(v);
-    userLevelDb = db;
-    $("out-auto").hidden = true;
-    audio.setLevel(Number.isFinite(db) ? 10 ** (db / 20) : 0);
-    $("out-value").textContent = dbText(db);
-  },
-});
-$("out-knob-host").replaceWith(outKnob.element);
-
-// Mirrors worklet auto-reduction to the knob without sending it back (avoids overwriting deeper reductions).
-let userLevelDb = levelDb(OUT_STOCK);
-let lastAutoToast = 0;
-function showAutoReduction(gain) {
-  const db = gain > 0 ? 20 * Math.log10(gain) : -Infinity;
-  outKnob.setValue(Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) / 6) * 100) / 100) : 0);
-  $("out-value").textContent = dbText(db);
-  const warn = $("out-auto");
-  warn.textContent = `⚠ AUTO ${dbText(db - userLevelDb)}`;
-  warn.hidden = false;
-  const now = performance.now();
-  if (now - lastAutoToast > 4000) {
-    lastAutoToast = now;
-    toast(`Output Level lowered automatically to ${dbText(db)}: a peak hit the limiter`);
-  }
-}
-$("out-auto").addEventListener("click", () => {
-  toast("Output Level was lowered automatically when a peak hit the limiter. Turn OUT up to raise it again.", 5000);
-});
-
-const meters = { in: { peak: 0, shown: -Infinity }, out: { peak: 0, shown: -Infinity }, limitUntil: 0, last: 0, text: 0 };
-const METER_FLOOR_DB = -60;
-let meterFrame = 0;
-function scheduleMeters() {
-  if (!meterFrame) meterFrame = requestAnimationFrame(drawMeters);
-}
-function drawMeters(now) {
-  meterFrame = 0;
-  const dt = meters.last ? (now - meters.last) / 1000 : 0;
-  meters.last = now;
-  let active = false;
-  for (const [key, fill] of [["in", "in-meter"], ["out", "out-meter"]]) {
-    const m = meters[key];
-    const db = m.peak > 0 ? 20 * Math.log10(m.peak) : -Infinity;
-    m.peak = 0;
-    m.shown = Math.max(db, m.shown - 20 * dt);
-    if (m.shown < METER_FLOOR_DB) m.shown = -Infinity;
-    else active = true;
-    const frac = Number.isFinite(m.shown) ? (m.shown - METER_FLOOR_DB) / -METER_FLOOR_DB : 0;
-    $(fill).style.height = `${Math.round(Math.min(1, Math.max(0, frac)) * 100)}%`;
-  }
-  if (now - meters.text > 120) {
-    meters.text = now;
-    $("in-value").textContent = Number.isFinite(meters.in.shown) ? dbText(meters.in.shown) : "−∞";
-  }
-  $("out-block").dataset.limiting = String(now < meters.limitUntil);
-  if (active || now < meters.limitUntil) scheduleMeters();
-  else meters.last = 0;
-}
-
-// Output spectrum (~30 fps while playing): post-amp/cab, pre-Output Level, in dBFS.
-let fftRunning = false;
-let fftBins = null, fftLevels = null;
-function startFftLoop() {
-  if (fftRunning) return;
-  fftRunning = true;
-  const tick = () => {
-    const an = audio.analyser;
-    if (audio.state !== "playing" || !an) { fftRunning = false; plot.setSpectrum(null); return; }
-    if (fftBins?.length !== an.frequencyBinCount) {
-      fftBins = new Float32Array(an.frequencyBinCount);
-      fftLevels = new Float32Array(an.frequencyBinCount);
-    }
-    an.getFloatFrequencyData(fftBins);
-    plot.setSpectrum({ levels: binLevelsDb(fftBins, fftLevels), binHz: audio.sampleRate / an.fftSize });
-    setTimeout(() => requestAnimationFrame(tick), 33);
-  };
-  tick();
-}
-
 const FIXED_BLOCKS = new Set(["VOL", "GAIN", "LEVEL", "RATIO", "MASTER"]);
-/** The readout's note on what the drive level sets: per amp, or per level (a function of the level). */
-const DRIVE_CONTROL_NOTE = {
-  "5f6a": "Volume set by drive selection",
-  "1959": "Volume set by drive selection",
-  jcm800: "Gain set by drive selection",
-  slo100: "Gain set by drive selection",
-  ods124: (lv) => (lv.channel === "od" ? "Level, ratio, master and presence set by drive selection" : "Master and presence set by drive selection"),
-  ac30tb: "Volume and cut set by drive selection",
-};
+/** The Drive selector's tooltip; only amps with knobs of their own have the dialog it names. */
+const driveTitle = (presetId) => `Amp snapshots: each level sets the amp around the stack. ${SNAPSHOTS[presetId].controls ? "Fine-tune it in Detailed amp control. " : ""}The plot shows the stack alone.`;
 let chainKey = "";
 let syncDrive = () => {};
 /** Amp bypass (`lab.bypass`): stack alone without snapshot stages; shared across A/B and stored in URL (`bp=1`). */
-toggleButton($("bypass-btn"), lab.bypass, (v) => { lab.bypass = v; renderChain(); pushAudioSpec(); writeUrl(lab); });
-/** Amp Bright switch (JCM800 / SLO-100): per-side, per-amp, on by default; disabled when bypassed. */
-$("amp-bright-btn").addEventListener("click", () => {
-  setAmpBright(side(), !ampBrightOf(side()));
-  update();
-});
-function syncAmpBright() {
-  const btn = $("amp-bright-btn");
-  btn.hidden = !hasAmpBright(config.preset);
-  if (btn.hidden) return;
-  btn.setAttribute("aria-pressed", String(ampBrightOf(side())));
-  btn.disabled = lab.bypass;
-  btn.title = ampBrightTitle(config.preset, levelOfSide(side()));
-}
+toggleButton($("bypass-btn"), lab.bypass, (v) => { lab.bypass = v; pickup.refresh(); renderChain(); pushAudioSpec(); writeUrl(lab); });
 let driveLeds = new Map();
 
 /** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
@@ -493,7 +368,7 @@ function syncMakeup() {
   const id = config.preset, o = otherSide();
   makeup.setValue(side().makeupTrimDb);
   makeup.setDiffers(o !== side() && o.makeupTrimDb !== side().makeupTrimDb && otherOf(lab.active).toUpperCase());
-  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelOf(id, levelOfSide(side())).makeupDb;
+  const calibrated = lab.bypass ? SNAPSHOTS[id].bypassMakeupDb : levelMakeupDb(id, levelOfSide(side()), side().settings);
   makeup.setCalibrated(calibrated, lab.bypass);
 }
 
@@ -506,9 +381,22 @@ function schematicMasterLabel() {
   return PRESETS[config.preset].output.schematicLabel ?? masterLabel();
 }
 
+const ampSettings = createAmpSettings({ button: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: () => update() });
+
+/** A/B: the snapshot and cab outlined when the other side's differ. */
+function markRig() {
+  const differs = rigDifferences(side(), otherSide()), other = otherOf(lab.active).toUpperCase();
+  for (const [what, box, control] of [["level", $("drive-toggle"), $("drive-toggle")], ["cab", cabSelect.closest(".hw-block"), cabSelect]]) {
+    box.dataset.differs = String(differs.has(what));
+    if (differs.has(what)) control.setAttribute("aria-description", `differs from ${other}`);
+    else control.removeAttribute("aria-description");
+  }
+}
+
 function renderChain() {
-  syncAmpBright();
+  ampSettings.render(otherSide(), lab.bypass);
   syncMakeup();
+  markRig();
   const fam = familyOf(config.preset);
   const snap = SNAPSHOTS[config.preset];
   const preset = PRESETS[config.preset];
@@ -526,9 +414,10 @@ function renderChain() {
     syncDrive = segmented($("drive-toggle"),
       snap.levels.map((l) => ({ id: l.id, label: l.label })),
       (id) => drive[familyOf(config.preset).id] === id,
-      (id) => { drive[familyOf(config.preset).id] = id; update(); });
+      (id) => { setDriveLevel(side(), id); update(); });
   }
   syncDrive();
+  $("drive-toggle").title = driveTitle(config.preset);
   for (const b of $("drive-toggle").querySelectorAll("button")) b.disabled = lab.bypass;
 
   const strip = $("chain-strip");
@@ -586,8 +475,6 @@ function renderChain() {
       : item("Amp snapshot", `${fullName(preset)} · ${level.label}`),
     item("Cab", cabLabel),
   ];
-  const note = DRIVE_CONTROL_NOTE[config.preset];
-  if (!lab.bypass && note) items.push(item(typeof note === "function" ? note(level) : note));
   $("chain-readout").replaceChildren(...items);
 }
 
@@ -699,7 +586,7 @@ function openEditor(id, anchor) {
     editor.open({
       ...common,
       title: `${id} · ${part.name.toUpperCase()}`,
-      subtitle: PRESETS[config.preset].partNotes?.[id],
+      subtitle: partNote(config, id),
       options: values.map((v) => ({ label: fmt(v), value: v, pressed: near(v, current), stock: near(v, stock) })),
       onPick: set,
       custom: {
@@ -839,7 +726,7 @@ function update({ knobsOnly = false } = {}) {
     return;
   }
 
-  if (editor.openId) editor.reanchor(schematic.chip(editor.openId));
+  if (editor.openId) editor.reanchor(schematic.chip(editor.openId) ?? $("clip-select"));
   positionKnobs();
   syncSchematicScroll();
   for (const k of KNOBS) knobs[k].element.hidden = !shown.includes(k);
@@ -855,7 +742,7 @@ function update({ knobsOnly = false } = {}) {
 
 /** Push active and standby A/B specs to the audio engine. */
 function pushAudioSpec() {
-  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), makeupTrimDb: s.makeupTrimDb });
+  const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), ampSettings: s.settings, makeupTrimDb: s.makeupTrimDb });
   audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
   audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)), o.cab);

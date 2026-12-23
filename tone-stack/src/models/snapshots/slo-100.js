@@ -20,7 +20,7 @@
 import { taper } from "../../../../src/lab/models/tapers.js";
 import { TUBE_12AX7, TUBE_6L6GC } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, wholeTail } from "../../../../src/lab/models/snapshots/stages.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, GRID_R_12AX7, masterSource, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, wholeTail, withDepth, offStops } from "../../../../src/lab/models/snapshots/stages.js";
 import { Z, zAtDc, rcLadder } from "../../../../src/lab/models/snapshots/rc-networks.js";
 
 // Supply (see dsp/supply.js): silicon bridge into 110 µF, choke (≈ 80 Ω)
@@ -58,9 +58,11 @@ export const SLO_PARTS = {
   // 495 V screens, 1.9k P-P, 36 mA idle (60 % of 30 W, ≈ −57.7 V).
   power: { count: 2, bPlus: 497, screenV: 495, raa: 1.9e3, idleMa: 36 },
   // Feedback: 39k from the 4 Ω tap into 4.7k to ground; presence (25k
-  // linear rheostat in series with 0.1 µF) across the 4.7k, fixed at 5.
+  // linear rheostat in series with 0.1 µF) across the 4.7k, at 5 unless set.
   feedback: { rSeries: 39e3, rShunt: 4.7e3, tapOhm: 4 },
   presence: { pot: 25e3, taper: "B", at: 0.5, cap: 0.1e-6 },
+  // The later amps' Depth, not on the original: out of the circuit at 0 (`withDepth`).
+  depth: { series: 39e3 + 4.7e3, cap: 4.7e-9 },
 };
 export const SLO_ESTIMATES = {
   // What drives the PI's grid (only its grid current sees it): the master's
@@ -96,14 +98,14 @@ function sloBranches() {
   const P = SLO_PARTS, E = SLO_ESTIMATES;
   return {
     normal: ({ mode, vol, bright }) => {
-      const a = taper(P.potTaper, vol / 10), N = P.normal;
+      const a = offStops(taper(P.potTaper, vol / 10)), N = P.normal;
       const peak = bright ? Z.par(Z.r(N.r), Z.c(N.bright)) : Z.r(N.r);
       const series = mode === "clean" ? [Z.r(N.cleanR), peak] : [peak];
       const topShunt = mode === "clean" ? [Z.r(N.cleanShunt)] : [];
       return { series, topShunt, upper: Z.r((1 - a) * N.pot), lower: Z.r(a * N.pot), gridLoad: Z.c(E.miller.v1a) };
     },
     od: ({ gain, bright }) => {
-      const a = taper(P.potTaper, gain / 10), O = P.od;
+      const a = offStops(taper(P.potTaper, gain / 10)), O = P.od;
       const upper = Z.r((1 - a) * O.pot);
       return {
         series: [Z.par(Z.r(O.peakR), Z.c(O.peakC))], topShunt: [],
@@ -223,8 +225,8 @@ export const SLO_100 = {
   bypassMakeupDb: 24.9,
   bright: {
     title: (lv) => (lv.channel === "od"
-      ? "1000 pF bright cap on the OD Volume: more treble into the overdrive."
-      : "The Normal channel's Bright switch: 470 pF across the 470k ahead of its volume."),
+      ? "1 nF bright cap on the OD Gain pot: more treble into the overdrive."
+      : "The Normal channel's Bright switch: 470 pF across the 470k ahead of its Gain pot."),
   },
   // channel: the path after V1B. mode: the Normal channel's Crunch switch.
   // vol: the Normal Volume, gain: the OD Volume (knob positions, audio taper).
@@ -232,6 +234,14 @@ export const SLO_100 = {
     { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.7, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
     { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.5, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
     { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -14.9 },
+  ],
+  controls: [
+    {
+      id: "gain", label: (lv) => (lv.channel === "od" ? "OD GAIN" : "NORMAL GAIN"), hint: "Preamp gain, loudness matched",
+      at: (lv) => (lv.channel === "od" ? lv.gain : lv.vol), set: (v, lv) => (lv.channel === "od" ? { gain: v } : { vol: v }),
+    },
+    { id: "presence", label: () => "PRESENCE", hint: "Power amp treble", at: () => 10 * SLO_PARTS.presence.at, set: (v) => ({ presence: v }) },
+    { id: "depth", label: () => "DEPTH", hint: "Power amp bass", at: () => 0, set: (v) => ({ depth: v }) },
   ],
   build: (lv, speaker, { bright = true } = {}) => {
     const P = SLO_PARTS, E = SLO_ESTIMATES;
@@ -268,7 +278,7 @@ export const SLO_100 = {
             }),
           ]),
       ],
-      post: sloPower(speaker),
+      post: withDepth(sloPower(speaker, (lv.presence ?? 10 * P.presence.at) / 10), P.depth, lv.depth ?? 0),
     };
   },
 };

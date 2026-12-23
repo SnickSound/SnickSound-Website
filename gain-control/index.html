@@ -31,8 +31,8 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261221b" />
-  <link rel="stylesheet" href="styles.css?v=20261222b" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
+  <link rel="stylesheet" href="styles.css?v=20261223d" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -112,7 +112,7 @@
             "name": "Why do the bright cap and Miller capacitance peak at different Gain settings?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the Bench Note on bright caps, gain pots, and Miller capacitance."
+              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial."
             }
           },
           {
@@ -301,7 +301,7 @@
                 <div class="panel-tools">
                   <label class="field-label" for="amp-select">Amp</label>
                   <select class="select amp-select" id="amp-select"></select>
-                  <button class="btn btn-compact btn-toggle" type="button" id="amp-lock-btn" aria-pressed="false" title="Keep this amp, its cab and the makeup trim when you load another preset"><span class="led" aria-hidden="true"></span>Lock amp</button>
+                  <button class="btn btn-compact btn-toggle" type="button" id="amp-lock-btn" aria-pressed="false" title="Keep this amp and the makeup trim when you load another preset"><span class="led" aria-hidden="true"></span>Lock amp</button>
                   <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
                 </div>
               </div>
@@ -340,6 +340,8 @@
                   <label class="hw-label" for="cab-select">CAB</label>
                   <select class="hw-select" id="cab-select"></select>
                   <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                  <button class="btn btn-compact btn-toggle dock-lock" type="button" id="cab-lock-btn" aria-pressed="false" aria-label="Lock cab"
+                    title="Keep this cab when you load another preset"><span class="led" aria-hidden="true"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dock-lock-shackle" d="M5 7.5V5a3 3 0 0 1 6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7.5" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="dock-lock-text">Lock</span></button>
                 </div>
                 <div class="dock-meters">
                   <div class="hw-block" title="Input level (peak), with the pickup's level">
@@ -353,9 +355,9 @@
                     <span class="hw-value" id="out-value">0.0dB</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
                   </div>
-                  <button type="button" class="badge badge-warn" id="out-auto" hidden
-                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. Turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
                 </div>
+                <button type="button" class="badge badge-warn" id="out-auto" hidden
+                        title="A peak hit the limiter, so OUT was lowered. Click to reset it."><span data-text>⚠ OUT LOWERED −0.0dB</span> <span class="badge-action">RESET</span></button>
               </div>
             </div>
           </div>
@@ -580,7 +582,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the <a href="/bench-notes/bright-cap-gain-pot-miller/">Bench Note on bright caps, gain pots, and Miller capacitance</a>.</p>
+                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial.</p>
               </div>
             </details>
             <details class="accordion-item">

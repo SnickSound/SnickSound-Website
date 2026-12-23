@@ -19,16 +19,18 @@ function el(tag, attrs = {}, ...children) {
  * @param {HTMLDialogElement} o.dialog  empty
  * @param {string} o.title
  * @param {string} o.note  what these are, under the title
- * @param {{ id: string, label: string, hint: string }[]} o.settings  each a knob, 0..10 in whole steps
- * @param {{ id: string, label: string, title: string }[]} [o.switches]  each an on/off button, hidden until `show` asks for it
+ * @param {{ id: string, label: string, hint?: string }[]} o.settings  each a knob, 0..10; every one any amp has
+ * @param {number} [o.step]  the knobs' step
+ * @param {(v: number) => string} [o.format]  their readout
+ * @param {{ id: string, label: string, title?: string }[]} [o.switches]  each an on/off button, hidden until `show` asks for it
  * @param {Object<string, number|boolean>} o.stock
  * @param {(id: string, value: number|boolean) => void} o.onInput
  */
-export function createAmpControls({ dialog, title, note, settings, switches = [], stock: initial, onInput }) {
+export function createAmpControls({ dialog, title, note, settings, switches = [], step = 1, format = String, stock: initial, onInput }) {
   const knobs = new Map(), hints = new Map(), toggles = new Map();
-  let stock = initial, values = { ...initial };
+  let stock = initial, values = { ...initial }, shown = settings;   // the knobs this amp has
   const reset = el("button", { type: "button", class: "btn", onclick: () => {
-    for (const { id } of settings) { knobs.get(id).setValue(stock[id]); change(id, stock[id]); }
+    for (const { id } of shown) { knobs.get(id).setValue(stock[id]); change(id, stock[id]); }
     for (const { id } of switches) { toggles.get(id).set(stock[id]); change(id, stock[id]); }
   } }, "Reset to default");
 
@@ -39,21 +41,28 @@ export function createAmpControls({ dialog, title, note, settings, switches = []
     mark();
   }
   function mark() {
-    for (const { id } of settings) knobs.get(id).setModified(values[id] !== stock[id]);
-    reset.disabled = [...settings, ...switches].every(({ id }) => values[id] === stock[id]);
+    for (const { id } of shown) knobs.get(id).setModified(values[id] !== stock[id]);
+    reset.disabled = [...shown, ...switches].every(({ id }) => values[id] === stock[id]);
   }
   /**
    * Shows a side's settings, without calling `onInput`. Only what changed: setting a knob ends a drag on it.
    * @param {Object<string, number|boolean>} next
    * @param {Object} [view]  what this amp makes of them
    * @param {Object<string, number|boolean>} [view.stock]  its defaults, when not the ones given at first
+   * @param {string[]} [view.knobs]  the knobs it has, when not all of them
+   * @param {Object<string, string>} [view.labels]  a knob's name, in place of its own
    * @param {string[]} [view.switches]  the switches it has
    * @param {string[]} [view.idle]  knobs that do nothing now: greyed out
    * @param {Object<string, string>} [view.hints]  a knob's or switch's line, in place of its own
    */
   function show(next, view = {}) {
     stock = view.stock ?? initial;
-    for (const { id } of settings) if (next[id] !== values[id]) knobs.get(id).setValue(next[id]);
+    shown = view.knobs ? settings.filter(({ id }) => view.knobs.includes(id)) : settings;
+    for (const { id, label } of settings) {
+      knobs.get(id).element.parentElement.hidden = !shown.some((s) => s.id === id);
+      knobs.get(id).setLabel(view.labels?.[id] ?? label);
+    }
+    for (const { id } of shown) if (next[id] !== values[id]) knobs.get(id).setValue(next[id]);
     values = { ...next };
     for (const { id, hint = "" } of [...settings, ...switches]) hints.get(id).textContent = view.hints?.[id] ?? hint;
     for (const { id } of settings) knobs.get(id).setDisabled(!!view.idle?.includes(id));
@@ -62,13 +71,13 @@ export function createAmpControls({ dialog, title, note, settings, switches = []
   }
 
   const bank = el("div", { class: "amp-controls-knobs" }, ...settings.map(({ id, label, hint }) => {
-    const knob = createKnob({ label, value: stock[id], step: 1, hoverWheel: true, format: (v) => String(v), getStock: () => stock[id], onInput: (v) => change(id, v) });
+    const knob = createKnob({ label, value: stock[id] ?? 0, step, hoverWheel: true, format, getStock: () => stock[id], onInput: (v) => change(id, v) });
     knobs.set(id, knob);
     hints.set(id, el("p", {}, hint));
     return el("div", { class: "amp-controls-knob" }, knob.element, hints.get(id));
   }));
   const rows = switches.map(({ id, label, title: about }) => {
-    const btn = el("button", { type: "button", class: "btn btn-toggle", title: about, "aria-describedby": `amp-switch-${id}` }, el("span", { class: "led", "aria-hidden": "true" }), label);
+    const btn = el("button", { type: "button", class: "btn btn-toggle", ...(about && { title: about }), "aria-describedby": `amp-switch-${id}` }, el("span", { class: "led", "aria-hidden": "true" }), label);
     hints.set(id, el("p", { id: `amp-switch-${id}` }));
     const row = el("div", { class: "amp-controls-switch", hidden: "" }, btn, hints.get(id));
     toggles.set(id, { row, set: toggleButton(btn, initial[id], (on) => change(id, on)) });

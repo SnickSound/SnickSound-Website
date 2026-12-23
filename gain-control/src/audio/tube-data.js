@@ -9,7 +9,7 @@
  */
 
 import { createTubeDataLoader as createFileLoader } from "../../../src/lab/audio/tube-data-loader.js";
-import { StageChain, builtTubeTables, tubeTableKeys } from "../../../src/lab/dsp/snapshot-chain.js";
+import { solvingLoader, solveTubeTable as solveCurve, tableNames } from "../../../src/lab/audio/tube-solver.js";
 import { gridLoadKey, gridLoadTable } from "../../../src/lab/dsp/grid-load.js";
 import { encodeTubeData } from "../../../src/lab/dsp/tube-data.js";
 import { TUBE_DATA_FILES } from "../../../tone-stack/src/dsp/tube-data-files.js";
@@ -18,12 +18,12 @@ import { ampTubeData } from "../models/amps.js";
 import { PRESETS } from "../models/presets.js";
 
 const BASE = new URL("../../../tone-stack/assets/tube-data/", import.meta.url);
-const SOLVED = "tube|", GRID = "grid|", ANTIALIASED = "adaa|";
+const GRID = "grid|";
 
 /** The keys of the curves solved here: V1's, and the amp's `solves`. */
 function solvedKeys({ pre, post }, solves) {
   const stages = [pre.find((d) => d.type === "shape"), ...post.filter((d) => d.type === "shape" && solves.includes(d.label))];
-  return stages.flatMap((d) => [...tubeTableKeys([d])].map((k) => (d.adaa ? ANTIALIASED + k : k)));
+  return tableNames(stages);
 }
 
 /** @param {Object} spec  from `audioSpec`  @returns {string[]} */
@@ -36,18 +36,14 @@ export function tubeDataFilesFor(spec) {
   return [files.stock, ...(cabId !== STACKS[owner].cab ? [files.cabs] : []), ...solvedKeys(spec.snapshot, solves), gridLoadKey(spec.gridLoad)];
 }
 
-/** One curve's tables as tube data, by its key: `tube|pos|neg|curve`, `adaa|` ahead of it for an antialiased stage, or `grid|curve`. */
+/** One curve's tables as tube data, by its name: a tube table's, or `grid|curve`. */
 export function solveTubeTable(name) {
   if (name.startsWith(GRID)) return encodeTubeData({ plain: { [name]: gridLoadTable(JSON.parse(name.slice(GRID.length))) }, adaa: {} }).buffer;
-  const adaa = name.startsWith(ANTIALIASED), key = adaa ? name.slice(ANTIALIASED.length) : name;
-  const [, pos, neg] = key.split("|", 3), curve = JSON.parse(key.slice(`${SOLVED}${pos}|${neg}|`.length));
-  new StageChain([{ type: "shape", pos: Number(pos), neg: Number(neg), curve, ...(adaa && { adaa }) }], 48000);
-  const built = builtTubeTables(), pick = (tables) => (tables[key] ? { [key]: tables[key] } : {});
-  if (!(adaa ? built.adaa : built.plain)[key]) throw new Error("the curve built another table than its key's");
-  return encodeTubeData({ plain: pick(built.plain), adaa: pick(built.adaa) }).buffer;
+  return solveCurve(name);
 }
 
 export function createTubeDataLoader(fetchImpl, opts) {
   const files = createFileLoader(fetchImpl, { base: BASE, ...opts });
-  return { load: (name) => ([SOLVED, GRID, ANTIALIASED].some((p) => name.startsWith(p)) ? Promise.resolve().then(() => solveTubeTable(name)) : files.load(name)) };
+  const solving = solvingLoader(files);
+  return { load: (name) => (name.startsWith(GRID) ? Promise.resolve().then(() => solveTubeTable(name)) : solving.load(name)) };
 }
