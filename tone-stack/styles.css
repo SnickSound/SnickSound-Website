@@ -1385,3 +1385,101 @@
 @media (max-width: 640px) {
   .amp-controls-knob { flex-basis: calc(50% - 5px); }
 }
+
+/* Static preset reference table below the lab. */
+.lab-preset-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+  background: var(--navy-sunken);
+}
+
+.lab-preset-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.lab-preset-table th,
+.lab-preset-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid rgba(100, 125, 148, 0.22);
+  vertical-align: top;
+}
+
+.lab-preset-table thead th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vellum);
+  background: var(--navy);
+  border-bottom: 1px solid var(--steel);
+  white-space: nowrap;
+}
+
+.lab-preset-table tbody th {
+  font-weight: 600;
+  color: var(--vellum);
+  white-space: nowrap;
+  padding-left: 10px;
+}
+
+.lab-preset-table tbody td:last-child,
+.lab-preset-table thead th:last-child {
+  padding-right: 10px;
+}
+
+.lab-preset-table tbody th a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lab-preset-table tbody th a:hover {
+  color: var(--amber-hover);
+}
+
+.lab-preset-table td {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--vellum-muted);
+  white-space: nowrap;
+}
+
+.lab-preset-table td.amp-cell {
+  font-family: var(--font-body);
+  font-size: 12px;
+  white-space: normal;
+  min-width: 106px;
+}
+
+.lab-preset-table tbody tr:last-child th,
+.lab-preset-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lab-preset-table-caption {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--steel-text);
+}
+
+.lab-preset-subnote {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--steel-text);
+  margin-top: 2px;
+}
+
+/* Raised marks don't move their line, and a circuit that fits no column gets the whole row. */
+.lab-preset-table sup, .lab-preset-table-caption sup { line-height: 0; }
+.lab-preset-table td.wide-cell { white-space: normal; line-height: 1.6; }

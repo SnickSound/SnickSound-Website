@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-22 (Gain Control Lab & Bright Cap Bench Note; Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
+> **Updated:** 2026-12-23 (Gain Control Lab & Bright Cap Bench Note; Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained & Insertion Loss; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -44,12 +44,12 @@
 
 | Preset | Maker & Era | Driver (`R_src`) | Mid Wiring | Slope (`R4`) | Treble Cap (`C1`) | Bass Cap (`C2`) | Mid Cap (`C3`) | Pots (`R1` / `R2` / `R3`) | Output Load & Miller (`CM`) |
 |---|---|---|---|---|---|---|---|---|---|
-| **5F6-A Bassman** | Fender (1958–60) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `56k` | `250 pF` | `20 nF` | `20 nF` | `250k B` / `1M A` / `25k B` | `RL = 2.2M` (LTP PI input), `CM = 50 pF` |
-| **1959 Super Lead (Plexi)** | Marshall (1968+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `500 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `RL = 2.2M` (LTP PI input), `CM = 50 pF` |
-| **AB763 Twin Reverb** | Fender (1963–67) | Plate-driven (`38k`) | Variable resistor | `100k` | `250 pF` | `100 nF` | `47 nF` | `250k A` / `250k A` / `10k B` | `VOLUME RV = 1M A` (wiper drives V1B grid), `CB = 120 pF` (on), `CM = 100 pF` |
-| **JCM800 2203** | Marshall (1981–89) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `MASTER RV = 1M A`, `RW = 2.2M` (LTP PI input), `CM = 50 pF` |
-| **SLO-100** | Soldano (1987+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `47k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A` / `25k B` | `OD MASTER RV = 1M A`, parallel `RL2 = 1M` (2nd master), `RW = 2.2M`, `CM = 50 pF` |
-| **ODS #124 (Skyliner)** | D-style (1988) | Plate-driven V1A (`34k`) | Skyliner (`Rock`/`Jazz`, `Mid Boost`, `PAB`) | `150k` | `2 nF + 300 pF` (`261 pF` series) | `100 nF` (`1 nF` across pot, `10k` tail) | `10 nF` | `250k A30` / `500k A` / `250k A` | `VOLUME RV = 1M A`, `CB = 300 pF` (off), `220k // 500 pF` stopper, `CM = 103.8 pF` |
+| **5F6-A Bassman** | Fender (1958–60) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `56k` | `250 pF` | `20 nF` | `20 nF` | `250k B` / `1M A30` / `25k B` | `RL = 2.2M` (LTP PI input), `CM = 50 pF` |
+| **1959 Super Lead (Plexi)** | Marshall (1968+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `500 pF` | `22 nF` | `22 nF` | `250k B` / `1M A25` / `25k B` | `RL = 2.2M` (LTP PI input), `CM = 50 pF` |
+| **AB763 Twin Reverb** | Fender (1963–67) | Plate-driven (`38k`) | Variable resistor | `100k` | `250 pF` | `100 nF` | `47 nF` | `250k A30` / `250k A30` / `10k B` | `VOLUME RV = 1M A30` (wiper drives V1B grid), `CB = 120 pF` (on), `CM = 100 pF` |
+| **JCM800 2203** | Marshall (1981–89) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `33k` | `470 pF` | `22 nF` | `22 nF` | `250k B` / `1M A15` / `25k B` | `MASTER RV = 1M A15`, `RW = 2.2M` (LTP PI input), `CM = 50 pF` |
+| **SLO-100** | Soldano (1987+) | Cathode follower (`1.3k`) | Potentiometer (`C3` on wiper) | `47k` | `470 pF` | `20 nF` | `20 nF` | `250k B` / `1M A15` / `25k B` | `OD MASTER RV = 1M A15`, parallel `RL2 = 1M` (2nd master), `RW = 2.2M`, `CM = 50 pF` |
+| **ODS #124 (Skyliner)** | D-style (1988) | Plate-driven V1A (`34k`) | Skyliner (`Rock`/`Jazz`, `Mid Boost`, `PAB`) | `150k` | `2 nF + 300 pF` (`261 pF` series) | `100 nF` (`1 nF` across pot, `10k` tail) | `10 nF` | `250k A30` / `500k A30` / `250k A15` | `VOLUME RV = 1M A30`, `CB = 300 pF` (on), `220k // 500 pF` stopper, `CM = 103.8 pF` |
 | **AC30/6 Top Boost** | Vox (1965) | Cathode follower (`324 Ω`) | None (fixed `RM = 10k`) | `100k` | `50 pF` | `22 nF` | `22 nF` | `1M A30` / `1M A30` / — | `RX = 220k`, `RL = 197k` (`1.91M` PI ∥ `220k` Normal), `CM = 30 pF` |
 
 ### 5E3 Tweed Deluxe (Stock Values)

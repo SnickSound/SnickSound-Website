@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261223c" />
+  <link rel="stylesheet" href="styles.css?v=20261223d" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -379,6 +379,170 @@
 
         <div class="lab-ref-block">
           <div class="lab-ref-subhead">
+            <h3 id="values-heading">Stock Tone Stack Values</h3>
+            <p>Every value the lab starts from. Select an amp to load it.</p>
+          </div>
+          <div class="lab-preset-table-wrap" role="region" aria-labelledby="values-heading" tabindex="0">
+            <table class="lab-preset-table">
+              <thead>
+                <tr>
+                  <th scope="col">Preset</th>
+                  <th scope="col">R<sub>SRC</sub></th>
+                  <th scope="col">R4 Slope</th>
+                  <th scope="col">C1 Treble</th>
+                  <th scope="col">C2 Bass</th>
+                  <th scope="col">C3 Mid</th>
+                  <th scope="col">Treble Pot</th>
+                  <th scope="col">Bass Pot</th>
+                  <th scope="col">Mid Pot</th>
+                  <th scope="col">Vol / Master</th>
+                  <th scope="col">C<sub>B</sub></th>
+                  <th scope="col">Load</th>
+                  <th scope="col">C<sub>M</sub></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=5f6a">5F6-A Bassman</a>
+                    <span class="lab-preset-subnote">Fender · 1958–60</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>56k</td>
+                  <td>250pF</td>
+                  <td>20nF</td>
+                  <td>20nF</td>
+                  <td>250k B</td>
+                  <td>1M 30A</td>
+                  <td>25k B</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=1959">1959 Super Lead</a>
+                    <span class="lab-preset-subnote">Marshall · 1968+</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>33k</td>
+                  <td>500pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>250k B</td>
+                  <td>1M 25A</td>
+                  <td>25k B</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ab763">AB763 Twin Reverb</a>
+                    <span class="lab-preset-subnote">Fender · 1963–67</span>
+                  </th>
+                  <td>38k<sup>*</sup> plate</td>
+                  <td>100k</td>
+                  <td>250pF</td>
+                  <td>100nF</td>
+                  <td>47nF</td>
+                  <td>250k 30A</td>
+                  <td>250k 30A</td>
+                  <td>10k B VR</td>
+                  <td>1M 30A</td>
+                  <td>120pF</td>
+                  <td>—</td>
+                  <td>100pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=jcm800">JCM800 2203</a>
+                    <span class="lab-preset-subnote">Marshall · 1981–89</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>33k</td>
+                  <td>470pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>250k B</td>
+                  <td>1M 15A</td>
+                  <td>25k B</td>
+                  <td>1M 15A</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=slo100">SLO-100</a>
+                    <span class="lab-preset-subnote">Soldano · 1987+</span>
+                  </th>
+                  <td>1.3k<sup>*</sup> CF</td>
+                  <td>47k</td>
+                  <td>470pF</td>
+                  <td>20nF</td>
+                  <td>20nF</td>
+                  <td>250k B</td>
+                  <td>1M 15A</td>
+                  <td>25k B</td>
+                  <td>1M 15A</td>
+                  <td>—</td>
+                  <td>2.2M<sup>*†</sup></td>
+                  <td>50pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ods124">ODS #124 Skyliner</a>
+                    <span class="lab-preset-subnote">D-style · 1988</span>
+                  </th>
+                  <td>34k<sup>*</sup> plate</td>
+                  <td>150k</td>
+                  <td>2nF + 300pF<sup>‡</sup></td>
+                  <td>100nF</td>
+                  <td>10nF</td>
+                  <td>250k 30A</td>
+                  <td>500k 30A</td>
+                  <td>250k 15A VR</td>
+                  <td>1M 30A</td>
+                  <td>300pF</td>
+                  <td>1.3M<sup>*</sup></td>
+                  <td>103.8pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=ac30tb">AC30/6 Top Boost</a>
+                    <span class="lab-preset-subnote">Vox · 1965</span>
+                  </th>
+                  <td>324Ω<sup>*</sup> CF</td>
+                  <td>100k</td>
+                  <td>50pF</td>
+                  <td>22nF</td>
+                  <td>22nF</td>
+                  <td>1M 30A</td>
+                  <td>1M 30A</td>
+                  <td>10k fixed</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>197k<sup>*§</sup></td>
+                  <td>30pF<sup>*</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=2&amp;p=5e3">5E3 Tweed Deluxe</a>
+                    <span class="lab-preset-subnote">Fender · 1957</span>
+                  </th>
+                  <td class="wide-cell" colspan="12">No tone stack. 100nF from each 12AY7 plate (100k) into two 1M 30A volumes, one 1M 30A Tone, 500pF bright and 5nF shunt caps, 820Ω ∥ 25µF shared cathode, C<sub>M</sub> 106pF<sup>*</sup></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lab-preset-table-caption"><sup>*</sup> Calculated or estimated, as it isn't on the drawings. VR: wired as a variable resistor; on the other mid pots, C3 feeds the wiper. Taper percentages are our choice, since drawings rarely give them. <sup>†</sup> Plus the second Master, 1M across the stack's output. <sup>‡</sup> The ODS #124 also has a 4.7M bleed between these caps, 1nF across the bass pot and 10k below it, a 220k&nbsp;∥&nbsp;500pF grid stopper and, on Jazz, 5nF and 100k. <sup>§</sup> Through the 220k mixing resistor.</p>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
             <h3 id="presets-heading">Stock Amplifiers &amp; Circuit Context</h3>
             <p>Each preset starts from a documented schematic baseline. Below are the design nuances—like bootstrapped phase-inverter loads, shared-channel masters, and Miller capacitance estimates—that shape the curve in-circuit.</p>
           </div>
@@ -596,6 +760,6 @@
   <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261223f"></script>
+  <script type="module" src="src/main.js?v=20261223g"></script>
 </body>
 </html>
