@@ -246,10 +246,13 @@
   background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
   box-shadow: inset 0 1px 0 rgba(237, 232, 220, 0.1), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
-.hw-play:hover { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+/* Buttons light up only under a pointer that hovers: a touch screen keeps the style after a tap, and hides whether one is on. */
+@media (hover: hover) {
+  .hw-play:hover { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
+}
 .hw-play[data-state="playing"] { border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); }
 .hw-play[data-state="playing"] .led,
-.hw-block[data-on="true"] .led {
+.hw-block[data-on="true"] > .led {
   background: var(--amber);
   box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
 }
@@ -682,7 +685,9 @@
 /* Taper picker (7 options): full popover width, equal-width buttons. */
 .chip-editor .segmented { display: flex; width: 100%; }
 .chip-editor .segmented button { flex: 1 1 0; padding: 6px 0; letter-spacing: 0.04em; }
-.segmented button:hover:not(:disabled) { color: var(--vellum); background: var(--steel-line); }
+@media (hover: hover) {
+  .segmented button:hover:not(:disabled) { color: var(--vellum); background: var(--steel-line); }
+}
 .segmented button:disabled { opacity: 0.4; cursor: default; }
 
 .segmented button[aria-checked="true"] {
@@ -737,18 +742,20 @@
   background: var(--amber);
   box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25);
 }
-.lab .btn:hover,
-.lab-topbar .btn:hover,
-.chip-editor .btn:hover {
-  background: var(--amber);
-  border-color: var(--amber);
-  color: var(--navy);
-  box-shadow: 0 0 10px var(--amber-glow);
-}
-.lab .btn-toggle:hover .led,
-.lab-topbar .btn-toggle:hover .led {
-  background: var(--navy);
-  box-shadow: none;
+@media (hover: hover) {
+  .lab .btn:hover,
+  .lab-topbar .btn:hover,
+  .chip-editor .btn:hover {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--navy);
+    box-shadow: 0 0 10px var(--amber-glow);
+  }
+  .lab .btn-toggle:hover .led,
+  .lab-topbar .btn-toggle:hover .led {
+    background: var(--navy);
+    box-shadow: none;
+  }
 }
 .lab .btn:active,
 .lab-topbar .btn:active,
@@ -763,12 +770,14 @@
   transform: none;
   box-shadow: none;
 }
-.lab .btn:disabled:hover,
-.chip-editor .btn:disabled:hover {
-  background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
-  border-color: var(--steel);
-  color: var(--vellum);
-  box-shadow: none;
+@media (hover: hover) {
+  .lab .btn:disabled:hover,
+  .chip-editor .btn:disabled:hover {
+    background: linear-gradient(180deg, #2d445b 0%, #203347 100%);
+    border-color: var(--steel);
+    color: var(--vellum);
+    box-shadow: none;
+  }
 }
 
 .control-row {
@@ -1252,6 +1261,11 @@
   .wide-only { display: none; }
 }
 
+/* The cab's lock: a light and its word, a padlock alone on a phone. */
+.dock-lock { flex: none; }
+.dock-lock svg { display: none; width: 15px; height: 15px; }
+.dock-lock[aria-pressed="false"] .dock-lock-shackle { transform: rotate(-32deg); transform-origin: 5px 7.5px; }
+
 @media (max-width: 1000px) {
   .dock-meters { margin-left: 0; }
 }
@@ -1295,6 +1309,12 @@
     min-width: 0;
     max-width: none;
   }
+  .lab .dock-lock { justify-content: center; width: 30px; min-height: 27px; padding: 0; }
+  /* INPUT gives the lock half its room, so both menus stay the same width. */
+  body[data-nav-section="tone-stack"] .dock-input { flex-basis: calc(50% - 22px); }
+  body[data-nav-section="tone-stack"] .dock-cab { flex-basis: calc(50% + 14px); }
+  .dock-lock svg { display: block; }
+  .dock-lock .led, .dock-lock-text { display: none; }
   .toast { bottom: 96px; }
 }
 
@@ -1305,7 +1325,9 @@
 /* The listening amp's settings (src/lab/ui/amp-controls.js), in any lab. */
 .lab .btn[data-differs="true"] { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
 .lab .btn[data-modified="true"] { color: var(--amber); }
-.lab .btn[data-modified="true"]:hover:not(:disabled) { color: var(--navy); }
+@media (hover: hover) {
+  .lab .btn[data-modified="true"]:hover:not(:disabled) { color: var(--navy); }
+}
 .amp-controls-dialog {
   width: min(560px, calc(100vw - 24px));
   margin: auto;
@@ -1349,13 +1371,17 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.amp-controls .btn:hover:not(:disabled) { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+@media (hover: hover) {
+  .amp-controls .btn:hover:not(:disabled) { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+}
 .amp-controls .btn:disabled { opacity: 0.45; cursor: default; }
 .amp-controls .btn-toggle { display: inline-flex; align-items: center; gap: 6px; }
 .amp-controls .btn-toggle[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
 .amp-controls .btn-toggle[aria-pressed="true"] .led { background: var(--amber); box-shadow: 0 0 6px var(--amber), inset 0 -1px 1px rgba(0, 0, 0, 0.25); }
-.amp-controls .btn-toggle:hover { background: var(--amber); color: var(--navy); }
-.amp-controls .btn-toggle:hover .led { background: var(--navy); box-shadow: none; }
+@media (hover: hover) {
+  .amp-controls .btn-toggle:hover { background: var(--amber); color: var(--navy); }
+  .amp-controls .btn-toggle:hover .led { background: var(--navy); box-shadow: none; }
+}
 @media (max-width: 640px) {
   .amp-controls-knob { flex-basis: calc(50% - 5px); }
 }

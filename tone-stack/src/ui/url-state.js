@@ -187,7 +187,7 @@ export function decodeLab(search) {
   const hasB = [...q.keys()].some((k) => k.startsWith(B_PREFIX));
   const b = hasB ? decodeSide(q, B_PREFIX, a.config.preset) : cloneSide(a);
   const active = q.get("ab") === "b" ? "b" : "a";
-  return { sides: { a, b }, active, bypass: q.get("bp") === "1", engaged: hasB || active === "b", knobSync: false };
+  return { sides: { a, b }, active, bypass: q.get("bp") === "1", engaged: hasB || active === "b", knobSync: false, cabLock: false };
 }
 
 /** Debounced `history.replaceState` writer for the lab URL (`v=2`).

@@ -123,10 +123,10 @@ for (const menuGroup of MENU_GROUPS) {
 }
 presetSelect.addEventListener("change", () => {
   editor.close({ restoreFocus: false });
-  loadPreset(side(), presetSelect.value);
+  loadPreset(side(), presetSelect.value, { cabLock: lab.cabLock });
   config = side().config;
   syncKnobs();
-  selectCab(PRESETS[config.preset].cab ?? DEFAULT_CAB);
+  setCabControl(side().cab);   // the cab first, then one spec for the whole side
   update();
 });
 
@@ -339,6 +339,8 @@ cabSelect.addEventListener("change", () => {
   }
   selectCab(cabSelect.value);
 });
+/** Lock cab (`lab.cabLock`): shared by A and B; page-only setting (not in URL). */
+toggleButton($("cab-lock-btn"), lab.cabLock, (on) => { lab.cabLock = on; });
 $("cab-file").addEventListener("change", () => {
   const file = $("cab-file").files?.[0];
   $("cab-file").value = "";

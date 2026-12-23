@@ -34,6 +34,7 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @property {boolean} bypass  Amp bypass, shared by both sides
  * @property {boolean} engaged  A/B in use; until then B follows A (and A is shown)
  * @property {boolean} knobSync  the knobs move together on both sides (`syncKnobPositions`)
+ * @property {boolean} cabLock  a new preset keeps the side's cab
  */
 
 export function defaultDrives() {
@@ -71,9 +72,13 @@ export function setAmpBright(side, on) {
   if (hasAmpBright(id)) side.ampBright[id] = !!on;
 }
 
-/** Another preset, its amp's knobs and the makeup trim at their defaults: a level match made for the old amp means nothing on it. */
-export function loadPreset(side, presetId) {
+/**
+ * Another preset, with its own cab unless the cab is locked. Its amp's knobs and the makeup trim go to their
+ * defaults: a level match made for the old amp means nothing on it.
+ */
+export function loadPreset(side, presetId, { cabLock = false } = {}) {
   side.config = configFromPreset(presetId);
+  if (!cabLock) side.cab = presetCab(presetId);
   side.settings = {};
   side.makeupTrimDb = 0;
 }
@@ -105,7 +110,7 @@ export function ampSettingsDiffer(a, b) {
 }
 
 export function newLab(a = newSide()) {
-  return { sides: { a, b: cloneSide(a) }, active: "a", bypass: false, engaged: false, knobSync: false };
+  return { sides: { a, b: cloneSide(a) }, active: "a", bypass: false, engaged: false, knobSync: false, cabLock: false };
 }
 
 export const otherOf = (id) => (id === "a" ? "b" : "a");
