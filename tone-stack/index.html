@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261223f" />
+  <link rel="stylesheet" href="styles.css?v=20261223g" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -334,10 +334,14 @@
                   <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
                 </button>
                 <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
-                <div class="hw-block dock-input" title="What plays into the amp and tone stack: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal. Every input plays at the same nominal level. Tones are tuned on the plot.">
+                <div class="hw-block dock-input" title="What plays into the amp and tone stack: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal. DIs play at their pickup's level. Tones are tuned on the plot.">
                   <label class="hw-label" for="clip-select">INPUT</label>
                   <select class="hw-select" id="clip-select"></select>
                   <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip hits the first stage." hidden>
+                  <label class="hw-label" for="pickup-select">PICKUP</label>
+                  <select class="hw-select" id="pickup-select"></select>
                 </div>
                 <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
                   <span class="led" aria-hidden="true"></span>
@@ -348,7 +352,7 @@
                     title="Keep this cab when you load another preset"><span class="led" aria-hidden="true"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dock-lock-shackle" d="M5 7.5V5a3 3 0 0 1 6 0v2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="7.5" width="10" height="7" rx="1.2" fill="currentColor"/></svg><span class="dock-lock-text">Lock</span></button>
                 </div>
                 <div class="dock-meters">
-                  <div class="hw-block" title="DI input level (peak), after calibration to the nominal pickup level">
+                  <div class="hw-block" title="Input level (peak), with the pickup's level">
                     <span class="hw-label">IN</span>
                     <span class="hw-value" id="in-value">−∞</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
@@ -760,6 +764,6 @@
   <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261223i"></script>
+  <script type="module" src="src/main.js?v=20261223j"></script>
 </body>
 </html>

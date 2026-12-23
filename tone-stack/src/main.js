@@ -34,6 +34,7 @@ import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID, CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../../src/lab/audio/assets.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
+import { createPickupSelect } from "../../src/lab/ui/pickup-select.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
 import { createTransport } from "../../src/lab/ui/transport.js";
 
@@ -244,16 +245,22 @@ const transport = createTransport({
 const audio = createLabAudio({
   ...transport.hooks,
   onError: (message) => toast(message),
-  onClipReset: (id) => { input.syncClipSelect(id); },
+  onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); },
   onCabReset: (id) => { syncCabSelect(id); },
 });
 transport.attach(audio);
 
 const currentClip = () => lab.clip ?? DEFAULT_CLIP;
+const pickup = createPickupSelect({
+  block: $("pickup-block"), select: $("pickup-select"), clipSelect: $("clip-select"), editor, audio, clips: CLIPS, currentClip,
+  effect: "It sets how hard the clip hits the first stage.",
+  applies: () => !lab.bypass,   // no amp to drive: a hotter clip would only be louder, into the limiter
+});
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast,
   clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: currentClip(),
-  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; writeUrl(lab); },
+  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; pickup.show(); writeUrl(lab); },
+  onUpload: pickup.ask,
 });
 audio.setClip(currentClip());
 
@@ -344,7 +351,7 @@ const driveTitle = (presetId) => `Amp snapshots: each level sets the amp around 
 let chainKey = "";
 let syncDrive = () => {};
 /** Amp bypass (`lab.bypass`): stack alone without snapshot stages; shared across A/B and stored in URL (`bp=1`). */
-toggleButton($("bypass-btn"), lab.bypass, (v) => { lab.bypass = v; renderChain(); pushAudioSpec(); writeUrl(lab); });
+toggleButton($("bypass-btn"), lab.bypass, (v) => { lab.bypass = v; pickup.refresh(); renderChain(); pushAudioSpec(); writeUrl(lab); });
 let driveLeds = new Map();
 
 /** Makeup trim (per A/B side, in links as `mk`): its block sits between the last stage and the cab. */
@@ -719,7 +726,7 @@ function update({ knobsOnly = false } = {}) {
     return;
   }
 
-  if (editor.openId) editor.reanchor(schematic.chip(editor.openId));
+  if (editor.openId) editor.reanchor(schematic.chip(editor.openId) ?? $("clip-select"));
   positionKnobs();
   syncSchematicScroll();
   for (const k of KNOBS) knobs[k].element.hidden = !shown.includes(k);

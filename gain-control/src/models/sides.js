@@ -31,7 +31,8 @@ export const BYPASS = "bypass";
  * @property {"a"|"b"} active  the side heard and edited
  * @property {boolean} engaged  A/B in use; until then B follows A
  * @property {boolean} knobSync  Gain moves on both sides together
- * @property {boolean} ampLock  a new preset keeps the listening amp, its cab and the trim
+ * @property {boolean} ampLock  a new preset keeps the listening amp and the trim
+ * @property {boolean} cabLock  a new preset keeps the cab
  * @property {string|null} clip  the clip or test signal selected; null, the default one
  */
 
@@ -59,7 +60,7 @@ export function cloneSide(side) {
 }
 
 export function newLab(a = newSide()) {
-  return { sides: { a, b: cloneSide(a) }, active: "a", engaged: false, knobSync: false, ampLock: false, clip: null };
+  return { sides: { a, b: cloneSide(a) }, active: "a", engaged: false, knobSync: false, ampLock: false, cabLock: false, clip: null };
 }
 
 export const otherOf = (id) => (id === "a" ? "b" : "a");
@@ -99,14 +100,14 @@ function fitMiller({ config, amp }) {
   resetPart(config, "CM");
 }
 
-/** Loads a preset, with its matching amp and cab unless the amp is locked. */
-export function loadPreset(side, preset, { ampLock = false } = {}) {
+/** Loads a preset, with its matching amp and its cab, but for the one locked. */
+export function loadPreset(side, preset, { ampLock = false, cabLock = false } = {}) {
   side.config = configFromPreset(preset);
   if (!ampLock) {
     if (side.amp !== BYPASS) side.amp = matchingAmp(preset);
-    side.cab = defaultCab(side);
     side.makeupTrimDb = 0;   // a level match made for the old amp means nothing here
   }
+  if (!cabLock) side.cab = defaultCab(side);
   fitNfb(side, ampLock);
   fitMiller(side);
 }

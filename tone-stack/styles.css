@@ -206,6 +206,7 @@
 }
 
 .dock-input { border-left: 0; padding-left: 0; }
+.hw-block[hidden] { display: none; }
 
 .dock-meters {
   display: inline-flex;
@@ -1313,7 +1314,7 @@
   .dock-meters { order: 2; margin-left: auto; gap: 4px 8px; }
   .dock-meters .hw-block { padding: 2px 0; gap: 5px; min-height: 30px; }
   .hw-value { min-width: 44px; font-size: 10px; }
-  .dock-input, .dock-cab {
+  .dock-input, .dock-pickup, .dock-cab {
     order: 3;
     flex: 1 1 calc(50% - 4px);
     min-width: 0;
@@ -1321,15 +1322,15 @@
     gap: 6px;
     min-height: 30px;
   }
-  .dock-input .hw-select, .dock-cab .hw-select {
+  .dock-input .hw-select, .dock-pickup .hw-select, .dock-cab .hw-select {
     flex: 1;
     min-width: 0;
     max-width: none;
   }
   .lab .dock-lock { justify-content: center; width: 30px; min-height: 27px; padding: 0; }
-  /* INPUT gives the lock half its room, so both menus stay the same width. */
-  body[data-nav-section="tone-stack"] .dock-input { flex-basis: calc(50% - 22px); }
-  body[data-nav-section="tone-stack"] .dock-cab { flex-basis: calc(50% + 14px); }
+  /* INPUT gives the lock half its room, so both menus stay the same width. PICKUP takes the cab's place beside it. */
+  .dock-input, .dock-pickup { flex-basis: calc(50% - 22px); }
+  .dock-cab { flex-basis: calc(50% + 14px); }
   .dock-lock svg { display: block; }
   .dock-lock .led, .dock-lock-text { display: none; }
   /* Its own line, under PLAY and the meters. */
