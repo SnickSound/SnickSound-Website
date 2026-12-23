@@ -91,6 +91,24 @@ function vibratoDivider({ rs, coupling, rShunt, rSeries, rLeg, bleed, miller }) 
   ];
 }
 
+/** The PI as a channel's mixer drives it, from `rSource`. */
+const twinPi = (rSource) => ({ ...TWIN_PARTS.pi, bPlus: TWIN_PARTS.bPlusPi, rSource });
+
+/** The PI and power stage, driven from the mixer's resistance `rSource`. */
+export function twinPower(speaker, rSource) {
+  const P = TWIN_PARTS;
+  return powerSection({
+    pi: twinPi(rSource), piLpHz: 10000, otLpHz: 9000,
+    load: { ...TWIN_LOAD, speaker },
+    couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed),
+    supply: TWIN_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: P.feedback,
+  });
+}
+
 export const TWIN_AB763 = {
   blocks: ["V1A", "STACK", "V1B", "PI", "POWER"],
   caption: "Stack early, driven from V1A's plate; the volume drives V1B, then the 220k mixer feeds the phase inverter",
@@ -117,8 +135,8 @@ export const TWIN_AB763 = {
     // The PI: its grid sits on the mixer node, the two channels' 220k each
     // back to their plates (only its grid current sees it).
     const [rsOn, rsOff] = vib ? [rsV4b, rsV1b] : [rsV1b, rsV4b];
-    const pi = { ...P.pi, bPlus: P.bPlusPi, rSource: par(rsOn + P.mixer.rMix, P.mixer.rMix + rsOff) };
-    const tail = wholeTail(pi, P.feedback);
+    const rSource = par(rsOn + P.mixer.rMix, P.mixer.rMix + rsOff);
+    const tail = wholeTail(twinPi(rSource), P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });
     const mixLoad = (rsOther) => P.mixer.rMix + par(P.mixer.rMix + rsOther, zin);
@@ -142,16 +160,7 @@ export const TWIN_AB763 = {
             ...mixer(rsV4b, V.v4bCoupling, rsV1b),
           ]
           : mixer(rsV1b, P.normalCoupling, rsV4b)),
-        ...powerSection({
-          pi, piLpHz: 10000, otLpHz: 9000,
-          load: { ...TWIN_LOAD, speaker },
-          couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed),
-          supply: TWIN_SUPPLY,
-          adaa: true,
-          blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-          tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-          feedback: P.feedback,
-        }),
+        ...twinPower(speaker, rSource),
       ],
     };
   },

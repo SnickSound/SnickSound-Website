@@ -246,6 +246,24 @@ function piBPlus() {
   return solveIncreasing((b) => ltpBias({ ...tail, bPlus: b }).vpa0 - ODS_PARTS.piPlateV, ODS_PARTS.piPlateV, 1000);
 }
 
+/** The PI, driven from `rSource`. */
+const odsPi = (rSource) => ({ ...ODS_PARTS.pi, bPlus: mV(piBPlus()), rSource });
+
+/** The PI and power stage: driven from `rSource`, its presence knob at `presence` (0–10), `perSide` 6L6s a side. */
+export function odsPower(speaker, { rSource, presence, perSide }) {
+  const P = ODS_PARTS, r = (1 - taper(P.presence.taper, presence / 10)) * P.presence.track;
+  return powerSection({
+    pi: odsPi(rSource),
+    couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
+    load: { zOpen: PENTODE_Z_OPEN, speaker },
+    supply: ODS_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, count: perSide, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: { ...P.feedback, presence: { r, c: P.presence.cap } },
+  });
+}
+
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
   caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
@@ -287,8 +305,7 @@ export const ODS_124 = {
     // bootstrapped by the tail. Its curve keeps the source impedance of the levels' Master and
     // Ratio (only its grid current sees it): each of their steps would solve the feedback's anew.
     const rSource = wiperAt(masterAt(ODS_MASTER), od ? odChannel({ ...lv, ratio: ODS_RATIO }, rsV1b) : null);
-    const pi = { ...P.pi, bPlus: mV(piBPlus()), rSource };
-    const tail = wholeTail(pi, P.feedback);
+    const tail = wholeTail(odsPi(rSource), P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });
     const masterLoad = par(Math.max(lower, 1), zin);
@@ -302,7 +319,6 @@ export const ODS_124 = {
           { r: masterLoad, c: E.millerPi },
         ]),
       ];
-    const presence = (1 - taper(P.presence.taper, lv.presence / 10)) * P.presence.track;
     return {
       pre: [
         { type: "gain", g: DI_VOLTS_PER_FS },
@@ -312,16 +328,7 @@ export const ODS_124 = {
         ...tubeTriode({ ...v1b, lpHz: 16000 }),
         ...toPi,
         hp(P.piCoupling, rWiper + zin),
-        ...powerSection({
-          pi,
-          couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
-          load: { zOpen: PENTODE_Z_OPEN, speaker },
-          supply: ODS_SUPPLY,
-          adaa: true,
-          blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-          tubes: { tube: TUBE_6L6GC, count: lv.perSide, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-          feedback: { ...P.feedback, presence: { r: presence, c: P.presence.cap } },
-        }),
+        ...odsPower(speaker, { rSource, presence: lv.presence, perSide: lv.perSide }),
       ],
     };
   },

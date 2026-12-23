@@ -129,6 +129,21 @@ function followerAt({ tube, bPlus, rk, rLoad, vgk, rSource, adaa }) {
   ];
 }
 
+/** The PI and power stage, the Cut's rheostat at `cut` (Ω). */
+export function ac30Power(speaker, cut) {
+  const P = AC30_PARTS;
+  return powerSection({
+    pi: { ...AC30_PI, bPlus: mV(piBPlus()), rSource: AC30_ESTIMATES.stackOut },
+    couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
+    load: { zOpen: PENTODE_Z_OPEN, speaker },
+    supply: AC30_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_EL84, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    cut: { r: cut, c: P.cut.c },
+  });
+}
+
 export const AC30_TOP_BOOST = {
   blocks: ["V1", "VOL", "TB", "CF", "STACK", "PI", "POWER"],
   caption: "Top Boost: a gain stage and a cathode follower drive the stack, which feeds the phase inverter; no global feedback",
@@ -187,16 +202,7 @@ export const AC30_TOP_BOOST = {
         ...followerAt({ tube: T, bPlus: AC30_CF.bPlus, rk: AC30_CF.rk, rLoad: E.stackLoad, vgk: E.followerVgk, rSource: plateImpedance(tb), adaa }),
         ...decimatorGuard(AC30_GUARD_HZ),
       ],
-      post: powerSection({
-        pi: { ...AC30_PI, bPlus: mV(piBPlus()), rSource: E.stackOut },
-        couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
-        load: { zOpen: PENTODE_Z_OPEN, speaker },
-        supply: AC30_SUPPLY,
-        adaa: true,
-        blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-        tubes: { tube: TUBE_EL84, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-        cut: { r: lv.cut, c: P.cut.c },
-      }),
+      post: ac30Power(speaker, lv.cut),
     };
   },
 };

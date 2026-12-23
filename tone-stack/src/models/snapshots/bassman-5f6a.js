@@ -80,6 +80,24 @@ function tweedMixer({ a, track, rs, rMix, miller, bright }) {
   ];
 }
 
+/** The PI and power stage, its presence at `presenceAt` (0–1). */
+export function bassmanPower(speaker, presenceAt = BASSMAN_PARTS.presence.at) {
+  const P = BASSMAN_PARTS;
+  return powerSection({
+    pi: { ...P.pi, bPlus: P.bPlusPi, rSource: BASSMAN_ESTIMATES.stackOut },
+    couplingHz: 20, otLpHz: 9000,
+    load: { ...BASSMAN_LOAD, speaker },
+    supply: BASSMAN_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: {
+      ...P.feedback,
+      // The track the cap bypasses: wiper to ground, more as presence rises.
+      presence: { lower: Math.max(1, taper(P.presence.taper, presenceAt) * P.feedback.rShunt), c: P.presence.cap },
+    },
+  });
+}
 
 export const BASSMAN_5F6A = {
   blocks: ["V1", "VOL", "V2A", "CF", "STACK", "PI", "POWER"],
@@ -123,20 +141,7 @@ export const BASSMAN_5F6A = {
         ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV1V2, rk: P.cfRk, rLoad: P.stackLoad, from: v2a }),
         ...decimatorGuard(BASSMAN_GUARD_HZ),
       ],
-      post: powerSection({
-        pi: { ...P.pi, bPlus: P.bPlusPi, rSource: BASSMAN_ESTIMATES.stackOut },
-        couplingHz: 20, otLpHz: 9000,
-        load: { ...BASSMAN_LOAD, speaker },
-        supply: BASSMAN_SUPPLY,
-        adaa: true,
-        blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-        tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-        feedback: {
-          ...P.feedback,
-          // The track the cap bypasses: wiper to ground, more as presence rises.
-          presence: { lower: Math.max(1, taper(P.presence.taper, (lv.presence ?? 10 * P.presence.at) / 10) * P.feedback.rShunt), c: P.presence.cap },
-        },
-      }),
+      post: bassmanPower(speaker, (lv.presence ?? 10 * P.presence.at) / 10),
     };
   },
 };
