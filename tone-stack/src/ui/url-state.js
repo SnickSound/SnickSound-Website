@@ -5,7 +5,9 @@
  * `bright` (the amp's Bright switch, 0 or 1, away from its default), the amp's own knobs moved from the drive
  * level (`AMP_KNOB_KEYS`), `cab` (if non-default built-in), `mk`
  * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
- * and B differs; `ab=b` and `bp=1` (bypass).
+ * and B differs; `ab=b`, `bp=1` (bypass) and `clip` (a built-in clip or test signal other than the
+ * default). A link without `clip` means the Strat neck DI, even if the default changes. A user's own
+ * files are never in a link.
  *
  * v=1 (`encodeConfig`/`decodeConfig`): `v`, `p` (preset), knobs (`t,m,b,vol`,
  * the 5E3's `vb,vn,tn`: those the preset has, so no `m` on a Top Boost), modified
@@ -24,6 +26,7 @@ import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../../../src/lab/models/units.js";
 import { AMP_KNOB_STEP, SNAPSHOTS, ampBrightStock, ampControls } from "../models/snapshots.js";
 import { CABS, USER_IR_ID } from "../../../src/lab/models/cabs.js";
+import { CLIPS, TEST_SIGNALS } from "../../../src/lab/models/clips.js";
 import {
   newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setAmpSetting, setMakeupTrim,
 } from "../models/ab.js";
@@ -144,6 +147,8 @@ function appendSide(q, prefix, side) {
   if (side.makeupTrimDb) q.append(`${prefix}mk`, String(side.makeupTrimDb));
 }
 
+const isShareableClip = (id) => [...CLIPS, ...TEST_SIGNALS].some((c) => c.id === id);
+
 /** @param {import('../models/ab.js').LabState} lab */
 export function encodeLab(lab) {
   const q = new URLSearchParams();
@@ -152,6 +157,7 @@ export function encodeLab(lab) {
   if (lab.engaged && !sameSide(lab.sides.a, lab.sides.b)) appendSide(q, B_PREFIX, lab.sides.b);
   if (lab.active === "b") q.set("ab", "b");
   if (lab.bypass) q.set("bp", "1");
+  if (isShareableClip(lab.clip)) q.set("clip", lab.clip);
   return q.toString();
 }
 
@@ -186,8 +192,11 @@ export function decodeLab(search) {
   const a = decodeSide(q, "");
   const hasB = [...q.keys()].some((k) => k.startsWith(B_PREFIX));
   const b = hasB ? decodeSide(q, B_PREFIX, a.config.preset) : cloneSide(a);
-  const active = q.get("ab") === "b" ? "b" : "a";
-  return { sides: { a, b }, active, bypass: q.get("bp") === "1", engaged: hasB || active === "b", knobSync: false, cabLock: false };
+  const active = q.get("ab") === "b" ? "b" : "a", clip = q.get("clip");
+  return {
+    sides: { a, b }, active, bypass: q.get("bp") === "1", engaged: hasB || active === "b", knobSync: false, cabLock: false,
+    clip: isShareableClip(clip) ? clip : null,
+  };
 }
 
 /** Debounced `history.replaceState` writer for the lab URL (`v=2`).

@@ -35,6 +35,7 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @property {boolean} engaged  A/B in use; until then B follows A (and A is shown)
  * @property {boolean} knobSync  the knobs move together on both sides (`syncKnobPositions`)
  * @property {boolean} cabLock  a new preset keeps the side's cab
+ * @property {string|null} clip  the clip or test signal selected, shared by both sides; null, the default one
  */
 
 export function defaultDrives() {
@@ -110,7 +111,7 @@ export function ampSettingsDiffer(a, b) {
 }
 
 export function newLab(a = newSide()) {
-  return { sides: { a, b: cloneSide(a) }, active: "a", bypass: false, engaged: false, knobSync: false, cabLock: false };
+  return { sides: { a, b: cloneSide(a) }, active: "a", bypass: false, engaged: false, knobSync: false, cabLock: false, clip: null };
 }
 
 export const otherOf = (id) => (id === "a" ? "b" : "a");

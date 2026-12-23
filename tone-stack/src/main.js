@@ -278,10 +278,13 @@ $("play-btn").addEventListener("click", () => {
   if (audio.state === "stopped") audio.play(); else audio.stop();
 });
 
+const currentClip = () => lab.clip ?? DEFAULT_CLIP;
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast,
-  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP,
+  clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: currentClip(),
+  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; writeUrl(lab); },
 });
+audio.setClip(currentClip());
 
 const UPLOAD_CAB_OPT = "__upload_cab__";
 const cabSelect = $("cab-select");
