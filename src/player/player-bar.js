@@ -6,7 +6,7 @@
  *
  * @typedef {Object} Example
  * @property {HTMLAnchorElement} link
- * @property {string} title  read again at each change of the link
+ * @property {string} title  read again at each change of the link, or of the title alone (its `data-listen`)
  * @property {{ label: string, keys: string }[]} slots
  * @property {Object<string, string>|null} modes  keys each mode of the bar's switches adds, for every slot: `amp`, and
  *           `stack` for Full amp off, `amp-match` and `stack-match` for Same loudness on. No switch for a mode left out.
@@ -19,10 +19,11 @@ import { segmented, toggleButton } from '../lab/ui/controls.js';
 /** Each lab's audio, by the path of its links: loaded for the first example that needs it. */
 const LABS = Object.freeze({
   '/tone-stack/': () => import('./tone-stack.js'),
+  '/gain-control/': () => import('./gain-control.js'),
 });
 
 const COPY = Object.freeze({
-  bar: 'Clip player', compare: 'Compare', amp: 'Full amp', match: 'Same loudness', stackOnly: ', tone stack only', play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
+  bar: 'Clip player', compare: 'Compare', amp: 'Full amp', match: 'Same loudness', play: 'Play', stop: 'Stop', close: 'Close player', open: ['Open in ', 'Lab'],
   loading: 'Loading…', blocked: 'Tap Play to start', failed: 'Couldn’t load the clip. Tap Play to try again.',
 });
 
@@ -123,6 +124,7 @@ export function createPlayerBar() {
   }
 
   function start() {
+    if (document.hidden) { stop(); return; }   // left while the bar loaded
     const asked = example, path = asked.link.pathname;
     wanted = true;
     failed = false;
@@ -168,7 +170,7 @@ export function createPlayerBar() {
 
   // --- The bar ---
 
-  const clipLine = () => (audio ? `${audio.clipLabel}${stackOnly() ? COPY.stackOnly : ''}` : '');
+  const clipLine = () => (audio ? `${audio.clipLabel}${stackOnly() ? audio.ampOut : ''}` : '');
 
   function render() {
     if (!example) return;
@@ -190,7 +192,7 @@ export function createPlayerBar() {
     watcher.disconnect();
     example = next;
     slot = linkSlot = null;
-    watcher.observe(next.link, { attributes: true, attributeFilter: ['href'] });
+    watcher.observe(next.link, { attributes: true, attributeFilter: ['href', 'data-listen'] });
     showSlot = segmented(part('slots'), next.slots.map(({ label }, id) => ({ id, label })), (id) => id === slot, (id) => {
       slot = id;
       if (audio && linkSlot !== null) load();
@@ -225,8 +227,10 @@ export function createPlayerBar() {
   part('close').addEventListener('click', close);
   part('open').addEventListener('click', stop);
   el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
-  // A page kept for the back button comes back silent.
-  window.addEventListener('pagehide', () => { if (example) stop(); });
+  // It stops out of sight, as the labs' audio does, and a page kept for the back button comes back silent.
+  const leave = () => { if (example) stop(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); });
+  window.addEventListener('pagehide', leave);
   // Room at the end of the page, and for focus, as tall as the bar.
   new ResizeObserver(() => {
     if (!el.hidden) document.documentElement.style.setProperty('--player-height', `${el.offsetHeight}px`);

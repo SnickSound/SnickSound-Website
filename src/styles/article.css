@@ -629,6 +629,16 @@
   margin-top: 38px;
 }
 
+.bench-notes-tools-panel .coupling-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .bench-notes-tools-panel .coupling-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 680px) {
   .article-hero {
     padding: 36px 0 30px;

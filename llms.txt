@@ -6,10 +6,11 @@
 
 - [SnickSound Hub](https://www.snicksound.com/): Overview hub linking to Tone Stack Lab, Gain Control Lab, Bench Notes, and SnickSound Amp Workbench.
 - [Tone Stack Lab](https://www.snicksound.com/tone-stack/): Interactive, SPICE-verified guitar amp tone stack calculator with live Bode plots, A/B comparison, and real-time browser audio preview.
-- [Gain Control Lab](https://www.snicksound.com/gain-control/): Interactive, SPICE-verified V1-to-V2-grid high-gain stage and gain control calculator (coupling cap, peaker, bright cap, pot taper, grid stopper, Miller capacitance, and V2 grid blocking) with Gain sweep Bode plots and live listening amps.
+- [Gain Control Lab](https://www.snicksound.com/gain-control/): Interactive, SPICE-verified first-stage-to-next-grid gain control calculator (coupling cap, treble peaker, bright cap, pot taper, grid stopper, Miller capacitance, and grid-current blocking) with Gain sweep Bode plots and live listening amps.
 - [SnickSound Amp Workbench](https://www.snicksound.com/workbench/): Free modular tube guitar amplifier plugin and Windows standalone app (`v1.2.2`) for Windows VST3/Standalone and macOS Universal AU/VST3, with interactive UI inspector and 9 factory preset sound demos.
 - [Amp Workbench FAQ & Factory Presets Guide](https://www.snicksound.com/workbench/support.html): 28-question FAQ (licensing, Windows/macOS install, SHA-256 verification, cabinet IRs, +12.2 dBu input calibration, troubleshooting) plus circuit readouts for all 9 factory presets.
 - [Bench Notes](https://www.snicksound.com/bench-notes/): Practical write-ups on classic guitar tube amp circuits, paired with live tools you can tweak and hear.
+- [Before You Clip That Bright Cap: Gain Pots, Grid Stoppers & Miller Capacitance](https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/): How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic high-gain amps, plus cap sizing, series/parallel resistors, and live A/B links in Gain Control Lab.
 - [How the 5E3 Tweed Deluxe Preamp Controls Interact](https://www.snicksound.com/bench-notes/5e3-tweed-deluxe-preamp-explained/): Interactive 5E3 preamp explorer covering Bright Only, Normal Only, Jumpered, Tone reversal past 7 on Normal, shared-cathode coupling, moving V1 load lines, and four A/B mods in Tone Stack Lab.
 - [Insertion Loss, Source Impedance & Miller Capacitance](https://www.snicksound.com/bench-notes/insertion-loss-source-impedance-miller/): Comparing seven Tone Stack Lab presets on passive loss, cathode-follower vs. plate drive, and moving Miller roll-off across Volume/Master settings.
 - [About Snick](https://www.snicksound.com/about.html): Story of Snick (gigging guitarist since the '90s and DIY tube amp builder for nearly 20 years) and the 400V+ benchtop prototyping rig behind SnickSound.
@@ -23,9 +24,9 @@
 
 ## Gain Control Lab — Key Facts
 
-- **Solver & Verification:** Exact MNA and trapezoidal state-space model from V1 (12AX7) to V2's grid, verified against `514` `ngspice` AC sweeps (`±0.0001 dB`, `±0.001°`), `35` nonlinear V2 grid-current transients, and `8` listening-amp tone stack sweeps.
-- **Presets:** Based on Marshall `JCM800 2203`, Soldano `SLO-100`, Peavey `5150`, `5150-II Inspired`, Mesa/Boogie `Dual Rectifier` (Red channel, 250k 10A pot), `Dual Rectifier Tight Mod`, and `Modded Plexi`.
-- **Interactive Controls & Modes:** Editable V1 supply (`B+`), `RP`, `CP`, `RK`, `CK`, `CC` (up to `100 nF`), `RB`, peaker (`R ∥ C`, `R`, `C`, or off), `RPAR`, `CT`, gain pot value/taper, five bright branch modes, `RSH`, `CD`, `RG`, and `CM`.
+- **Solver & Verification:** Exact MNA and trapezoidal state-space model from the first 12AX7 stage to the next grid, verified against `514` `ngspice` AC sweeps (`±0.0001 dB`, `±0.001°`), `35` nonlinear grid-current transients, and `8` listening-amp tone stack sweeps.
+- **Presets (5 Classic + 2 Modded):** Based on Marshall `JCM800 2203`, Soldano `SLO-100`, Peavey `5150`, Mesa/Boogie `Dual Rectifier` (Red channel, 250k 10A pot), and `Modded Plexi`, plus `5150-II Inspired` and `Dual Rectifier Tight Mod`.
+- **Interactive Controls & Modes:** Editable supply (`B+`), `RP`, `CP`, `RK`, `CK`, `CC` (up to `100 nF`), `RB`, treble peaker (`R ∥ C`, `R`, `C`, or off), `RPAR`, `CT`, gain pot value/taper, five bright branch modes, `RSH`, `CD`, `RG`, and `CM`.
 - **Browser Audio & Sharing:** Gain sweep curves at `2, 5, 8, 10`, lightweight listening amps (`JCM800`, `SLO` with NFB switch, `5150`, `Plexi`, or `Bypass`) with `Detailed amp control` modal (Scoop, Presence, Depth, level-matched Master), pickup level scaling for uploaded DIs, A/B comparison, and `v=1` shareable URLs.
 
 ## SnickSound Amp Workbench — Key Facts

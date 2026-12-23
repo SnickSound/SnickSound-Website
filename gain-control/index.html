@@ -15,12 +15,12 @@
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 schematic from V1 to V2 grid, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
+  <meta property="og:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound" />
   <meta name="twitter:description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-gain-control.png" />
-  <meta name="twitter:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 schematic from V1 to V2 grid, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
+  <meta name="twitter:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261221b" />
-  <link rel="stylesheet" href="styles.css?v=20261222a" />
+  <link rel="stylesheet" href="styles.css?v=20261222b" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -56,10 +56,10 @@
         },
         "screenshot": "https://www.snicksound.com/assets/og-gain-control.png",
         "featureList": [
-          "Exact V1-to-V2-grid MNA solver verified against ngspice AC sweeps and grid-current transients",
-          "Presets based on JCM800 2203, SLO-100, 5150, 5150-II Inspired, Dual Rectifier, Dual Rectifier Tight Mod, and Modded Plexi",
+          "Exact first-stage-to-next-grid MNA solver verified against ngspice AC sweeps and grid-current transients",
+          "5 classic and 2 modded presets: JCM800 2203, SLO-100, 5150, Dual Rectifier, Modded Plexi, 5150-II Inspired, and Dual Rectifier Tight Mod",
           "Live magnitude and phase Bode plots with Gain sweep curves at 2, 5, 8, and 10",
-          "Editable V1 plate, cathode, supply, coupling cap, bleed, peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
+          "Editable plate, cathode, supply, coupling cap, bleed, treble peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
           "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, custom DI/IR support, and pickup level scaling",
           "Full A/B comparison with per-side makeup trim and shareable URL state; nothing is uploaded"
         ],
@@ -85,10 +85,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Can I hear a bright cap, peaker, or grid stopper mod right away?",
+            "name": "Can I hear a bright cap, treble peaker, or grid stopper mod right away?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Click any value on the schematic to change it, toggle branches in or out, press PLAY to listen through the matching amp and cab (or load your own DI and IR), and use A/B Compare to flip straight between stock and modded circuits."
+              "text": "Yes. Click any value on the schematic to change it, toggle branches in or out, press PLAY to listen through the matching amp and cab (or load your own DI and IR), and use A/B Compare to switch between stock and modded circuits."
             }
           },
           {
@@ -96,7 +96,7 @@
             "name": "What does the lab model exactly, and what is the listening amp?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and V2's input capacitance, plus V2's grid current in audio. Everything after V2's grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot."
+              "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot; only switching the amp itself updates CM to match its input stage."
             }
           },
           {
@@ -104,7 +104,7 @@
             "name": "Why is 0 dB fixed to each preset's default V1?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "0 dB represents the unloaded open-circuit gain of that preset's stock V1 with its cathode fully bypassed. Keeping the reference locked lets you see real gain changes when you swap V1's plate resistor, cathode resistor, or B+ supply instead of normalizing them away."
+              "text": "0 dB is the stock V1's unloaded gain with its cathode fully bypassed. Locking it there means swapping RP, RK, or B+ shows up directly as a real level change on the plot."
             }
           },
           {
@@ -112,7 +112,7 @@
             "name": "Why do the bright cap and Miller capacitance peak at different Gain settings?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and V2's input capacitance, which peaks near mid-upper rotation (around Gain 8.6 on a 1M 10A pot, roughly 377k before the stopper)."
+              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the Bench Note on bright caps, gain pots, and Miller capacitance."
             }
           },
           {
@@ -120,15 +120,15 @@
             "name": "What is the difference between a resistor across the whole pot and one across the bright cap?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A resistor across the whole pot (like the 5150's 1M load resistor RPAR) loads V1 and the peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M RBP in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap."
+              "text": "A resistor across the whole pot (like the 5150's 1M load resistor RPAR) loads V1 and the treble peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M RBP in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap."
             }
           },
           {
             "@type": "Question",
-            "name": "Why does V2's grid current matter when I swap the grid stopper or pickup level?",
+            "name": "Why does grid current matter when I swap the grid stopper or pickup level?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "When V2 is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling V2's bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes—especially with hot or active pickups."
+              "text": "When the next stage is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling its bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes, especially with hot or active pickups. When loading your own DI, you can pick its pickup type to match."
             }
           },
           {
@@ -136,7 +136,31 @@
             "name": "Why do some presets differ from a published schematic?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Each preset is labeled as based on the amp rather than an exact trace of one chassis. Values not printed on a drawing—such as V1's B+ on some amps and V2's Miller capacitance—are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k 10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load."
+              "text": "Each preset is labeled as based on the amp rather than an exact trace of one chassis. Published schematics vary by revision (and some carry deliberate errors), and values not printed on a drawing (such as V1's B+ on some amps and the next stage's Miller capacitance) are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k 10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load. You can always swap in another revision's value (like a 1M pot on the Dual Rectifier) and hear the difference for yourself."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do both the SLO-100 and Dual Rectifier use the same listening amp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Dual Rectifier's Red channel from the next stage onward is very close to the SLO-100's OD channel: same bypassed 1.8k stage, 39k cold clipper, cathode follower, 47k-slope tone stack, and 6L6GC/5881 power section. The big difference lives in the feedback loop, so the SLO listening amp adds an NFB switch: On for the SLO-100, and Off for the Dual Rectifier (matching Red Modern, moving Presence after the tone stack and turning Depth off)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What's the difference between the JCM800 and Modded Plexi listening amps?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The JCM800 feeds an unbypassed 10k cold clipper for a tighter, brighter grind. The Modded Plexi feeds a warm-biased, bypassed 2.7k ∥ 10 µF second stage with a 470 pF plate cap, giving thicker mids and smoother highs before the cathode follower and EL34 power section."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the Marshall Modded Plexi preset based on? Does it have clipping diodes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Think of a certain famous 'Green Duke' modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube."
             }
           },
           {
@@ -144,7 +168,7 @@
             "name": "Is everything free and private?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, completely free. No accounts, cookies, ads, or tracking. Any DI clip or custom cabinet IR you load stays inside your browser—nothing is uploaded."
+              "text": "Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device."
             }
           }
         ]
@@ -330,7 +354,7 @@
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
                   </div>
                   <button type="button" class="badge badge-warn" id="out-auto" hidden
-                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. It never turns itself back up; turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
+                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. Turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
                 </div>
               </div>
             </div>
@@ -343,13 +367,13 @@
       <div class="container">
         <div class="section-head">
           <p class="section-kicker">Circuit Reference</p>
-          <h2 id="reference-heading">High-Gain First Stage &amp; Gain Control Values</h2>
-          <p>Every part value between V1 (12AX7) and V2's grid across all seven Gain Control Lab presets. Select any preset name to load it straight into the lab at Gain 5 with its matching listening amp and cabinet IR.</p>
+          <h2 id="reference-heading">First Gain Stage &amp; Gain Control Values</h2>
+          <p>Every part value between the first 12AX7 stage and the next grid across all 5 classic and 2 modded presets. Select any preset name to load it directly into the lab at Gain 5 with its matching listening amp and cabinet IR.</p>
         </div>
 
         <div class="lab-ref-block">
           <div class="lab-ref-subhead">
-            <h3 id="presets-heading">Stock &amp; Modded Preset Table</h3>
+            <h3 id="presets-heading">5 Classic &amp; 2 Modded Presets</h3>
             <p>All presets default to a 10A audio taper on the gain pot (editable in the schematic), with Bright on where a bright cap is fitted. Idle plate voltage is calculated from our 12AX7 model at each preset's B+, R<sub>P</sub>, and R<sub>K</sub>.</p>
           </div>
           <div class="lab-preset-table-wrap" role="region" aria-labelledby="presets-heading" tabindex="0">
@@ -362,7 +386,7 @@
                   <th scope="col">R<sub>K</sub> ∥ C<sub>K</sub></th>
                   <th scope="col">C<sub>C</sub></th>
                   <th scope="col">R<sub>B</sub></th>
-                  <th scope="col">Peaker</th>
+                  <th scope="col">Treble Peaker</th>
                   <th scope="col">Pot Top</th>
                   <th scope="col">Gain Pot</th>
                   <th scope="col">Bright</th>
@@ -501,7 +525,7 @@
               </tbody>
             </table>
           </div>
-          <p class="lab-preset-table-caption"><sup>*</sup> Estimated from V1/V2 operating points where not specified on a drawing (the Dual Rectifier's 127&nbsp;pF includes 20&nbsp;pF drawn from V2A's grid to ground). <sup>†</sup> Approximates the SLO-100's idle Normal channel load (within ~0.25&nbsp;dB, 40&nbsp;Hz–12&nbsp;kHz). <sup>‡</sup> Combined exact parallel equivalent of 680k&nbsp;∥&nbsp;2&nbsp;nF and 2.2M&nbsp;∥&nbsp;82&nbsp;pF. <sup>§</sup> Uses 250k&nbsp;10A rather than the 1M shown on the 1993 RF-1F drawing. The 5150-II Inspired preset applies the II's 1M bleed and 470&nbsp;pF cap-only peaker to the 5150 network. Scroll sideways on narrow screens.</p>
+          <p class="lab-preset-table-caption"><sup>*</sup> Estimated where not shown on a drawing (Dual Rectifier C<sub>M</sub> includes 20&nbsp;pF drawn at the next grid). <sup>†</sup> Stands in for the SLO-100's idle Normal channel (~0.25&nbsp;dB, 40&nbsp;Hz–12&nbsp;kHz). <sup>‡</sup> Exact parallel sum of 680k&nbsp;∥&nbsp;2&nbsp;nF and 2.2M&nbsp;∥&nbsp;82&nbsp;pF. <sup>§</sup> 250k&nbsp;10A instead of the 1M drawn on RF-1F (1993). 5150-II Inspired applies the II's 1M bleed and 470&nbsp;pF cap-only peaker to the 5150 network.</p>
         </div>
 
         <div class="coupling-panel lab-solver-panel">
@@ -509,7 +533,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space · ngspice</span>
             <h3 id="verification-heading">Verification Notes</h3>
           </div>
-          <p class="lab-solver-copy">Every optional branch is compiled into its own netlist—absent parts are omitted from the matrix rather than approximated with zero or huge values—and V1 is solved inside the network as a 12AX7 small-signal source (<code>μ</code>, <code>r<sub>p</sub></code>) so its plate impedance and cathode shelf track every part swap.</p>
+          <p class="lab-solver-copy">Every optional branch is compiled into its own netlist (absent parts are omitted from the matrix rather than approximated with zero or huge values), and V1 is solved inside the network as a 12AX7 small-signal source (<code>μ</code>, <code>r<sub>p</sub></code>) so its plate impedance and cathode shelf track every part swap.</p>
           <ul class="lab-verify-list">
             <li><strong>AC frequency response:</strong> <code>514</code> independent <code>ngspice</code> sweeps covering all seven presets, Gain positions <code>0</code>–<code>10</code>, all four peaker modes, all five bright modes, and branch combinations match within <code>±0.0001&nbsp;dB</code> magnitude and <code>±0.001°</code> phase.</li>
             <li><strong>V2 grid current &amp; blocking:</strong> <code>35</code> nonlinear <code>ngspice</code> transient simulations verify V2's grid conduction load inside the network: within <code>0.1%</code> of peak swing at 1.5&nbsp;MHz and <code>1%</code> at the audio engine's 192&nbsp;kHz rate.</li>
@@ -525,11 +549,11 @@
           <div class="accordion-list">
             <details class="accordion-item">
               <summary class="accordion-trigger">
-                <span>Can I hear a bright cap, peaker, or grid stopper mod right away?</span>
+                <span>Can I hear a bright cap, treble peaker, or grid stopper mod right away?</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Yes. Click any value on the schematic to change it, toggle branches in or out, press <strong>PLAY</strong> to listen through the matching amp and cab (or load your own DI and IR), and use <strong>A/B</strong> Compare to flip straight between stock and modded circuits.</p>
+                <p>Yes. Click any value on the schematic to change it, toggle branches in or out, press <strong>PLAY</strong> to listen through the matching amp and cab (or load your own DI and IR), and use <strong>A/B</strong> Compare to switch between stock and modded circuits.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -538,7 +562,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and V2's input capacitance, plus V2's grid current in audio. Everything after V2's grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot.</p>
+                <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot; only switching the amp itself updates C<sub>M</sub> to match its input stage.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -547,7 +571,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>0&nbsp;dB represents the unloaded open-circuit gain of that preset's stock V1 with its cathode fully bypassed. Keeping the reference locked lets you see real gain changes when you swap V1's plate resistor, cathode resistor, or B+ supply instead of normalizing them away.</p>
+                <p>0&nbsp;dB is the stock V1's unloaded gain with its cathode fully bypassed. Locking it there means swapping R<sub>P</sub>, R<sub>K</sub>, or B+ shows up directly as a real level change on the plot.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -556,7 +580,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and V2's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;8.6 on a 1M&nbsp;10A pot, roughly 377k before the stopper).</p>
+                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the <a href="/bench-notes/bright-cap-gain-pot-miller/">Bench Note on bright caps, gain pots, and Miller capacitance</a>.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -565,16 +589,16 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>A resistor across the whole pot (like the 5150's 1M load resistor <code>RPAR</code>) loads V1 and the peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M <code>RBP</code> in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap.</p>
+                <p>A resistor across the whole pot (like the 5150's 1M load resistor <code>RPAR</code>) loads V1 and the treble peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M <code>RBP</code> in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap.</p>
               </div>
             </details>
             <details class="accordion-item">
               <summary class="accordion-trigger">
-                <span>Why does V2's grid current matter when I swap the grid stopper or pickup level?</span>
+                <span>Why does grid current matter when I swap the grid stopper or pickup level?</span>
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>When V2 is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling V2's bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes—especially with hot or active pickups.</p>
+                <p>When the next stage is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling its bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes, especially with hot or active pickups. When loading your own DI, you can pick its pickup type to match.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -583,7 +607,34 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Each preset is labeled as based on the amp rather than an exact trace of one chassis. Values not printed on a drawing—such as V1's B+ on some amps and V2's Miller capacitance—are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k&nbsp;10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load.</p>
+                <p>Each preset is labeled as based on the amp rather than an exact trace of one chassis. Published schematics vary by revision (and some carry deliberate errors), and values not printed on a drawing (such as V1's B+ on some amps and the next stage's Miller capacitance) are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k&nbsp;10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load. You can always swap in another revision's value (like a 1M pot on the Dual Rectifier) and hear the difference for yourself.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why do both the SLO-100 and Dual Rectifier use the same listening amp?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The Dual Rectifier's Red channel from the next stage onward is very close to the SLO-100's OD channel: same bypassed 1.8k stage, 39k cold clipper, cathode follower, 47k-slope tone stack, and 6L6GC/5881 power section. The big difference lives in the feedback loop, so the SLO listening amp adds an <strong>NFB</strong> switch: <strong>On</strong> for the SLO-100, and <strong>Off</strong> for the Dual Rectifier (matching Red Modern, moving Presence after the tone stack and turning Depth off).</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What's the difference between the JCM800 and Modded Plexi listening amps?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The JCM800 feeds an unbypassed 10k cold clipper for a tighter, brighter grind. The Modded Plexi feeds a warm-biased, bypassed 2.7k&nbsp;∥&nbsp;10&nbsp;µF second stage with a 470&nbsp;pF plate cap, giving thicker mids and smoother highs before the cathode follower and EL34 power section.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What is the Marshall Modded Plexi preset based on? Does it have clipping diodes?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Think of a certain famous "Green Duke" modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -592,7 +643,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Yes, completely free. No accounts, cookies, ads, or tracking. Any DI clip or custom cabinet IR you load stays inside your browser—nothing is uploaded.</p>
+                <p>Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device.</p>
               </div>
             </details>
           </div>

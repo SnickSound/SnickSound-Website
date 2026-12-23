@@ -11,6 +11,7 @@ import {
 } from '../../gain-control/src/models/config.js';
 import { GainCircuit } from '../../gain-control/src/models/topologies.js';
 import { logFrequencies, analogDirect, toDb } from '../lab/dsp/response.js';
+import { followListen, markLegend, setListen, strokeCurve, testBedHref } from './bright-cap-listen.js';
 
 const F_MIN = 50;
 const F_MAX = 20000;
@@ -130,7 +131,7 @@ function mountSec3Plot(root) {
   const capGroup = root.querySelector('[data-cap-group]');
   const rGroup = root.querySelector('[data-r-group]');
   const altLegendLabel = root.querySelector('[data-alt-legend-label]');
-  const labLinkEl = root.querySelector('[data-sec3-lab-link]');
+  const linkEl = root.querySelector('[data-plot-listen]');
   const normBtn = root.querySelector('[data-toggle-norm]');
   if (!canvas) return;
 
@@ -152,18 +153,16 @@ function mountSec3Plot(root) {
   let traceStock = null;
   let traceNone = null;
   let traceAlt = null;
+  const listening = followListen(linkEl, ['alt', 'stock', 'none'], () => { updateUi(); draw(); });
 
-  function buildLabUrl() {
-    const cmOff = state.cm > 0 ? 'ck' : 'ck-cm';
-    const cmPf = state.cm > 0 ? Math.round(state.cm * 1e12) : 20;
-    const base = `p=jcm800&g=${state.gain}&rk=1.5k&ck=25u&cm=${cmPf}p&pk=off&ms=2`;
-    const capQs = CAP_OPTIONS[state.capIdx].qs;
-    let bBranch = '&b.bs=0';
-    if (state.mode === 'cap') bBranch = `&b.cb=${capQs}`;
-    else if (state.mode === 'series') bBranch = `&b.br=series&b.cb=${capQs}&b.rbs=${SERIES_R_OPTIONS[state.rbsIdx].qs}`;
-    else if (state.mode === 'parallel') bBranch = `&b.br=parallel&b.cb=${capQs}&b.rbp=${PARALLEL_R_OPTIONS[state.rbpIdx].qs}`;
-    else if (state.mode === 'resistor') bBranch = `&b.br=resistor&b.rbp=${PARALLEL_R_OPTIONS[state.rbpIdx].qs}`;
-    return `/gain-control/?v=1&${base}&off=${cmOff}&b.${base}&b.off=${cmOff}${bBranch}`;
+  /** The branch picked is side A, the stock cap side B: the player's third slot switches that one off. */
+  function labHref() {
+    const cap = `cb=${CAP_OPTIONS[state.capIdx].qs}`, across = `rbp=${PARALLEL_R_OPTIONS[state.rbpIdx].qs}`;
+    const branch = {
+      cap, series: `br=series&${cap}&rbs=${SERIES_R_OPTIONS[state.rbsIdx].qs}`, parallel: `br=parallel&${cap}&${across}`,
+      resistor: `br=resistor&${across}`, off: 'bs=0',
+    };
+    return testBedHref({ gain: state.gain, cm: state.cm, a: branch[state.mode], b: 'cb=1n' });
   }
 
   function renderPartGroups() {
@@ -249,7 +248,8 @@ function mountSec3Plot(root) {
       const active = key === 'stock' ? state.showStock : key === 'none' ? state.showNone : state.showAlt;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
-      btn.classList.toggle('is-dimmed', !active);
+      btn.classList.toggle('is-dimmed', !active && listening.heard !== key);
+      markLegend(btn, listening.heard === key);
     }
     if (normNoteEl) {
       normNoteEl.hidden = !state.norm1k;
@@ -269,11 +269,7 @@ function mountSec3Plot(root) {
         `<strong>Gain ${fmtGain(state.gain)}</strong> · 100 Hz: <span style="color:${COLORS.alt}">${label} ${fmtDb(a100)}</span> vs <span style="color:${COLORS.stock}">1 nF ${fmtDb(s100)}</span> · ` +
         `10 kHz: <span style="color:${COLORS.alt}">${fmtDb(a10k)}</span> vs <span style="color:${COLORS.stock}">${fmtDb(s10k)}</span>`;
     }
-    if (labLinkEl) {
-      const url = buildLabUrl();
-      labLinkEl.href = url;
-      labLinkEl.dataset.abUrl = url;
-    }
+    setListen(linkEl, labHref(), `${label}, Gain ${fmtGain(state.gain)}`);
   }
 
   function recompute() {
@@ -354,25 +350,19 @@ function mountSec3Plot(root) {
     ctx.rect(PAD.left, PAD.top, pw, ph);
     ctx.clip();
 
-    function strokeTrace(db, color, dash, width = 2.4) {
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.lineJoin = 'round';
-      ctx.setLineDash(dash);
+    const { heard } = listening;
+    function strokeTrace(id, db, color, dash, width) {
+      const path = new Path2D();
       for (let i = 0; i < freqs.length; i++) {
-        const x = xOf(freqs[i]);
         const y = PAD.top + ((yMax - db[i]) / (yMax - yMin)) * ph;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        path.lineTo(xOf(freqs[i]), y);
       }
-      ctx.stroke();
-      ctx.setLineDash([]);
+      strokeCurve(ctx, path, { id, heard, color, width, dash });
     }
 
-    if (state.showNone && traceNone) strokeTrace(traceNone.db, COLORS.none, [4, 4], 1.8);
-    if (state.showStock && traceStock) strokeTrace(traceStock.db, COLORS.stock, [6, 4], 2.2);
-    if (state.showAlt && traceAlt) strokeTrace(traceAlt.db, COLORS.alt, [], 2.5);
+    if ((state.showNone || heard === 'none') && traceNone) strokeTrace('none', traceNone.db, COLORS.none, [4, 4], 1.8);
+    if ((state.showStock || heard === 'stock') && traceStock) strokeTrace('stock', traceStock.db, COLORS.stock, [6, 4], 2.2);
+    if ((state.showAlt || heard === 'alt') && traceAlt) strokeTrace('alt', traceAlt.db, COLORS.alt, [], 2.5);
 
     if (state.norm1k) {
       const rx = xOf(1000);

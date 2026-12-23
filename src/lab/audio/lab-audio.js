@@ -450,6 +450,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
           throw err;
         }
       }
+      if (gen !== generation) return;   // stopped while it was built: the context stays suspended
       await ctx.resume();
       let clip;
       const requestedClip = clipId;
@@ -478,6 +479,9 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       if (gen === generation && ctx && state === "stopped") ctx.suspend();
     }, SUSPEND_AFTER_MS);
   }
+
+  // Out of sight (screen off, another tab) it stops: a phone slows the page down there, and the sound breaks up.
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 
   return {
     play,

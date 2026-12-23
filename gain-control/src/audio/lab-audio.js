@@ -14,7 +14,7 @@ export const DEFAULT_CLIP = "lp-bridge-rhythm";
 const opening = new Map();
 
 /** @type {import('../../../src/lab/audio/lab-audio.js').AudioLab} */
-const GAIN_CONTROL_AUDIO = Object.freeze({
+export const GAIN_CONTROL_AUDIO = Object.freeze({
   workletUrl: new URL("../dsp/gain-worklet.js", import.meta.url), processor: "gaincontrol", knobs: GAIN_CONTROL.knobs,
   clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: DEFAULT_CLIP, cabs: CABS, defaultCab: ampCab("jcm800"),
   ampOf: (spec) => { opening.set(spec.snapshot.id, spec); return spec.snapshot.id; },

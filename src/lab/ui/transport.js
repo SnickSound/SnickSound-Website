@@ -11,6 +11,8 @@ import { createLoadingNote } from "./loading-note.js";
 const OUT_STOCK = 8;             // 0 dB
 const METER_FLOOR_DB = -60;
 const METER_FALL_DB_S = 20;
+/** From an amp taking over from Bypass until nothing of the bypassed sound is left: the engine's crossfade and the cab's tail. */
+const HANDOVER_MS = 400;
 /** The dial, 0..10, to −48..+12 dB in 6 dB steps per division; 0 mutes. */
 const levelDb = (v) => (v <= 0 ? -Infinity : -48 + 6 * v);
 const dialOf = (db) => (Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) / 6) * 100) / 100) : 0);
@@ -34,30 +36,56 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
   const syncLoading = () => loadingNote(audio.state === "loading" || (audio.state === "playing" && busy));
 
   // --- Output Level ---
-  let userLevelDb = levelDb(OUT_STOCK), lastAutoToast = -Infinity;
+  let userDial = OUT_STOCK, userLevelDb = levelDb(OUT_STOCK), levelNowDb = userLevelDb, lastAutoToast = -Infinity;
   const outKnob = createKnob({
     label: "OUTPUT LEVEL", value: OUT_STOCK, className: "knob-mini", format: (v) => dbText(levelDb(v)), getStock: () => OUT_STOCK,
     onInput: (v) => {
+      userDial = v;
       userLevelDb = levelDb(v);
-      el.outAuto.hidden = true;
-      audio.setLevel(Number.isFinite(userLevelDb) ? 10 ** (userLevelDb / 20) : 0);
-      el.outValue.textContent = dbText(userLevelDb);
+      beforeCutDb = null;
+      showLevel(userLevelDb);
+      sendLevel();
     },
   });
   el.outKnob.replaceWith(outKnob.element);
   el.outAuto.addEventListener("click", () => {
     toast("Output Level was lowered automatically when a peak hit the limiter. Turn OUT up to raise it again.", 5000);
   });
+  const sendLevel = () => audio.setLevel(Number.isFinite(levelNowDb) ? 10 ** (levelNowDb / 20) : 0);
+  /** The level now, with the warning while it is under the one set by hand. */
+  function showLevel(db) {
+    levelNowDb = db;
+    el.outValue.textContent = dbText(db);
+    el.outAuto.textContent = `⚠ AUTO ${dbText(db - userLevelDb)}`;
+    el.outAuto.hidden = db === userLevelDb;
+  }
+  /** Not from the knob itself: setting it ends a drag on it. */
+  function moveKnob(db) {
+    outKnob.setValue(db === userLevelDb ? userDial : dialOf(db));
+    showLevel(db);
+  }
   /** The worklet lowered the level: shown, not sent back, which could undo a deeper cut. */
   function showAutoReduction(gain) {
     const db = toDb(gain), now = performance.now();
-    outKnob.setValue(dialOf(db));
-    el.outValue.textContent = dbText(db);
-    el.outAuto.textContent = `⚠ AUTO ${dbText(db - userLevelDb)}`;
-    el.outAuto.hidden = false;
+    if (bypassHeard) beforeCutDb ??= levelNowDb;
+    moveKnob(db);
     if (now - lastAutoToast <= 4000) return;
     lastAutoToast = now;
     toast(`Output Level lowered automatically to ${dbText(db)}: a peak hit the limiter`);
+  }
+
+  // --- Bypass: far louder than an amp with Gain up, so what it cut from the level comes back with the amp ---
+  let bypassed = false, bypassHeard = false, beforeCutDb = null, handover = 0;
+  function followHandover() {
+    clearTimeout(handover);
+    if (bypassed || !bypassHeard || busy || audio.state !== "playing") return;
+    handover = setTimeout(() => {
+      bypassHeard = false;
+      if (beforeCutDb === null) return;
+      moveKnob(beforeCutDb);
+      beforeCutDb = null;
+      sendLevel();
+    }, HANDOVER_MS);
   }
 
   // --- Meters ---
@@ -106,6 +134,7 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
   const hooks = {
     onState: ({ state }) => {
       syncLoading();
+      followHandover();
       el.play.dataset.state = state;
       clearTimeout(loadingTimer);
       // A short load keeps "PLAY": it changes only after 200 ms.
@@ -125,11 +154,18 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
       if (m.autoReduced) showAutoReduction(m.level);
       scheduleMeters();
     },
-    onBusy: (now) => { busy = now; syncLoading(); },
+    onBusy: (now) => { busy = now; syncLoading(); followHandover(); },
   };
 
   return {
     hooks,
+    /** Whether the side playing has its amp bypassed. Call it after the audio has the change. */
+    setBypassed(on) {
+      if (on === bypassed) return;
+      bypassed = on;
+      if (on) bypassHeard = true;
+      followHandover();
+    },
     attach(a) {
       audio = a;
       el.play.addEventListener("click", () => { if (audio.state === "stopped") audio.play(); else audio.stop(); });

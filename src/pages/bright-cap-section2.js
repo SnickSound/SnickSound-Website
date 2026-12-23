@@ -11,6 +11,7 @@ import {
 } from '../../gain-control/src/models/config.js';
 import { GainCircuit, POT_END_RESISTANCE } from '../../gain-control/src/models/topologies.js';
 import { logFrequencies, analogDirect, toDb } from '../lab/dsp/response.js';
+import { followListen, markLegend, setListen, strokeCurve, testBedHref } from './bright-cap-listen.js';
 
 const F_MIN = 50;
 const F_MAX = 20000;
@@ -264,7 +265,7 @@ function mountSec2Plot(plotRoot, schemRoot) {
   const ampNoteEl = plotRoot.querySelector('[data-amp-note]');
   const slider = plotRoot.querySelector('[data-gain-slider]');
   const valueEl = plotRoot.querySelector('[data-gain-value]');
-  const labLinkEl = plotRoot.querySelector('[data-sec2-lab-link]');
+  const linkEl = plotRoot.querySelector('[data-plot-listen]');
   if (!canvas) return;
 
   const freqs = logFrequencies(F_MIN, F_MAX, POINT_COUNT);
@@ -282,17 +283,18 @@ function mountSec2Plot(plotRoot, schemRoot) {
 
   let traceOn = null;
   let traceOff = null;
+  const listening = followListen(linkEl, ['on', 'off'], () => { updateControls(); draw(); });
 
-  function buildLabUrl() {
-    const potStr = state.pot >= 1e6 ? `${state.pot / 1e6}M` : `${state.pot / 1e3}k`;
-    const rgPart = state.rg > 0 ? `&rg=${state.rg / 1e3}k&on=rg` : '';
-    const bRgPart = state.rg > 0 ? `&b.rg=${state.rg / 1e3}k&b.on=rg` : '';
-    const cmPf = Math.round(state.cm * 1e12);
-    const cmPart = state.cm > 0 ? `&cm=${cmPf}p` : '&cm=20p';
-    const bCmPart = state.cm > 0 ? `&b.cm=${cmPf}p` : '&b.cm=20p';
-    const offList = state.cm > 0 ? 'ck' : 'ck-cm';
-    const bOffList = state.cm > 0 ? 'ck' : 'ck-cm';
-    return `/gain-control/?v=1&p=jcm800&g=${state.gain}&rk=1.5k&ck=25u&rgp=${potStr}&cb=1n${cmPart}${rgPart}&off=${offList}&pk=off&ms=2&b.p=jcm800&b.g=${state.gain}&b.rk=1.5k&b.ck=25u&b.rgp=${potStr}&b.cb=1n${bCmPart}${bRgPart}&b.off=${bOffList}&b.pk=off&b.bs=0&b.ms=2`;
+  const inK = (ohms) => (ohms >= 1e6 ? `${ohms / 1e6}M` : `${ohms / 1e3}k`);
+
+  function labHref() {
+    const stopper = state.rg > 0 ? `&rg=${inK(state.rg)}&on=rg` : '';
+    return testBedHref({ gain: state.gain, cm: state.cm, parts: `rgp=${inK(state.pot)}&cb=1n${stopper}`, b: 'bs=0' });
+  }
+
+  function listenTitle() {
+    const amp = state.ampId && SCHEM_AMPS[state.ampId];
+    return `${amp ? `${amp.label} values` : `${inK(state.pot)} pot`}, Gain ${fmtGain(state.gain)}`;
   }
 
   function updateControls() {
@@ -334,10 +336,12 @@ function mountSec2Plot(plotRoot, schemRoot) {
     }
 
     for (const btn of plotRoot.querySelectorAll('[data-trace-toggle]')) {
-      const active = btn.dataset.traceToggle === 'on' ? state.showOn : state.showOff;
+      const key = btn.dataset.traceToggle;
+      const active = key === 'on' ? state.showOn : state.showOff;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
-      btn.classList.toggle('is-dimmed', !active);
+      btn.classList.toggle('is-dimmed', !active && listening.heard !== key);
+      markLegend(btn, listening.heard === key);
     }
 
     const syncedAmp = state.ampId ? SCHEM_AMPS[state.ampId] : null;
@@ -365,11 +369,7 @@ function mountSec2Plot(plotRoot, schemRoot) {
         `<span style="color:${COLORS.capOff}">off ${fmtDb(off10k)}</span> ` +
         `(Δ ${fmtDb(on10k - off10k)})`;
     }
-    if (labLinkEl) {
-      const url = buildLabUrl();
-      labLinkEl.href = url;
-      labLinkEl.dataset.abUrl = url;
-    }
+    setListen(linkEl, labHref(), listenTitle());
   }
 
   function recompute() {
@@ -452,24 +452,18 @@ function mountSec2Plot(plotRoot, schemRoot) {
     ctx.rect(PAD.left, PAD.top, pw, ph);
     ctx.clip();
 
-    function strokeTrace(db, color, dashed) {
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
-      ctx.lineJoin = 'round';
-      ctx.setLineDash(dashed ? [6, 4] : []);
+    const { heard } = listening;
+    function strokeTrace(id, db, color, dash) {
+      const path = new Path2D();
       for (let i = 0; i < freqs.length; i++) {
-        const x = xOf(freqs[i]);
         const y = PAD.top + ((yMax - db[i]) / (yMax - yMin)) * ph;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        path.lineTo(xOf(freqs[i]), y);
       }
-      ctx.stroke();
-      ctx.setLineDash([]);
+      strokeCurve(ctx, path, { id, heard, color, width: 2.4, dash });
     }
 
-    if (state.showOff && traceOff) strokeTrace(traceOff.db, COLORS.capOff, true);
-    if (state.showOn && traceOn) strokeTrace(traceOn.db, COLORS.capOn, false);
+    if ((state.showOff || heard === 'off') && traceOff) strokeTrace('off', traceOff.db, COLORS.capOff, [6, 4]);
+    if ((state.showOn || heard === 'on') && traceOn) strokeTrace('on', traceOn.db, COLORS.capOn, []);
 
     if (state.norm1k) {
       const rx = xOf(1000);

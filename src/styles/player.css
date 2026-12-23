@@ -45,6 +45,11 @@
   background: rgba(230, 138, 62, 0.24);
 }
 
+/* Under a table row's title, in the column a phone shows without scrolling. */
+.listen-row {
+  margin-top: 7px;
+}
+
 /* A preset in the text: heard right there, or loaded in the plot. One control in two halves. */
 .preset-pair {
   display: inline-flex;

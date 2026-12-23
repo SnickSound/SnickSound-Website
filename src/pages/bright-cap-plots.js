@@ -10,6 +10,7 @@ import {
 } from '../../gain-control/src/models/config.js';
 import { GainCircuit } from '../../gain-control/src/models/topologies.js';
 import { logFrequencies, analogDirect, toDb } from '../lab/dsp/response.js';
+import { followListen, markLegend, setListen, stockHref, strokeCurve, testBedHref } from './bright-cap-listen.js';
 
 const F_MIN = 50;
 const F_MAX = 20000;
@@ -36,10 +37,12 @@ const FREQ_LABELS = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 const PLOT_DEFS = Object.freeze({
   'miller-testbed': Object.freeze({
     preset: 'jcm800',
-    defaultGain: 7.22,
+    defaultGain: 5,
     jumps: Object.freeze([2, 5, 7.22, 8, 10]),
     brightLabel: '100 pF bright cap on',
     cmValuePf: 100,
+    labHref: ({ gain, miller }) => testBedHref({ gain, cm: miller ? 100e-12 : 0, parts: 'cb=100p', b: 'bs=0' }),
+    listenTitle: '100 pF on a flat test bed',
     capOnNote: 'With 100 pF bright cap',
     capOffNote: 'Bright cap off',
     configure(cfg) {
@@ -56,15 +59,11 @@ const PLOT_DEFS = Object.freeze({
     jumps: Object.freeze([2, 5, 6, 7, 8, 10]),
     brightLabel: '1 nF bright cap on',
     cmValuePf: 20,
+    labHref: ({ gain, miller }) => stockHref({ preset: 'jcm800', gain, miller }),
+    listenTitle: 'Stock JCM800 2203',
     capOnNote: 'With 1 nF bright cap',
     capOffNote: 'Bright cap off',
-    configure(cfg) {
-      cfg.parts.RK = 1.5e3;
-      cfg.branches.cathodeCap = false;
-      cfg.peaker = 'off';
-      cfg.parts.CB = 1e-9;
-      cfg.parts.CM = 20e-12;
-    },
+    configure() {},   // the lab's default JCM800, peaker and cathode cap included
   }),
 });
 
@@ -141,6 +140,8 @@ function mountComparisonPlot(root, def) {
   let traceOff = null;
   const legendBtns = Array.from(root.querySelectorAll('[data-trace-toggle]'));
   const normNoteEl = root.querySelector('[data-norm-note]');
+  const linkEl = root.querySelector('[data-plot-listen]');
+  const listening = followListen(linkEl, ['on', 'off'], () => { updateUi(); draw(); });
 
   function recompute() {
     traceOn = evalTrace(def, freqs, state.gain, true, state.millerOn, state.norm1k);
@@ -180,8 +181,14 @@ function mountComparisonPlot(root, def) {
       const active = key === 'on' ? state.showOn : state.showOff;
       btn.setAttribute('aria-pressed', String(active));
       btn.classList.toggle('is-active', active);
-      btn.classList.toggle('is-dimmed', !active);
+      btn.classList.toggle('is-dimmed', !active && listening.heard !== key);
+      markLegend(btn, listening.heard === key);
     }
+    setListen(
+      linkEl,
+      def.labHref({ gain: state.gain, miller: state.millerOn }),
+      `${def.listenTitle}, Gain ${fmtGain(state.gain)}`,
+    );
     if (detailEl && traceOn && traceOff) {
       const on10k = valueAt(freqs, traceOn.db, 10000);
       const off10k = valueAt(freqs, traceOff.db, 10000);
@@ -270,24 +277,18 @@ function mountComparisonPlot(root, def) {
     ctx.rect(PAD.left, PAD.top, pw, ph);
     ctx.clip();
 
-    function strokeTrace(db, color, dashed) {
-      ctx.beginPath();
-      ctx.strokeStyle = color;
-      ctx.lineWidth = 2.4;
-      ctx.lineJoin = 'round';
-      ctx.setLineDash(dashed ? [6, 4] : []);
+    const { heard } = listening;
+    function strokeTrace(id, db, color, dash) {
+      const path = new Path2D();
       for (let i = 0; i < freqs.length; i++) {
-        const x = xOf(freqs[i]);
         const y = PAD.top + ((yMax - db[i]) / (yMax - yMin)) * ph;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        path.lineTo(xOf(freqs[i]), y);
       }
-      ctx.stroke();
-      ctx.setLineDash([]);
+      strokeCurve(ctx, path, { id, heard, color, width: 2.4, dash });
     }
 
-    if (state.showOff && traceOff) strokeTrace(traceOff.db, COLORS.capOff, true);
-    if (state.showOn && traceOn) strokeTrace(traceOn.db, COLORS.capOn, false);
+    if ((state.showOff || heard === 'off') && traceOff) strokeTrace('off', traceOff.db, COLORS.capOff, [6, 4]);
+    if ((state.showOn || heard === 'on') && traceOn) strokeTrace('on', traceOn.db, COLORS.capOn, []);
 
     if (state.norm1k) {
       const rx = xOf(1000);

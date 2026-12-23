@@ -18,8 +18,9 @@
 .front-panel-controls .knob-label { font-size: 10.5px; letter-spacing: 0.12em; }
 .front-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* The plot takes the height the schematic leaves beside it. */
+/* The schematic is wider than Tone Stack Lab's: the larger share shows it whole from 1280px. The plot takes the height it leaves beside it. */
 @media (min-width: 1121px) {
+  .lab-hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
   .plot-wrap { display: flex; flex-direction: column; }
   #mag-canvas { flex: 1 1 290px; min-height: 290px; height: 0; }
 }
