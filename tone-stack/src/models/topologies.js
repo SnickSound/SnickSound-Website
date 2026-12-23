@@ -61,19 +61,12 @@
  * No DOM access (AudioWorklet-safe).
  */
 
-import { Circuit } from "../dsp/mna.js";
-import { LoadProbe, DrivenLoadProbe } from "../dsp/load-probe.js";
+import { NetworkCircuit, topologyRegistry, POT_END_RESISTANCE } from "../../../src/lab/models/network-circuit.js";
 import { SKYLINER } from "./topology-skyliner.js";
 import { TOPBOOST } from "./topology-topboost.js";
 import { TWEED5E3 } from "./topology-5e3.js";
 
-/**
- * Residual resistance at a pot's end stop (wiper contact + termination), in
- * ohms. Real pots never reach exactly 0 Ω. Keeping a small residual keeps
- * the nodal matrices non-singular at full rotation, and the SPICE
- * references use the same element values, so tests compare like with like.
- */
-export const POT_END_RESISTANCE = 1;
+export { POT_END_RESISTANCE };
 
 /**
  * @typedef {Object} TmbOptions
@@ -221,81 +214,39 @@ const TMB = Object.freeze({
   values: Object.freeze(["R1", "R2", "R3", "R4", "C1", "C2", "C3", "RS", "RL", "RV", "CB", "RL2", "RW", "CM"]),
 });
 
-/**
- * Each topology: its `label` (the schematic panel's title), `normalize(options)`,
- * `key(normalized)`, `netlist(normalized)`, `required(normalized)` (the values
- * `apply` reads), `apply(stack, params)`, and the ids of its elements and values.
- * Optional `warmup: { prerollMs, warmupMs }`: its own warm-up for a switch into
- * it (StackEngine), in place of the engine's, for slow modes the engine's
- * preroll would leave unsettled. Optional `probe`: where a tube's AC load is
- * read (`LoadProbe`), or a function of the normalized options giving it.
- */
-const TOPOLOGIES = Object.freeze({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
-
-function topologyDef(topology) {
-  const def = Object.hasOwn(TOPOLOGIES, topology) ? TOPOLOGIES[topology] : undefined;
-  if (!def) throw new RangeError(`Unknown topology "${topology}"`);
-  return def;
-}
+/** Tone Stack Lab's topologies, each as `topologyRegistry` describes. */
+const TOPOLOGIES = topologyRegistry({ tmb: TMB, skyliner: SKYLINER, topboost: TOPBOOST, tweed5e3: TWEED5E3 });
 
 /** Component values a stack may read, over every topology (the engine's smoothed values). */
-export const STACK_VALUE_IDS = Object.freeze([...new Set(Object.values(TOPOLOGIES).flatMap((d) => d.values))]);
+export const STACK_VALUE_IDS = TOPOLOGIES.values;
 
 /** The longest own preroll and warm-up over every topology (0 without any): the engine sizes its buffers for them. */
-export const LONGEST_WARMUP = Object.freeze({
-  prerollMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.prerollMs ?? 0)),
-  warmupMs: Math.max(0, ...Object.values(TOPOLOGIES).map((d) => d.warmup?.warmupMs ?? 0)),
-});
+export const LONGEST_WARMUP = TOPOLOGIES.longestWarmup;
 
 /** The topology's name, for the schematic panel's title. */
 export function topologyLabel(topology) {
-  return topologyDef(topology).label;
+  return TOPOLOGIES.def(topology).label;
 }
 
 export function topologyKey(topology, options) {
-  const def = topologyDef(topology);
+  const def = TOPOLOGIES.def(topology);
   return def.key(def.normalize(options));
 }
 
 /** Component values the stack reads with these options (each must be set). */
 export function requiredValues(topology, options) {
-  const def = topologyDef(topology);
+  const def = TOPOLOGIES.def(topology);
   return def.required(def.normalize(options));
 }
 
-/**
- * A compiled tone stack: a Circuit plus an allocation-free `apply(params)`
- * that writes parameter values into the circuit's element slots.
- */
-export class ToneStackCircuit {
+/** A compiled tone stack. */
+export class ToneStackCircuit extends NetworkCircuit {
   /**
    * @param {"tmb"|"skyliner"|"topboost"|"tweed5e3"} topology
    * @param {Object & { potEndResistance?: number }} [options]  the topology's options
    *        (`TmbOptions` for "tmb")
    */
-  constructor(topology, options = {}) {
-    const def = topologyDef(topology);
-    const o = def.normalize(options);
-    this.topology = topology;
-    Object.assign(this, o);
-    this.key = def.key(o);
-    /** Its own warm-up (`{ prerollMs, warmupMs }`), or null for the engine's. */
-    this.warmup = def.warmup ?? null;
-    this.potEnd = options.potEndResistance ?? POT_END_RESISTANCE;
-    this.circuit = new Circuit(def.netlist(o));
-    const slot = (id) => this.circuit.slot.get(id)?.i ?? -1;
-    this._i = Object.fromEntries(def.elements.map((id) => [id, slot(id)]));
-    this._apply = def.apply;
-    /**
-     * The load its topology probes, or null: at a node (`LoadProbe`), or two tubes driven at once
-     * (`DrivenLoadProbe`, `kind: "driven"`); `def.probe` may depend on the options.
-     */
-    const probe = typeof def.probe === "function" ? def.probe(o) : def.probe;
-    this.probe = !probe ? null : probe.kind === "driven" ? new DrivenLoadProbe(this.circuit, probe) : new LoadProbe(this.circuit, probe);
-  }
-
-  /** @param {StackParams} p */
-  apply(p) {
-    this._apply(this, p);
+  constructor(topology, options) {
+    super(topology, TOPOLOGIES.def(topology), options);
   }
 }

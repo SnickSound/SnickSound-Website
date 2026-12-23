@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before You Clip That Bright Cap | SnickSound</title>
+  <meta name="description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
+  <link rel="canonical" href="https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="Before You Clip That Bright Cap: Gain Pots, Grid Stoppers &amp; Miller Capacitance | SnickSound" />
+  <meta property="og:description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
+  <meta property="og:url" content="https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-bright-cap.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Frequency response plot comparing 1 nF bright cap ON, OFF, parallel 1M, series 220k, and 470k grid stopper curves on SnickSound Bench Notes" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Before You Clip That Bright Cap: Gain Pots, Grid Stoppers &amp; Miller Capacitance | SnickSound" />
+  <meta name="twitter:description" content="How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-bright-cap.png" />
+  <meta name="twitter:image:alt" content="Frequency response plot comparing 1 nF bright cap ON, OFF, parallel 1M, series 220k, and 470k grid stopper curves on SnickSound Bench Notes" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../../src/styles/article.css?v=20261221b" />
+  <link rel="stylesheet" href="../../src/styles/player.css?v=20261222j" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/#article",
+        "headline": "Before You Clip That Bright Cap: Gain Pots, Grid Stoppers & Miller Capacitance",
+        "description": "How bright caps interact with gain pots, grid stoppers, and Miller capacitance across classic tube amps, with live plots and A/B audio from Gain Control Lab.",
+        "url": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/",
+        "datePublished": "2026-12-22",
+        "dateModified": "2026-12-22",
+        "inLanguage": "en",
+        "image": "https://www.snicksound.com/assets/og-bright-cap.png",
+        "author": {
+          "@id": "https://www.snicksound.com/#snick"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "about": [
+          "Guitar tube amp bright cap",
+          "Miller capacitance compensation",
+          "Gain potentiometer source impedance",
+          "Grid stopper resistor",
+          "Series and parallel bright cap resistors"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/#faq",
+        "url": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/#faq",
+        "inLanguage": "en",
+        "dateModified": "2026-12-22",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Were bright caps added to compensate for Miller capacitance?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Bright caps might have originally been used to offset high-frequency loss from the next stage's Miller capacitance. The catch is that they peak in different places: the cap's bypass peaks at low Gain, while Miller roll-off peaks around Gain 7.2 on a 10A pot driven from a low-impedance source (250k wiper impedance), or up around 8.6 with a 470k treble peaker ahead of a 1M pot (roughly 377k)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why did later high-gain amps move from 1M down to 500k or 250k gain pots?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hard to say for sure why each designer changed it, and plenty of amp tweaks simply came from trying parts until it sounded right. Lowering the pot from 1M to 500k to 250k does a few things at once: it keeps the Miller roll-off steadier across the dial (rather than removing it, especially with a 470k stopper in line), shifts a fixed 1 nF bright cap higher in frequency, and loads the peaker and V1 harder. Some builders also point to lower hiss, though reducing gain changes noise anyway."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do the grid stopper and Miller capacitance change what I hear from a bright cap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A grid stopper sits right ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. On an SLO-100 (where C_miller is roughly 110 pF), removing the 470k stopper opens up the top end and turns the bright cap's mid-focused peak into a much brighter, more aggressive response. The stopper also limits grid current when V2 is driven hard, helping prevent blocking distortion."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between a resistor in series vs. parallel with a bright cap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A resistor in series with the bright cap puts a ceiling on the maximum treble boost at low Gain. A resistor in parallel with the bright cap raises the low/mid floor at low Gain and reshapes the effective pot taper, as seen on the original 5150's 1M resistor in parallel with its 1 nF bright cap."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a resistor across the whole gain pot do the same thing as a parallel bright resistor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A resistor across the whole pot (like the 5150's first 1M resistor) loads the source evenly and drops the effective pot value without changing the taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, raising the low-Gain level and reshaping the effective taper."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Bench Notes",
+            "item": "https://www.snicksound.com/bench-notes/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Before You Clip That Bright Cap: Gain Pots, Grid Stoppers & Miller Capacitance",
+            "item": "https://www.snicksound.com/bench-notes/bright-cap-gain-pot-miller/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-nav-section="bench-notes">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/">Gain Control Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/" aria-current="page">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="article-hero">
+      <div class="container">
+        <div class="article-hero-inner">
+          <nav class="article-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">SnickSound</a>
+            <span aria-hidden="true">/</span>
+            <a href="/bench-notes/">Bench Notes</a>
+            <span aria-hidden="true">/</span>
+            <span>Bright Caps &amp; Miller Capacitance</span>
+          </nav>
+
+          <div class="hero-badges">
+            <span class="p-touch-label">Bench Notes</span>
+            <span class="status-pill">Circuit Analysis</span>
+          </div>
+
+          <h1>Before You Clip That <span>Bright Cap</span>: Gain Pots, Grid Stoppers &amp; Miller Capacitance</h1>
+
+          <p class="article-lead">
+            Why bright caps exist, how pot value, grid stoppers, and Miller capacitance reshape them across the JCM800, SLO-100, Dual Rectifier, and 5150, and what to try before cutting one leg.
+          </p>
+
+          <div class="article-byline">
+            <span>By <strong>Snick</strong></span>
+            <span>Published <time datetime="2026-12-22">Dec 22, 2026</time></span>
+            <span>~12 min read</span>
+            <span>Gain Control Lab Companion</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-section">
+      <div class="container">
+        <article class="article-layout article-prose">
+          <nav class="article-toc" aria-label="On this page">
+            <div class="article-toc-label">On this page</div>
+            <ol>
+              <li><a href="#imperfect-miller-fix">An imperfect fix for Miller capacitance</a></li>
+              <li><a href="#grid-stopper-pot-progression">Grid stoppers &amp; pot values: JCM800, SLO-100, Dual Rectifier &amp; 5150</a></li>
+              <li><a href="#alternative-wirings">Options other than clipping: cap size, series R, and parallel R</a></li>
+              <li><a href="#non-mv-vs-mv">Non-MV vs. Master Volume amps (and the guitar volume knob)</a></li>
+              <li><a href="#bench-guide">Symptom-to-mod bench guide</a></li>
+              <li><a href="#try-in-lab">Try it in Gain Control Lab</a></li>
+              <li><a href="#faq">Quick FAQ</a></li>
+            </ol>
+          </nav>
+
+          <!-- 0. Intro & Scope -->
+          <p>
+            Snipping one leg off a bright cap is usually the first mod builders reach for when an amp sounds fizzy at low Gain. Sometimes that fixes it; other times you turn the knob back up and wonder where the cut went. Looking at the JCM800, SLO-100, Dual Rectifier, and 5150 schematics together makes it easier to choose a tweak that keeps what works.
+          </p>
+
+          <div class="article-note">
+            <span class="article-note-label">Scope</span>
+            <p>
+              Every plot and audio clip on this page runs directly on <strong>Gain Control Lab</strong>. The plots show its small-signal model (V1 into the gain control into V2's grid with <code>C_miller</code>, using standard 10A audio-taper pots<a href="#taper-note" aria-label="Pot taper note">*</a>); the audio adds the rest of the amp after it.
+              To keep the bright cap easy to read, most of the comparison plots leave V1's cathode unbypassed and skip the treble peaker, because a partial bypass cap and a peaker otherwise tilt the slope even with Gain on 10. (Treble peakers will get their own Bench Note later.)
+              If you want a refresher on voltage dividers or Miller capacitance first, start with <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note #1</a>.
+            </p>
+            <p>
+              Throughout this article you can click <strong>Listen</strong> right on the plots and table rows to hear the difference, but fair warning, some of these are very subtle when you're not the one holding the guitar!
+            </p>
+          </div>
+
+          <!-- 1. Imperfect fix for Miller capacitance -->
+          <h2 id="imperfect-miller-fix">1. An imperfect fix for Miller capacitance</h2>
+
+          <p>
+            Bright caps might have been originally put across volume and gain pots to make up for treble lost to the following stage's Miller capacitance. As you will see below though, cap or no cap, there is no free lunch and no such thing as a perfectly flat volume control in a tube amp. Drag the Gain slider below on a flat test bed feeding <code>100 pF</code> of Miller capacitance, and watch how the cap-on and cap-off curves move apart.
+          </p>
+
+          <!-- Interactive Plot #1 (Gain Control Lab: flat JCM800 test bed, 1M pot, 100 pF bright, 100 pF C_miller) -->
+          <figure class="article-plot-card" data-bright-cap-plot="miller-testbed">
+            <div class="listen-spot listen-spot-top" id="testbedListen"></div>
+            <div class="plot-controls">
+              <label class="plot-slider-label" for="plot1-gain">Gain<span class="plot-slider-value" data-gain-value>5</span></label>
+              <input id="plot1-gain" class="plot-slider" type="range" min="1" max="10" step="0.02" value="5" data-gain-slider />
+              <div class="plot-jump-group" role="group" aria-label="Quick Gain settings">
+                <button type="button" class="plot-jump-btn" data-gain-jump="2">2</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="5">5</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="7.22">7.2</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="8">8</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="10">10</button>
+              </div>
+              <button type="button" class="plot-toggle-btn is-active" data-toggle-cm aria-pressed="true">C_miller (100 pF): ON</button>
+              <button type="button" class="plot-toggle-btn" data-toggle-norm aria-pressed="false">Norm 1 kHz: OFF</button>
+            </div>
+            <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 50 Hz to 20 kHz comparing a 100 pF bright cap on and off on a flat 1M gain pot feeding 100 pF of Miller capacitance"></canvas>
+            <div class="plot-legend" role="group" aria-label="Toggle traces">
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="on" aria-pressed="true" style="--trace-color: #e68a3e;">
+                <span class="plot-legend-swatch" aria-hidden="true"></span><span>With 100 pF bright cap</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="off" aria-pressed="true" style="--trace-color: #7fb4e0;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Bright cap off</span>
+              </button>
+            </div>
+            <div class="plot-detail" data-plot-detail aria-live="polite"></div>
+            <div class="plot-detail" data-norm-note hidden style="margin-top: 4px; color: var(--amber);"></div>
+            <a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=5&amp;rk=1.5k&amp;ck=25u&amp;off=ck&amp;pk=off&amp;ms=2&amp;cm=100p&amp;cb=100p&amp;b.p=jcm800&amp;b.g=5&amp;b.rk=1.5k&amp;b.ck=25u&amp;b.off=ck&amp;b.pk=off&amp;b.ms=2&amp;b.cm=100p&amp;b.cb=100p&amp;b.bs=0" data-listen="100 pF on a flat test bed, Gain 5" data-plot-listen data-listen-spot="testbedListen" data-listen-slots='[["100 pF", ""], ["Cap off", "ab=b"]]'>Open in Gain Control Lab</a>
+            <figcaption class="article-table-caption" style="margin: 10px 0 0;">
+              1M pot (10A taper), 100 pF Miller capacitance, unbypassed 1.5k cathode, no treble peaker. Curves are computed live from Gain Control Lab's solver.
+            </figcaption>
+          </figure>
+
+          <ul>
+            <li><strong>Watch the gap around <code>7.2</code>:</strong> At the <code>500k / 500k</code> split on a 10A pot, the cap-on line sits dead flat through the guitar range while the cap-off line droops in the treble. Toggle <code>C_miller</code> off and watch the dashed curve snap flat too.</li>
+            <li><strong>Sweep up to <code>10</code>:</strong> Past <code>7.2</code>, the bright cap fades out quickly as the upper resistance disappears. Both traces dip softly at <code>8</code> and <code>9</code>, then meet up again at <code>10</code>.</li>
+            <li><strong>Sweep down toward <code>2</code>:</strong> Here Miller loss practically vanishes (toggle <code>C_miller</code> to check), yet the bright cap pushes the upper trace far above the cap-off line.</li>
+            <li><strong>Bottom line:</strong> One fixed cap only cancels Miller loss at one dial setting, and overcompensates everywhere below it.</li>
+          </ul>
+
+          <div class="article-note">
+            <span class="article-note-label">Not always about Miller</span>
+            <p>
+              Not every amp puts a bright cap there to cancel Miller loss. On a <strong>JCM800 2203</strong>, V1B runs an unbypassed <code>10k</code> cathode with no grid stopper, so Miller capacitance stays around <code>20 pF</code> and barely rolls off any treble. Its <code>1 nF</code> bright cap is strictly a tone choice. Low Gain gets noticeably thinner and brighter, which is the exact reason so many players clip it. The flip side is how that same cap behaves higher up: it helps one range of the pot at the cost of another, and around <code>6</code> to <code>8</code> it sits right in the sweet spot where I run my own JCM800.
+            </p>
+            <figure class="article-plot-card" data-bright-cap-plot="jcm800-stock" style="margin: 16px 0 4px;">
+              <div class="listen-spot listen-spot-top" id="jcm800Listen"></div>
+              <div class="plot-controls">
+                <label class="plot-slider-label" for="plot1b-gain">Gain<span class="plot-slider-value" data-gain-value>7</span></label>
+                <input id="plot1b-gain" class="plot-slider" type="range" min="1" max="10" step="0.1" value="7" data-gain-slider />
+                <div class="plot-jump-group" role="group" aria-label="Quick Gain settings">
+                  <button type="button" class="plot-jump-btn" data-gain-jump="2">2</button>
+                  <button type="button" class="plot-jump-btn" data-gain-jump="5">5</button>
+                  <button type="button" class="plot-jump-btn" data-gain-jump="6">6</button>
+                  <button type="button" class="plot-jump-btn" data-gain-jump="7">7</button>
+                  <button type="button" class="plot-jump-btn" data-gain-jump="8">8</button>
+                  <button type="button" class="plot-jump-btn" data-gain-jump="10">10</button>
+                </div>
+                <button type="button" class="plot-toggle-btn is-active" data-toggle-cm aria-pressed="true">C_miller (20 pF): ON</button>
+                <button type="button" class="plot-toggle-btn" data-toggle-norm aria-pressed="false">Norm 1 kHz: OFF</button>
+              </div>
+              <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 50 Hz to 20 kHz comparing a stock JCM800 2203 with its 1 nF bright cap on and off"></canvas>
+              <div class="plot-legend" role="group" aria-label="Toggle traces">
+                <button type="button" class="plot-legend-item is-active" data-trace-toggle="on" aria-pressed="true" style="--trace-color: #e68a3e;">
+                  <span class="plot-legend-swatch" aria-hidden="true"></span><span>With 1 nF bright cap</span>
+                </button>
+                <button type="button" class="plot-legend-item is-active" data-trace-toggle="off" aria-pressed="true" style="--trace-color: #7fb4e0;">
+                  <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Bright cap off</span>
+                </button>
+              </div>
+              <div class="plot-detail" data-plot-detail aria-live="polite"></div>
+            <div class="plot-detail" data-norm-note hidden style="margin-top: 4px; color: var(--amber);"></div>
+              <a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=7&amp;b.p=jcm800&amp;b.g=7&amp;b.bs=0" data-listen="Stock JCM800 2203, Gain 7" data-plot-listen data-listen-spot="jcm800Listen" data-listen-slots='[["1 nF", ""], ["Cap off", "ab=b"]]'>Open in Gain Control Lab</a>
+              <figcaption class="article-table-caption" style="margin: 10px 0 0;">
+                Stock JCM800 2203 values from Gain Control Lab, treble peaker and cathode bypass included, since the bright cap was voiced to work with them.
+              </figcaption>
+            </figure>
+            <ul style="margin: 12px 0 0 20px;">
+              <li><strong>Watch <code>10</code> down to <code>6</code>:</strong> Turning down shaves off low-end energy fast while leaving the upper mids and highs mostly intact. You get tighter gain that cuts cleanly through a band mix. Turn the bright cap off and all frequencies drop at once, so you lose that control over thick versus tight. For all its quirks down low, the cap is a big part of why a JCM800 sounds like a JCM800.</li>
+              <li><strong>Drop under <code>5</code> and it loses its charm:</strong> By <code>5</code>, the gap between bass and treble has almost peaked, and now the upper mids start dropping too. That combo lands in a nasal, dirty-clean spot that feels a lot less rewarding under the fingers.</li>
+              <li><strong>Almost zero Miller effect:</strong> Flip <code>C_miller</code> on and off to verify. At <code>20 pF</code> with no grid stopper, the cap is really just acting as a tone control.</li>
+            </ul>
+          </div>
+
+          <!-- 2. Grid stopper & pot value progression -->
+          <h2 id="grid-stopper-pot-progression">2. Grid stoppers &amp; pot values: JCM800, SLO-100, Dual Rectifier &amp; 5150</h2>
+
+          <p>
+            Line up four classic high-gain schematics and a clear lineage shows up right after V1. Starting from the JCM800, the SLO-100 introduced a <code>470k</code> grid stopper and a <code>500k</code> pot into a much higher-gain V2 stage. Both the Dual Rectifier and the original 5150 derived from the SLO-100, keeping the <code>1 nF</code> bright cap and <code>470k</code> stopper while changing the pot and bright branch around them.
+          </p>
+
+          <!-- Aligned 4-amp interactive SVG schematic -->
+          <figure class="article-plot-card" style="margin: 22px 0 18px;" data-bright-cap-schematic>
+            <div class="plot-controls" style="margin-bottom: 10px;">
+              <div class="plot-jump-group" role="group" aria-label="Select amp topology" style="flex-wrap: wrap;">
+                <span class="plot-slider-label" style="margin-right: 4px;">Amp</span>
+                <button type="button" class="plot-jump-btn" data-schem-amp="jcm800" aria-pressed="false">JCM800 2203</button>
+                <button type="button" class="plot-jump-btn is-active" data-schem-amp="slo100" aria-pressed="true">SLO-100 (OD)</button>
+                <button type="button" class="plot-jump-btn" data-schem-amp="dualrec" aria-pressed="false">Dual Rectifier</button>
+                <button type="button" class="plot-jump-btn" data-schem-amp="peavey5150" aria-pressed="false">5150 (Lead)</button>
+              </div>
+            </div>
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; border-radius: 3px; border: 1px solid rgba(100,125,148,0.28); background: #0f1d2c;">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 390" role="img" aria-labelledby="schemBcTitle schemBcDesc" style="display: block; width: 100%; min-width: 700px; height: auto; font-family: 'IBM Plex Mono', ui-monospace, monospace;">
+                <title id="schemBcTitle">Aligned comparison schematic of V1 to V2 gain control</title>
+                <desc id="schemBcDesc">Fixed-layout schematic comparing JCM800 2203, SLO-100 OD, Dual Rectifier Red, and Peavey 5150 Lead gain controls, highlighting optional bleed, parallel pot load, parallel bright resistor, and grid stopper branches.</desc>
+                <style>
+                  .b-wire { fill: none; stroke: #9eb0c0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+                  .b-sig { fill: none; stroke: #ede8dc; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+                  .b-part { fill: none; stroke: #ede8dc; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+                  .b-amber { fill: none; stroke: #e68a3e; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+                  .b-blue { fill: none; stroke: #7fb4e0; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+                  .b-gnd { fill: none; stroke: #8aa3ba; stroke-width: 1.7; stroke-linecap: round; }
+                  .b-node { fill: #ede8dc; }
+                  .b-lbl { fill: #8ea3b7; font-size: 11px; font-weight: 500; }
+                  .b-val { fill: #ede8dc; font-size: 13px; font-weight: 600; }
+                  .b-sub { fill: #8aa3ba; font-size: 10.5px; }
+                  .b-a { fill: #e68a3e; font-size: 12px; font-weight: 600; }
+                  .b-b { fill: #7fb4e0; font-size: 11.5px; font-weight: 600; }
+                </style>
+                <defs>
+                  <pattern id="bpGridBc" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,125,148,0.08)" stroke-width="1"/>
+                  </pattern>
+                </defs>
+                <rect x="0" y="0" width="980" height="390" fill="url(#bpGridBc)"/>
+
+                <!-- V1 stage -->
+                <text x="18" y="218" class="b-lbl">IN</text>
+                <circle cx="40" cy="214" r="4.5" fill="#0f1d2c" stroke="#e68a3e" stroke-width="2"/>
+                <path class="b-sig" d="M 45 214 L 78 214"/>
+                <circle class="b-part" cx="108" cy="214" r="30"/>
+                <path class="b-part" d="M 96 198 L 120 198 M 108 198 L 108 184"/>
+                <path class="b-part" d="M 78 214 L 93 214"/>
+                <path class="b-part" d="M 96 214 L 120 214" stroke-dasharray="4 3"/>
+                <path class="b-part" d="M 96 232 L 96 228 L 120 228 L 120 232 M 108 228 L 108 244"/>
+                <text x="108" y="264" text-anchor="middle" class="b-lbl">V1 (12AX7)</text>
+
+                <!-- RP & B+ -->
+                <path class="b-sig" d="M 108 184 L 108 156"/>
+                <circle class="b-node" cx="108" cy="156" r="3.2"/>
+                <path class="b-wire" d="M 108 156 L 108 138"/>
+                <path class="b-part" d="M 108 138 L 101 133 L 115 123 L 101 113 L 115 103 L 101 93 L 108 88"/>
+                <path class="b-wire" d="M 108 88 L 108 62"/>
+                <path class="b-wire" d="M 98 62 L 118 62"/>
+                <text x="108" y="52" text-anchor="middle" class="b-lbl">B+ (AC GND)</text>
+                <text x="90" y="114" text-anchor="end" class="b-lbl">RP</text>
+                <text x="90" y="129" text-anchor="end" class="b-val" data-val="rp">220k</text>
+
+                <!-- RK & CK -->
+                <path class="b-wire" d="M 108 244 L 108 282"/>
+                <circle class="b-node" cx="108" cy="274" r="3"/>
+                <path class="b-part" d="M 108 282 L 101 287 L 115 297 L 101 307 L 115 317 L 101 327 L 108 332"/>
+                <path class="b-wire" d="M 108 332 L 108 348"/>
+                <path class="b-gnd" d="M 96 348 L 120 348 M 100 354 L 116 354 M 104 360 L 112 360"/>
+                <text x="90" y="306" text-anchor="end" class="b-lbl">RK</text>
+                <text x="90" y="321" text-anchor="end" class="b-val" data-val="rk">1.8k</text>
+                <path class="b-wire" d="M 108 274 L 164 274 L 164 303"/>
+                <path class="b-part" d="M 150 303 L 178 303 M 150 312 L 178 312"/>
+                <path class="b-wire" d="M 164 312 L 164 348"/>
+                <path class="b-gnd" d="M 152 348 L 176 348 M 156 354 L 172 354 M 160 360 L 168 360"/>
+                <text x="184" y="306" text-anchor="start" class="b-lbl">CK</text>
+                <text x="184" y="321" text-anchor="start" class="b-val" data-val="ck">1 µF</text>
+
+                <!-- Coupling cap CC -->
+                <path class="b-sig" d="M 108 156 L 244 156"/>
+                <path class="b-part" d="M 244 140 L 244 172 M 254 140 L 254 172"/>
+                <text x="249" y="130" text-anchor="middle" class="b-lbl">CC</text>
+                <text x="249" y="191" text-anchor="middle" class="b-val" data-val="cc">20 nF</text>
+                <path class="b-sig" d="M 254 156 L 368 156"/>
+
+                <!-- Bleed resistor RB (optional) -->
+                <g data-branch="rb">
+                  <circle class="b-node" cx="312" cy="156" r="3"/>
+                  <path class="b-wire" d="M 312 156 L 312 198"/>
+                  <path class="b-part" d="M 312 198 L 305 203 L 319 213 L 305 223 L 319 233 L 305 243 L 312 248"/>
+                  <path class="b-wire" d="M 312 248 L 312 272"/>
+                  <path class="b-gnd" d="M 300 272 L 324 272 M 304 278 L 320 278 M 308 284 L 316 284"/>
+                  <text x="312" y="302" text-anchor="middle" class="b-lbl">RB</text>
+                  <text x="312" y="317" text-anchor="middle" class="b-val" data-val="rb">820k</text>
+                  <text x="312" y="332" text-anchor="middle" class="b-sub" data-val="rb-sub">idle norm.</text>
+                </g>
+
+                <!-- Peaker RPK || CPK -->
+                <circle class="b-node" cx="368" cy="156" r="3"/>
+                <path class="b-sig" d="M 368 156 L 392 156"/>
+                <path class="b-part" d="M 392 156 L 397 149 L 407 163 L 417 149 L 427 163 L 437 149 L 442 156"/>
+                <path class="b-sig" d="M 442 156 L 466 156"/>
+                <circle class="b-node" cx="466" cy="156" r="3"/>
+                <text x="417" y="182" text-anchor="middle" class="b-val" data-val="rpk">470k</text>
+                <path class="b-wire" d="M 368 156 L 368 108 L 412 108"/>
+                <path class="b-part" d="M 412 94 L 412 122 M 422 94 L 422 122"/>
+                <path class="b-wire" d="M 422 108 L 466 108 L 466 156"/>
+                <text x="417" y="84" text-anchor="middle" class="b-val" data-val="cpk">2 nF</text>
+                <text x="417" y="69" text-anchor="middle" class="b-lbl">PEAKER</text>
+
+                <!-- Signal to Gain Pot top -->
+                <path class="b-sig" d="M 466 156 L 626 156"/>
+
+                <!-- RPAR across whole pot (5150 only) -->
+                <g data-branch="rpar" opacity="0.2">
+                  <circle class="b-node" cx="534" cy="156" r="3"/>
+                  <path class="b-wire" data-hl="rpar" d="M 534 156 L 534 198"/>
+                  <path class="b-part" data-hl="rpar" d="M 534 198 L 527 203 L 541 213 L 527 223 L 541 233 L 527 243 L 534 248"/>
+                  <path class="b-wire" data-hl="rpar" d="M 534 248 L 534 272"/>
+                  <path class="b-gnd" d="M 522 272 L 546 272 M 526 278 L 542 278 M 530 284 L 538 284"/>
+                  <text x="534" y="302" text-anchor="middle" class="b-lbl">RPAR</text>
+                  <text x="534" y="317" text-anchor="middle" class="b-a" data-val="rpar">—</text>
+                </g>
+
+                <!-- Bright Cap CB -->
+                <circle class="b-node" cx="626" cy="156" r="3"/>
+                <path class="b-wire" d="M 626 156 L 626 84 L 664 84"/>
+                <path class="b-amber" d="M 664 70 L 664 98 M 674 70 L 674 98"/>
+                <path class="b-wire" d="M 674 84 L 716 84 L 716 206"/>
+                <text x="669" y="54" text-anchor="middle" class="b-lbl">BRIGHT CAP</text>
+                <text x="669" y="66" text-anchor="middle" class="b-a" data-val="cb">1 nF</text>
+
+                <!-- Parallel Bright Resistor RBP (5150 only) -->
+                <g data-branch="rbp" opacity="0.2">
+                  <circle class="b-node" cx="626" cy="124" r="2.8"/>
+                  <circle class="b-node" cx="716" cy="124" r="2.8"/>
+                  <path class="b-wire" data-hl="rbp" d="M 626 124 L 645 124"/>
+                  <path class="b-part" data-hl="rbp" d="M 645 124 L 650 117 L 660 131 L 670 117 L 680 131 L 690 117 L 695 124"/>
+                  <path class="b-wire" data-hl="rbp" d="M 695 124 L 716 124"/>
+                  <text x="670" y="143" text-anchor="middle" class="b-a" data-val="rbp">—</text>
+                </g>
+
+                <!-- Gain Pot RGP -->
+                <path class="b-sig" d="M 626 156 L 626 180"/>
+                <path class="b-part" d="M 626 180 L 619 186 L 633 196 L 619 206 L 633 216 L 619 226 L 633 236 L 619 246 L 626 252"/>
+                <path class="b-wire" d="M 626 252 L 626 272"/>
+                <path class="b-gnd" d="M 614 272 L 638 272 M 618 278 L 634 278 M 622 284 L 630 284"/>
+                <!-- Wiper -->
+                <path class="b-sig" d="M 648 206 L 634 206"/>
+                <polygon points="631,206 641,201 641,211" fill="#ede8dc"/>
+                <path class="b-sig" d="M 648 206 L 748 206"/>
+                <circle class="b-node" cx="716" cy="206" r="3"/>
+                <text x="626" y="302" text-anchor="middle" class="b-lbl">GAIN POT</text>
+                <text x="626" y="317" text-anchor="middle" class="b-val" data-val="rgp">500k</text>
+                <text x="626" y="332" text-anchor="middle" class="b-sub" data-val="rgp-sub">10A</text>
+
+                <!-- Grid stopper RG (optional) -->
+                <g data-branch="rg-part">
+                  <path class="b-wire" data-hl="rg" d="M 748 206 L 764 206"/>
+                  <path class="b-part" data-hl="rg" d="M 764 206 L 769 199 L 779 213 L 789 199 L 799 213 L 809 199 L 814 206"/>
+                  <path class="b-wire" data-hl="rg" d="M 814 206 L 834 206"/>
+                  <text x="789" y="182" text-anchor="middle" class="b-lbl">R_GRID</text>
+                  <text x="789" y="194" text-anchor="middle" class="b-b" data-val="rg">470k</text>
+                </g>
+                <path data-branch="rg-bypass" class="b-sig" d="M 748 206 L 834 206" stroke-dasharray="5 3" style="display: none;"/>
+
+                <!-- V2 grid + Miller CM -->
+                <path class="b-sig" d="M 834 206 L 916 206"/>
+                <circle class="b-node" cx="868" cy="206" r="3"/>
+                <path class="b-wire" d="M 868 206 L 868 240"/>
+                <path class="b-blue" d="M 854 240 L 882 240 M 854 249 L 882 249"/>
+                <path class="b-wire" d="M 868 249 L 868 272"/>
+                <path class="b-gnd" d="M 856 272 L 880 272 M 860 278 L 876 278 M 864 284 L 872 284"/>
+                <text x="868" y="302" text-anchor="middle" class="b-lbl">C_MILLER</text>
+                <text x="868" y="317" text-anchor="middle" class="b-b" data-val="cm">≈ 110 pF</text>
+                <text x="868" y="332" text-anchor="middle" class="b-sub" data-val="cm-sub">bypassed V2A</text>
+
+                <circle cx="922" cy="206" r="4.5" fill="#0f1d2c" stroke="#7fb4e0" stroke-width="2"/>
+                <text x="922" y="189" text-anchor="middle" class="b-lbl">TO NEXT</text>
+                <text x="922" y="232" text-anchor="middle" class="b-val" data-val="v2" style="font-size: 11px;">V2A (1.8k / 1µ)</text>
+              </svg>
+            </div>
+            <div class="plot-detail" data-schem-summary aria-live="polite" style="margin-top: 8px; color: var(--vellum-muted);">
+              Steps pot down to 500k, adds 470k stopper ahead of bypassed V2A (CM ≈ 110 pF).
+            </div>
+            <figcaption class="article-table-caption" style="margin: 6px 0 0;">
+              Faint parts are absent in the selected amp. *Dual Rectifier Red measures <code>250k</code> on real units (published RF-1F schematic draws <code>1M</code>).
+            </figcaption>
+          </figure>
+
+          <!-- Interactive Plot #2 (Synced to 4-amp schematic + individual toggles) -->
+          <figure class="article-plot-card" data-bright-cap-plot="pot-stopper-miller">
+            <div class="listen-spot listen-spot-top" id="lineageListen"></div>
+            <div class="plot-controls" style="margin-bottom: 6px;">
+              <div class="plot-jump-group" role="group" aria-label="Select amp topology" style="flex-wrap: wrap;">
+                <span class="plot-slider-label" style="margin-right: 4px;">Amp</span>
+                <button type="button" class="plot-jump-btn" data-schem-amp="jcm800" aria-pressed="false">JCM800 2203</button>
+                <button type="button" class="plot-jump-btn is-active" data-schem-amp="slo100" aria-pressed="true">SLO-100 (OD)</button>
+                <button type="button" class="plot-jump-btn" data-schem-amp="dualrec" aria-pressed="false">Dual Rectifier</button>
+                <button type="button" class="plot-jump-btn" data-schem-amp="peavey5150" aria-pressed="false">5150 (Lead)</button>
+              </div>
+            </div>
+            <div class="plot-controls">
+              <div class="plot-jump-group" role="group" aria-label="Pot value">
+                <span class="plot-slider-label">Pot</span>
+                <button type="button" class="plot-jump-btn" data-pot="1000000" aria-pressed="false">1M</button>
+                <button type="button" class="plot-jump-btn is-active" data-pot="500000" aria-pressed="true">500k</button>
+                <button type="button" class="plot-jump-btn" data-pot="250000" aria-pressed="false">250k</button>
+              </div>
+              <div class="plot-jump-group" role="group" aria-label="Grid stopper">
+                <span class="plot-slider-label">R_grid</span>
+                <button type="button" class="plot-jump-btn" data-rg="0" aria-pressed="false">0</button>
+                <button type="button" class="plot-jump-btn is-active" data-rg="470000" aria-pressed="true">470k</button>
+              </div>
+              <div class="plot-jump-group" role="group" aria-label="Miller capacitance">
+                <span class="plot-slider-label">C_miller</span>
+                <button type="button" class="plot-jump-btn" data-cm="0" aria-pressed="false">Off</button>
+                <button type="button" class="plot-jump-btn" data-cm="2e-11" aria-pressed="false">20 pF</button>
+                <button type="button" class="plot-jump-btn is-active" data-cm="1.1e-10" aria-pressed="true">110 pF</button>
+                <button type="button" class="plot-jump-btn" data-cm="1.27e-10" aria-pressed="false">127 pF</button>
+              </div>
+            </div>
+            <div class="plot-controls" style="margin-top: -6px;">
+              <label class="plot-slider-label" for="plot2-gain">Gain<span class="plot-slider-value" data-gain-value>7</span></label>
+              <input id="plot2-gain" class="plot-slider" type="range" min="1" max="10" step="0.1" value="7" data-gain-slider />
+              <div class="plot-jump-group" role="group" aria-label="Quick Gain settings">
+                <button type="button" class="plot-jump-btn" data-gain-jump="2">2</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="5">5</button>
+                <button type="button" class="plot-jump-btn is-active" data-gain-jump="7">7</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="8">8</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="10">10</button>
+              </div>
+              <button type="button" class="plot-toggle-btn" data-toggle-norm aria-pressed="false">Norm 1 kHz: OFF</button>
+            </div>
+            <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 50 Hz to 20 kHz showing how pot value, grid stopper, and Miller capacitance interact with a 1 nF bright cap"></canvas>
+            <div class="plot-legend" role="group" aria-label="Toggle traces">
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="on" aria-pressed="true" style="--trace-color: #e68a3e;">
+                <span class="plot-legend-swatch" aria-hidden="true"></span><span>With 1 nF bright cap</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="off" aria-pressed="true" style="--trace-color: #7fb4e0;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Bright cap off</span>
+              </button>
+            </div>
+            <div class="plot-detail" data-plot-detail aria-live="polite"></div>
+            <div class="plot-detail" data-norm-note hidden style="margin-top: 4px; color: var(--amber);"></div>
+            <div class="plot-detail" data-amp-note hidden style="margin-top: 4px; color: #c9d6e3;"></div>
+            <a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=7&amp;rk=1.5k&amp;ck=25u&amp;off=ck&amp;pk=off&amp;ms=2&amp;cm=110p&amp;rgp=500k&amp;cb=1n&amp;rg=470k&amp;on=rg&amp;b.p=jcm800&amp;b.g=7&amp;b.rk=1.5k&amp;b.ck=25u&amp;b.off=ck&amp;b.pk=off&amp;b.ms=2&amp;b.cm=110p&amp;b.rgp=500k&amp;b.cb=1n&amp;b.rg=470k&amp;b.on=rg&amp;b.bs=0" data-listen="SLO-100 (OD) values, Gain 7" data-plot-listen data-listen-spot="lineageListen" data-listen-slots='[["1 nF", ""], ["Cap off", "ab=b"]]'>Open in Gain Control Lab</a>
+            <figcaption class="article-table-caption" style="margin: 10px 0 0;">
+              Same flat test bed (unbypassed <code>1.5k</code> cathode, no treble peaker, <code>1 nF</code> bright cap) synced to the schematic above. Switch pots, stoppers, or Miller capacitance directly to isolate each part.
+            </figcaption>
+          </figure>
+
+          <ul>
+            <li><strong>The <code>470k</code> stopper shapes a mid-focused peak:</strong> Compared to the wide-open JCM800, the SLO-100 and its descendants cut a lot of top end right ahead of V2 through that <code>470k</code> grid stopper working against <code>110 pF+</code> of Miller capacitance. That was Mike Soldano's purposeful design. Combined with the <code>1 nF</code> bright cap, it turns the pre-gain response into a vocal hump around <code>2 kHz</code> on the flat plot at low to mid Gain (and closer to <code>2</code> to <code>3 kHz</code> in the full stock SLO-100 with its peaker and bypassed cathode). It works because plenty of gain stages follow it. Try dropping a <code>470k</code> stopper into a stock JCM800 (with its lower <code>20 pF</code> Miller capacitance) and the curve moves less, yet to my ears it still numbs the pick attack and takes away part of what makes a JCM800 sound like itself.</li>
+            <li><strong>Smaller pots keep the curve steadier across the dial:</strong> Stepping the pot down from <code>1M</code> to <code>500k</code> to <code>250k</code> drops the wiper's peak source impedance, so the treble roll-off moves much less as you turn the knob. It also pushes the same <code>1 nF</code> bright cap's effect higher in frequency, leaving more of the midrange alone at low Gain.</li>
+            <li><strong>Same bright cap, four different voices:</strong> All four amps above use <code>1 nF</code> across the top of the pot, yet each one reacts differently because of the pot value, grid stopper, and Miller capacitance around it.</li>
+          </ul>
+
+          <div class="article-table-wrap" style="margin: 18px 0 6px;">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">Amp</th>
+                  <th scope="col">Gain Pot</th>
+                  <th scope="col">R<sub>grid</sub></th>
+                  <th scope="col">C<sub>M</sub> (est.)</th>
+                  <th scope="col">Bright Branch</th>
+                  <th scope="col">Bleed / Top R</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">JCM800 2203</th>
+                  <td><code>1M 10A</code></td>
+                  <td>None</td>
+                  <td><code>~20 pF</code></td>
+                  <td><code>1 nF</code></td>
+                  <td>None</td>
+                </tr>
+                <tr>
+                  <th scope="row">SLO-100 (OD)</th>
+                  <td><code>500k 10A</code></td>
+                  <td><code>470k</code></td>
+                  <td><code>~110 pF</code></td>
+                  <td><code>1 nF</code></td>
+                  <td><code>820k</code> bleed<sup>&dagger;</sup></td>
+                </tr>
+                <tr>
+                  <th scope="row">Dual Rectifier (Red)</th>
+                  <td><code>250k 10A</code><sup>*</sup></td>
+                  <td><code>470k</code></td>
+                  <td><code>~127 pF</code></td>
+                  <td><code>1 nF</code></td>
+                  <td><code>2.2M</code> bleed</td>
+                </tr>
+                <tr>
+                  <th scope="row">5150 (Lead)</th>
+                  <td><code>1M 10A</code></td>
+                  <td><code>470k</code></td>
+                  <td><code>~110 pF</code></td>
+                  <td><code>1 nF &parallel; 1M</code></td>
+                  <td><code>1M</code> top load</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="article-table-caption" style="margin: 4px 0 18px;">
+            <sup>*</sup>Measured Red channels commonly use <code>250k 10A</code> (published RF-1F draws <code>1M</code>). <sup>&dagger;</sup>Stands in for the SLO-100's idle Normal channel load.
+          </p>
+
+          <!-- Collapsible V1 AC plate load visual aid -->
+          <details class="article-data-details" style="margin: 18px 0 26px;">
+            <summary>Side note for builders: how the bright cap loads V1's plate at 5 kHz</summary>
+            <div style="padding: 14px 16px;">
+              <p style="margin: 0 0 12px; font-size: 14.5px; line-height: 1.6; color: var(--vellum-muted);">
+                At low Gain, a bright cap creates a lower-impedance path from V1's plate into the rest of the circuit at treble frequencies. That pulls down V1's effective AC plate load (<code>|Z_L|</code>) at <code>5 kHz</code>, which lowers V1's gain in that range slightly until you turn the knob back up.
+              </p>
+              <div data-plate-load-plot>
+                <canvas class="article-plot-canvas" data-plot-canvas aria-label="V1 AC plate load impedance in kilohms at 5 kHz from Gain 0 to 10 for JCM800 and SLO-100 with bright cap on and off" style="height: 230px;"></canvas>
+                <div class="plot-legend" style="margin-top: 10px;">
+                  <span class="plot-legend-item is-active" style="--trace-color: #e68a3e; cursor: default;"><span class="plot-legend-swatch" aria-hidden="true"></span><span>JCM800 (1 nF on)</span></span>
+                  <span class="plot-legend-item is-active" style="--trace-color: #e68a3e; cursor: default;"><span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>JCM800 (bright off)</span></span>
+                  <span class="plot-legend-item is-active" style="--trace-color: #45d1d8; cursor: default;"><span class="plot-legend-swatch" aria-hidden="true"></span><span>SLO-100 (1 nF on)</span></span>
+                  <span class="plot-legend-item is-active" style="--trace-color: #45d1d8; cursor: default;"><span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>SLO-100 (bright off)</span></span>
+                </div>
+              </div>
+              <p class="article-table-caption" style="margin: 10px 0 0;">
+                Stock JCM800 and SLO-100 presets, V1 AC plate load magnitude at <code>5 kHz</code> (kΩ) across Gain <code>0</code> to <code>10</code>.
+              </p>
+            </div>
+          </details>
+
+          <!-- 3. Alternative bright branch wirings -->
+          <h2 id="alternative-wirings">3. Options other than clipping: cap size, series resistor, and parallel resistor</h2>
+
+          <p>
+            Bright caps aren't all or nothing. Changing the capacitor value, putting a resistor in series, or putting one in parallel shifts how the treble bypass works across the Gain dial, each with its own tradeoff.
+          </p>
+
+          <!-- Interactive Plot #3 (Bright branch wirings vs. stock 1 nF) -->
+          <figure class="article-plot-card" data-bright-cap-plot="bright-wirings">
+            <div class="listen-spot listen-spot-top" id="wiringsListen"></div>
+            <div class="plot-controls" style="margin-bottom: 6px;">
+              <div class="plot-jump-group" role="group" aria-label="Bright branch wiring" style="flex-wrap: wrap;">
+                <span class="plot-slider-label" style="margin-right: 4px;">Compare</span>
+                <button type="button" class="plot-jump-btn" data-branch-mode="cap" aria-pressed="false">Cap only</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="series" aria-pressed="false">Cap + series R</button>
+                <button type="button" class="plot-jump-btn is-active" data-branch-mode="parallel" aria-pressed="true">Cap &parallel; parallel R</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="resistor" aria-pressed="false">Resistor only</button>
+                <button type="button" class="plot-jump-btn" data-branch-mode="off" aria-pressed="false">None (clipped)</button>
+              </div>
+            </div>
+            <div class="plot-controls" style="margin-bottom: 6px;">
+              <div class="plot-jump-group" role="group" aria-label="Bright cap value" data-cap-group style="flex-wrap: wrap;"></div>
+              <div class="plot-jump-group" role="group" aria-label="Resistor value" data-r-group style="flex-wrap: wrap;"></div>
+            </div>
+            <div class="plot-controls">
+              <label class="plot-slider-label" for="plot3-gain">Gain<span class="plot-slider-value" data-gain-value>2</span></label>
+              <input id="plot3-gain" class="plot-slider" type="range" min="1" max="10" step="0.1" value="2" data-gain-slider />
+              <div class="plot-jump-group" role="group" aria-label="Quick Gain settings">
+                <button type="button" class="plot-jump-btn is-active" data-gain-jump="2">2</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="5">5</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="7">7</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="8">8</button>
+                <button type="button" class="plot-jump-btn" data-gain-jump="10">10</button>
+              </div>
+              <div class="plot-jump-group" role="group" aria-label="Miller capacitance">
+                <span class="plot-slider-label">C_miller</span>
+                <button type="button" class="plot-jump-btn" data-cm="0" aria-pressed="false">None</button>
+                <button type="button" class="plot-jump-btn" data-cm="2e-11" aria-pressed="false">20 pF</button>
+                <button type="button" class="plot-jump-btn is-active" data-cm="1e-10" aria-pressed="true">100 pF</button>
+              </div>
+              <button type="button" class="plot-toggle-btn" data-toggle-norm aria-pressed="false">Norm 1 kHz: OFF</button>
+            </div>
+            <canvas class="article-plot-canvas" data-plot-canvas aria-label="Frequency response from 50 Hz to 20 kHz comparing a stock 1 nF bright cap against alternative bright branch wirings"></canvas>
+            <div class="plot-legend" role="group" aria-label="Toggle traces">
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="alt" aria-pressed="true" style="--trace-color: #e68a3e;">
+                <span class="plot-legend-swatch" aria-hidden="true"></span><span data-alt-legend-label>1 nF &parallel; 1M (5150)</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="stock" aria-pressed="true" style="--trace-color: #7fb4e0;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>Stock 1 nF bright cap</span>
+              </button>
+              <button type="button" class="plot-legend-item is-active" data-trace-toggle="none" aria-pressed="true" style="--trace-color: #8ea3b7;">
+                <span class="plot-legend-swatch is-dashed" aria-hidden="true"></span><span>No bright cap</span>
+              </button>
+            </div>
+            <div class="plot-detail" data-plot-detail aria-live="polite"></div>
+            <div class="plot-detail" data-norm-note hidden style="margin-top: 4px; color: var(--amber);"></div>
+            <a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=2&amp;rk=1.5k&amp;ck=25u&amp;off=ck&amp;pk=off&amp;ms=2&amp;cm=100p&amp;br=parallel&amp;cb=1n&amp;rbp=1M&amp;b.p=jcm800&amp;b.g=2&amp;b.rk=1.5k&amp;b.ck=25u&amp;b.off=ck&amp;b.pk=off&amp;b.ms=2&amp;b.cm=100p&amp;b.cb=1n" data-listen="1 nF ∥ 1M, Gain 2" data-plot-listen data-listen-spot="wiringsListen" data-listen-slots='[["Selected", ""], ["Stock 1 nF", "ab=b"], ["No cap", "ab=b&amp;b.bs=0"]]'>Open in Gain Control Lab</a>
+            <figcaption class="article-table-caption" style="margin: 10px 0 0;">
+              Flat test bed (<code>1M</code> pot, unbypassed <code>1.5k</code> cathode, no treble peaker) comparing each bright branch against a stock <code>1 nF</code> cap. <code>20 pF</code> matches a JCM800 cold clipper; <code>100 pF</code> matches a typical bypassed 12AX7 stage (modded Marshall or SLO lineage).
+            </figcaption>
+          </figure>
+
+          <ul>
+            <li><strong>Small cap (e.g., <code>100 pF</code>):</strong> A worthwhile option if you run Gain lower. It turns the nasal push of a large cap into a sparkle boost that works well at low settings, at the cost of a less interesting mid-gain sound.</li>
+            <li><strong>Series resistor (<code>C + R_s</code>, <code>47k</code> to <code>220k</code>):</strong> If you want to keep the bright cap's frequency range and just dial back its effect at lower settings, this works well. It still lands in a sweet spot though, so pick the value around where you normally set the Gain knob.</li>
+            <li><strong>Context matters:</strong> Everything above sits on a flat, low-Gain test bed. In full high-gain circuits, the best setup may be different. Open <a href="/gain-control/">Gain Control Lab</a> to test every combination.</li>
+          </ul>
+          <p class="article-table-caption" style="margin: 8px 0 22px; font-family: var(--font-body); font-size: 14px; line-height: 1.55;">
+            For parallel resistors, resistor-only, and clipped options, see the <a href="#bench-guide">bench guide below</a>.
+          </p>
+
+          <!-- 4. Non-MV vs. MV -->
+          <h2 id="non-mv-vs-mv">4. Non-MV vs. Master Volume amps (and the guitar volume knob)</h2>
+
+          <p>
+            Whether a bright cap feels helpful or gets in your way depends a lot on whether the amp has a Master Volume. On a non-MV amp like a big Fender combo, the channel Volume is also your loudness knob, so you often end up running it low, right where the bright cap bypasses the most signal. That is a big reason Fender put it on a Bright switch. On a Master Volume amp like a JCM800, you tend to run the Gain knob higher where the cap is doing tighter, more useful shaping. It turns Gain into more of a texture control though, so plenty of players leave it parked and roll back the guitar's volume knob to clean up instead, which brings its own capacitance interaction with the input tube.
+          </p>
+
+          <!-- 5. Bench guide -->
+          <h2 id="bench-guide">5. Symptom-to-mod bench guide</h2>
+
+          <div class="article-table-wrap">
+            <table class="article-table">
+              <thead>
+                <tr>
+                  <th scope="col">What you hear</th>
+                  <th scope="col">What to try first</th>
+                  <th scope="col">Why it works</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Overly bright only at low Gain<div class="listen-row"><a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=3&amp;b.p=jcm800&amp;b.g=3&amp;b.br=series&amp;b.rbs=220k" data-listen="JCM800 bright cap, Gain 3" data-listen-slots='[["Stock 1 nF", ""], ["1 nF + 220k", "ab=b"], ["220 pF", "cb=220p"]]' data-listen-modes='{"amp":"","stack":"amp=bypass&amp;b.amp=bypass&amp;mk=3.5&amp;b.mk=3.5"}'>Open in Gain Control Lab</a></div></th>
+                  <td>Series resistor (<code>C + R_s</code>) or smaller cap</td>
+                  <td>A series resistor caps how high the treble shelf can climb. A smaller cap shifts the corner up in frequency, which pulls back upper-mid push yet can still sound sharper on top at very low settings.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Too thin and quiet right above zero<div class="listen-row"><a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=2&amp;b.p=jcm800&amp;b.g=2&amp;b.br=parallel&amp;b.rbp=470k" data-listen="JCM800 parallel resistor, Gain 2" data-listen-slots='[["Stock 1 nF", ""], ["1 nF ∥ 470k", "ab=b"]]' data-listen-modes='{"amp":"","stack":"amp=bypass&amp;b.amp=bypass&amp;mk=6&amp;b.mk=6"}'>Open in Gain Control Lab</a></div></th>
+                  <td>Parallel resistor (<code>C &parallel; R_p</code>)</td>
+                  <td>Raises the low-Gain floor and smooths the effective taper.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Too dark everywhere<div class="listen-row"><a hidden href="/gain-control/?v=1&amp;p=slo100&amp;g=5&amp;b.p=slo100&amp;b.g=5&amp;b.rg=100k" data-listen="SLO-100 grid stopper, Gain 5" data-listen-slots='[["Stock 470k", ""], ["100k", "ab=b"]]' data-listen-modes='{"amp":"","stack":"amp=bypass&amp;b.amp=bypass&amp;mk=-1.5&amp;b.mk=-1.5"}'>Open in Gain Control Lab</a></div></th>
+                  <td>Check <code>R_grid</code> and <code>C_miller</code> before chasing bigger caps</td>
+                  <td>Large grid stoppers amplify Miller roll-off across the whole dial.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Want zero bright-cap bypass<div class="listen-row"><a hidden href="/gain-control/?v=1&amp;p=jcm800&amp;g=4&amp;b.p=jcm800&amp;b.g=4&amp;b.bs=0" data-listen="JCM800 bright cap clipped, Gain 4" data-listen-slots='[["Stock 1 nF", ""], ["Clipped", "ab=b"]]' data-listen-modes='{"amp":"","stack":"amp=bypass&amp;b.amp=bypass&amp;mk=1.5&amp;b.mk=1.5"}'>Open in Gain Control Lab</a></div></th>
+                  <td>Clip or remove the bright cap</td>
+                  <td>Removes the treble bypass completely, which makes sense when you spend a lot of time at low to mid Gain and want a more even drop across frequencies (just remember Miller loss still softens the top end around Gain <code>7</code> on higher-gain stages).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 5. CTA -->
+          <div class="coupling-panel" id="try-in-lab">
+            <div class="coupling-head">
+              <span class="panel-card-code">Live Tool</span>
+              <h3>Try these bright cap mods in Gain Control Lab</h3>
+            </div>
+            <div class="coupling-grid">
+              <div class="coupling-item">
+                <strong>Gain Control Lab</strong>
+                <p>Edit every part from V1 to V2's grid, compare Gain sweeps, and A/B the bright branch wirings in real time.</p>
+                <a class="hub-trust-link" href="/gain-control/">Launch Gain Control Lab &rarr;</a>
+              </div>
+              <div class="coupling-item">
+                <strong>Related Reading</strong>
+                <p>Want the fundamentals behind insertion loss, source impedance, and Miller capacitance?</p>
+                <a class="hub-trust-link" href="/bench-notes/insertion-loss-source-impedance-miller/">Read Bench Note #1 &rarr;</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Quick FAQ -->
+          <h2 id="faq">Quick FAQ</h2>
+
+          <div class="accordion-list article-faq">
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Were bright caps added to compensate for Miller capacitance?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Bright caps might have originally been used to offset high-frequency loss from the next stage's Miller capacitance. The catch is that they peak in different places: the cap's bypass peaks at low Gain, while Miller roll-off peaks around Gain <code>7.2</code> on a 10A pot driven from a low-impedance source (<code>250k</code> wiper impedance), or up around <code>8.6</code> with a <code>470k</code> treble peaker ahead of a <code>1M</code> pot (roughly <code>377k</code>).</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why did later high-gain amps move from 1M down to 500k or 250k gain pots?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Hard to say for sure why each designer changed it, and plenty of amp tweaks simply came from trying parts until it sounded right. Lowering the pot from <code>1M</code> to <code>500k</code> to <code>250k</code> does a few things at once: it keeps the Miller roll-off steadier across the dial (rather than removing it, especially with a <code>470k</code> stopper in line), shifts a fixed <code>1 nF</code> bright cap higher in frequency, and loads the peaker and V1 harder. Some builders also point to lower hiss, though reducing gain changes noise anyway.</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>How do the grid stopper and Miller capacitance change what I hear from a bright cap?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>A grid stopper sits right ahead of the next stage's Miller capacitance, turning it into a stronger low-pass filter. On an SLO-100 (where <code>C_miller</code> is roughly <code>110 pF</code>), removing the <code>470k</code> stopper opens up the top end and turns the bright cap's mid-focused peak into a much brighter, more aggressive response. The stopper also limits grid current when V2 is driven hard, helping prevent blocking distortion.</p>
+                <a hidden href="/gain-control/?v=1&amp;p=slo100&amp;g=7&amp;b.p=slo100&amp;b.g=7&amp;b.off=rg" data-listen="SLO-100 grid stopper, Gain 7" data-listen-slots='[["470k stopper", ""], ["No stopper", "ab=b"]]' data-listen-modes='{"amp":"","stack":"amp=bypass&amp;b.amp=bypass&amp;mk=-9.5&amp;b.mk=-9.5"}'>Open in Gain Control Lab</a>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What is the difference between a resistor in series vs. parallel with a bright cap?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>A resistor in series with the bright cap puts a ceiling on the maximum treble boost at low Gain. A resistor in parallel with the bright cap raises the low/mid floor at low Gain and reshapes the effective pot taper, as seen on the original 5150's <code>1M</code> resistor in parallel with its <code>1 nF</code> bright cap.</p>
+              </div>
+            </details>
+
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Does a resistor across the whole gain pot do the same thing as a parallel bright resistor?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>No. A resistor across the whole pot (like the 5150's first <code>1M</code> resistor) loads the source evenly and drops the effective pot value without changing the taper on its own. A resistor in parallel with just the bright cap sits across the upper leg only, raising the low-Gain level and reshaping the effective taper.</p>
+              </div>
+            </details>
+          </div>
+
+          <p id="taper-note" class="article-table-caption" style="margin-top: 28px; padding-top: 14px; border-top: 1px solid rgba(100, 125, 148, 0.25); font-family: var(--font-body); font-size: 13.5px; line-height: 1.55;">
+            <strong>* Pot taper:</strong> On a 10A audio-taper pot, turning the knob halfway ("5") gives you 10% of the total resistance from the wiper to ground, leaving 90% above it. Various amps may also use anything from 05A to 30A, either by choice or depending on part availability at the time, so the same dial number can sit at a different spot electrically. The underlying circuit behavior stays the same.
+          </p>
+          <p class="article-table-caption" style="margin-top: 10px; font-family: var(--font-body); font-size: 12.5px; line-height: 1.55;">
+            Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/">Gain Control Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="../../src/pages/article.js?v=20261222a"></script>
+  <script type="module" src="../../src/pages/listen-links.js?v=20261222i"></script>
+</body>
+</html>

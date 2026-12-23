@@ -4,7 +4,6 @@
  * - sweep: marker tracking the live sweep frequency
  */
 
-import { CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../audio/assets.js";
 import { noteName, toneKey, tuneTarget, playsNotes, twoToneHz } from "../audio/generators.js";
 
 const UPLOAD_CLIP_OPT = "__upload_clip__";
@@ -17,9 +16,12 @@ export function formatHz(f) {
 
 /**
  * @param {{select: HTMLSelectElement, fileInput: HTMLInputElement, audio: object,
- *   plot: object, toast: (msg: string) => void}} deps
+ *   plot: object, toast: (msg: string) => void, clips: readonly object[],
+ *   testSignals: readonly object[], defaultClip: string, onChoose?: (id: string) => void,
+ *   onUpload?: (id: string) => void}} deps
+ *   `onChoose`: the clip selected changed; `onUpload`: right after it, for a file just loaded
  */
-export function createInputSelect({ select, fileInput, audio, plot, toast }) {
+export function createInputSelect({ select, fileInput, audio, plot, toast, clips, testSignals, defaultClip, onChoose, onUpload }) {
   const group = (label) => {
     const g = document.createElement("optgroup");
     g.label = label;
@@ -27,14 +29,14 @@ export function createInputSelect({ select, fileInput, audio, plot, toast }) {
     return g;
   };
   const diGroup = group("DI clips");
-  for (const c of CLIPS) diGroup.append(new Option(c.label, c.id));
+  for (const c of clips) diGroup.append(new Option(c.label, c.id));
   const signalGroup = group("Test signals");
-  for (const s of TEST_SIGNALS) signalGroup.append(new Option(s.label, s.id));
+  for (const s of testSignals) signalGroup.append(new Option(s.label, s.id));
   select.append(new Option("+ Load your own DI…", UPLOAD_CLIP_OPT));
-  let lastClipId = DEFAULT_CLIP;
-  select.value = DEFAULT_CLIP;
+  let lastClipId = defaultClip;
+  select.value = defaultClip;
 
-  const genOf = (id) => TEST_SIGNALS.find((s) => s.id === id)?.gen ?? null;
+  const genOf = (id) => testSignals.find((s) => s.id === id)?.gen ?? null;
   const playingGen = () => (audio.state === "playing" ? genOf(audio.playingId) : null);
 
   function choose(id) {
@@ -42,6 +44,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast }) {
     select.value = id;
     audio.setClip(id).then(refresh);
     refresh();
+    onChoose?.(id);
   }
 
   select.addEventListener("change", () => {
@@ -61,6 +64,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast }) {
     diGroup.append(new Option(file.name, id));
     choose(id);
     if (audio.state === "stopped") toast("Press PLAY to hear your DI");
+    onUpload?.(id);
   });
 
   let tuned = false;
@@ -120,6 +124,7 @@ export function createInputSelect({ select, fileInput, audio, plot, toast }) {
       lastClipId = id;
       select.value = id;
       refresh();
+      onChoose?.(id);
     },
   };
 }

@@ -79,6 +79,8 @@ export function createChipEditor(root) {
    * @param {boolean} [o.isModified]      initial "differs from stock" state
    * @param {() => boolean} [o.getModified] live check, used after in-place edits
    * @param {() => void} [o.onClose]
+   * @param {number} [o.columns]  of the options grid, for longer labels (four otherwise)
+   * @param {boolean} [o.foot]    false: no default-value legend or reset, for a plain question
    */
   function open(o) {
     if (state) close({ restoreFocus: false });
@@ -93,6 +95,7 @@ export function createChipEditor(root) {
         title: opt.stock ? "Default value" : undefined,
         onclick: () => { o.onPick(opt.value); close(); },
       }, opt.label)));
+    if (o.columns) grid.style.gridTemplateColumns = `repeat(${o.columns}, 1fr)`;
 
     let customBlock = null;
     if (o.custom) {
@@ -174,7 +177,7 @@ export function createChipEditor(root) {
       taperBlock = h("div", { class: "control-row" }, h("span", { class: "field-label" }, "Taper"), seg);
     }
 
-    const foot = h("div", { class: "editor-foot" },
+    const foot = o.foot === false ? null : h("div", { class: "editor-foot" },
       h("span", {}, h("span", { class: "stock-dot", "aria-hidden": "true" }, "●"), " marks the default value"),
       resetBtn);
 

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound</title>
+  <meta name="description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <link rel="canonical" href="https://www.snicksound.com/gain-control/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SnickSound" />
+  <meta property="og:title" content="Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound" />
+  <meta property="og:description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <meta property="og:url" content="https://www.snicksound.com/gain-control/" />
+  <meta property="og:image" content="https://www.snicksound.com/assets/og-gain-control.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound" />
+  <meta name="twitter:description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <meta name="twitter:image" content="https://www.snicksound.com/assets/og-gain-control.png" />
+  <meta name="twitter:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../assets/favicon-48.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/apple-touch-icon.png" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="preload" href="../assets/fonts/jost-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261221b" />
+  <link rel="stylesheet" href="styles.css?v=20261222b" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.snicksound.com/gain-control/#app",
+        "name": "SnickSound Gain Control Lab",
+        "url": "https://www.snicksound.com/gain-control/",
+        "description": "Interactive high-gain tube amp first stage and gain control simulator using Modified Nodal Analysis and trapezoidal state-space discretization verified against ngspice, with Gain sweep Bode plots, V2 grid-current blocking, A/B comparison, and real-time browser audio preview.",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
+        "operatingSystem": "Any (Web Browser)",
+        "dateModified": "2026-12-22",
+        "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "screenshot": "https://www.snicksound.com/assets/og-gain-control.png",
+        "featureList": [
+          "Exact first-stage-to-next-grid MNA solver verified against ngspice AC sweeps and grid-current transients",
+          "5 classic and 2 modded presets: JCM800 2203, SLO-100, 5150, Dual Rectifier, Modded Plexi, 5150-II Inspired, and Dual Rectifier Tight Mod",
+          "Live magnitude and phase Bode plots with Gain sweep curves at 2, 5, 8, and 10",
+          "Editable plate, cathode, supply, coupling cap, bleed, treble peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
+          "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, custom DI/IR support, and pickup level scaling",
+          "Full A/B comparison with per-side makeup trim and shareable URL state; nothing is uploaded"
+        ],
+        "author": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://www.snicksound.com/#organization"
+        },
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.snicksound.com/gain-control/#faq",
+        "url": "https://www.snicksound.com/gain-control/#faq-heading",
+        "inLanguage": "en",
+        "dateModified": "2026-12-22",
+        "isPartOf": {
+          "@id": "https://www.snicksound.com/#website"
+        },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I hear a bright cap, treble peaker, or grid stopper mod right away?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Click any value on the schematic to change it, toggle branches in or out, press PLAY to listen through the matching amp and cab (or load your own DI and IR), and use A/B Compare to switch between stock and modded circuits."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the lab model exactly, and what is the listening amp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot; only switching the amp itself updates CM to match its input stage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why is 0 dB fixed to each preset's default V1?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "0 dB is the stock V1's unloaded gain with its cathode fully bypassed. Locking it there means swapping RP, RK, or B+ shows up directly as a real level change on the plot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do the bright cap and Miller capacitance peak at different Gain settings?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the Bench Note on bright caps, gain pots, and Miller capacitance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between a resistor across the whole pot and one across the bright cap?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A resistor across the whole pot (like the 5150's 1M load resistor RPAR) loads V1 and the treble peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M RBP in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does grid current matter when I swap the grid stopper or pickup level?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When the next stage is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling its bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes, especially with hot or active pickups. When loading your own DI, you can pick its pickup type to match."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do some presets differ from a published schematic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each preset is labeled as based on the amp rather than an exact trace of one chassis. Published schematics vary by revision (and some carry deliberate errors), and values not printed on a drawing (such as V1's B+ on some amps and the next stage's Miller capacitance) are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k 10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load. You can always swap in another revision's value (like a 1M pot on the Dual Rectifier) and hear the difference for yourself."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do both the SLO-100 and Dual Rectifier use the same listening amp?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Dual Rectifier's Red channel from the next stage onward is very close to the SLO-100's OD channel: same bypassed 1.8k stage, 39k cold clipper, cathode follower, 47k-slope tone stack, and 6L6GC/5881 power section. The big difference lives in the feedback loop, so the SLO listening amp adds an NFB switch: On for the SLO-100, and Off for the Dual Rectifier (matching Red Modern, moving Presence after the tone stack and turning Depth off)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What's the difference between the JCM800 and Modded Plexi listening amps?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The JCM800 feeds an unbypassed 10k cold clipper for a tighter, brighter grind. The Modded Plexi feeds a warm-biased, bypassed 2.7k ∥ 10 µF second stage with a 470 pF plate cap, giving thicker mids and smoother highs before the cathode follower and EL34 power section."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the Marshall Modded Plexi preset based on? Does it have clipping diodes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Think of a certain famous 'Green Duke' modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is everything free and private?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "SnickSound",
+            "item": "https://www.snicksound.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Gain Control Lab",
+            "item": "https://www.snicksound.com/gain-control/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-nav-section="gain-control">
+  <header class="site-header" data-site-header>
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="SnickSound DIY Tube Hub Home">
+        <svg class="brand-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 108" role="img" aria-label="SnickSound DIY Tube Hub &amp; Amp Workbench">
+          <path d="M 22 22 Q 58 14 94 22 Q 101 48 94 74 Q 58 82 22 74 Q 15 48 22 22 Z" fill="#132436" stroke="#EDE8DC" stroke-width="2.5"/>
+          <line x1="58" y1="20" x2="58" y2="76" stroke="#647D94" stroke-width="0.9" stroke-opacity="0.45"/>
+          <text x="118" y="48" font-family="'Jost', 'Futura', sans-serif" font-weight="700" font-size="31" letter-spacing="4.2" fill="#EDE8DC">SNICKSOUND</text>
+          <path d="M 20 58 L 36 58 L 45 31 L 58 67 L 70 41 L 79 58 L 392 58" fill="none" stroke="#E68A3E" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="396" cy="58" r="4" fill="#132436" stroke="#E68A3E" stroke-width="2.2"/>
+          <rect x="118" y="67" width="186" height="22" rx="2" fill="#0B1622"/>
+          <rect x="118" y="66" width="186" height="21" rx="2" fill="#2E4359" stroke="#647D94" stroke-width="1"/>
+          <text x="211" y="80.5" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-weight="600" font-size="11" letter-spacing="3.5" fill="#EDE8DC">DIY TUBE HUB</text>
+        </svg>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="/">Hub</a>
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/" aria-current="page">Gain Control Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-ghost btn-sm nav-workbench-cta" id="navDownloadBtn" data-nav-cta-mode="discover" href="/workbench/">Get Amp Workbench</a>
+        <button class="mobile-toggle" id="mobileToggle" type="button" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero lab-section">
+      <div class="container">
+        <div class="lab-bench">
+          <div class="lab-topbar" id="lab-topbar">
+            <div class="lab-loading badge" id="lab-loading" role="status" hidden><span class="led" aria-hidden="true"></span><span data-text></span></div>
+            <div class="lab-topbar-brand">
+              <h1 class="lab-title">Gain Control <span>Lab</span></h1>
+              <span class="lab-subtitle">Coupling cap · Peaker · Bright cap · Grid stopper</span>
+            </div>
+            <div class="lab-ab-field">
+              <span class="field-label" id="ab-label">Compare</span>
+              <div class="segmented ab-toggle" role="radiogroup" aria-labelledby="ab-label" id="ab-toggle"
+                title="Two complete setups, A and B: circuit, Gain, every mod, amp and cab. You hear and edit the side selected. The other side's curve is drawn in blue, and what is set differently is outlined in blue."></div>
+              <button class="btn btn-compact" type="button" id="ab-copy" title="Make the other side a copy of the one selected">Copy A→B</button>
+              <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
+                title="Keep Gain the same on A and B: turning one turns both. Turned on, the other side takes this side's Gain."><span class="led" aria-hidden="true"></span>Sync Gain</button>
+            </div>
+            <div class="lab-preset-field">
+              <span class="preset-label-wrap">
+                <label class="field-label" for="preset-select">Preset</label><a class="footnote-ref" href="#lab-disclaimer" title="Educational use &amp; trademark notice" aria-label="Educational use and trademark notice">*</a>
+              </span>
+              <select class="select" id="preset-select"></select>
+            </div>
+          </div>
+
+          <div class="lab">
+            <noscript><p class="noscript">The Gain Control Lab needs JavaScript enabled.</p></noscript>
+
+            <div class="lab-hero-grid">
+              <section class="panel area-schematic" aria-labelledby="schem-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="schem-title">Gain control</h2>
+                  <span class="panel-caption"><span id="preset-source"></span> · Click any value to mod<span class="narrow-only"> · swipe sideways for the full circuit</span></span>
+                </div>
+                <div class="panel-body schematic-shell" id="schematic-shell">
+                  <div class="schematic-wrap" id="schematic-wrap">
+                    <div class="schematic-stage" id="schematic-host"></div>
+                  </div>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-left" aria-hidden="true">‹</span>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-right" aria-hidden="true">›</span>
+                </div>
+                <div class="front-panel">
+                  <div class="front-panel-controls" role="group" aria-label="Front panel">
+                    <span id="gain-knob-host"></span>
+                    <button class="btn btn-toggle" type="button" id="bright-btn" aria-pressed="true" title="Connects the bright cap"><span class="led" aria-hidden="true"></span>Bright</button>
+                  </div>
+                  <div class="front-panel-actions">
+                    <button class="btn" type="button" id="reset-btn">Reset to default</button>
+                    <button class="btn" type="button" id="share-btn">Copy share link</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel area-plot" aria-labelledby="plot-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="plot-title">Frequency response</h2>
+                  <button class="btn btn-compact btn-toggle" type="button" id="sweep-btn" aria-pressed="true" title="Thin curves with Gain at 2, 5, 8 and 10. Hidden while the other A/B side's curve is shown."><span class="led" aria-hidden="true"></span>Gain sweep</button>
+                  <button class="btn btn-compact btn-toggle" type="button" id="phase-btn" aria-pressed="false"><span class="led" aria-hidden="true"></span>Display Phase</button>
+                </div>
+                <div class="panel-body plot-wrap">
+                  <p class="plot-note" id="plot-note">What reaches V2's grid from V1's plate, losses included. The listening amp only adds its Miller capacitance.</p>
+                  <canvas class="plot-canvas" id="mag-canvas" role="img" aria-label="Magnitude response plot" aria-describedby="plot-note"></canvas>
+                  <canvas class="plot-canvas phase" id="phase-canvas" role="img" aria-label="Phase response plot" hidden></canvas>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel area-chain" aria-labelledby="chain-title">
+              <div class="panel-head">
+                <h2 class="tape" id="chain-title">Listening amp</h2>
+                <span class="panel-caption">A lightweight approximation, for hearing the gain control in context</span>
+                <div class="panel-tools">
+                  <label class="field-label" for="amp-select">Amp</label>
+                  <select class="select amp-select" id="amp-select"></select>
+                  <button class="btn btn-compact btn-toggle" type="button" id="amp-lock-btn" aria-pressed="false" title="Keep this amp, its cab and the makeup trim when you load another preset"><span class="led" aria-hidden="true"></span>Lock amp</button>
+                  <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <ol class="chain" id="chain-strip" aria-label="Signal chain"></ol>
+              </div>
+            </section>
+
+            <div class="lab-footer">
+              <ul class="lab-footer-notes">
+                <li><strong>Gain control model:</strong> Exact simulation of the circuit between V1 and V2's grid, checked against SPICE: V1's output impedance, pot loading and Miller capacitance, plus V2's grid current in the audio.</li>
+                <li><strong>Presets:</strong> Based on published schematics where available. Values left out or not documented are our estimates.</li>
+                <li><strong>Audio preview:</strong> Plays the same model through a lightweight amp and cab, so you can hear how it drives the stages after it.</li>
+                <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser. Nothing is uploaded.</li>
+              </ul>
+              <p id="lab-disclaimer" class="lab-disclaimer"><sup>*</sup> Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.</p>
+            </div>
+
+            <div class="lab-dock">
+              <div class="transport lab-transport" role="group" aria-label="Audio">
+                <button class="hw-block hw-play" type="button" id="play-btn" data-state="stopped">
+                  <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
+                </button>
+                <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
+                <div class="hw-block dock-input" title="What plays into V1: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal.">
+                  <label class="hw-label" for="clip-select">INPUT</label>
+                  <select class="hw-select" id="clip-select"></select>
+                  <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1." hidden>
+                  <label class="hw-label" for="pickup-select">PICKUP</label>
+                  <select class="hw-select" id="pickup-select"></select>
+                </div>
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                  <span class="led" aria-hidden="true"></span>
+                  <label class="hw-label" for="cab-select">CAB</label>
+                  <select class="hw-select" id="cab-select"></select>
+                  <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                </div>
+                <div class="dock-meters">
+                  <div class="hw-block" title="Input level (peak), with the pickup's level">
+                    <span class="hw-label">IN</span>
+                    <span class="hw-value" id="in-value">−∞</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
+                  </div>
+                  <div class="hw-block" id="out-block" title="Output Level: the playback volume, after the cab. A safety limiter holds peaks at −1 dBFS.">
+                    <span id="out-knob-host"></span>
+                    <span class="hw-label">OUT</span>
+                    <span class="hw-value" id="out-value">0.0dB</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
+                  </div>
+                  <button type="button" class="badge badge-warn" id="out-auto" hidden
+                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. Turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="lab-reference" id="reference" aria-labelledby="reference-heading">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-kicker">Circuit Reference</p>
+          <h2 id="reference-heading">First Gain Stage &amp; Gain Control Values</h2>
+          <p>Every part value between the first 12AX7 stage and the next grid across all 5 classic and 2 modded presets. Select any preset name to load it directly into the lab at Gain 5 with its matching listening amp and cabinet IR.</p>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
+            <h3 id="presets-heading">5 Classic &amp; 2 Modded Presets</h3>
+            <p>All presets default to a 10A audio taper on the gain pot (editable in the schematic), with Bright on where a bright cap is fitted. Idle plate voltage is calculated from our 12AX7 model at each preset's B+, R<sub>P</sub>, and R<sub>K</sub>.</p>
+          </div>
+          <div class="lab-preset-table-wrap" role="region" aria-labelledby="presets-heading" tabindex="0">
+            <table class="lab-preset-table">
+              <thead>
+                <tr>
+                  <th scope="col">Preset</th>
+                  <th scope="col">B+ (V1)</th>
+                  <th scope="col">R<sub>P</sub> / C<sub>P</sub></th>
+                  <th scope="col">R<sub>K</sub> ∥ C<sub>K</sub></th>
+                  <th scope="col">C<sub>C</sub></th>
+                  <th scope="col">R<sub>B</sub></th>
+                  <th scope="col">Treble Peaker</th>
+                  <th scope="col">Pot Top</th>
+                  <th scope="col">Gain Pot</th>
+                  <th scope="col">Bright</th>
+                  <th scope="col">R<sub>G</sub></th>
+                  <th scope="col">C<sub>M</sub></th>
+                  <th scope="col">Amp</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=jcm800&amp;g=5">JCM800 2203</a>
+                    <span class="lab-preset-subnote">Marshall · 1988 drawing</span>
+                  </th>
+                  <td>280V<sup>*</sup> (214V)</td>
+                  <td>100k</td>
+                  <td>2.7k ∥ 0.68µF</td>
+                  <td>22nF</td>
+                  <td>—</td>
+                  <td>470k ∥ 470pF</td>
+                  <td>—</td>
+                  <td>1M 10A</td>
+                  <td>1nF</td>
+                  <td>—</td>
+                  <td>20pF<sup>*</sup></td>
+                  <td class="amp-cell">Cold clipper (JCM800)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=slo100&amp;g=5">SLO-100</a>
+                    <span class="lab-preset-subnote">Soldano · OD channel</span>
+                  </th>
+                  <td>359V (188V)</td>
+                  <td>220k</td>
+                  <td>1.8k ∥ 1µF</td>
+                  <td>20nF</td>
+                  <td>820k<sup>†</sup></td>
+                  <td>470k ∥ 2nF</td>
+                  <td>—</td>
+                  <td>500k 10A</td>
+                  <td>1nF</td>
+                  <td>470k</td>
+                  <td>110pF<sup>*</sup></td>
+                  <td class="amp-cell">Saturated lead (SLO)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=peavey5150&amp;g=5">5150</a>
+                    <span class="lab-preset-subnote">Peavey · Lead channel</span>
+                  </th>
+                  <td>330V<sup>*</sup> (174V)</td>
+                  <td>220k</td>
+                  <td>1.82k ∥ 1µF</td>
+                  <td>22nF</td>
+                  <td>—</td>
+                  <td>470k ∥ 2.2nF</td>
+                  <td>1M</td>
+                  <td>1M 10A</td>
+                  <td>1nF ∥ 1M</td>
+                  <td>470k</td>
+                  <td>110pF<sup>*</sup></td>
+                  <td class="amp-cell">Tight high gain (5150)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=peavey5150ii&amp;g=5">5150-II Inspired</a>
+                    <span class="lab-preset-subnote">Peavey · variant</span>
+                  </th>
+                  <td>330V<sup>*</sup> (174V)</td>
+                  <td>220k</td>
+                  <td>1.82k ∥ 1µF</td>
+                  <td>22nF</td>
+                  <td>1M</td>
+                  <td>470pF (C)</td>
+                  <td>1M</td>
+                  <td>1M 10A</td>
+                  <td>1nF ∥ 1M</td>
+                  <td>470k</td>
+                  <td>110pF<sup>*</sup></td>
+                  <td class="amp-cell">Tight high gain (5150)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=dualrec&amp;g=5">Dual Rectifier</a>
+                    <span class="lab-preset-subnote">Mesa/Boogie · Red ch.</span>
+                  </th>
+                  <td>402V (209V)</td>
+                  <td>220k</td>
+                  <td>1.8k ∥ 1µF</td>
+                  <td>20nF</td>
+                  <td>2.2M</td>
+                  <td>519.4k ∥ 2.082nF<sup>‡</sup></td>
+                  <td>—</td>
+                  <td>250k 10A<sup>§</sup></td>
+                  <td>1nF</td>
+                  <td>470k</td>
+                  <td>127pF<sup>*</sup></td>
+                  <td class="amp-cell">SLO (NFB off)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=dualrec-tight&amp;g=5">Dual Rec Tight Mod</a>
+                    <span class="lab-preset-subnote">Snick's mod · Red ch.</span>
+                  </th>
+                  <td>402V (209V)</td>
+                  <td>220k</td>
+                  <td>1.8k ∥ 1µF</td>
+                  <td>470pF</td>
+                  <td>1M</td>
+                  <td>None</td>
+                  <td>—</td>
+                  <td>250k 10A</td>
+                  <td>2.2nF+100k</td>
+                  <td>220k</td>
+                  <td>127pF<sup>*</sup></td>
+                  <td class="amp-cell">SLO (NFB off)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <a href="?v=1&amp;p=plexi&amp;g=5">Modded Plexi</a>
+                    <span class="lab-preset-subnote">Marshall · modded</span>
+                  </th>
+                  <td>260V<sup>*</sup> (157V)</td>
+                  <td>220k / 470pF</td>
+                  <td>2.7k ∥ 0.68µF</td>
+                  <td>22nF</td>
+                  <td>—</td>
+                  <td>1M ∥ 1nF</td>
+                  <td>220pF</td>
+                  <td>1M 10A</td>
+                  <td>470pF</td>
+                  <td>—</td>
+                  <td>96pF<sup>*</sup></td>
+                  <td class="amp-cell">Warm 2nd stage (Plexi)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lab-preset-table-caption"><sup>*</sup> Estimated where not shown on a drawing (Dual Rectifier C<sub>M</sub> includes 20&nbsp;pF drawn at the next grid). <sup>†</sup> Stands in for the SLO-100's idle Normal channel (~0.25&nbsp;dB, 40&nbsp;Hz–12&nbsp;kHz). <sup>‡</sup> Exact parallel sum of 680k&nbsp;∥&nbsp;2&nbsp;nF and 2.2M&nbsp;∥&nbsp;82&nbsp;pF. <sup>§</sup> 250k&nbsp;10A instead of the 1M drawn on RF-1F (1993). 5150-II Inspired applies the II's 1M bleed and 470&nbsp;pF cap-only peaker to the 5150 network.</p>
+        </div>
+
+        <div class="coupling-panel lab-solver-panel">
+          <div class="coupling-head">
+            <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space · ngspice</span>
+            <h3 id="verification-heading">Verification Notes</h3>
+          </div>
+          <p class="lab-solver-copy">Every optional branch is compiled into its own netlist (absent parts are omitted from the matrix rather than approximated with zero or huge values), and V1 is solved inside the network as a 12AX7 small-signal source (<code>μ</code>, <code>r<sub>p</sub></code>) so its plate impedance and cathode shelf track every part swap.</p>
+          <ul class="lab-verify-list">
+            <li><strong>AC frequency response:</strong> <code>514</code> independent <code>ngspice</code> sweeps covering all seven presets, Gain positions <code>0</code>–<code>10</code>, all four peaker modes, all five bright modes, and branch combinations match within <code>±0.0001&nbsp;dB</code> magnitude and <code>±0.001°</code> phase.</li>
+            <li><strong>V2 grid current &amp; blocking:</strong> <code>35</code> nonlinear <code>ngspice</code> transient simulations verify V2's grid conduction load inside the network: within <code>0.1%</code> of peak swing at 1.5&nbsp;MHz and <code>1%</code> at the audio engine's 192&nbsp;kHz rate.</li>
+            <li><strong>Listening-amp tone stacks:</strong> <code>8</code> <code>ngspice</code> AC sweeps confirm the 5150 and Dual Rectifier stacks inside the listening amps within <code>±0.0001&nbsp;dB</code> and <code>±0.001°</code> (the JCM800, SLO-100, and Plexi stacks share Tone Stack Lab's verified networks).</li>
+            <li><strong>Warm-up &amp; real-time safety:</strong> Coupling caps up to <code>100&nbsp;nF</code> get a sized warm-up on branch switches so clicks stay suppressed; tube curves are never solved on the audio thread. Everything runs locally in your browser with no uploads.</li>
+          </ul>
+        </div>
+
+        <div class="lab-ref-block">
+          <div class="lab-ref-subhead">
+            <h3 id="faq-heading">Lab &amp; Modeling FAQ</h3>
+          </div>
+          <div class="accordion-list">
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Can I hear a bright cap, treble peaker, or grid stopper mod right away?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Yes. Click any value on the schematic to change it, toggle branches in or out, press <strong>PLAY</strong> to listen through the matching amp and cab (or load your own DI and IR), and use <strong>A/B</strong> Compare to switch between stock and modded circuits.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What does the lab model exactly, and what is the listening amp?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot; only switching the amp itself updates C<sub>M</sub> to match its input stage.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why is 0 dB fixed to each preset's default V1?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>0&nbsp;dB is the stock V1's unloaded gain with its cathode fully bypassed. Locking it there means swapping R<sub>P</sub>, R<sub>K</sub>, or B+ shows up directly as a real level change on the plot.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why do the bright cap and Miller capacitance peak at different Gain settings?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the <a href="/bench-notes/bright-cap-gain-pot-miller/">Bench Note on bright caps, gain pots, and Miller capacitance</a>.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What is the difference between a resistor across the whole pot and one across the bright cap?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>A resistor across the whole pot (like the 5150's 1M load resistor <code>RPAR</code>) loads V1 and the treble peaker equally at every Gain setting, dropping level and tilting tone without altering the taper. A resistor across the upper leg (like the 5150's 1M <code>RBP</code> in parallel with the bright cap) lifts level at low Gain and reshapes the taper, and stays in circuit when the Bright switch opens the cap.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why does grid current matter when I swap the grid stopper or pickup level?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>When the next stage is driven hard, its grid starts conducting and charges the coupling network, temporarily pulling its bias negative (blocking distortion). Solving grid current directly in the network shows how a larger grid stopper limits that current and reduces the bias shift after loud notes, especially with hot or active pickups. When loading your own DI, you can pick its pickup type to match.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why do some presets differ from a published schematic?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Each preset is labeled as based on the amp rather than an exact trace of one chassis. Published schematics vary by revision (and some carry deliberate errors), and values not printed on a drawing (such as V1's B+ on some amps and the next stage's Miller capacitance) are calculated or estimated. On the Dual Rectifier, the 1993 RF-1F drawing shows a 1M gain pot, while measured Red channels commonly use 250k&nbsp;10A, so the preset uses 250k. On the SLO-100, the 820k bleed resistor approximates the idle Normal channel load. You can always swap in another revision's value (like a 1M pot on the Dual Rectifier) and hear the difference for yourself.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Why do both the SLO-100 and Dual Rectifier use the same listening amp?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The Dual Rectifier's Red channel from the next stage onward is very close to the SLO-100's OD channel: same bypassed 1.8k stage, 39k cold clipper, cathode follower, 47k-slope tone stack, and 6L6GC/5881 power section. The big difference lives in the feedback loop, so the SLO listening amp adds an <strong>NFB</strong> switch: <strong>On</strong> for the SLO-100, and <strong>Off</strong> for the Dual Rectifier (matching Red Modern, moving Presence after the tone stack and turning Depth off).</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What's the difference between the JCM800 and Modded Plexi listening amps?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>The JCM800 feeds an unbypassed 10k cold clipper for a tighter, brighter grind. The Modded Plexi feeds a warm-biased, bypassed 2.7k&nbsp;∥&nbsp;10&nbsp;µF second stage with a 470&nbsp;pF plate cap, giving thicker mids and smoother highs before the cathode follower and EL34 power section.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What is the Marshall Modded Plexi preset based on? Does it have clipping diodes?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Think of a certain famous "Green Duke" modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>Is everything free and private?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Yes, completely free. No account, cookies, or tracking. Any DI track or IR file you load stays on your device.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-meta">SNICKSOUND — DIY TUBE AMP HUB &amp; AMP WORKBENCH // WWW.SNICKSOUND.COM</div>
+        <div class="footer-meta" style="margin-top: 4px;">No cookies · No tracking scripts · Client-side audio stays in your browser</div>
+      </div>
+      <div class="footer-links">
+        <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/">Gain Control Lab</a>
+        <a href="/workbench/">Amp Workbench</a>
+        <a href="/workbench/support.html">Workbench FAQ</a>
+        <a href="/bench-notes/">Bench Notes</a>
+        <a href="/about.html">About</a>
+        <a href="mailto:info@snicksound.com">Contact</a>
+        <a href="https://www.youtube.com/@snicksound" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.facebook.com/profile.php?id=61596762729342" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/snicksound/" target="_blank" rel="noopener">Instagram</a>
+        <a id="footerKofiLink" href="https://ko-fi.com/snicksound" target="_blank" rel="noopener">Ko-fi</a>
+        <a href="https://github.com/SnickSound/SnickSound-Website" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
+  <div class="toast badge" id="toast" role="status" hidden></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

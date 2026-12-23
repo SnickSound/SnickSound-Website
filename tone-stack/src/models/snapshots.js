@@ -11,7 +11,7 @@
  * Stack R_src, output pot/load, and PI Miller cap stay in the stack model.
  */
 
-import { CAB_SPECS } from "./cabs.js";
+import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 import { PRESETS } from "./presets.js";
 import { BASSMAN_5F6A } from "./snapshots/bassman-5f6a.js";
 import { SUPER_LEAD_1959 } from "./snapshots/super-lead-1959.js";
@@ -22,8 +22,8 @@ import { ODS_124 } from "./snapshots/ods-124.js";
 import { AC30_TOP_BOOST } from "./snapshots/ac30-tb.js";
 import { TWEED_5E3 } from "./snapshots/tweed-5e3.js";
 
-export { DI_VOLTS_PER_FS, speakerLoad } from "./snapshots/stages.js";
-export { rcDivider, Z, rcLadder } from "./snapshots/rc-networks.js";
+export { DI_VOLTS_PER_FS, speakerLoad } from "../../../src/lab/models/snapshots/stages.js";
+export { rcDivider, Z, rcLadder } from "../../../src/lab/models/snapshots/rc-networks.js";
 
 /*
  * Snapshot schema (`SNAPSHOTS`):
@@ -86,7 +86,7 @@ const BRIGHT_OFF_TAG = ":bright-off";
  * @param {string} [levelId]
  * @param {string} [cabId]
  * @param {{bright?: boolean}} [opts]
- * @returns {import('../dsp/snapshot-chain.js').SnapshotSpec}
+ * @returns {import('../../../src/lab/dsp/snapshot-chain.js').SnapshotSpec}
  */
 export function snapshotSpec(presetId, levelId, cabId, { bright = true } = {}) {
   const lv = levelOf(presetId, levelId);

@@ -1,0 +1,2 @@
+/** Marks the curve heard in a graph's legend, in the curve's color: as wide as the dash it replaces, so nothing moves. */
+export const SPEAKER_ICON = '<svg width="16" height="11" viewBox="-1 0 14 11" style="color: var(--trace-color); flex: none;" aria-hidden="true"><path d="M0 3.6h2.4L5.6 1v9L2.4 7.4H0z" fill="currentColor"/><path d="M7.4 3.3a3 3 0 0 1 0 4.4M9.2 1.6a5.4 5.4 0 0 1 0 7.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';

@@ -11,12 +11,14 @@
  * from 4 Ω tap with presence at 5 (+2.1 dB from ~650–830 Hz).
  * Estimates: `PLEXI_ESTIMATES` (120 pF V2A Miller, 50k stackOut). Pre-stack ends on
  * `decimatorGuard`; power curves use `PUSH_PULL_ROUND`. Not modelled: wiper Z in mixer.
+ *
+ * Gain Control Lab's modded Plexi plays through the same power section (`plexiPower`).
  */
 
-import { taper } from "../tapers.js";
-import { TUBE_12AX7, TUBE_EL34 } from "../../dsp/tubes.js";
-import { RECT_SILICON } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "./stages.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
+import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "../../../../src/lab/models/snapshots/stages.js";
 
 const PLEXI_PARTS = {
   rPlate: 100e3, volTrack: 1e6, rMix: 470e3,
@@ -69,6 +71,26 @@ function plexiChannel(lv, { label, rk, ck, bright, mix, share }) {
   ];
 }
 
+/** The PI and power stage, its presence at `presenceAt` (0–1). */
+export function plexiPower(speaker, presenceAt = PLEXI_PARTS.presence.at) {
+  const P = PLEXI_PARTS;
+  return powerSection({
+    pi: { ...P.pi, bPlus: P.bPlusPi, rSource: PLEXI_ESTIMATES.stackOut },
+    otLpHz: 9000,
+    couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
+    load: { ...SUPER_LEAD_LOAD, speaker },
+    supply: PLEXI_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_EL34, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: {
+      ...P.feedback,
+      // The track the cap bypasses: wiper to ground, more as presence rises. At 0, the pot's end stop.
+      presence: { lower: Math.max(1, taper(P.presence.taper, presenceAt) * P.feedback.rShunt), c: P.presence.cap },
+    },
+  });
+}
+
 export const SUPER_LEAD_1959 = {
   blocks: ["V1", "VOL", "V2A", "CF", "STACK", "PI", "POWER"],
   caption: "Normal and Lead channels jumpered into V2A; the stack after the cathode follower loads the phase inverter",
@@ -113,21 +135,7 @@ export const SUPER_LEAD_1959 = {
         ...tubeFollower({ tube: TUBE_12AX7, bPlus: P.bPlusV2, rk: P.cfRk, rLoad: P.stackLoad, from: v2a }),
         ...decimatorGuard(PLEXI_GUARD_HZ),
       ],
-      post: powerSection({
-        pi: { ...P.pi, bPlus: P.bPlusPi, rSource: PLEXI_ESTIMATES.stackOut },
-        otLpHz: 9000,
-        couplingHz: 1 / (2 * Math.PI * P.piCoupling * P.gridLeak),
-        load: { ...SUPER_LEAD_LOAD, speaker },
-        supply: PLEXI_SUPPLY,
-        adaa: true,
-        blocking: { rLeak: P.gridLeak, rStopper: P.gridStopper },
-        tubes: { tube: TUBE_EL34, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-        feedback: {
-          ...P.feedback,
-          // The track the cap bypasses: wiper to ground, more as presence rises.
-          presence: { lower: taper(P.presence.taper, P.presence.at) * P.feedback.rShunt, c: P.presence.cap },
-        },
-      }),
+      post: plexiPower(speaker),
     };
   },
 };

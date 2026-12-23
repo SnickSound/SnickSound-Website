@@ -1,0 +1,115 @@
+/** What each schematic chip shows, and what its editor offers. */
+
+import { PRESETS } from "../models/presets.js";
+import {
+  B_PLUS, MODE_CHIPS, PARTS, inCircuit, isModeModified, isPartModified, partOf, partValue, removePart, resetPart, setPart, stockValue,
+} from "../models/parts.js";
+import { TAPERS } from "../../../src/lab/models/tapers.js";
+import { formatCapacitance, formatResistance, parseValue } from "../../../src/lab/models/units.js";
+
+const NONE = "None";
+const FORMAT = { R: formatResistance, C: formatCapacitance, pot: formatResistance, V: (v) => `${+v.toFixed(1)}V` };
+const EXAMPLES = { R: "47k, 4k7, 220k, 1M", C: "250p, 680p, 22n, 0.033u", pot: "250k, 500k, 1M", V: "250, 300, 359" };
+
+/** Each mode's name on its chip and in its editor, in the order offered. */
+const MODES = Object.freeze({
+  PK: { title: "PEAKER", labels: { rc: ["R ∥ C", "R ∥ C"], r: ["R ONLY", "Resistor only"], c: ["C ONLY", "Cap only"], off: ["NONE", "None"] } },
+  BR: {
+    title: "BRIGHT",
+    labels: { cap: ["CAP", "Cap"], series: ["CAP + R", "Cap + series R"], parallel: ["CAP ∥ R", "Cap ∥ R"], resistor: ["R ONLY", "Resistor only"], off: ["NONE", "None"] },
+  },
+});
+
+/** One line on what a part does, under its editor's title. Each holds on every preset's curves over the Gain knob. */
+const NOTES = Object.freeze({
+  [B_PLUS]: "Sets V1's idle point, and with it the tube's gain and output impedance.",
+  RP: "V1's plate load. Sets its gain and much of its output impedance, and with RK its operating point (the idle plate voltage).",
+  CP: "Across the plate resistor, to AC ground. Takes off treble before the coupling cap.",
+  RK: "Biases V1. With the bypass cap out, it also lowers the gain.",
+  CK: "Bypasses the cathode. A small one lifts the mids and treble over the bass.",
+  CC: "Blocks the plate's DC. A smaller one takes off bass.",
+  RB: "From the coupling cap to ground, before the peaker. On the SLO-100 it stands for the idle channel's load.",
+  RPK: "In series with the signal. Drops level, and bass more than treble with a cap across it.",
+  CPK: "Lets treble past the peaker resistor.",
+  RPAR: "From the pot's top to ground. Loads V1 and the peaker: less level, mostly in the bass and mids.",
+  CT: "From the pot's top to ground. Takes off treble at every Gain setting.",
+  CB: "Lets treble past the upper part of the Gain pot. Strongest at low Gain, gone at 10.",
+  RBS: "In series with the bright cap. Limits how much treble it adds.",
+  RBP: "Across the upper part of the Gain pot. Raises the level at low Gain, mostly in the bass with a bright cap in place.",
+  RSH: "From the wiper to ground. Lowers the level most in the upper half of the Gain knob, which changes the taper.",
+  CD: "From the wiper to ground. Takes off treble, most in the upper half of the Gain knob.",
+  RG: "In series with V2's grid. Takes off treble with the Miller capacitance, and limits grid current when V2 is driven hard.",
+  CM: "V2's input capacitance: its Miller effect and the wiring. Each listening amp sets its own.",
+  PK: "In series between the coupling cap and the pot. Often used to cut bass ahead of the gain control.",
+  BR: "What connects the pot's top to its wiper. The Bright switch works the cap; a resistor across it stays in.",
+});
+
+/** The peaker cap's with no resistor beside it. */
+const CPK_ALONE = "In series with the signal. Takes off bass: the smaller it is, the more.";
+const noteOf = (config, id) => (id === "CPK" && config.peaker === "c" ? CPK_ALONE : NOTES[id]);
+
+const isMode = (id) => Object.hasOwn(MODE_CHIPS, id);
+const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
+
+function partText(config, id) {
+  if (!inCircuit(config, id)) return NONE.toUpperCase();
+  const { kind } = partOf(id), v = partValue(config, id);
+  return kind === "pot" ? `${FORMAT.pot(v.value)} ${TAPERS[v.taper].label}` : FORMAT[kind](v);
+}
+
+/** Every chip's label; one not drawn is ignored. @param {Set<string>} differs  @param {string} otherName */
+export function chipLabels(config, differs, otherName) {
+  const label = (id, text, modified) => [id, { text, modified, differs: differs.has(id) && otherName }];
+  return Object.fromEntries([
+    ...PARTS.map(({ id }) => label(id, partText(config, id), isPartModified(config, id))),
+    ...Object.entries(MODES).map(([id, { labels }]) => label(id, labels[config[MODE_CHIPS[id]]][0], isModeModified(config, id))),
+  ]);
+}
+
+function modeEditor(config, id, done) {
+  const key = MODE_CHIPS[id], stock = PRESETS[config.preset][key], set = (v) => { config[key] = v; done(); };
+  return {
+    title: MODES[id].title, subtitle: NOTES[id], columns: 2,
+    options: Object.entries(MODES[id].labels).map(([value, [, label]]) => ({ value, label, pressed: config[key] === value, stock: stock === value })),
+    onPick: set, onReset: () => set(stock), isModified: isModeModified(config, id),
+  };
+}
+
+/** The chip editor's options for a chip (`open` in src/lab/ui/chip-editor.js). `done`: called after every change. */
+export function editorFor(config, id, done) {
+  if (isMode(id)) return modeEditor(config, id, done);
+  const { kind, name, values, limits, branch } = partOf(id), fmt = FORMAT[kind], isPot = kind === "pot";
+  const num = (v) => (isPot ? v.value : v), stock = num(stockValue(config, id)), current = num(partValue(config, id)), on = inCircuit(config, id);
+  const stockIn = !branch || PRESETS[config.preset].branches.includes(branch);
+  const offered = [...values, stock, current].sort((a, b) => a - b).filter((v, i, all) => i === 0 || !near(v, all[i - 1]));
+  const pick = (v) => { if (v === null) removePart(config, id); else setPart(config, id, v); done(); };
+  return {
+    title: id === B_PLUS ? name.toUpperCase() : `${id} · ${name.toUpperCase()}`,
+    subtitle: noteOf(config, id),
+    options: [
+      ...(branch ? [{ label: NONE, value: null, pressed: !on, stock: !stockIn }] : []),
+      ...offered.map((v) => ({ label: fmt(v), value: v, pressed: on && near(v, current), stock: stockIn && near(v, stock) })),
+    ],
+    onPick: pick,
+    custom: {
+      placeholder: fmt(current),
+      hint: `Custom value, e.g. ${EXAMPLES[kind]}`,
+      onSubmit: (text) => {
+        const v = parseValue(kind === "V" ? text.replace(/\s*v\s*$/i, "") : text);
+        if (!(v > 0) || !Number.isFinite(v)) return `Not a value. Try ${EXAMPLES[kind]}`;
+        if (v < limits.min * (1 - 1e-9) || v > limits.max * (1 + 1e-9)) return `Must be between ${fmt(limits.min)} and ${fmt(limits.max)}`;
+        pick(v);
+        return null;
+      },
+    },
+    ...(isPot && {
+      taper: {
+        value: config.parts[id].taper,
+        options: Object.values(TAPERS).map((t) => ({ id: t.id, label: t.label, title: t.description })),
+        onChange: (t) => { config.parts[id].taper = t; done(); },
+      },
+    }),
+    onReset: () => { resetPart(config, id); done(); },
+    getModified: () => isPartModified(config, id),
+  };
+}

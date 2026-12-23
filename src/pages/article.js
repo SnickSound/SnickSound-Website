@@ -24,6 +24,21 @@ function boot() {
       initTweed5e3SchematicToggle();
     });
   }
+  if (document.querySelector('[data-bright-cap-plot]')) {
+    import('./bright-cap-plots.js').then(({ initBrightCapPlots }) => {
+      initBrightCapPlots();
+    });
+  }
+  if (document.querySelector('[data-bright-cap-schematic], [data-plate-load-plot]')) {
+    import('./bright-cap-section2.js').then(({ initBrightCapSection2 }) => {
+      initBrightCapSection2();
+    });
+  }
+  if (document.querySelector('[data-bright-cap-plot="bright-wirings"]')) {
+    import('./bright-cap-section3.js').then(({ initBrightCapSection3 }) => {
+      initBrightCapSection3();
+    });
+  }
 }
 
 if (document.readyState === 'loading') {

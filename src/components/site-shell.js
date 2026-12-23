@@ -3,6 +3,7 @@ import { RELEASE_CONFIG, SUPPORT_CONFIG, rootHref } from '../config/release-conf
 const NAV_ITEMS = [
   { id: 'hub', label: 'Hub', path: './' },
   { id: 'tone-stack', label: 'Tone Stack Lab', path: 'tone-stack/' },
+  { id: 'gain-control', label: 'Gain Control Lab', path: 'gain-control/' },
   { id: 'workbench', label: 'Amp Workbench', path: 'workbench/' },
   { id: 'bench-notes', label: 'Bench Notes', path: 'bench-notes/' },
   { id: 'about', label: 'About', path: 'about.html' }
@@ -27,7 +28,7 @@ function renderHeader(headerEl, activeSection, ctaHref) {
   const isWorkbench = activeSection === 'workbench';
   const versionLabel = RELEASE_CONFIG.isPublished && RELEASE_CONFIG.version ? RELEASE_CONFIG.version : 'Plugin';
   const ctaLabel = isWorkbench ? `Download ${versionLabel}` : 'Get Amp Workbench';
-  const ctaClass = activeSection === 'tone-stack'
+  const ctaClass = ['tone-stack', 'gain-control'].includes(activeSection)
     ? 'btn btn-ghost btn-sm nav-workbench-cta'
     : 'btn btn-primary btn-sm';
   const ctaMode = isWorkbench ? 'download' : 'discover';
@@ -64,6 +65,7 @@ function renderFooter(footerEl) {
       </div>
       <div class="footer-links">
         <a href="${rootHref('tone-stack/')}">Tone Stack Lab</a>
+        <a href="${rootHref('gain-control/')}">Gain Control Lab</a>
         <a href="${rootHref('workbench/')}">Amp Workbench</a>
         <a href="${rootHref('workbench/support.html')}">Workbench FAQ</a>
         <a href="${rootHref('bench-notes/')}">Bench Notes</a>

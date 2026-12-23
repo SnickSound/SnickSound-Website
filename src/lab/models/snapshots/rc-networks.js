@@ -2,7 +2,8 @@
  * Exact solvers for the passive RC networks between stages (amp snapshots,
  * models/snapshots.js): `rcDivider`, a divider of R ∥ C elements in series,
  * and `rcLadder`, a ladder of any R / C branches built with `Z`. Both return
- * first-order stages (shelves, low-passes and a gain).
+ * first-order stages (shelves, low-passes and a gain). `networkStage` takes any
+ * other R / C network, as one stage solved whole.
  */
 
 import { attenuate } from "./stages.js";
@@ -132,4 +133,19 @@ export function rcLadder(steps) {
   const hps = poles.slice(0, dcZeros);
   const g = (num[dcZeros] / A[0]) * hps.reduce((prod, hz) => prod * ((2 * Math.PI * hz) / LADDER_W0), 1);
   return [...hps.map((hz) => ({ type: "hp", hz })), ...poleZeroStages(g, zeros.sort((a, b) => a - b), poles.slice(dcZeros))];
+}
+
+/**
+ * A `Circuit` with its present values as a stage (`network`, dsp/snapshot-chain.js):
+ * plain data, its nodes by number, 0 ground. R and C only.
+ * @param {import('../../dsp/mna.js').Circuit} circuit
+ */
+export function networkStage(circuit) {
+  if (circuit.transconductance.length) throw new Error("a network stage takes no transconductance");
+  const list = (a, b, v) => Array.from(v, (value, i) => [a[i], b[i], value]);
+  return {
+    type: "network", nodes: circuit.nodeCount, input: circuit.input, output: circuit.output, rs: circuit.sourceResistance,
+    r: list(circuit.resistorA, circuit.resistorB, circuit.resistance),
+    c: list(circuit.capacitorA, circuit.capacitorB, circuit.capacitance),
+  };
 }

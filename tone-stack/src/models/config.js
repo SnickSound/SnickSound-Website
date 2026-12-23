@@ -5,11 +5,11 @@
  */
 
 import { PRESETS, SOURCES, MID_WIRINGS, FAMILIES, DEFAULT_PRESET } from "./presets.js";
-import { taper, TAPERS } from "./tapers.js";
-import { STANDARD_VALUES } from "./units.js";
+import { taper, TAPERS } from "../../../src/lab/models/tapers.js";
+import { STANDARD_VALUES } from "../../../src/lab/models/units.js";
 import { topologyKey, requiredValues } from "./topologies.js";
 import { snapshotSpec, bypassSpec, hasAmpBright, SNAPSHOTS } from "./snapshots.js";
-import { CAB_SPECS } from "./cabs.js";
+import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 
 /**
  * User-editable parts. kind: "pot" (value + taper), "R" (fixed resistor),
@@ -347,7 +347,7 @@ export function stackSpec(config) {
  * @param {{bypass?: boolean, ampBright?: boolean, makeupTrimDb?: number}} [opts]
  *        `makeupTrimDb`: playback gain over the snapshot's (or bypass) makeup,
  *        applied by `AmpEngine` per lane; not part of the snapshot or its id
- * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../dsp/snapshot-chain.js').SnapshotSpec, makeupTrimDb: number}}
+ * @returns {import('../dsp/stack-engine.js').StackSpec & {snapshot: import('../../../src/lab/dsp/snapshot-chain.js').SnapshotSpec, makeupTrimDb: number}}
  */
 export function audioSpec(config, level, cabId, { bypass = false, ampBright = true, makeupTrimDb = 0 } = {}) {
   const id = config.preset;

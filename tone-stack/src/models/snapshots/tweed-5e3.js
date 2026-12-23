@@ -23,12 +23,12 @@
  * transformer low-pass, `PENTODE_Z_OPEN`.
  */
 
-import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing, tubePoint } from "../../dsp/tubes.js";
-import { RECT_5Y3, screenRatio } from "../../dsp/supply.js";
+import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing, tubePoint } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_5Y3, screenRatio } from "../../../../src/lab/dsp/supply.js";
 import {
   DI_VOLTS_PER_FS, attenuate, tubeTriode, plateImpedance, powerSection, triodeFamily, cathodyneCurve, cathodyneOutputImpedance,
   GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
-} from "./stages.js";
+} from "../../../../src/lab/models/snapshots/stages.js";
 
 /** B+3 (published 250 V): V1, V2A and the cathodyne, as the stack's operating points. */
 export const TWEED_5E3_B3 = 250;

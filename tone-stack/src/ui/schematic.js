@@ -8,7 +8,7 @@
 
 import {
   s, resistorV, resistorH, groundAt, nodeDot, capH, capV, leader, arrowPath, createChips,
-} from "./schematic-svg.js";
+} from "../../../src/lab/ui/schematic-svg.js";
 import { drawSkyliner } from "./schematic-skyliner.js";
 import { drawTopBoost } from "./schematic-topboost.js";
 import { drawTweed5e3 } from "./schematic-5e3.js";

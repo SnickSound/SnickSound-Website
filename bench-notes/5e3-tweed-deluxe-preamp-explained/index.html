@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="../../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../../src/styles/article.css?v=20261221b" />
+  <link rel="stylesheet" href="../../src/styles/player.css?v=20261222i" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -165,6 +166,7 @@
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
         <a href="/">Hub</a>
         <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/">Gain Control Lab</a>
         <a href="/workbench/">Amp Workbench</a>
         <a href="/bench-notes/" aria-current="page">Bench Notes</a>
         <a href="/about.html">About</a>
@@ -222,7 +224,7 @@
               <li><a href="#shared-cathode">The shared cathode: grounded-grid coupling</a></li>
               <li><a href="#mid-scoop-preview">Bonus: the hidden Blackface-like mid scoop</a></li>
               <li><a href="#load-lines-distortion">Moving load lines: why the knobs change V1's breakup too</a></li>
-              <li><a href="#mods">Mods to try in Tone Stack Lab</a></li>
+              <li><a href="#mods">Mods to hear and compare</a></li>
               <li><a href="#faq">Quick FAQ</a></li>
             </ol>
           </nav>
@@ -583,7 +585,7 @@
                   <li><strong>Bright and Normal aren't mirror images:</strong> Without a bright cap on V1A's wiper, Normal sits about <code>5 dB</code> quieter and darker at <code>5/5/5</code>.</li>
                   <li><strong>Shifting <code>0.1 µF</code> corner &amp; AC load:</strong> Turning down raises the coupling corner from <code>~3 Hz</code> (at 10) to <code>~20 Hz</code> (at 1) and tilts V1's plate load, which also changes breakup (<a href="#load-lines-distortion">Section 6</a>).</li>
                 </ul>
-                <button type="button" class="article-load-btn" data-load-preset="scoop150">Load 150 Hz scoop (B1 / N5 / T5) &rarr;</button>
+                <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="scoop150"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="scoop150">Graph: 150 Hz scoop (B1 / N5 / T5) &rarr;</button></span>
               </section>
 
               <section class="article-tour-step" id="unused-volume-jumped">
@@ -597,8 +599,8 @@
                   <li><strong>Jumpered mode (<code>Bright Hi</code>, jumper <code>Bright Lo &rarr; Normal Hi</code>):</strong> Drives both grids in phase through the <code>68k</code> jack divider, turning the unused-volume penalty into a blend between the bright-cap path and the darker Normal path.</li>
                 </ul>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                  <button type="button" class="article-load-btn" data-load-preset="unused10">Load Unused @ 10 (B5 / N10) &rarr;</button>
-                  <button type="button" class="article-load-btn" data-load-preset="jumped510">Compare Jumpered 5/10 &rarr;</button>
+                  <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="unused10"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="unused10">Graph: Unused @ 10 (B5 / N10) &rarr;</button></span>
+                  <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="jumped510"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="jumped510">Graph: Jumpered 5/10 &rarr;</button></span>
                 </div>
               </section>
 
@@ -613,9 +615,9 @@
                   <li><strong>At Bright <code>10</code>:</strong> <code>CB</code> no longer bypasses the volume pot, so Tone <code>5 &rarr; 10</code> barely moves anything.</li>
                 </ul>
                 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                  <button type="button" class="article-load-btn" data-load-preset="normalT10">Load B9 / N5 / T10 &rarr;</button>
-                  <button type="button" class="article-load-btn" data-load-preset="tone0">Load Tone 0 &rarr;</button>
-                  <button type="button" class="article-load-btn" data-load-preset="bright10">Load Bright 10 / T10 &rarr;</button>
+                  <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="normalT10"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="normalT10">Graph: B9 / N5 / T10 &rarr;</button></span>
+                  <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="tone0"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="tone0">Graph: Tone 0 &rarr;</button></span>
+                  <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="bright10"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="bright10">Graph: Bright 10 / T10 &rarr;</button></span>
                 </div>
               </section>
 
@@ -627,7 +629,7 @@
                 <p>
                   Toggle <strong>Split ref: ON</strong> to compare against dashed split-cathode curves: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
                 </p>
-                <button type="button" class="article-load-btn" data-load-preset="cathode110">Load B1 / N10 + Split ref &rarr;</button>
+                <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="cathode110"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="cathode110">Graph: B1 / N10 + Split ref &rarr;</button></span>
               </section>
 
               <section class="article-tour-step" id="mid-scoop-preview">
@@ -635,15 +637,18 @@
                 <p>
                   You can turn that shared-cathode bleed into a useful mod. Plug into <strong>Bright only</strong>, drop <code>CCB</code> to <strong><code>2.2 nF</code></strong> so Bright rolls off bass early, and run <strong>Normal up to <code>10</code></strong>. V1A's grounded-grid low end still passes through <code>CCN</code> (<code>0.1 µF</code>), bringing <code>60-80 Hz</code> back while scooping the lower mids, and the level drop trims drive into V2A for a clean, Blackface-style voice.
                 </p>
-                <button type="button" class="article-load-btn" data-load-preset="midscoop">Load CCB 2.2n mid scoop &rarr;</button>
+                <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="midscoop"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="midscoop">Graph: CCB 2.2n mid scoop &rarr;</button></span>
               </section>
             </div>
 
             <aside class="article-explorer-col" aria-label="Interactive 5E3 frequency response explorer">
               <div class="article-plot-card" data-5e3-explorer>
                 <div style="margin-bottom: 10px;">
-                  <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber);">5E3 front panel</div>
-                  <p style="margin: 3px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--vellum-muted);">Move the three knobs below to see the response for each input jack.</p>
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;">
+                    <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--amber);">5E3 front panel</div>
+                    <span class="listen-spot" id="plotListen"></span>
+                  </div>
+                  <p style="margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--vellum-muted);">Move the three knobs below to see the response for each input jack. Tap Listen to hear them, and switch inputs in the player at the bottom.</p>
                 </div>
                 <div class="plot-controls" style="flex-direction: column; align-items: stretch; gap: 9px;">
                   <div class="explorer-row">
@@ -685,7 +690,7 @@
                 <div class="plot-legend" data-plot-legend></div>
                 <div class="explorer-footer">
                   <div class="plot-detail" data-plot-detail aria-live="polite"></div>
-                  <a class="btn btn-primary btn-sm" data-lab-link href="/tone-stack/?v=2&amp;p=5e3">Hear in Tone Stack Lab &rarr;</a>
+                  <a hidden data-lab-link href="/tone-stack/?v=2&amp;p=5e3" data-listen="5E3 front panel" data-listen-spot="plotListen" data-listen-slots='[["Bright Only", "ni=0&amp;jp=0"], ["Normal Only", "ni=1&amp;jp=0"], ["Jumpered", "ni=0&amp;jp=1"]]'>Open in Tone Stack Lab</a>
                 </div>
               </div>
               <p class="article-table-caption" style="margin-bottom: 0;">Stock 1957 values, 30A taper, B+3 = 250 V. Hover the plot for exact dB. Toggle <strong>Norm @ 1k</strong> to isolate only the difference in frequency response. <strong>Split ref</strong> overlays a split-cathode reference (no shared-cathode coupling). Jumpered includes 68k jack resistors, V1 input cap, and a 10 pF jumper cable.</p>
@@ -718,6 +723,7 @@
                   <tr><th scope="row">Bright 10 / N5 / T5</th><td class="num">-1.00</td><td class="num">-1.04</td><td class="num">-1.05</td><td class="num">-1.07</td><td class="num">-1.13</td><td class="num">-0.08</td><td class="num">63.7k</td></tr>
                   <tr><th scope="row">Bright 10 / N10 / T5</th><td class="num">-6.55</td><td class="num">-6.53</td><td class="num">-6.53</td><td class="num">-6.53</td><td class="num">-6.55</td><td class="num">-0.03</td><td class="num">16.9k</td></tr>
                   <tr><th scope="row">Bright 1 / N10 / T5 (CCB 2.2 nF)</th><td class="num">-32.41</td><td class="num">-37.54</td><td class="num">-32.27</td><td class="num">-29.59</td><td class="num">-29.52</td><td class="num">-0.08</td><td class="num">53.5k</td></tr>
+                  <tr><th scope="row">Bright 2 / N10 / T5 (CCB 2.2 nF)</th><td class="num">-31.96</td><td class="num">-35.08</td><td class="num">-29.71</td><td class="num">-28.07</td><td class="num">-28.05</td><td class="num">-0.08</td><td class="num">58.2k</td></tr>
                   <tr><th scope="row">Normal 5 / B5 / T0</th><td class="num">-10.02</td><td class="num">-16.97</td><td class="num">-28.04</td><td class="num">-41.89</td><td class="num">-47.91</td><td class="num">-0.18</td><td class="num">67.8k</td></tr>
                   <tr><th scope="row">Normal 5 / B5 / T5</th><td class="num">-10.93</td><td class="num">-13.71</td><td class="num">-15.08</td><td class="num">-16.06</td><td class="num">-17.81</td><td class="num">-2.62</td><td class="num">69.0k</td></tr>
                   <tr><th scope="row">Normal 5 / B5 / T7</th><td class="num">-10.24</td><td class="num">-11.45</td><td class="num">-13.59</td><td class="num">-15.33</td><td class="num">-17.35</td><td class="num">-3.14</td><td class="num">69.2k</td></tr>
@@ -799,18 +805,18 @@
             <li><strong>Why Tone Stack Lab puts V1 inside the stack:</strong> Unlike the other seven presets in Tone Stack Lab (which treat the tone stack as a passive network between fixed stages), the 5E3 puts both V1 triodes right inside the network. That gives you the exact small-signal interaction across the shared cathode <em>and</em> lets Tone Stack Lab follow V1's moving AC load line as you turn the dials.</li>
           </ul>
 
-          <!-- 7. Mods to try in Tone Stack Lab -->
-          <h2 id="mods">7. Mods to try in Tone Stack Lab</h2>
+          <!-- 7. Mods to hear and compare -->
+          <h2 id="mods">7. Mods to hear and compare</h2>
 
           <p>
-            Each link below opens <a href="/tone-stack/">Tone Stack Lab</a> with the mod on <strong>Side A</strong> and the stock 1957 5E3 on <strong>Side B</strong> at the same knob settings:
+            Tap <strong>Listen</strong> on any mod, then switch between it and the stock 1957 5E3 in the player at the bottom. The knobs stay at the same settings:
           </p>
 
           <ul>
-            <li><strong>Vintage <code>500 pF</code> / <code>5 nF</code> vs. modern <code>470 pF</code> / <code>4.7 nF</code>:</strong> The difference sits well inside normal component tolerances, so modern values work fine unless you're matching an original drawing for its own sake. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;cb=470p&amp;ct=4.7n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the bass roll-off below the guitar's range. Drop <code>CCB</code> or <code>CCN</code> to <code>22 nF</code> to tighten up the low end at lower volumes. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Mid-scoop trick (small <code>CCB</code> + Normal volume):</strong> Plug into <strong>Bright only</strong>, drop <code>CCB</code> to <code>2.2 nF</code> or <code>4.7 nF</code>, and run <strong>Normal near <code>10</code></strong>. V1A's low end comes back through <code>CCN</code>, restoring the bass while scooping the lower mids. The level drop from maxing Normal trims drive into V2A, giving a cleaner, Blackface-style voice. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=10&amp;tn=5&amp;ccb=2.2n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=10&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
-            <li><strong>Pot tapers (<code>30A</code> vs. <code>10A</code> / <code>15A</code>):</strong> Doesn't change what the circuit can do, just where each transition lands on the dial. <code>10A</code> gives finer control in the clean range on the volumes, while a <code>10A</code> Tone pot keeps things darker across most of the sweep. <a href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;rvbt=A&amp;rvnt=A&amp;rtnt=A&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7">A/B vs. stock →</a></li>
+            <li><strong>Vintage <code>500 pF</code> / <code>5 nF</code> vs. modern <code>470 pF</code> / <code>4.7 nF</code>:</strong> The difference sits well inside normal component tolerances, so modern values work fine unless you're matching an original drawing for its own sake. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;cb=470p&amp;ct=4.7n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Modern cap values" data-listen-slots='[["470 pF / 4.7 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
+            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the bass roll-off below the guitar's range. Drop <code>CCB</code> or <code>CCN</code> to <code>22 nF</code> to tighten up the low end at lower volumes. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Smaller coupling cap (CCB)" data-listen-slots='[["22 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
+            <li><strong>Mid-scoop trick (small <code>CCB</code> + Normal volume):</strong> Plug into <strong>Bright only</strong>, drop <code>CCB</code> to <code>2.2 nF</code> or <code>4.7 nF</code>, and run <strong>Normal near <code>10</code></strong>. V1A's low end comes back through <code>CCN</code>, restoring the bass while scooping the lower mids. The level drop from maxing Normal trims drive into V2A, giving a cleaner, Blackface-style voice. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=2&amp;vn=10&amp;tn=5&amp;ccb=2.2n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=2&amp;b.vn=10&amp;b.tn=5&amp;b.d=12ay7" data-listen="Mid-scoop trick" data-listen-slots='[["CCB 2.2 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
+            <li><strong>Pot tapers (<code>30A</code> vs. <code>10A</code> / <code>15A</code>):</strong> Doesn't change what the circuit can do, just where each transition lands on the dial. <code>10A</code> gives finer control in the clean range on the volumes, while a <code>10A</code> Tone pot keeps things darker across most of the sweep. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;rvbt=A&amp;rvnt=A&amp;rtnt=A&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Pot tapers" data-listen-slots='[["10A", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
           </ul>
 
           <div class="article-note">
@@ -901,6 +907,7 @@
       </div>
       <div class="footer-links">
         <a href="/tone-stack/">Tone Stack Lab</a>
+        <a href="/gain-control/">Gain Control Lab</a>
         <a href="/workbench/">Amp Workbench</a>
         <a href="/workbench/support.html">Workbench FAQ</a>
         <a href="/bench-notes/">Bench Notes</a>
@@ -916,5 +923,6 @@
   </footer>
 
   <script type="module" src="../../src/pages/article.js?v=20261221c"></script>
+  <script type="module" src="../../src/pages/listen-links.js?v=20261222i"></script>
 </body>
 </html>

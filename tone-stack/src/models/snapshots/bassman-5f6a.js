@@ -12,10 +12,10 @@
  * Pre-stack ends on `decimatorGuard`; power curves use `PUSH_PULL_ROUND`.
  */
 
-import { taper } from "../tapers.js";
-import { TUBE_12AX7, TUBE_12AY7, TUBE_6L6GC } from "../../dsp/tubes.js";
-import { RECT_GZ34 } from "../../dsp/supply.js";
-import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "./stages.js";
+import { taper } from "../../../../src/lab/models/tapers.js";
+import { TUBE_12AX7, TUBE_12AY7, TUBE_6L6GC } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_GZ34 } from "../../../../src/lab/dsp/supply.js";
+import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock } from "../../../../src/lab/models/snapshots/stages.js";
 
 // The supply (see dsp/supply.js): a GZ34 into 40 µF; the transformer's HT
 // winding 70 Ω end to end (35 Ω a side), primary 1.25 Ω (120 V); a choke
