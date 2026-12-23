@@ -49,7 +49,8 @@ const PI_LOAD_NOTE = "Represents the bootstrapped input impedance of the long-ta
  *  fixed?: { [id]: value }  parts that have no editor (e.g. a bleed resistor)
  *  switches?: { [id]: boolean }  the stack's own switches (`STACK_SWITCHES` in
  *    config.js) at their stock positions; a preset has only those it lists
- *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal
+ *  partNotes?: { [partId]: string }  optional per-part descriptions shown in the part editor modal,
+ *    in place of the shared ones (ui/part-notes.js)
  *  knobs: { treble[, mid], bass[, volume] } on the 0..10 dial scale (the
  *    5E3: { brightVolume, normalVolume, tone })
  */
@@ -234,6 +235,7 @@ export const PRESETS = Object.freeze({
     // The stack's own switches (topology-skyliner.js), at their stock positions.
     switches: { midBoost: false, jazz: false, pab: false },
     partNotes: {
+      C1: "In series with C1B, which is much smaller and sets most of the pair's value. Changing this one does little until Mid Boost or PAB is on.",
       C1B: "In series with C1 (2nF + 300pF = 261pF). The Mid Boost switch shorts it.",
       CX: "Across the bass pot's outer lugs.",
       RT: "From the bass pot's bottom lug to ground.",

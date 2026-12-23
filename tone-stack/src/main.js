@@ -23,6 +23,7 @@ import {
 } from "../../src/lab/models/units.js";
 import { decodeLab, encodeLab, createUrlWriter } from "./ui/url-state.js";
 import { switchOfChip, switchChipLabels, switchEditor } from "./ui/stack-switches.js";
+import { partNote } from "./ui/part-notes.js";
 import { createKnob } from "../../src/lab/ui/knobs.js";
 import { knobSubLabels } from "./ui/knob-subs.js";
 import { createMakeupTrim } from "../../src/lab/ui/makeup-trim.js";
@@ -681,7 +682,7 @@ function openEditor(id, anchor) {
     editor.open({
       ...common,
       title: `${id} · ${part.name.toUpperCase()}`,
-      subtitle: PRESETS[config.preset].partNotes?.[id],
+      subtitle: partNote(config, id),
       options: values.map((v) => ({ label: fmt(v), value: v, pressed: near(v, current), stock: near(v, stock) })),
       onPick: set,
       custom: {
