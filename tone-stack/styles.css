@@ -301,7 +301,6 @@
 .badge-warn {
   appearance: none;
   align-self: center;
-  padding: 6px 8px;
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.08em;
@@ -310,6 +309,16 @@
   border-color: var(--amber);
   box-shadow: 0 0 8px var(--amber-glow);
   cursor: pointer;
+  margin-left: 8px;
+  padding: 0;
+  gap: 0;
+  animation: warn-pulse 0.6s ease-in-out 6 alternate;
+}
+.badge-warn > span { padding: 6px 9px; }
+.badge-warn .badge-action { background: var(--navy); color: var(--amber); }
+@keyframes warn-pulse {
+  from { box-shadow: 0 0 0 0 rgba(230, 138, 62, 0.9); }
+  to { box-shadow: 0 0 0 7px rgba(230, 138, 62, 0); }
 }
 #out-block[data-limiting="true"] .hw-value { color: var(--amber); }
 #out-block[data-limiting="true"] .meter { border-color: var(--amber); }
@@ -1135,7 +1144,10 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 74px;
+  bottom: calc(var(--dock-height, 66px) + 10px);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  white-space: normal;
   transform: translateX(-50%);
   z-index: 60;
   font-family: var(--font-mono);
@@ -1266,6 +1278,11 @@
 .dock-lock svg { display: none; width: 15px; height: 15px; }
 .dock-lock[aria-pressed="false"] .dock-lock-shackle { transform: rotate(-32deg); transform-origin: 5px 7.5px; }
 
+/* When the level's warning takes a second line, it is under OUT. */
+@media (min-width: 1001px) {
+  .lab-dock .lab-transport { justify-content: flex-end; }
+  .dock-cab { margin-right: auto; }
+}
 @media (max-width: 1000px) {
   .dock-meters { margin-left: 0; }
 }
@@ -1315,7 +1332,8 @@
   body[data-nav-section="tone-stack"] .dock-cab { flex-basis: calc(50% + 14px); }
   .dock-lock svg { display: block; }
   .dock-lock .led, .dock-lock-text { display: none; }
-  .toast { bottom: 96px; }
+  /* Its own line, under PLAY and the meters. */
+  .badge-warn { order: 2; flex: 1 1 100%; justify-content: space-between; margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

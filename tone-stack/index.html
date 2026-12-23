@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261223e" />
+  <link rel="stylesheet" href="styles.css?v=20261223f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -359,9 +359,9 @@
                     <span class="hw-value" id="out-value">0.0dB</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
                   </div>
-                  <button type="button" class="badge badge-warn" id="out-auto" hidden
-                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. It never turns itself back up; turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
                 </div>
+                <button type="button" class="badge badge-warn" id="out-auto" hidden
+                        title="A peak hit the limiter, so OUT was lowered. Click to reset it."><span data-text>⚠ OUT LOWERED −0.0dB</span> <span class="badge-action">RESET</span></button>
               </div>
             </div>
           </div>
@@ -621,7 +621,7 @@
             <span class="panel-card-code">Modified Nodal Analysis · Trapezoidal State-Space</span>
             <h3 id="solver-heading">Why It Matches a Real Bench Sweep</h3>
           </div>
-          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, 5E3, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded. For a closer look at passive insertion loss, cathode-follower vs. plate drive, and how Volume pots turn Miller capacitance into a moving treble roll-off, read the <a href="/bench-notes/insertion-loss-source-impedance-miller/">Bench Note on tone stack loading</a>.</p>
+          <p class="lab-solver-copy">Passive tone stacks interact strongly with what sits before and after them. Tone Stack Lab uses Modified Nodal Analysis (MNA) and trapezoidal state-space discretization to preserve real insertion loss, driving impedance (R<sub>src</sub>), pot taper knees, and capacitive loading from the next tube stage. Every topology and switch combination (TMB, Skyliner Rock/Jazz, Mid Boost, PAB, Top Boost, 5E3, Bright, and Miller) is verified against <code>ngspice</code> AC simulations within ±0.0001&nbsp;dB and ±0.001°. Everything runs locally in your browser; nothing is uploaded.</p>
         </div>
 
         <div class="lab-ref-block">
@@ -716,7 +716,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p><strong>Snapshots</strong> place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full modular tube and B+ power supply simulation in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
+                <p><strong>Snapshots</strong> place the exact tone stack inside lightweight preamp and power-amp voicings so you hear how bass, mid, and treble changes push downstream tube saturation. <strong>Amp bypass</strong> removes the amp stages so you hear the tone stack and cab IR raw. Because clean and dirty snapshots have different dynamics, use each side's <strong>Makeup</strong> trim (−12 to +6&nbsp;dB) to match loudness during A/B tests. For full tube and B+ power supply simulation of tweed amps, 5F1 to 5E3, in your DAW, check out <a href="/workbench/">SnickSound Amp Workbench</a>.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -760,6 +760,6 @@
   <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261223h"></script>
+  <script type="module" src="src/main.js?v=20261223i"></script>
 </body>
 </html>

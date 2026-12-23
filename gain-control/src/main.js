@@ -246,7 +246,6 @@ function update({ gainOnly = false } = {}) {
 
   audio.setStack(sideSpec(side()));
   audio.setStandby(sideSpec(o), o.cab);
-  transport.setBypassed(side().amp === BYPASS);
 }
 
 initSiteShell({ activeSection: "gain-control" });

@@ -32,11 +32,10 @@ import { createSchematic } from "./ui/schematic.js";
 import { createAmpSettings } from "./ui/amp-settings.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
-import { binLevelsDb } from "../../src/lab/ui/spectrum.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID, CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../../src/lab/audio/assets.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
-import { createLoadingNote } from "../../src/lab/ui/loading-note.js";
+import { createTransport } from "../../src/lab/ui/transport.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -234,49 +233,21 @@ function toast(text, duration = 3500) {
   toastTimer = setTimeout(() => { t.hidden = true; }, duration);
 }
 
-let loadingTimer = 0;
-// While audio is on, an amp or clip download shows the note; what was playing carries on.
-const loadingNote = createLoadingNote($("lab-loading"));
-let audioBusy = false;
-const syncLoadingNote = () => loadingNote(audio.state === "loading" || (audio.state === "playing" && audioBusy));
+const transport = createTransport({
+  el: {
+    play: $("play-btn"), playLabel: $("play-label"), badge: $("audio-badge"), loading: $("lab-loading"),
+    inValue: $("in-value"), inMeter: $("in-meter"),
+    outBlock: $("out-block"), outKnob: $("out-knob-host"), outValue: $("out-value"), outMeter: $("out-meter"), outAuto: $("out-auto"),
+  },
+  plot, toast, onState: () => input.refresh(), onDrive: showDrive,
+});
 const audio = createLabAudio({
-  onState: ({ state }) => {
-    syncLoadingNote();
-    const btn = $("play-btn");
-    btn.dataset.state = state;
-    clearTimeout(loadingTimer);
-    if (state === "loading") {
-      // Keep "PLAY" steady during brief loads; only swap if loading takes >200 ms.
-      loadingTimer = setTimeout(() => {
-        if (audio.state === "loading") $("play-label").textContent = "…";
-      }, 200);
-    } else {
-      $("play-label").textContent = state === "playing" ? "STOP" : "PLAY";
-    }
-    const badge = $("audio-badge");
-    badge.dataset.state = state;
-    badge.textContent = { stopped: "AUDIO OFF", loading: "LOADING", playing: "PLAYING" }[state];
-    if (state === "playing") startFftLoop(); else plot.setSpectrum(null);
-    if (state !== "playing") showDrive({});
-    input.refresh();
-  },
-  onMeter: (m) => {
-    if (m.inputPeak !== undefined) meters.in.peak = Math.max(meters.in.peak, m.inputPeak);
-    if (m.drive) showDrive(m.drive);
-    if (m.peak !== undefined) meters.out.peak = Math.max(meters.out.peak, m.peak);
-    if (m.gain !== undefined && m.gain < 0.989) meters.limitUntil = performance.now() + 400;   // > 0.1 dB
-    if (m.autoReduced) showAutoReduction(m.level);
-    scheduleMeters();
-  },
+  ...transport.hooks,
   onError: (message) => toast(message),
   onClipReset: (id) => { input.syncClipSelect(id); },
   onCabReset: (id) => { syncCabSelect(id); },
-  onBusy: (busy) => { audioBusy = busy; syncLoadingNote(); },
 });
-
-$("play-btn").addEventListener("click", () => {
-  if (audio.state === "stopped") audio.play(); else audio.stop();
-});
+transport.attach(audio);
 
 const currentClip = () => lab.clip ?? DEFAULT_CLIP;
 const input = createInputSelect({
@@ -366,96 +337,6 @@ $("cab-file").addEventListener("change", () => {
   audio.setUserIr(file);
   if (audio.state === "stopped") toast("Press PLAY to hear your IR");
 });
-
-// Output Level: dial 0..10 → −48..+12 dB in 6 dB steps per division; 0 = mute.
-const OUT_STOCK = 8;   // 0 dB
-const levelDb = (v) => (v <= 0 ? -Infinity : -48 + 6 * v);
-const dbText = (db) => (Number.isFinite(db) ? `${db > 0 ? "+" : db < 0 ? "−" : ""}${Math.abs(db).toFixed(1)}dB` : "−∞");
-const outKnob = createKnob({
-  label: "OUTPUT LEVEL",
-  value: OUT_STOCK,
-  className: "knob-mini",
-  format: (v) => dbText(levelDb(v)),
-  getStock: () => OUT_STOCK,
-  onInput: (v) => {
-    const db = levelDb(v);
-    userLevelDb = db;
-    $("out-auto").hidden = true;
-    audio.setLevel(Number.isFinite(db) ? 10 ** (db / 20) : 0);
-    $("out-value").textContent = dbText(db);
-  },
-});
-$("out-knob-host").replaceWith(outKnob.element);
-
-// Mirrors worklet auto-reduction to the knob without sending it back (avoids overwriting deeper reductions).
-let userLevelDb = levelDb(OUT_STOCK);
-let lastAutoToast = 0;
-function showAutoReduction(gain) {
-  const db = gain > 0 ? 20 * Math.log10(gain) : -Infinity;
-  outKnob.setValue(Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) / 6) * 100) / 100) : 0);
-  $("out-value").textContent = dbText(db);
-  const warn = $("out-auto");
-  warn.textContent = `⚠ AUTO ${dbText(db - userLevelDb)}`;
-  warn.hidden = false;
-  const now = performance.now();
-  if (now - lastAutoToast > 4000) {
-    lastAutoToast = now;
-    toast(`Output Level lowered automatically to ${dbText(db)}: a peak hit the limiter`);
-  }
-}
-$("out-auto").addEventListener("click", () => {
-  toast("Output Level was lowered automatically when a peak hit the limiter. Turn OUT up to raise it again.", 5000);
-});
-
-const meters = { in: { peak: 0, shown: -Infinity }, out: { peak: 0, shown: -Infinity }, limitUntil: 0, last: 0, text: 0 };
-const METER_FLOOR_DB = -60;
-let meterFrame = 0;
-function scheduleMeters() {
-  if (!meterFrame) meterFrame = requestAnimationFrame(drawMeters);
-}
-function drawMeters(now) {
-  meterFrame = 0;
-  const dt = meters.last ? (now - meters.last) / 1000 : 0;
-  meters.last = now;
-  let active = false;
-  for (const [key, fill] of [["in", "in-meter"], ["out", "out-meter"]]) {
-    const m = meters[key];
-    const db = m.peak > 0 ? 20 * Math.log10(m.peak) : -Infinity;
-    m.peak = 0;
-    m.shown = Math.max(db, m.shown - 20 * dt);
-    if (m.shown < METER_FLOOR_DB) m.shown = -Infinity;
-    else active = true;
-    const frac = Number.isFinite(m.shown) ? (m.shown - METER_FLOOR_DB) / -METER_FLOOR_DB : 0;
-    $(fill).style.height = `${Math.round(Math.min(1, Math.max(0, frac)) * 100)}%`;
-  }
-  if (now - meters.text > 120) {
-    meters.text = now;
-    $("in-value").textContent = Number.isFinite(meters.in.shown) ? dbText(meters.in.shown) : "−∞";
-  }
-  $("out-block").dataset.limiting = String(now < meters.limitUntil);
-  if (active || now < meters.limitUntil) scheduleMeters();
-  else meters.last = 0;
-}
-
-// Output spectrum (~30 fps while playing): post-amp/cab, pre-Output Level, in dBFS.
-let fftRunning = false;
-let fftBins = null, fftLevels = null;
-function startFftLoop() {
-  if (fftRunning) return;
-  fftRunning = true;
-  const tick = () => {
-    const an = audio.analyser;
-    if (audio.state !== "playing" || !an) { fftRunning = false; plot.setSpectrum(null); return; }
-    if (fftBins?.length !== an.frequencyBinCount) {
-      fftBins = new Float32Array(an.frequencyBinCount);
-      fftLevels = new Float32Array(an.frequencyBinCount);
-    }
-    an.getFloatFrequencyData(fftBins);
-    plot.setSpectrum({ levels: binLevelsDb(fftBins, fftLevels), binHz: audio.sampleRate / an.fftSize });
-    setTimeout(() => requestAnimationFrame(tick), 33);
-  };
-  tick();
-}
 
 const FIXED_BLOCKS = new Set(["VOL", "GAIN", "LEVEL", "RATIO", "MASTER"]);
 /** The Drive selector's tooltip; only amps with knobs of their own have the dialog it names. */

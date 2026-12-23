@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223e" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223f" />
   <link rel="stylesheet" href="styles.css?v=20261223c" />
   <script type="application/ld+json">
   {
@@ -112,7 +112,7 @@
             "name": "Why do the bright cap and Miller capacitance peak at different Gain settings?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the Bench Note on bright caps, gain pots, and Miller capacitance."
+              "text": "The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain 7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M 10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial."
             }
           },
           {
@@ -353,9 +353,9 @@
                     <span class="hw-value" id="out-value">0.0dB</span>
                     <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
                   </div>
-                  <button type="button" class="badge badge-warn" id="out-auto" hidden
-                          title="A peak would have hit the output limiter, so Output Level was lowered automatically and left there. Turn OUT up again if you want (it will lower again if needed).">⚠ AUTO −0.0dB</button>
                 </div>
+                <button type="button" class="badge badge-warn" id="out-auto" hidden
+                        title="A peak hit the limiter, so OUT was lowered. Click to reset it."><span data-text>⚠ OUT LOWERED −0.0dB</span> <span class="badge-action">RESET</span></button>
               </div>
             </div>
           </div>
@@ -580,7 +580,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial. For a deeper look across classic high-gain circuits, read the <a href="/bench-notes/bright-cap-gain-pot-miller/">Bench Note on bright caps, gain pots, and Miller capacitance</a>.</p>
+                <p>The bright cap bridges the upper leg of the gain pot, so its treble bypass is strongest at low Gain and disappears at 10. Miller roll-off depends on wiper source impedance feeding the grid stopper and the next stage's input capacitance, which peaks near mid-upper rotation (around Gain&nbsp;7.2 from a low-impedance source, or about 8.6 behind V1 and a 470k treble peaker on a 1M&nbsp;10A pot, roughly 377k before the stopper). So clipping a bright cap changes low-Gain bite the most, while Miller loss hits hardest higher up the dial.</p>
               </div>
             </details>
             <details class="accordion-item">

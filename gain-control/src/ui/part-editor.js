@@ -1,8 +1,9 @@
 /** What each schematic chip shows, and what its editor offers. */
 
 import { PRESETS } from "../models/presets.js";
+import { configFromPreset } from "../models/config.js";
 import {
-  B_PLUS, MODE_CHIPS, PARTS, inCircuit, isModeModified, isPartModified, partOf, partValue, removePart, resetPart, setPart, stockValue,
+  B_PLUS, MODE_CHIPS, PARTS, inCircuit, isModeModified, isPartModified, partOf, partValue, removePart, resetPart, samePart, setPart, stockValue,
 } from "../models/parts.js";
 import { TAPERS } from "../../../src/lab/models/tapers.js";
 import { formatCapacitance, formatResistance, parseValue } from "../../../src/lab/models/units.js";
@@ -20,7 +21,7 @@ const MODES = Object.freeze({
   },
 });
 
-/** One line on what a part does, under its editor's title. Each holds on every preset's curves over the Gain knob. */
+/** One line on what a part does, under its editor's title. Each holds on every preset's curves over the Gain knob. The amp's own follows (`ampNotes`). */
 const NOTES = Object.freeze({
   [B_PLUS]: "Sets V1's idle point, and with it the tube's gain and output impedance.",
   RP: "V1's plate load. Sets its gain and much of its output impedance, and with RK its operating point (the idle plate voltage).",
@@ -28,7 +29,7 @@ const NOTES = Object.freeze({
   RK: "Biases V1. With the bypass cap out, it also lowers the gain.",
   CK: "Bypasses the cathode. A small one lifts the mids and treble over the bass.",
   CC: "Blocks the plate's DC. A smaller one takes off bass.",
-  RB: "From the coupling cap to ground, before the peaker. On the SLO-100 it stands for the idle channel's load.",
+  RB: "From the coupling cap to ground, before the peaker.",
   RPK: "In series with the signal. Drops level, and bass more than treble with a cap across it.",
   CPK: "Lets treble past the peaker resistor.",
   RPAR: "From the pot's top to ground. Loads V1 and the peaker: less level, mostly in the bass and mids.",
@@ -46,10 +47,31 @@ const NOTES = Object.freeze({
 
 /** The peaker cap's with no resistor beside it. */
 const CPK_ALONE = "In series with the signal. Takes off bass: the smaller it is, the more.";
-const noteOf = (config, id) => (id === "CPK" && config.peaker === "c" ? CPK_ALONE : NOTES[id]);
 
 const isMode = (id) => Object.hasOwn(MODE_CHIPS, id);
 const near = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(a, b);
+
+/** What a modded preset's part, or its peaker or bright mode, was on the amp it comes from; undefined where it is the same. */
+function stockOf(preset, id) {
+  const now = configFromPreset(preset), was = configFromPreset(PRESETS[preset].base);
+  if (isMode(id)) {
+    const key = MODE_CHIPS[id], name = MODES[id].labels[was[key]][1];
+    return now[key] === was[key] ? undefined : name.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase());
+  }
+  const { mode } = partOf(id), on = inCircuit(was, id), still = inCircuit(now, id);
+  if (!on) return still ? NONE.toLowerCase() : undefined;
+  // A peaker or bright part at the same value: its mode's chip says what changed.
+  return samePart(partValue(was, id), partValue(now, id)) && (mode || still) ? undefined : partText(was, id);
+}
+
+/** The amp's own lines on a part: its note, and what was stock on a modded one. */
+function ampNotes({ preset, defaults }, id) {
+  const { base, parts, partNotes } = PRESETS[preset], stock = base && stockOf(preset, id);
+  // CM goes with the listening amp: the note is on the amp's own V2.
+  const own = id === "CM" && defaults.CM !== parts.CM ? undefined : { ...PRESETS[base]?.partNotes, ...partNotes }[id];
+  return [own, stock && `Stock: ${stock}.`];
+}
+const noteOf = (config, id) => [id === "CPK" && config.peaker === "c" ? CPK_ALONE : NOTES[id], ...ampNotes(config, id)].filter(Boolean).join(" ") || undefined;
 
 function partText(config, id) {
   if (!inCircuit(config, id)) return NONE.toUpperCase();
@@ -69,7 +91,7 @@ export function chipLabels(config, differs, otherName) {
 function modeEditor(config, id, done) {
   const key = MODE_CHIPS[id], stock = PRESETS[config.preset][key], set = (v) => { config[key] = v; done(); };
   return {
-    title: MODES[id].title, subtitle: NOTES[id], columns: 2,
+    title: MODES[id].title, subtitle: noteOf(config, id), columns: 2,
     options: Object.entries(MODES[id].labels).map(([value, [, label]]) => ({ value, label, pressed: config[key] === value, stock: stock === value })),
     onPick: set, onReset: () => set(stock), isModified: isModeModified(config, id),
   };
