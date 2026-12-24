@@ -94,7 +94,7 @@ export function meanVoltage(r, iLoad, v0 = r.vPk - (r.vf ?? 0)) {
 }
 
 /** The rectifier's parameters for `meanVoltage`, set so that C1 sits at `bPlus` with `iIdle` drawn. */
-function rectifierFor(s, iIdle, bPlus) {
+export function rectifierFor(s, iIdle, bPlus) {
   const rs = (vAc) => s.rSec + s.rPri * (vAc / s.mainsV) ** 2;
   const at = (vAc) => ({ vPk: vAc * Math.SQRT2, rs: rs(vAc), mainsHz: s.mainsHz, c1: s.c1 });
   if (s.rectifier.kind === "vacuum") {
@@ -117,7 +117,7 @@ const LOADS = 24;
  * the last at vHi, where no current flows). The loads run up to `iMax`,
  * denser near none.
  */
-function chargeTable(rect, iMax) {
+export function chargeTable(rect, iMax) {
   const I = [], V = [];
   let v = rect.vPk - rect.vf;
   for (let k = 0; k <= LOADS; k++) {

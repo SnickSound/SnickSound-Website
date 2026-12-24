@@ -72,6 +72,7 @@ const PARTS = {
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 1.5e3,
   power: { count: 1, raa: 8e3, cathode: { rk: 250, ck: 25e-6 } },
 };
+export { PARTS as TWEED_5E3_PARTS };
 
 /**
  * From the stack at the stock knobs (planning/5E3 Tweed Deluxe/calcs/td8/chain-points.mjs), held

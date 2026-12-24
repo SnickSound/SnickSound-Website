@@ -43,7 +43,7 @@ export const AC30_CF = Object.freeze({ tube: TUBE_12AX7, rk: 56e3, bPlus: 290, c
 /** V2, the long-tail-pair PI: grid leaks (R8, R17) to the tail's top; 230 V plates on the sheet. */
 export const AC30_PI = Object.freeze({ tube: TUBE_12AX7, rl1: 100e3, rl2: 100e3, rk: 1.2e3, rTail: 47e3, rg: 1e6, plateV: 230 });
 
-const AC30_PARTS = {
+export const AC30_PARTS = {
   inputStopper: 34e3,                  // R1 ∥ R2 68K: the full-level jack (the other empty)
   c3: 500e-12,
   vr2: { track: 500e3, taper: "A30", bright: 100e-12 },
@@ -66,7 +66,7 @@ const AC30_ESTIMATES = {
 // screens, the preamp). Estimated: the HT winding 60 Ω a side, the primary 2 Ω (240 V, 50 Hz),
 // the choke 150 Ω, the preamp's draw 15 mA (V1, the Top Boost stage and follower, the PI and
 // the Vib-Trem channel). The winding's AC is solved for the plates' volts at idle.
-const AC30_SUPPLY = {
+export const AC30_SUPPLY = {
   rectifier: RECT_GZ34, bridge: false, mainsV: 240, mainsHz: 50, rSec: 60, rPri: 2,
   c1: 16e-6, rChoke: 150, c2: 16e-6, rScreen: 100, iPre: 15e-3,
 };

@@ -21,11 +21,11 @@ import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedanc
 // into the 20 µF screen node, 470 Ω screen resistors, 120 V centre-tapped
 // HT winding (≈ 25 Ω a side, ≈ 1 Ω primary), ≈ 10 mA preamp/reverb/PI draw.
 // HT volts solved for 460 V plates at idle (≈ 353 V AC).
-const TWIN_SUPPLY = {
+export const TWIN_SUPPLY = {
   rectifier: RECT_SILICON, bridge: false, mainsV: 120, mainsHz: 60, rSec: 25, rPri: 1,
   c1: 35e-6, rChoke: 100, c2: 20e-6, rScreen: 470, iPre: 10e-3,
 };
-const TWIN_PARTS = {
+export const TWIN_PARTS = {
   rPlate: 100e3,
   v1a: { rk: 1.5e3, ck: 25e-6 },
   v1b: { rk: 820, ck: 25e-6 },            // V1B, V2B and V4B alike

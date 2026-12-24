@@ -1,0 +1,62 @@
+/* Power Amp Lab: what it adds to the labs' shared styles (tone-stack/styles.css). */
+
+#plate-canvas { height: 420px; touch-action: pan-y; cursor: crosshair; }
+
+@media (min-width: 1121px) {
+  .bench-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  #plate-canvas { height: 320px; }
+}
+
+.plate-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0 0 0 48px; color: var(--vellum-muted); font-size: 11.5px; }
+.plate-legend li { display: flex; align-items: center; gap: 7px; }
+
+.parts-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 14px;
+  align-content: start;
+}
+.parts-form label { display: grid; gap: 4px; min-width: 0; align-content: end; }
+.parts-form label[hidden] { display: none; }
+.parts-form .field-label span { text-transform: none; }
+.parts-form select,
+.parts-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font: inherit;
+  font-size: 13px;
+}
+.parts-form [data-modified="true"] { border-color: var(--amber); }
+.parts-form [aria-invalid="true"] { border-color: #e0604a; }
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+.readouts dt { color: var(--vellum-muted); font-size: 11px; letter-spacing: 0.04em; }
+.readouts dd { margin: 2px 0 0; color: var(--vellum); font-size: 19px; line-height: 1.25; }
+.readouts dd small { display: block; color: var(--vellum-muted); font-size: 11.5px; }
+
+.rating-flags { list-style: none; display: grid; gap: 6px; margin: 14px 0 0; padding: 0; }
+.rating-flags:empty { display: none; }
+.rating-flags li {
+  padding: 6px 10px;
+  background: rgba(224, 96, 74, 0.09);
+  border-left: 3px solid #e0604a;
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font-size: 13px;
+}
+.rating-flags li[data-kind="note"] { background: var(--navy-sunken); border-left-color: var(--steel); }
+
+.bench-error { margin: 0 0 12px; color: var(--vellum); }
+

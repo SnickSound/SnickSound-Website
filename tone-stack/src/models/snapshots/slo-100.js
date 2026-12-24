@@ -27,7 +27,7 @@ import { Z, zAtDc, rcLadder } from "../../../../src/lab/models/snapshots/rc-netw
 // into 50 µF screen node, 470 Ω screen resistors, 120 V HT winding (≈ 20 Ω,
 // ≈ 1.5 Ω primary), ≈ 8 mA preamp/PI draw. HT volts solved for 497 V plates
 // at idle (≈ 378 V AC).
-const SLO_SUPPLY = {
+export const SLO_SUPPLY = {
   rectifier: RECT_SILICON, bridge: true, mainsV: 120, mainsHz: 60, rSec: 20, rPri: 1.5,
   c1: 110e-6, rChoke: 80, c2: 50e-6, rScreen: 470, iPre: 8e-3,
 };

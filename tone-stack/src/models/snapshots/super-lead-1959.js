@@ -20,7 +20,7 @@ import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
 import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock, offStops } from "../../../../src/lab/models/snapshots/stages.js";
 
-const PLEXI_PARTS = {
+export const PLEXI_PARTS = {
   rPlate: 100e3, volTrack: 1e6, volTaper: "A", rMix: 470e3,
   normal: { rk: 820, ck: 330e-6 },
   lead: { rk: 2.7e3, ck: 0.68e-6, bright: 500e-12, mixCap: 500e-12 },

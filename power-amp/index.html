@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Not released: no navigation, sitemap or llms.txt entry leads here, and every label on it is provisional. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Power Amp Lab | SnickSound</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <meta name="theme-color" content="#0b1622" />
+  <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
+  <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
+  <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
+  <link rel="stylesheet" href="styles.css?v=20261223a" />
+</head>
+<body data-nav-section="power-amp">
+  <header class="site-header" data-site-header></header>
+
+  <main id="main-content">
+    <section class="hero lab-section">
+      <div class="container">
+        <div class="lab-bench">
+          <div class="lab-topbar">
+            <div class="lab-topbar-brand">
+              <h1 class="lab-title">Power Amp <span>Lab</span></h1>
+            </div>
+            <div class="lab-preset-field">
+              <label class="field-label" for="preset-select">Preset</label>
+              <select class="select" id="preset-select"></select>
+            </div>
+          </div>
+
+          <div class="lab">
+            <noscript><p class="noscript">The Power Amp Lab needs JavaScript enabled.</p></noscript>
+            <div class="lab-hero-grid bench-grid">
+              <section class="panel" aria-labelledby="plate-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="plate-title">Plate curves</h2>
+                  <span class="panel-caption" id="plate-caption"></span>
+                </div>
+                <div class="panel-body plot-wrap">
+                  <canvas class="plot-canvas" id="plate-canvas" role="img" aria-label="Plate curves"></canvas>
+                  <ul class="plate-legend" id="plate-legend"></ul>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="parts-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="parts-title">Parts</h2>
+                  <div class="panel-tools"><button class="btn btn-compact" type="button" id="reset-btn">Reset to default</button></div>
+                </div>
+                <form class="panel-body parts-form" id="parts-form"></form>
+              </section>
+            </div>
+
+            <section class="panel" aria-labelledby="readouts-title">
+              <div class="panel-head">
+                <h2 class="tape" id="readouts-title">Readouts</h2>
+              </div>
+              <div class="panel-body">
+                <p class="bench-error" id="bench-error" role="status" hidden></p>
+                <dl class="readouts" id="readouts"></dl>
+                <ul class="rating-flags" id="rating-flags"></ul>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

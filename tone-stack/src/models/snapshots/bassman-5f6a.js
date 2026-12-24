@@ -24,7 +24,7 @@ import { rcLadder, Z } from "../../../../src/lab/models/snapshots/rc-networks.js
 // (≈ 100 Ω) into the 20 µF screen node; 470 Ω screen resistors; ≈ 5 mA
 // preamp/PI draw. The winding's AC is solved so that the plates sit at
 // 432 V at idle (no `hvAc`), folding leakage inductance into the solve.
-const BASSMAN_SUPPLY = {
+export const BASSMAN_SUPPLY = {
   rectifier: RECT_GZ34, bridge: false, mainsV: 120, mainsHz: 60, rSec: 35, rPri: 1.25,
   c1: 40e-6, rChoke: 100, c2: 20e-6, rScreen: 470, iPre: 5e-3,
 };
@@ -32,7 +32,7 @@ const BASSMAN_SUPPLY = {
 // that lowers it is solved from BASSMAN_PARTS.feedback.
 const BASSMAN_LOAD = { zOpen: PENTODE_Z_OPEN };
 const BASSMAN_GUARD_HZ = 14000;
-const BASSMAN_PARTS = {
+export const BASSMAN_PARTS = {
   rPlate: 100e3, volTrack: 1e6, volTaper: "A", rMix: 270e3, brightCap: 100e-12,
   v1Coupling: 20e-9, biasFeed: 220e3, gridStopper: 1.5e3,
   // V1: 12AY7, two triodes sharing one 820 Ω / 250 µF cathode (each share at

@@ -118,12 +118,12 @@ export function v1bGridLoad(channel = "clean") {
 // series (150 µF) for the plates, a choke into the 20 µF screen node, 470 Ω
 // screen resistors; then 2.2k / 22k / 2.2k into 20 µF for the PI, the OD
 // stages and V1 (their ≈ 6 mA as the preamp draw). HT solved for 440 V.
-const ODS_SUPPLY = {
+export const ODS_SUPPLY = {
   rectifier: RECT_SILICON, bridge: false, mainsV: 120, mainsHz: 60, rSec: 25, rPri: 1,
   c1: 150e-6, rChoke: 100, c2: 20e-6, rScreen: 470, iPre: 6e-3,
 };
 
-const ODS_PARTS = {
+export const ODS_PARTS = {
   inputStopper: 33e3,
   v1bCoupling: 0.05e-6,
   // Audio pots: 15A (not marked on the sheet).
