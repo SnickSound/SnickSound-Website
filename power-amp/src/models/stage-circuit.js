@@ -9,7 +9,8 @@
 import { cathodyneBias, ltpBias, solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { POWER_GRIDS } from "../dsp/port-laws.js";
-import { TRIODES } from "./drives.js";
+import { TRIODES, TRIODE_C } from "./drives.js";
+import { CROSS_LINE, DUAL_GANG, masterAt, potAhead, wiringOf } from "./masters.js";
 import { OUTPUT_TRANSFORMERS, windingsAt } from "./output-transformers.js";
 import { TUBES } from "./tubes.js";
 
@@ -19,6 +20,12 @@ const WIRING = 10e-12;
 const END_STOP = 1;
 
 const par = (a, b) => (a * b) / (a + b);
+
+/** A pot as its two resistors, top lug to wiper and wiper to bottom, each an end stop at least. */
+const pot = (top, wiper, bottom, { pot: track, taper: law }, turned) => {
+  const lower = Math.min(track - END_STOP, Math.max(END_STOP, taper(law, turned) * track));
+  return [[top, wiper, track - lower], [wiper, bottom, lower]];
+};
 
 /** The inverter's DC point on `volts`: its current and its nodes. */
 export function inverterIdle(drive, volts) {
@@ -51,7 +58,8 @@ function load(c, speaker, q) {
  * @param {object} config  a preset's shape, `winding` and `drive.nodeDraw` added (circuit.js)
  * @param {import("../dsp/static-stage.js").StaticStage} bench  the same config's
  * @param {object} speaker  a cab's `speaker`, or { ohms }
- * @param {{ presence?: number, depth?: number, cut?: number }} [at]  controls, 0 to 10; stock where left out
+ * @param {{ presence?: number, depth?: number, cut?: number, master?: number, wiring?: string }} [at]  controls, 0 to 10, and
+ *        the Master's wiring (masters.js); stock where left out
  */
 export function stageCircuit(config, bench, speaker, at = {}) {
   const { drive, perSide: n, match, transformer, primary, tap, supply, screen, bias } = config, { inverter: p, grids, feedback, cut } = drive;
@@ -60,12 +68,18 @@ export function stageCircuit(config, bench, speaker, at = {}) {
 
   // Into the inverter.
   const f = feedback ? "f" : "0", cathode = bias.kind === "cathode" ? "vk" : "0", rest = bias.kind === "cathode" ? "0" : "bias";
-  c.r.push(["in", "i1", drive.source]);
+  const ahead = potAhead(drive, at), wiring = wiringOf(drive, at), turned = masterAt(drive, at) / 10;
+  if (ahead) {
+    // Its top lug on "mt", its wiper on the input cap.
+    c.r.push(["in", "mt", drive.source], ...pot("mt", "i1", "0", ahead, turned));
+    if (ahead.bright) c.c.push(["mt", "i1", ahead.bright]);
+  } else c.r.push(["in", "i1", drive.source]);
   c.c.push(["i1", "ga", p.into]);
-  const outs = p.kind === "ltp" ? ["pa", "pb"] : ["pa", "k"];
+  const outs = p.kind === "ltp" ? ["pa", "pb"] : ["pa", "k"], { cgk, cgp } = TRIODE_C[p.tube];
+  c.c.push(["ga", "k", cgk], ["ga", "pa", cgp]);
   if (p.kind === "ltp") {
     c.r.push(["ga", "t", p.leak], ["gb", "t", p.leak], ["k", "t", p.rk], ["t", f, p.tail], ["bp", "pa", p.plates[0]], ["bp", "pb", p.plates[1]]);
-    c.c.push(["gb", f, p.second]);
+    c.c.push(["gb", f, p.second], ["gb", "k", cgk], ["gb", "pb", cgp]);
     if (p.across) c.c.push(["pa", "pb", p.across]);
   } else {
     c.r.push(["ga", "j", p.leak], ["k", "j", p.bias], ["j", "0", p.tail], ["bp", "pa", p.plate]);
@@ -75,9 +89,12 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   if (rest === "bias") c.v.push(["bias", bench.vg]);
   ["a", "b"].forEach((s, k) => {
     c.c.push([outs[k], `x${s}`, grids.coupling]);
-    c.r.push([`x${s}`, rest, grids.leak], [`x${s}`, `g${s}p`, grids.stopper / n]);
+    if (wiring === "dual") c.r.push(...pot(`x${s}`, `w${s}`, rest, DUAL_GANG, turned), [`w${s}`, rest, DUAL_GANG.safety]);
+    else c.r.push([`x${s}`, rest, grids.leak]);
+    c.r.push([wiring === "dual" ? `w${s}` : `x${s}`, `g${s}p`, grids.stopper / n]);
     c.c.push([`g${s}p`, cathode, n * tube.cin + WIRING], [`g${s}p`, `q${s}`, n * tube.cga]);
   });
+  if (wiring === "cross") c.r.push(["xa", "xb", Math.max(END_STOP, taper(CROSS_LINE.taper, turned) * CROSS_LINE.pot)]);
   if (cut) {
     c.c.push(["xa", "cc", cut.cap]);
     c.r.push(["cc", "xb", Math.max(END_STOP, (taper(cut.taper, 1 - knob(cut, "cut") / 10)) * cut.pot)]);

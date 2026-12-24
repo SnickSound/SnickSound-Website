@@ -16,22 +16,29 @@
  *             across the shunt) or "wiper" (the shunt is the pot, the cap from its wiper to ground)
  *             depth: { pot, taper, cap, at }, in series with the feedback resistor
  *   cut       { pot, taper, cap, at }: a rheostat and a cap from one power grid line to the other
- *   source    what the stock front end drives the inverter's input cap from (Ω)
+ *   source    what the stock front end drives the stage from (Ω): its Master's top lug, or the inverter's input cap
+ *   master    the amp's own Master, ahead of that cap: { pot, taper, bright (a cap from top lug to wiper), at }, or null (masters.js)
  * `at` is a control's stock position, 0 to 10.
  */
 
 import { TUBE_12AT7, TUBE_12AX7, ltpBias, solveIncreasing } from "../../../src/lab/dsp/tubes.js";
+import { plateImpedance } from "../../../src/lab/models/snapshots/stages.js";
 import { inverseTaper } from "../../../src/lab/models/tapers.js";
 import { AC30_PARTS, AC30_PI } from "../../../tone-stack/src/models/snapshots/ac30-tb.js";
 import { BASSMAN_PARTS } from "../../../tone-stack/src/models/snapshots/bassman-5f6a.js";
-import { JCM800_PARTS } from "../../../tone-stack/src/models/snapshots/jcm800-2203.js";
-import { ODS_PARTS } from "../../../tone-stack/src/models/snapshots/ods-124.js";
-import { SLO_PARTS } from "../../../tone-stack/src/models/snapshots/slo-100.js";
+import { JCM800_ESTIMATES, JCM800_PARTS } from "../../../tone-stack/src/models/snapshots/jcm800-2203.js";
+import { ODS_PARTS, ODS_V1A, ODS_V1B, bPlusForPlate } from "../../../tone-stack/src/models/snapshots/ods-124.js";
+import { SLO_ESTIMATES, SLO_PARTS } from "../../../tone-stack/src/models/snapshots/slo-100.js";
 import { PLEXI_PARTS } from "../../../tone-stack/src/models/snapshots/super-lead-1959.js";
 import { TWEED_5E3_PARTS, TWEED_5E3_PI } from "../../../tone-stack/src/models/snapshots/tweed-5e3.js";
 import { TWIN_PARTS } from "../../../tone-stack/src/models/snapshots/twin-ab763.js";
 
 export const TRIODES = Object.freeze({ "12AX7": TUBE_12AX7, "12AT7": TUBE_12AT7 });
+/**
+ * Each triode's own capacitances, grid to cathode and grid to plate (F). The front ends leave them
+ * out: a grid's Miller effect comes out of the circuit, loop and all.
+ */
+export const TRIODE_C = Object.freeze({ "12AX7": Object.freeze({ cgk: 1.6e-12, cgp: 1.7e-12 }), "12AT7": Object.freeze({ cgk: 2.2e-12, cgp: 1.5e-12 }) });
 const triodeId = (tube) => Object.keys(TRIODES).find((id) => TRIODES[id] === tube);
 
 const MEG = 1e6;
@@ -43,8 +50,8 @@ const ltp = (pi, parts) => Object.freeze({
 const voltsFor = (pi, tail, plateV) => solveIncreasing((b) => ltpBias({ ...pi, rTail: tail, bPlus: b }).vpa0 - plateV, plateV, 1000);
 const par = (a, b) => (a * b) / (a + b);
 
-const drive = ({ inverter, coupling, leak, stopper, filter, bypass = null, feedback = null, cut = null, source }) => Object.freeze({
-  inverter, grids: Object.freeze({ coupling, leak, stopper }), filter, bypass, feedback: feedback && Object.freeze(feedback), cut: cut && Object.freeze(cut), source,
+const drive = ({ inverter, coupling, leak, stopper, filter, bypass = null, feedback = null, cut = null, source, master = null }) => Object.freeze({
+  inverter, grids: Object.freeze({ coupling, leak, stopper }), filter, bypass, feedback: feedback && Object.freeze(feedback), cut: cut && Object.freeze(cut), source, master: master && Object.freeze(master),
 });
 const rheostat = ({ pot, taper, cap }, at) => Object.freeze({ wiring: "rheostat", pot, taper, cap, at });
 const wiper = ({ taper, cap }, at) => Object.freeze({ wiring: "wiper", taper, cap, at });
@@ -89,14 +96,15 @@ export const DRIVES = Object.freeze({
   jcm800: drive({
     inverter: ltp(JCM800_PARTS.pi, { into: 22e-9, second: 0.1e-6, across: 47e-12, volts: JCM800_PARTS.bPlusPi, feed: 10e3, filter: 50e-6 }),
     coupling: JCM800_PARTS.piCoupling, leak: JCM800_PARTS.gridLeak, stopper: JCM800_PARTS.gridStopper, filter: 50e-6,
-    feedback: loop(JCM800_PARTS.feedback, { presence: rheostat(JCM800_PARTS.presence, 5) }), source: 128.6e3,
+    feedback: loop(JCM800_PARTS.feedback, { presence: rheostat(JCM800_PARTS.presence, 5) }),
+    source: JCM800_ESTIMATES.stackOut, master: { pot: JCM800_ESTIMATES.masterTrack, taper: JCM800_ESTIMATES.masterTaper, at: 3 },
   }),
   // The revised 1996 drawing: 2.2k stoppers, taken as one a tube like its 475 Ω screen resistors (the snapshot has 1.5k).
   slo100: drive({
     inverter: ltp(SLO_PARTS.pi, { into: 20e-9, second: 0.1e-6, across: 47e-12, volts: SLO_PARTS.bPlusPi, feed: 10e3, filter: 40e-6 }),
     coupling: SLO_PARTS.piCoupling, leak: SLO_PARTS.gridLeak, stopper: 2.2e3, filter: 50e-6,
     feedback: loop(SLO_PARTS.feedback, { presence: rheostat(SLO_PARTS.presence, 5), depth: Object.freeze({ pot: 1e6, taper: "A", cap: SLO_PARTS.depth.cap, at: 0 }) }),
-    source: 128.6e3,
+    source: SLO_ESTIMATES.stackOut, master: { pot: SLO_ESTIMATES.masterTrack, taper: SLO_ESTIMATES.masterTaper, at: 5 },
   }),
   // The 1988 sheet; the plates' balance trimmer centred.
   ods124: drive({
@@ -105,6 +113,9 @@ export const DRIVES = Object.freeze({
       volts: voltsFor(ODS_PARTS.pi, ODS_PARTS.pi.rTail + par(ODS_PARTS.feedback.rShunt, ODS_PARTS.feedback.rSeries), ODS_PARTS.piPlateV),
     }),
     coupling: ODS_PARTS.powerCoupling, leak: ODS_PARTS.biasFeed, stopper: ODS_PARTS.gridStopper, filter: 20e-6,
-    feedback: loop(ODS_PARTS.feedback, { presence: rheostat({ ...ODS_PARTS.presence, pot: ODS_PARTS.presence.track }, 4) }), source: 73.8e3,
+    feedback: loop(ODS_PARTS.feedback, { presence: rheostat({ ...ODS_PARTS.presence, pot: ODS_PARTS.presence.track }, 4) }),
+    // V1B's plate; on the OD channel, the Ratio's wiper would drive it. The Master where the snapshot has it: 8 % of its track.
+    source: plateImpedance({ ...ODS_V1B, bPlus: bPlusForPlate(ODS_V1A) }),
+    master: { pot: ODS_PARTS.master.track, taper: ODS_PARTS.master.taper, bright: ODS_PARTS.master.bright, at: 10 * inverseTaper(ODS_PARTS.master.taper, 0.08) },
   }),
 });

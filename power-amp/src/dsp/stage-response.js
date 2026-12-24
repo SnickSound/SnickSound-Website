@@ -17,9 +17,12 @@ const div = ([a, b], [c, d]) => { const m = c * c + d * d; return [(a * c + b * 
 export const magnitude = ([a, b]) => Math.hypot(a, b);
 
 export class StageResponse {
-  /** @param {import("./stage-system.js").StageSystem} system  settled at rest */
-  constructor(system) {
-    const { circuit: c, nodes, id, tubes, idle } = system, M = nodes + c.w.length + c.v.length, G = new Float64Array(M * M);
+  /**
+   * @param {import("./stage-system.js").StageSystem} system  settled at rest
+   * @param {object} [c]  the same circuit with other resistors and caps, on nodes the system has: at rest it is the same
+   */
+  constructor(system, c = system.circuit) {
+    const { nodes, id, tubes, idle } = system, M = nodes + c.w.length + c.v.length, G = new Float64Array(M * M);
     Object.assign(this, { M, G, C: new Float64Array(M * M), L: [], id, out: id("m"), drive: nodes + c.w.length + system.input, circuit: c });
     this.back = [];                       // the feedback winding's own terms, dropped with the loop open
     const stamp = (m, a, b, y) => {

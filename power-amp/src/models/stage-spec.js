@@ -1,28 +1,59 @@
 /** A stage's config, solved for the bench, as what the sound engine plays (dsp/power-engine.js). */
 
-import { StageResponse } from "../dsp/stage-response.js";
+import { StageResponse, magnitude } from "../dsp/stage-response.js";
 import { StageSystem } from "../dsp/stage-system.js";
 import { stageProgram } from "../dsp/stage-program.js";
+import { madeOnPot } from "./front-ends.js";
+import { levelGain } from "./masters.js";
 import { stageCircuit } from "./stage-circuit.js";
+
+/** The stage's small-signal behaviour, with its inverter and loop. Continuous time: the rate only builds the system. */
+export const stageResponse = (config, bench, speaker, controls) => new StageResponse(new StageSystem(stageCircuit(config, bench, speaker, controls), 192000));
+
+/**
+ * Feedback (dB) and output impedance (Ω) at 1 kHz, on the load's nominal ohms. With a Master after the
+ * inverter all but shut, what is left at the speaker comes round through the feedback's own resistors, and
+ * would count as less than none.
+ */
+export function loopFigures(config, bench, speaker, controls) {
+  const r = stageResponse(config, bench, speaker, controls);
+  return { feedbackDb: Math.max(0, r.feedbackDb(1000)), outputOhm: magnitude(r.outputZ(1000, speaker)), loadOhm: config.speaker };
+}
 
 /** Parts whose change jolts the transformer: the sound dips around it. */
 const ABRUPT = ["tube", "perSide", "tap", "speaker", "primary"];
 export const isAbrupt = (from, to) => ABRUPT.some((k) => from[k] !== to[k]);
 
+/** By bench: `sourceOf`'s last answer. */
+const sources = new WeakMap();
+
+/**
+ * What the circuit's own source must give for each of the front end's volts (`lift`), and which way the
+ * stage turns them (`sign`). Both from the stage as the front end sees it with every control at stock, the
+ * Master full up: the source stays put while a knob turns, so what the knob does is heard.
+ */
+function sourceOf(system, config, bench, speaker, onPot) {
+  const had = sources.get(bench);
+  if (had?.speaker === speaker && had.onPot === onPot) return had;
+  const r = new StageResponse(system, stageCircuit(config, bench, speaker, { wiring: onPot ? "true" : "level", master: 10 }));
+  const now = { speaker, onPot, lift: 1 / r.reach(onPot ? "mt" : "ga", 1000), sign: Math.sign(r.gain(1000)[0]) };
+  sources.set(bench, now);
+  return now;
+}
+
 /**
  * @param {object} config
  * @param {import("../dsp/static-stage.js").StaticStage} bench  the same config's
  * @param {number} fullV  the speaker's peak volts at full power: digital full scale before `makeupDb`
- * @param {{ speaker: object, fs: number, controls?: object, makeupDb?: number }} o  `fs` the stage's own rate
+ * @param {{ speaker: object, fs: number, controls?: object, makeupDb?: number, front?: string }} o  `fs` the stage's own rate,
+ *        `front` the front end that feeds it, its own amp's where left out
+ * @returns { stage, master }  what the engine plays (`setStage`, `setMaster`)
  */
-export function stageSpec(config, bench, fullV, { speaker, fs, controls, makeupDb = 0 }) {
-  const system = new StageSystem(stageCircuit(config, bench, speaker, controls), fs), response = new StageResponse(system);
+export function stageSpec(config, bench, fullV, { speaker, fs, controls, makeupDb = 0, front = config.id }) {
+  const system = new StageSystem(stageCircuit(config, bench, speaker, controls), fs);
+  const { lift, sign } = sourceOf(system, config, bench, speaker, madeOnPot(front, config.drive, controls));
   return {
-    stage: {
-      program: stageProgram(system),
-      lift: 1 / response.reach("ga", 1000),
-      level: (Math.sign(response.gain(1000)[0]) * 10 ** (makeupDb / 20)) / fullV,
-    },
-    response,
+    stage: { program: stageProgram(system), lift, level: (sign * 10 ** (makeupDb / 20)) / fullV },
+    master: levelGain(config.drive, controls),
   };
 }

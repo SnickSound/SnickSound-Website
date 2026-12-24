@@ -1,8 +1,9 @@
 /**
  * The lab's worklet module: "power-amp", the engine of power-engine.js, and "output-stage"
- * (lab/dsp/lab-worklet.js). Params: the front ends' knobs, specVersion. Messages in: { type: "spec" }
- * the front end, { type: "stage" } the power stage, { type: "master" }, { type: "tubeData" }. Out: { type: "meter" } and
- * { type: "trace" }, the power tube's plate volts and amps, about 30 times a second.
+ * (lab/dsp/lab-worklet.js). Params: the front ends' knobs, specVersion. Messages in: { type: "spec", spec }
+ * the front end, { type: "extra" }, { type: "tubeData" }. The first two carry `extra`, { stage, master }: the power
+ * stage and the drive's gain, for a new front end with it. A program lists only the tube tables not sent before. Out: { type: "meter" } and { type: "trace" }, the power
+ * tube's plate volts and amps, about 30 times a second.
  */
 
 import "../../../src/lab/dsp/lab-worklet.js";
@@ -31,8 +32,7 @@ class PowerProcessor extends AudioWorkletProcessor {
     if (o.prepare) this.engine.front.prepare(o.prepare);
     this.specVersion = o.specVersion ?? 0;
     if (o.spec) this.engine.setFront(o.spec);
-    if (o.stage) this.engine.setStage(o.stage);
-    if (o.master !== undefined) this.engine.setMaster(o.master);
+    this.take(o.extra);
     this.every = Math.round(sampleRate / METER_HZ);
     this.count = 0;
     this.trace = new Float32Array(2 * TRACE);
@@ -41,10 +41,15 @@ class PowerProcessor extends AudioWorkletProcessor {
       if (data?.type === "spec") {
         if (data.version !== undefined) this.specVersion = data.version;
         this.engine.setFront(data.spec);
-      } else if (data?.type === "stage") this.engine.setStage(data.stage);
-      else if (data?.type === "master") this.engine.setMaster(data.gain);
+        this.take(data.extra);
+      } else if (data?.type === "extra") this.take(data.extra);
       else if (data?.type === "tubeData") installTubeTables(decodeTubeData(data.data));
     };
+  }
+
+  take({ stage, master } = {}) {
+    if (stage) this.engine.setStage({ ...stage, master });
+    else if (master !== undefined) this.engine.setMaster(master);
   }
 
   process([input], outputs, parameters) {

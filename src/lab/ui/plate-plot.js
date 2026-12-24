@@ -1,7 +1,7 @@
 /**
  * A power tube's plate curves on a canvas: plate current against plate volts at even grid steps, the
- * dissipation limit, straight load lines, the idle point and the path the tube takes under drive.
- * A crosshair reads volts, current, watts and the grid volts under the pointer.
+ * dissipation limit, straight load lines, the idle point and the path the tube takes under drive, with
+ * the live trace of what plays over them (`trace`). A crosshair reads volts, current, watts and the grid volts under the pointer.
  */
 
 const COLORS = {
@@ -15,11 +15,16 @@ const COLORS = {
   glow: "rgba(230,138,62,0.28)",
   limit: "#e0604a",
   over: "rgba(224,96,74,0.09)",
+  live: "#7fb4e0",
   cursor: "rgba(237,232,220,0.55)",
   tipBg: "rgba(9,17,26,0.92)",
   tipText: "#ede8dc",
 };
 const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
+/** How bright the last traces are, the newest first: older ones fade, as on a scope. */
+const PERSISTENCE = [0.8, 0.22, 0.1];
+/** Points of each shown, its latest: at 48 kHz some 11 ms, about a cycle of the low E. More of them hides the curves. */
+const TRACE_POINTS = 512;
 const PAD = { left: 48, right: 14, top: 12, bottom: 34 };
 
 /** An axis step of 1, 2 or 5 times a power of ten, for about `count` of them up to `max`. */
@@ -37,6 +42,7 @@ export function niceStep(max, count) {
  * @property {{ label: string, points: [number, number][], dashed?: boolean }[]} lines  straight, two points each
  * @property {{ v: number, i: number, label: string }} idle
  * @property {{ volts: ArrayLike<number>, amps: ArrayLike<number>, label: string }} path
+ * @property {string} [live]  the live trace's name in the key, where there is one
  * @property {(v: number, i: number) => number | null} gridAt  the grid volts that give `i` at `v`
  * @property {string} summary  the plot in words, for its accessible name
  */
@@ -45,12 +51,13 @@ const SWATCHES = {
   path: `<path d="M1 6h24" stroke="${COLORS.path}" stroke-width="2.6"/>`,
   line: `<path d="M1 6h24" stroke="${COLORS.line}" stroke-width="1.3"/>`,
   dashed: `<path d="M1 6h24" stroke="${COLORS.line}" stroke-width="1.3" stroke-dasharray="2 4"/>`,
+  live: `<path d="M1 6h24" stroke="${COLORS.live}" stroke-width="1.6"/>`,
   limit: `<path d="M1 6h24" stroke="${COLORS.limit}" stroke-width="1.6" stroke-dasharray="6 4"/>`,
 };
 
 /** The plot's key, a list item for each kind of line. */
-export function renderPlateLegend(list, { path, lines, limit }) {
-  const items = [["path", path.label], ...lines.map((l) => [l.dashed ? "dashed" : "line", l.label]), ["limit", limit.label]];
+export function renderPlateLegend(list, { path, live, lines, limit }) {
+  const items = [["path", path.label], ...(live ? [["live", live]] : []), ...lines.map((l) => [l.dashed ? "dashed" : "line", l.label]), ["limit", limit.label]];
   list.replaceChildren(...items.map(([kind, label]) => {
     const li = document.createElement("li");
     li.innerHTML = `<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true">${SWATCHES[kind]}</svg>`;
@@ -63,16 +70,53 @@ export function createPlatePlot(canvas) {
   /** @type {PlateView | null} */
   let view = null;
   let hover = null;
+  /** The curves on their own, painted once: the trace and the crosshair go over them. */
+  const still = document.createElement("canvas");
+  let painted = null;
+  /** The last traces, volts and amps in turn, the newest first. */
+  let traces = [], frame = 0;
 
   function draw() {
     if (!view) return;
-    const dpr = Math.max(1, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+    const dpr = Math.max(1, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight, wide = Math.round(w * dpr), high = Math.round(h * dpr);
     if (!w || !h) return;
-    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+    if (canvas.width !== wide || canvas.height !== high) {
+      canvas.width = still.width = wide;
+      canvas.height = still.height = high;
+      painted = null;
     }
-    const ctx = canvas.getContext("2d");
+    if (painted !== view) {
+      paint(still.getContext("2d"), dpr, w, h);
+      painted = view;
+    }
+    const ctx = canvas.getContext("2d"), right = w - PAD.right, bottom = h - PAD.bottom;
+    const X = (v) => PAD.left + (v / view.vMax) * (right - PAD.left), Y = (i) => bottom - (i / view.iMax) * (bottom - PAD.top);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, wide, high);
+    ctx.drawImage(still, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = FONT;
+    if (traces.length) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD.left, PAD.top, right - PAD.left, bottom - PAD.top);
+      ctx.clip();
+      ctx.strokeStyle = COLORS.live;
+      ctx.lineWidth = 1;
+      ctx.lineJoin = "round";
+      for (let n = traces.length - 1; n >= 0; n--) {
+        const points = traces[n];
+        ctx.globalAlpha = PERSISTENCE[n];
+        ctx.beginPath();
+        for (let k = 0; k + 1 < points.length; k += 2) ctx[k ? "lineTo" : "moveTo"](X(points[k]), Y(points[k + 1]));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (hover) crosshair(ctx, { right, bottom, X, Y });
+  }
+
+  function paint(ctx, dpr, w, h) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.font = FONT;
@@ -192,8 +236,6 @@ export function createPlatePlot(canvas) {
     ctx.strokeStyle = COLORS.border;
     ctx.lineWidth = 1;
     ctx.strokeRect(PAD.left + 0.5, PAD.top + 0.5, right - PAD.left - 1, bottom - PAD.top - 1);
-
-    if (hover) crosshair(ctx, { w, right, bottom, X, Y });
   }
 
   function crosshair(ctx, { right, bottom, X, Y }) {
@@ -227,7 +269,7 @@ export function createPlatePlot(canvas) {
   canvas.addEventListener("pointerleave", leave);
   canvas.addEventListener("pointercancel", leave);
   new ResizeObserver(draw).observe(canvas);
-  document.fonts?.load(FONT).then(draw);   // the first draw may be ahead of it
+  document.fonts?.load(FONT).then(() => { painted = null; draw(); });   // the first draw may be ahead of it
 
   return {
     /** @param {PlateView} next */
@@ -235,6 +277,11 @@ export function createPlatePlot(canvas) {
       view = next;
       canvas.setAttribute("aria-label", next.summary);
       draw();
+    },
+    /** What the tube does as it plays: plate volts and amps in turn, drawn at the next frame. None once it stops. */
+    trace(points) {
+      traces = points ? [points.slice(-2 * TRACE_POINTS), ...traces].slice(0, PERSISTENCE.length) : [];
+      frame ||= requestAnimationFrame(() => { frame = 0; draw(); });
     },
   };
 }

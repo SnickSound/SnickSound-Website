@@ -66,6 +66,7 @@ const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save 
  * @param {(busy: boolean) => void} [hooks.onBusy]  while running, the selected
  *        amp waits for its tube data or the selected clip loads (what plays
  *        before carries on meanwhile)
+ * @param {(message: Object) => void} [hooks.onMessage]  what else the lab's processor posts, its meters aside
  */
 function holdParam(param, t) {
   if (typeof param.cancelAndHoldAtTime === "function") {
@@ -83,7 +84,7 @@ export function withOpening(specs, first) {
 }
 
 /** @param {AudioLab} lab  @param {Object} hooks  as listed above */
-export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onBusy }) {
+export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onBusy, onMessage }) {
   let ctx = null;
   let graph = null;
   let building = null;
@@ -91,6 +92,9 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   let generation = 0;          // invalidates stale stop → suspend timers
 
   let spec = null, specJson = "", specVersion = 0;
+  /** What a lab sends with its spec (`setStack`), made for the context's rate as it goes out. */
+  let extra = null, extraSent = null;
+  const takeExtra = (fresh = false) => { extraSent = extra; return extra && { extra: extra(ctx.sampleRate, fresh) }; };
   let standby = null;          // the other A/B side's spec: its amp is prepared too
   let standbyCabId = null;
   let cabHeld = false;         // a cab change waits for the spec that goes with it
@@ -234,7 +238,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       channelCount: 1, channelCountMode: "explicit", channelInterpretation: "speakers",
       parameterData,
       processorOptions: {
-        ...(startSpec ? { spec: startSpec } : {}), specVersion: 0,
+        ...(startSpec ? { spec: startSpec } : {}), specVersion: 0, ...takeExtra(true),
         tubeData: startData.filter(Boolean),
         prepare: withOpening([...opening.map((s) => lab.ampOf(s)), ...warmed].flatMap((id) => lab.prepareSpecsOf(id)), startSpec),
         ...(startSpec && lab.rehearse && { rehearse: lab.rehearse(startSpec) }),
@@ -248,6 +252,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     });
     stack.port.onmessage = (e) => {
       if (e.data?.type === "meter") onMeter({ inputPeak: e.data.inputPeak, drive: e.data.drive });
+      else if (e.data) onMessage?.(e.data);
     };
     output.port.onmessage = (e) => {
       const d = e.data;
@@ -296,6 +301,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
 
     graph = { stack, output, mix, analyser, paths: new Map() };
     const changed = postSpec(false);   // only if the spec changed while the IRs loaded
+    postExtra();
     applyKnobs(changed);
     applyLevel();
     cabHeld = false;
@@ -341,7 +347,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     const version = specVersion, s = spec, stack = graph.stack;
     const missing = lab.tubeDataFilesFor(s).filter((f) => !sentData.has(f));
     if (!missing.length) {
-      stack.port.postMessage({ type: "spec", spec: s, version });
+      stack.port.postMessage({ type: "spec", spec: s, version, ...takeExtra() });
       specWait = 0;
       updateBusy();
       releaseCab();
@@ -354,10 +360,15 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       if (graph?.stack !== stack) return;
       missing.forEach((f, i) => sendTubeData(f, data[i]));
       if (version !== specVersion) return;
-      stack.port.postMessage({ type: "spec", spec: s, version });
+      stack.port.postMessage({ type: "spec", spec: s, version, ...takeExtra() });
       releaseCab();
     });
     return true;
+  }
+
+  /** The lab's extra on its own, when the spec it goes with is already there. */
+  function postExtra() {
+    if (graph && specWait === 0 && extra !== extraSent) graph.stack.port.postMessage({ type: "extra", ...takeExtra() });
   }
 
   /** A held cab change goes in with its spec. */
@@ -495,11 +506,17 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     get sampleRate() { return ctx?.sampleRate ?? null; },
     get analyser() { return graph?.analyser ?? null; },
 
-    setStack(nextSpec) {
+    /**
+     * @param {(sampleRate: number, fresh: boolean) => Object} [nextExtra]  more for the lab's own processor, in step with the spec: a new
+     *        function each time it changes, called as it goes out. `fresh`: to a new processor, which has had nothing yet
+     */
+    setStack(nextSpec, nextExtra = null) {
       spec = nextSpec;
+      extra = nextExtra;
       knobs = nextSpec.knobs;
       for (const f of lab.tubeDataFilesFor(nextSpec)) tubeData.load(f);
       const changed = postSpec(false);
+      postExtra();
       applyKnobs(changed);
     },
 

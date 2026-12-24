@@ -7,6 +7,7 @@
 }
 @media (max-width: 640px) {
   #plate-canvas { height: 320px; }
+  .front-knobs .front-wiring { flex-basis: 130px; }
 }
 
 .plate-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0 0 0 48px; color: var(--vellum-muted); font-size: 11.5px; }
@@ -21,6 +22,7 @@
 .parts-form label { display: grid; gap: 4px; min-width: 0; align-content: end; }
 .parts-form label[hidden] { display: none; }
 .parts-form .field-label span { text-transform: none; }
+.front-wiring select,
 .parts-form select,
 .parts-form input {
   width: 100%;
@@ -35,6 +37,12 @@
 }
 .parts-form [data-modified="true"] { border-color: var(--amber); }
 .parts-form [aria-invalid="true"] { border-color: #e0604a; }
+
+.front-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.front-knobs .knob-dial { width: 52px; height: 52px; }
+.front-wiring { display: grid; gap: 4px; flex: 0 1 190px; min-width: 130px; }
+.front-wiring[hidden] { display: none; }
+.front-wiring [data-modified="true"] { border-color: var(--amber); }
 
 .readouts {
   display: grid;
@@ -59,4 +67,5 @@
 .rating-flags li[data-kind="note"] { background: var(--navy-sunken); border-left-color: var(--steel); }
 
 .bench-error { margin: 0 0 12px; color: var(--vellum); }
+.sound-note { margin: 0; color: var(--vellum-muted); font-size: 13px; }
 

@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261223a" />
+  <link rel="stylesheet" href="styles.css?v=20261224b" />
 </head>
 <body data-nav-section="power-amp">
   <header class="site-header" data-site-header></header>
@@ -32,6 +32,7 @@
           </div>
 
           <div class="lab">
+            <div class="lab-loading badge" id="lab-loading" role="status" hidden><span class="led" aria-hidden="true"></span><span data-text></span></div>
             <noscript><p class="noscript">The Power Amp Lab needs JavaScript enabled.</p></noscript>
             <div class="lab-hero-grid bench-grid">
               <section class="panel" aria-labelledby="plate-title">
@@ -54,6 +55,15 @@
               </section>
             </div>
 
+            <section class="panel front-panel" id="front-panel" aria-labelledby="front-title" hidden>
+              <div class="panel-head">
+                <h2 class="tape" id="front-title">Front panel</h2>
+              </div>
+              <div class="panel-body front-knobs" id="front-knobs">
+                <label class="front-wiring"><span class="field-label">Master type</span><select id="master-wiring"></select></label>
+              </div>
+            </section>
+
             <section class="panel" aria-labelledby="readouts-title">
               <div class="panel-head">
                 <h2 class="tape" id="readouts-title">Readouts</h2>
@@ -64,12 +74,55 @@
                 <ul class="rating-flags" id="rating-flags"></ul>
               </div>
             </section>
+
+            <p class="sound-note" id="sound-note" role="status" hidden></p>
+            <div class="lab-dock">
+              <div class="transport lab-transport" role="group" aria-label="Audio">
+                <button class="hw-block hw-play" type="button" id="play-btn" data-state="stopped">
+                  <span class="led" aria-hidden="true"></span><span id="play-label">PLAY</span>
+                </button>
+                <span class="sr-only" id="audio-badge" role="status">AUDIO OFF</span>
+                <div class="hw-block dock-input" title="What plays into V1: a dry guitar DI (or your own WAV, MP3 or FLAC, from the list), or a test signal.">
+                  <label class="hw-label" for="clip-select">INPUT</label>
+                  <select class="hw-select" id="clip-select"></select>
+                  <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1." hidden>
+                  <label class="hw-label" for="pickup-select">PICKUP</label>
+                  <select class="hw-select" id="pickup-select"></select>
+                </div>
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                  <span class="led" aria-hidden="true"></span>
+                  <label class="hw-label" for="cab-select">CAB</label>
+                  <select class="hw-select" id="cab-select"></select>
+                  <input type="file" id="cab-file" accept=".wav,.flac,.mp3,audio/*" hidden />
+                </div>
+                <div class="dock-meters">
+                  <div class="hw-block" title="Input level (peak), with the pickup's level">
+                    <span class="hw-label">IN</span>
+                    <span class="hw-value" id="in-value">−∞</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="in-meter"></span></span>
+                  </div>
+                  <div class="hw-block" id="out-block" title="Output Level: the playback volume, after the cab. A safety limiter holds peaks at −1 dBFS.">
+                    <span id="out-knob-host"></span>
+                    <span class="hw-label">OUT</span>
+                    <span class="hw-value" id="out-value">0.0dB</span>
+                    <span class="meter" aria-hidden="true"><span class="meter-fill" id="out-meter"></span></span>
+                  </div>
+                </div>
+                <button type="button" class="badge badge-warn" id="out-auto" hidden
+                        title="A peak hit the limiter, so OUT was lowered. Click to reset it."><span data-text>⚠ OUT LOWERED −0.0dB</span> <span class="badge-action">RESET</span></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
   </main>
   <footer class="site-footer" data-site-footer></footer>
+
+  <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <div class="toast badge" id="toast" role="status" hidden></div>
 
   <script type="module" src="src/main.js"></script>
 </body>

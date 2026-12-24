@@ -4,7 +4,7 @@
  *
  * A part changes in place, in the middle of a note (`StageKernel.change`). Where that would thump
  * (another tube, another tap), the sound dips for a few milliseconds around it. A stage the running
- * one can't hand over to starts from rest behind the same dip, once the front end's crossfade begins.
+ * one can't hand over to, or a Master wired another way, starts from rest behind the same dip, once the front end's crossfade begins.
  */
 
 import { LabAmpEngine } from "../../../src/lab/dsp/amp-engine.js";
@@ -23,9 +23,11 @@ export const POWER_DEFAULTS = Object.freeze({
 /**
  * @typedef {Object} StageSpec
  * @property {object} program  dsp/stage-program.js
- * @property {number} lift     drive over the front end's loaded volts: the inverter loads the circuit's own source again
+ * @property {number} lift     drive over the front end's loaded volts: the circuit loads its own source again
  * @property {number} level    playback gain on the speaker's volts, its sign the stage's
  * @property {boolean} [abrupt]  the change would thump in place
+ * @property {boolean} [fresh]   the circuit is wired another way: it starts from rest, behind the dip
+ * @property {number} [master]  the drive's gain with this stage (`setMaster`)
  */
 
 export class PowerEngine {
@@ -63,21 +65,29 @@ export class PowerEngine {
 
   setFront(spec) { this.front.setSpec(spec); this.nextSign = spec.sign; }
 
-  /** @param {StageSpec} spec */
-  setStage(spec) { this.next = spec; }
+  /** @param {StageSpec} spec  one still waiting for its dip leaves it to this one */
+  setStage(spec) {
+    this.kernel.learn(spec.program.tables);   // now: a stage that is replaced before its turn may be the only one with them
+    this.next = { ...spec, abrupt: spec.abrupt || !!this.next?.abrupt, fresh: spec.fresh || !!this.next?.fresh, master: spec.master ?? this.next?.master };
+  }
 
-  /** The Lab level master: a plain gain on the drive, no pot in the circuit. */
-  setMaster(gain) { this.master = Number.isFinite(gain) ? gain : 0; }
+  /** The Lab level master: a plain gain on the drive, no pot in the circuit. With a stage waiting, it goes in with that one. */
+  setMaster(gain) {
+    const g = Number.isFinite(gain) ? gain : 0;
+    if (this.next) this.next.master = g; else this.master = g;
+  }
 
   /** Whether the next stage goes in without a dip. */
-  get smooth() { return this.stage && !this.next.abrupt && this.kernel.follows(this.next.program); }
+  get smooth() { return this.stage && !this.next.abrupt && !this.next.fresh && this.kernel.follows(this.next.program); }
 
   take() {
     const spec = this.next;
-    if (this.stage && this.kernel.follows(spec.program)) this.kernel.change(spec.program);
+    this.master = spec.master ?? this.master;
+    if (this.stage && !spec.fresh && this.kernel.follows(spec.program)) this.kernel.change(spec.program);
     else {
       this.kernel.load(spec.program);
       this.os.reset();
+      this.masterNow = 0;   // the drive fades in: a step would thump
       this.level = spec.level;
       this.lift = spec.lift;
     }

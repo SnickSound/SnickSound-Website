@@ -13,8 +13,16 @@ const FLAGS = {
   cathodeA: ["Cathode current", mA],
 };
 
+/** Feedback and what the speaker sees, at 1 kHz: a stage with its inverter only. */
+function loopCells({ feedbackDb, outputOhm, loadOhm }) {
+  return [
+    ["Feedback", feedbackDb ? `${feedbackDb.toFixed(1)} dB` : "None", "at 1 kHz"],
+    ["Damping factor", (loadOhm / outputOhm).toFixed(loadOhm < outputOhm ? 2 : 1), `${loadOhm} Ω over ${outputOhm.toFixed(1)} Ω, at 1 kHz`],
+  ];
+}
+
 /** [label, value, detail] */
-function cells({ idle, full, limit, fullW, classAW, allClassA, hottest, screenW }, ratings) {
+function cells({ idle, full, limit, fullW, classAW, allClassA, hottest, screenW, loop }, ratings) {
   const { a } = idle;
   return [
     ["Full power", W(fullW), `${(100 * full.distortion).toFixed(1)} % distortion, ${limit === "grid" ? "grids at 0 V" : "its limit"}`],
@@ -27,6 +35,7 @@ function cells({ idle, full, limit, fullW, classAW, allClassA, hottest, screenW 
     ["Drive for full power", `${full.amp.toFixed(1)} V`, "peak, each grid"],
     ["B+", V(idle.supplyV), `${V(full.supplyV)} at full power`],
     ["Screen node", V(idle.screenNodeV), `${V(full.screenNodeV)} at full power`],
+    ...(loop ? loopCells(loop) : []),
   ];
 }
 
