@@ -49,12 +49,12 @@ export const OUTPUT_TRANSFORMERS = Object.freeze({
   // The Twin's and the ODS's: Hammond 1760W.
   pp100w: unit({
     sides: 2, dcA: null, secondary: { 4: 0.11, 8: 0.175, 16: 0.279 },
-    primaries: { 2000: { winding: [13.24, 14.44], lm: 20, ll: 1.28e-3, cp: null } },
+    primaries: { 2000: { winding: [13.24, 14.44], lm: 20, ll: 1.28e-3, cp: 0.2e-9 } },   // `cp`: its response, flat to 30 kHz, allows 0.3 nF at most
   }),
   // The SLO-100's: a published primary and inductance; the rest assumed, a quarter under the 1760W's scaled to 2.2k.
   pp100hifi: unit({
     sides: 2, dcA: null, secondary: { 4: 0.11, 8: 0.175, 16: 0.279 },
-    primaries: { 2200: { winding: [12, 12], lm: 18.5, ll: 1e-3, cp: null } },
+    primaries: { 2200: { winding: [12, 12], lm: 18.5, ll: 1e-3, cp: 0.2e-9 } },
   }),
   // 5 W single-ended: the Hammond 1760C, its lowest tap taken as 4 Ω.
   se5: unit({

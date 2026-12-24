@@ -2,6 +2,7 @@
 
 import { StaticStage } from "../dsp/static-stage.js";
 import { chargeTable, rectifierFor } from "../../../src/lab/dsp/supply.js";
+import { inverterNodeDraw } from "./stage-circuit.js";
 import { OUTPUT_TRANSFORMERS, windingsAt } from "./output-transformers.js";
 import { PRESETS, RECTIFIERS } from "./presets.js";
 import { TUBES } from "./tubes.js";
@@ -49,11 +50,17 @@ export const circuitOf = (config) => stageOf(config, { ich: chargeOf(config), r:
 /** The speaker's share of what the primary's reflected load takes: the rest is lost in the secondary. */
 export const delivered = ({ transformer, tap, speaker }) => speaker / (speaker + OUTPUT_TRANSFORMERS[transformer].secondary[tap]);
 
-const windings = new Map();
+const stock = new Map();
 
-/** A preset's parts, to edit: its power transformer is set by the stock stage, so an edit moves B+ as it would in the amp. */
+/**
+ * A preset's parts, to edit. What the stock stage sets stays through an edit, so its volts move as
+ * they would in the amp: the power transformer's winding, and what else hangs on the inverter's supply.
+ */
 export function configFromPreset(id) {
-  const preset = PRESETS[id];
-  if (!windings.has(id)) windings.set(id, preset.winding ?? windingFor(preset, preset.bPlus));
-  return structuredClone({ ...preset, winding: windings.get(id) });
+  if (!stock.has(id)) {
+    const preset = PRESETS[id], config = structuredClone({ ...preset, winding: preset.winding ?? windingFor(preset, preset.bPlus) });
+    if (config.drive) config.drive.nodeDraw = inverterNodeDraw(config.drive, new StaticStage(circuitOf(config)).idle.screenNodeV);
+    stock.set(id, config);
+  }
+  return structuredClone(stock.get(id));
 }

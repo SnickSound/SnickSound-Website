@@ -14,8 +14,10 @@
  *               plates' node and the current `draw` it gives the preamp
  *   screen      { feed, draw, stopper }: the choke or resistor from the plates' node, the preamp's draw after it, each tube's own resistor
  *   transformer, primary (Ω), tap (Ω), speaker (Ω)
+ *   drive       the inverter, the power grids' network and the feedback (drives.js); null on a single tube
  */
 
+import { DRIVES } from "./drives.js";
 import { PUSH_PULL_MISMATCH } from "../../../src/lab/models/snapshots/stages.js";
 import { RECT_5Y3, RECT_GZ34, RECT_SILICON } from "../../../src/lab/dsp/supply.js";
 import { TUBE_12AX7, solveIncreasing, triodeBias } from "../../../src/lab/dsp/tubes.js";
@@ -39,7 +41,7 @@ function fromSnapshot(id, name, tube, { power, supply, bPlus = power.bPlus, perS
     bias: Object.freeze(power.cathode ? { kind: "cathode", rk: power.cathode.rk } : { kind: "fixed", idleMa: power.idleMa }),
     supply: Object.freeze({ ...winding, rectifier: rectifierId(rectifier), c1, r: 0, draw: 0 }),
     screen: Object.freeze({ feed: rChoke, draw: iPre, stopper: rScreen }),
-    transformer, primary, tap: 8, speaker: 8,
+    transformer, primary, tap: 8, speaker: 8, drive: DRIVES[id],
   });
 }
 
@@ -55,7 +57,7 @@ const TWEED_SINGLE = Object.freeze({
   bias: Object.freeze({ kind: "cathode", rk: 470 }),
   supply: Object.freeze({ rectifier: "5y3", bridge: false, mainsV: 110, mainsHz: 60, rSec: 138.5, rPri: 3.9, c1: 22e-6, r: 0, draw: 0 }),
   screen: Object.freeze({ feed: 10e3, draw: tweedPreampDraw(311, 22e3), stopper: 0 }),
-  transformer: "se5", primary: 8000, tap: 4, speaker: 4,
+  transformer: "se5", primary: 8000, tap: 4, speaker: 4, drive: null,
 });
 
 export const PRESETS = Object.freeze({
@@ -86,6 +88,6 @@ export const PRESETS = Object.freeze({
     bias: Object.freeze({ kind: "cathode", rk: 130 }),
     supply: Object.freeze({ rectifier: "silicon", bridge: false, mainsV: 115, mainsHz: 60, rSec: 50, rPri: 3.9, c1: 47e-6, r: 100, draw: 1.7e-3 + 250 / 220e3 }),
     screen: Object.freeze({ feed: 1e3, draw: 0, stopper: 1e3 }),
-    transformer: "se5", primary: 5000, tap: 8, speaker: 8,
+    transformer: "se5", primary: 5000, tap: 8, speaker: 8, drive: null,
   }),
 });

@@ -1,0 +1,148 @@
+/**
+ * The lab's sound (AudioWorklet-safe): a listening front end in the shared amp engine, with that
+ * engine's own crossfades, then one power stage in the kernel at four times the rate, always one.
+ *
+ * A part changes in place, in the middle of a note (`StageKernel.change`). Where that would thump
+ * (another tube, another tap), the sound dips for a few milliseconds around it. A stage the running
+ * one can't hand over to starts from rest behind the same dip, once the front end's crossfade begins.
+ */
+
+import { LabAmpEngine } from "../../../src/lab/dsp/amp-engine.js";
+import { Oversampler, oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
+import { TONE_STACK } from "../../../tone-stack/src/dsp/stack-engine.js";
+import { StageKernel } from "./stage-kernel.js";
+
+export const POWER_DEFAULTS = Object.freeze({
+  dipMs: 5,
+  riseMs: 8,
+  /** How fast the drive and the playback gain move. */
+  smoothingMs: 15,
+  maxBlock: 128,
+});
+
+/**
+ * @typedef {Object} StageSpec
+ * @property {object} program  dsp/stage-program.js
+ * @property {number} lift     drive over the front end's loaded volts: the inverter loads the circuit's own source again
+ * @property {number} level    playback gain on the speaker's volts, its sign the stage's
+ * @property {boolean} [abrupt]  the change would thump in place
+ */
+
+export class PowerEngine {
+  constructor(fs, options = {}) {
+    const o = { ...POWER_DEFAULTS, ...options };
+    this.fs = fs;
+    this.factor = oversamplingFactor(fs);
+    this.front = new LabAmpEngine(fs, TONE_STACK, { maxBlock: o.maxBlock, maxSnapshots: 40, ...o.front });
+    this.kernel = new StageKernel();
+    this.os = new Oversampler(fs);
+    this.fall = 1 / Math.max(1, Math.round((o.dipMs / 1e3) * fs));
+    this.rise = 1 / Math.max(1, Math.round((o.riseMs / 1e3) * fs));
+    this.ease = 1 - Math.exp(-1 / ((o.smoothingMs / 1e3) * fs));
+    /** @type {StageSpec | null} */
+    this.stage = null;
+    this.next = null;
+    this.sign = 1;
+    this.master = this.masterNow = 1;
+    this.lift = this.level = 1;
+    /** The dip: 1 open, 0 shut. */
+    this.open = 0;
+    this.points = 0;
+    this.resets = 0;
+    this.alloc(o.maxBlock);
+  }
+
+  alloc(n) {
+    this.block = n;
+    this.volts = new Float64Array(n);
+    this.tap = new Float64Array(n);
+    this.high = new Float64Array(this.factor * n);
+    this.os.alloc(n);
+    this.traced = new Float32Array(2 * n);
+  }
+
+  setFront(spec) { this.front.setSpec(spec); this.nextSign = spec.sign; }
+
+  /** @param {StageSpec} spec */
+  setStage(spec) { this.next = spec; }
+
+  /** The Lab level master: a plain gain on the drive, no pot in the circuit. */
+  setMaster(gain) { this.master = Number.isFinite(gain) ? gain : 0; }
+
+  /** Whether the next stage goes in without a dip. */
+  get smooth() { return this.stage && !this.next.abrupt && this.kernel.follows(this.next.program); }
+
+  take() {
+    const spec = this.next;
+    if (this.stage && this.kernel.follows(spec.program)) this.kernel.change(spec.program);
+    else {
+      this.kernel.load(spec.program);
+      this.os.reset();
+      this.level = spec.level;
+      this.lift = spec.lift;
+    }
+    if (this.nextSign !== undefined) this.sign = this.nextSign;
+    this.stage = spec;
+    this.next = null;
+  }
+
+  /**
+   * One block. @param {Object<string, Float32Array>} knobs  the front end's
+   * `tap`: the drive into the inverter's input, volts.
+   */
+  process(input, out, n, knobs) {
+    if (n > this.block) this.alloc(n);
+    const { volts, high, factor, front, kernel } = this;
+    front.process(input, volts, this.tap, n, knobs);
+    // A stage for another front end waits for that one to be heard.
+    if (this.next && front.next < 0 && (this.smooth || this.open === 0)) this.take();
+    const { stage } = this;
+    if (!stage) { out.fill(0, 0, n); this.points = 0; return; }
+
+    const { ease } = this;
+    let { masterNow: m, lift, level, open } = this;
+    for (let i = 0; i < n; i++) {
+      m += ease * (this.master - m);
+      lift += ease * (stage.lift - lift);
+      volts[i] *= this.sign * m * lift;
+    }
+    this.masterNow = m;
+    this.lift = lift;
+    let peak = 0;
+    for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(volts[i]));
+    this.peak = Math.max(this.peak ?? 0, peak);
+
+    this.os.up(volts, high, n);
+    const points = kernel.run(high, factor * n, factor);
+    this.traced.set(kernel.trace(points));
+    this.points = points;
+    this.os.down(high, volts, n);
+
+    const step = this.next && !this.smooth && front.next < 0 ? -this.fall : this.rise;
+    let finite = true;
+    for (let i = 0; i < n; i++) {
+      level += ease * (stage.level - level);
+      open = Math.min(1, Math.max(0, open + step));
+      const x = volts[i] * this.sign * level * (0.5 - 0.5 * Math.cos(Math.PI * open));
+      out[i] = x;
+      if (!Number.isFinite(x)) finite = false;
+    }
+    this.level = level;
+    this.open = open;
+    if (!finite) {
+      out.fill(0, 0, n);
+      kernel.load(stage.program);
+      this.os.reset();
+      this.open = 0;
+      this.resets++;
+    }
+  }
+
+  /** What the supply and the bias are doing now: the circuit's probes after the last sample, in volts. */
+  takeMeters() {
+    const { kernel, stage } = this, peak = this.peak ?? 0;
+    this.peak = 0;
+    if (!stage) return null;
+    return { drive: peak, supply: kernel.probe(1), screens: kernel.probe(2), inverter: kernel.probe(3), cathode: kernel.probe(4), late: kernel.late };
+  }
+}

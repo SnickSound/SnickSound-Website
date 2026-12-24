@@ -20,10 +20,10 @@ import { LAWS } from "./power-tube-data.js";
 const PLATE_EDGE = 0.25;
 const SCREEN_EDGE = 1;
 /** The knee's scale stops moving under this ln G (no current to speak of) and over this u (past every sheet). */
-const KNEE_LOW = -25;
-const KNEE_HIGH = 0.35;
+export const KNEE_LOW = -25;
+export const KNEE_HIGH = 0.35;
 /** The knee's scale takes the screen as √(Eg2² + this²): it levels off near nothing. */
-const KNEE_FLOOR = 4;
+export const KNEE_FLOOR = 4;
 
 /** Slopes of the monotone cubic through ln G's knots, and ln G at `KNEE_HIGH`. */
 function prepare(law) {
@@ -45,7 +45,7 @@ function prepare(law) {
 }
 
 /** ln G and its slope at u: past the last knots, a straight line in ln G below and in G above. */
-function lnG({ u: X, lnG: Y, slopes: d }, u, o) {
+export function lnG({ u: X, lnG: Y, slopes: d }, u, o) {
   const n = X.length;
   if (u <= X[0]) { o[0] = Y[0] + d[0] * (u - X[0]); o[1] = d[0]; return; }
   if (u >= X[n - 1]) {
