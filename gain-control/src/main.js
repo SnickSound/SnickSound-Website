@@ -2,11 +2,11 @@
 
 import { initSiteShell } from "../../src/components/site-shell.js";
 import { PRESETS } from "./models/presets.js";
-import { resolveTapers } from "./models/config.js";
+import { potFractions, topologyOf } from "./models/config.js";
 import { differences, hasBrightSwitch, sameNetwork } from "./models/parts.js";
 import { AMP_IDS, ampLabel } from "./models/amps.js";
 import {
-  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, pedalKnobs, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncGain,
+  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, pedalKnobs, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncKnobs,
 } from "./models/sides.js";
 import { decodeLab, encodeLab } from "./ui/url-state.js";
 import { FREQS, otherCurveOf, plottedCurve, plateVolts, referenceDb, sweepOf } from "./ui/curves.js";
@@ -21,7 +21,6 @@ import { v1ClipVolts } from "./models/v1.js";
 import { DEFAULT_CLIP, createLabAudio } from "./audio/lab-audio.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../src/lab/audio/assets.js";
 import { DEFAULT_PICKUP } from "../../src/lab/models/pickups.js";
-import { taper } from "../../src/lab/models/tapers.js";
 import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createCabSelect } from "../../src/lab/ui/cab-select.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
@@ -48,11 +47,16 @@ const schematic = createSchematic($("schematic-host"), { onChip: openEditor, onP
 
 // --- Front panel ---------------------------------------------------------------------
 
-const gainKnob = createKnob({
-  label: "GAIN", value: config().knobs.gain, getStock: () => PRESETS[config().preset].knobs.gain,
-  onInput: (v) => { config().knobs.gain = v; update({ gainOnly: true }); },
-});
-$("gain-knob-host").replaceWith(gainKnob.element);
+/** In the Mark's order, whose tone stack is part of its gain control. The other circuits have only the first. */
+const KNOB_LABELS = Object.freeze({ gain: "GAIN", treble: "TREBLE", bass: "BASS", mid: "MIDDLE" });
+const knobs = new Map(Object.entries(KNOB_LABELS).map(([id, label]) => [id, createKnob({
+  label, value: config().knobs[id] ?? 0, getStock: () => PRESETS[config().preset].knobs[id],
+  onInput: (v) => { config().knobs[id] = v; update({ knobsOnly: true }); },
+})]));
+$("knobs-host").replaceWith(...[...knobs.values()].map((k) => k.element));
+/** The Mark's Shift switches, by their id in the circuit. */
+const shifts = new Map(Object.entries({ trebleShift: "treble-shift-btn", bassShift: "bass-shift-btn" })
+  .map(([id, button]) => [id, { button: $(button), show: toggleButton($(button), !!config().switches[id], (on) => { config().switches[id] = on; update(); }) }]));
 const showBright = toggleButton($("bright-btn"), config().brightOn, (on) => { config().brightOn = on; update(); });
 const showPedal = toggleButton($("pedal-btn"), side().pedal.on, switchPedal);
 /** From its button or the schematic. The amp bypassed, there is no V1 for it to push. */
@@ -194,21 +198,27 @@ toggleButton($("sync-btn"), lab.knobSync, (on) => {
   lab.knobSync = on;
   if (on) {
     engage(lab);
-    if (syncGain(lab)) toast(`${nameOf(otherOf(lab.active))}'s Gain now matches ${nameOf(lab.active)}'s`);
+    if (syncKnobs(lab)) toast(`${nameOf(otherOf(lab.active))}'s ${knobsInCommon() ? "knobs now match" : "Gain now matches"} ${nameOf(lab.active)}'s`);
   }
   update();
 });
 
+/** Both sides have more than Gain for Sync to keep the same. */
+const knobsInCommon = () => [side(), comparedSide(lab)].every((s) => Object.keys(s.config.knobs).length > 1);
+
 /** The controls that keep their own state, onto the side shown. */
 function showSide() {
-  gainKnob.setValue(config().knobs.gain);
+  for (const [id, knob] of knobs) if (Object.hasOwn(config().knobs, id)) knob.setValue(config().knobs[id]);
   cabSelect.set(cabSelect.has(side().cab) ? side().cab : defaultCab(side()));
 }
 
 // --- Everything else follows the state --------------------------------------------------
 
-function update({ gainOnly = false } = {}) {
-  if (lab.knobSync) syncGain(lab);
+/** A button's words, beside its light. */
+const setWords = (button, text) => { if (button.lastChild.textContent !== text) button.lastChild.textContent = text; };
+
+function update({ knobsOnly = false } = {}) {
+  if (lab.knobSync) syncKnobs(lab);
   const c = config(), o = comparedSide(lab), otherName = nameOf(otherOf(lab.active));
   const differs = differences(c, o.config), rig = rigDifferences(side(), o);
   const { pedal } = side(), idle = side().amp === BYPASS, pedalOn = pedal.on && !idle;
@@ -216,18 +226,18 @@ function update({ gainOnly = false } = {}) {
 
   drawPlot();
   schematic.render({
-    layout: { branches: c.branches, peaker: c.peaker, bright: c.bright },
-    gain: taper(resolveTapers(c).gain, c.knobs.gain / 10), brightOn: c.brightOn,
+    layout: { topology: topologyOf(c), branches: c.branches, peaker: c.peaker, bright: c.bright },
+    pots: potFractions(c), brightOn: c.brightOn, switches: c.switches,
     pedal: { on: pedalOn, idle, name: PEDALS[pedal.id].label, tip: pedalTip },
     levelNote: `0 dB is this preset's default V1, unloaded: ${referenceDb(c.preset).toFixed(1)} dB of gain`,
     plateNote: `PLATE (${Math.round(plateVolts(c))}V idle)`,
-    ...(!gainOnly && {
+    ...(!knobsOnly && {
       labels: { ...chipLabels(c, differs, otherName), [PEDAL_CHIP]: { text: PEDALS[pedal.id].name, modified: false, differs: rig.has("pedal") && otherName } },
     }),
   });
-  gainKnob.setDiffers(differs.has("gain") && otherName);
+  for (const [id, knob] of knobs) knob.setDiffers(differs.has(id) && otherName);
   writeUrl();
-  if (gainOnly) {
+  if (knobsOnly) {
     audio.setKnobs(c.knobs);
     return;
   }
@@ -237,6 +247,18 @@ function update({ gainOnly = false } = {}) {
   showBright(c.brightOn);
   bright.hidden = !hasBrightSwitch(c);
   bright.dataset.differs = String(differs.has("bright"));
+  const stack = topologyOf(c) === "stack";
+  $("front-panel").dataset.circuit = topologyOf(c);
+  for (const [id, knob] of knobs) knob.element.hidden = !Object.hasOwn(c.knobs, id);
+  knobs.get("gain").setLabel(stack ? "VOLUME 1" : KNOB_LABELS.gain);
+  for (const [id, { button, show }] of shifts) {
+    button.hidden = !Object.hasOwn(c.switches, id);
+    show(!!c.switches[id]);
+    button.dataset.differs = String(differs.has(id));
+  }
+  setWords($("sweep-btn"), stack ? "Volume 1 sweep" : "Gain sweep");
+  $("sweep-btn").title = `Thin curves with ${stack ? "Volume 1" : "Gain"} at 2, 5, 8 and 10. Hidden while the other A/B side's curve is shown.`;
+  setWords($("sync-btn"), knobsInCommon() ? "Sync knobs" : "Sync Gain");
 
   presetSelect.value = c.preset;
   $("preset-source").textContent = PRESETS[c.preset].source;

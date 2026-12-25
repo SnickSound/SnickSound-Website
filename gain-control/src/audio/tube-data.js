@@ -1,7 +1,7 @@
 /**
  * The tube tables a spec needs, so the audio thread solves none:
  *   the listening amp's power section, and its preamp when it is one of Tone Stack
- *   Lab's, in the files that lab ships;
+ *   Lab's, in the files that lab ships, but for the Mark, whose own are in none;
  *   V1's, V2's and the other curves those files don't have (`solves` in amps.js), and
  *   V2's grid current, solved here when first asked for: V1's follow its edited parts.
  * A solved table goes by its key, which holds the whole curve; one of an
@@ -20,10 +20,10 @@ import { PRESETS } from "../models/presets.js";
 const BASE = new URL("../../../tone-stack/assets/tube-data/", import.meta.url);
 const GRID = "grid|";
 
-/** The keys of the curves solved here: V1's, and the amp's `solves`. */
+/** The keys of the curves solved here: V1's, and the amp's `solves`, or all of them. */
 function solvedKeys({ pre, post }, solves) {
-  const stages = [pre.find((d) => d.label === "V1"), ...post.filter((d) => d.type === "shape" && solves.includes(d.label))];
-  return tableNames(stages);
+  const amp = solves ? post.filter((d) => d.type === "shape" && solves.includes(d.label)) : post;
+  return tableNames([pre.find((d) => d.label === "V1"), ...amp]);
 }
 
 /** @param {Object} spec  from `audioSpec`  @returns {string[]} */
@@ -31,9 +31,10 @@ export function tubeDataFilesFor(spec) {
   const [head, preset] = spec.snapshot.id.split("/"), { bypass } = spec.snapshot;
   // Bypassed, the preset's own amp: the one most likely to come back.
   const { files: owner, solves } = ampTubeData(bypass ? PRESETS[preset].amp : head), files = TUBE_DATA_FILES[owner];
-  if (bypass) return [files.stock];
+  const stock = files ? [files.stock] : [];
+  if (bypass) return stock;
   const cabId = spec.snapshot.id.split("@")[1].split("/")[0];
-  return [files.stock, ...(cabId !== STACKS[owner].cab ? [files.cabs] : []), ...solvedKeys(spec.snapshot, solves), gridLoadKey(spec.gridLoad)];
+  return [...stock, ...(files && cabId !== STACKS[owner].cab ? [files.cabs] : []), ...solvedKeys(spec.snapshot, solves), gridLoadKey(spec.gridLoad)];
 }
 
 /** One curve's tables as tube data, by its name: a tube table's, or `grid|curve`. */

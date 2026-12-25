@@ -3,22 +3,15 @@
  * Registered in topologies.js as "gain".
  *
  * Nodes and parts (optional ones in brackets):
- *   in  the input u: V1's open-circuit plate voltage with its cathode fully
- *       bypassed: 0 dB on the plot with the preset's own V1. Only the source's conductance is on it, so
- *       it sits at u
- *   p   V1's plate: RP to AC ground, rp to k, [CP] to ground, CC to c
- *   k   V1's cathode: RK, [CK]
+ *   in  the input u, V1's open-circuit plate voltage (topology-v1.js, with V1 itself)
+ *   p   V1's plate: [CP] to ground, CC to c
+ *   k   V1's cathode: [CK]
  *   c   after the coupling cap: [RB] to ground, the peaker to t
  *   t   the pot's top: [RPAR] and [CT] to ground, RU and the bright branch to w
  *   s   inside the bright branch, only with its series resistor
  *   w   the wiper: RL, [RSH] and [CD] to ground
  *   g   V2's grid, only with a grid stopper RG
  *   The output is g, or w without a stopper; [CM] from it to ground.
- *
- * V1: a transconductance gm = μ / rp from plate to cathode, rp alongside. `G` is
- * its grid drive, controlled by v(in): −gm / G0, G0 = μ·RP / (rp + RP) its gain
- * with the cathode bypassed. `GK` is its cathode term, gm·(0 − v(k)). So the
- * network owns the loaded gain and the cathode cap's shelf.
  *
  * Options, each a branch in or out of the netlist:
  *   cathodeCap CK, plateCap CP, bleed RB, potLoad RPAR, topCap CT,
@@ -31,16 +24,14 @@
  *     (RBP alone)
  *
  * Values: the parts above, RGP (the gain pot, fraction `gain` from ground to
- * the wiper), and V1's MU1 and RP1. The transconductances are derived from MU1,
- * RP1 and RP, never smoothed themselves (the engine smooths only positive values).
+ * the wiper), and V1's.
  *
  * Capacitor loops: CP, CC, CPK and CT close one; CB, CD, CM and CT others.
  *
  * No DOM access (AudioWorklet-safe).
  */
 
-/** Any value gives the same response: nothing else is on `in`. */
-const SOURCE_RESISTANCE = 1;
+import { V1_RESISTORS, V1_TRANSCONDUCTANCES, applyV1 } from "./topology-v1.js";
 
 /**
  * Its own warm-up for a branch or preset switch (NetworkEngine). The slowest
@@ -97,9 +88,7 @@ function netlist(o) {
   const t = o.peaker === "off" ? "c" : "t", output = o.stopper ? "g" : "w", one = seriesCaps(o);
   const nodes = ["in", "p", "k", ...(one ? [] : ["c"]), ...(t === "t" ? ["t"] : []), ...(o.bright === "series" ? ["s"] : []), "w", ...(o.stopper ? ["g"] : [])];
   const resistors = [
-    { id: "RP", a: "p", b: "0" },
-    { id: "rp", a: "p", b: "k" },
-    { id: "RK", a: "k", b: "0" },
+    ...V1_RESISTORS,
     ...(o.bleed ? [{ id: "RB", a: "c", b: "0" }] : []),
     ...(hasPeakerR(o.peaker) ? [{ id: "RPK", a: "c", b: "t" }] : []),
     ...(o.potLoad ? [{ id: "RPAR", a: t, b: "0" }] : []),
@@ -120,11 +109,7 @@ function netlist(o) {
     ...(o.dullCap ? [{ id: "CD", a: "w", b: "0" }] : []),
     ...(o.miller ? [{ id: "CM", a: output, b: "0" }] : []),
   ];
-  const transconductances = [
-    { id: "G", a: "p", b: "k", c: "in", d: "0" },
-    { id: "GK", a: "p", b: "k", c: "0", d: "k" },
-  ];
-  return { nodes, resistors, capacitors, transconductances, input: "in", output };
+  return { nodes, resistors, capacitors, transconductances: V1_TRANSCONDUCTANCES, input: "in", output };
 }
 
 function required(o) {
@@ -141,10 +126,8 @@ function required(o) {
 
 /** @param {import('./topologies.js').GainCircuit} s */
 function apply(s, p) {
-  const r = s.circuit.resistance, c = s.circuit.capacitance, g = s.circuit.transconductance, i = s._i, e = s.potEnd;
-  r[i.RP] = p.RP;
-  r[i.rp] = p.RP1;
-  r[i.RK] = p.RK;
+  const r = s.circuit.resistance, c = s.circuit.capacitance, i = s._i, e = s.potEnd;
+  applyV1(s, p);
   if (s.cathodeCap) c[i.CK] = p.CK;
   if (s.plateCap) c[i.CP] = p.CP;
   const one = seriesCaps(s);
@@ -163,10 +146,6 @@ function apply(s, p) {
   if (s.dullCap) c[i.CD] = p.CD;
   if (s.stopper) r[i.RG] = p.RG;
   if (s.miller) c[i.CM] = p.CM;
-  const gm = p.MU1 / p.RP1, g0 = (p.MU1 * p.RP) / (p.RP1 + p.RP);
-  g[i.G] = -gm / g0;
-  g[i.GK] = gm;
-  s.circuit.sourceResistance = SOURCE_RESISTANCE;
 }
 
 export const GAIN = Object.freeze({

@@ -1,9 +1,9 @@
 /** What each schematic chip shows, and what its editor offers. */
 
 import { PRESETS } from "../models/presets.js";
-import { configFromPreset } from "../models/config.js";
+import { configFromPreset, topologyOf } from "../models/config.js";
 import {
-  B_PLUS, MODE_CHIPS, PARTS, inCircuit, isModeModified, isPartModified, partOf, partValue, removePart, resetPart, samePart, setPart, stockValue,
+  B_PLUS, MODE_CHIPS, inCircuit, isModeModified, isPartModified, modeChipsOf, partName, partOf, partValue, partsOf, removePart, resetPart, samePart, setPart, stockValue,
 } from "../models/parts.js";
 import { TAPERS } from "../../../src/lab/models/tapers.js";
 import { formatCapacitance, formatResistance, parseValue } from "../../../src/lab/models/units.js";
@@ -45,6 +45,24 @@ const NOTES = Object.freeze({
   BR: "What connects the pot's top to its wiper. The Bright switch works the cap; a resistor across it stays in.",
 });
 
+/** Those of the Mark's tone stack, over its four knobs, where a part is only there or does something else there. */
+const STACK_NOTES = Object.freeze({
+  CK2: "Across the cathode resistor with Bass Shift on, where it bypasses the bass too: about 6 dB more with stock parts.",
+  RK2: "Leaves the Bass Shift cap nearly out of the circuit until the switch shorts it, and keeps it charged so the switch doesn't pop.",
+  C1: "Feeds the Treble pot from V1's plate. A bigger one brings in more of the mids with the treble.",
+  CTS: "Treble Shift puts it across the treble cap: the same as a bigger one, for more mids and upper mids.",
+  RTS: "Keeps the Treble Shift cap charged while the switch is open, so it doesn't pop. Small ones let the cap work with the switch open.",
+  R4: "From V1's plate to the bass and mid caps. A bigger one takes off bass and low mids.",
+  C2: "Feeds the bass to the Bass pot. A smaller one takes off the lowest bass.",
+  C3: "Feeds the mids to the Middle pot. A bigger one takes off bass and low mids.",
+  R1: "Its wiper goes from the bass and mids, at 0, to the treble cap, at 10.",
+  R2: "A variable resistor: turned up, or a bigger one, it lets more bass through.",
+  R3: "A variable resistor under the Bass pot: turned up, or a bigger one, it lifts the whole stack, the mids most.",
+  RSV: "Between the Treble pot and Volume 1. A bigger one lowers the level, the treble most.",
+  RGP: "Loads the tone stack, and sets how much of it reaches V2.",
+  CB: "Lets treble past the upper part of the Volume 1 pot. Strongest at low settings, gone at 10.",
+});
+
 /** The peaker cap's with no resistor beside it. */
 const CPK_ALONE = "In series with the signal. Takes off bass: the smaller it is, the more.";
 
@@ -71,7 +89,10 @@ function ampNotes({ preset, defaults }, id) {
   const own = id === "CM" && defaults.CM !== parts.CM ? undefined : { ...PRESETS[base]?.partNotes, ...partNotes }[id];
   return [own, stock && `Stock: ${stock}.`];
 }
-const noteOf = (config, id) => [id === "CPK" && config.peaker === "c" ? CPK_ALONE : NOTES[id], ...ampNotes(config, id)].filter(Boolean).join(" ") || undefined;
+function noteOf(config, id) {
+  const own = id === "CPK" && config.peaker === "c" ? CPK_ALONE : topologyOf(config) === "stack" && STACK_NOTES[id] || NOTES[id];
+  return [own, ...ampNotes(config, id)].filter(Boolean).join(" ") || undefined;
+}
 
 function partText(config, id) {
   if (!inCircuit(config, id)) return NONE.toUpperCase();
@@ -79,12 +100,12 @@ function partText(config, id) {
   return kind === "pot" ? `${FORMAT.pot(v.value)} ${TAPERS[v.taper].label}` : FORMAT[kind](v);
 }
 
-/** Every chip's label; one not drawn is ignored. @param {Set<string>} differs  @param {string} otherName */
+/** The label of every chip a circuit has; one not drawn is ignored. @param {Set<string>} differs  @param {string} otherName */
 export function chipLabels(config, differs, otherName) {
   const label = (id, text, modified) => [id, { text, modified, differs: differs.has(id) && otherName }];
   return Object.fromEntries([
-    ...PARTS.map(({ id }) => label(id, partText(config, id), isPartModified(config, id))),
-    ...Object.entries(MODES).map(([id, { labels }]) => label(id, labels[config[MODE_CHIPS[id]]][0], isModeModified(config, id))),
+    ...partsOf(config).map(({ id }) => label(id, partText(config, id), isPartModified(config, id))),
+    ...modeChipsOf(config).map(([id, key]) => label(id, MODES[id].labels[config[key]][0], isModeModified(config, id))),
   ]);
 }
 
@@ -100,7 +121,7 @@ function modeEditor(config, id, done) {
 /** The chip editor's options for a chip (`open` in src/lab/ui/chip-editor.js). `done`: called after every change. */
 export function editorFor(config, id, done) {
   if (isMode(id)) return modeEditor(config, id, done);
-  const { kind, name, values, limits, branch } = partOf(id), fmt = FORMAT[kind], isPot = kind === "pot";
+  const { kind, values, limits, branch } = partOf(id), name = partName(topologyOf(config), id), fmt = FORMAT[kind], isPot = kind === "pot";
   const num = (v) => (isPot ? v.value : v), stock = num(stockValue(config, id)), current = num(partValue(config, id)), on = inCircuit(config, id);
   const stockIn = !branch || PRESETS[config.preset].branches.includes(branch);
   const offered = [...values, stock, current].sort((a, b) => a - b).filter((v, i, all) => i === 0 || !near(v, all[i - 1]));

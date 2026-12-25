@@ -22,10 +22,10 @@
 
 ## Gain Control Lab — Key Facts
 
-- **Solver & Verification:** Exact MNA and trapezoidal state-space model from the first 12AX7 stage to the next grid, verified against `514` `ngspice` AC sweeps (`±0.0001 dB`, `±0.001°`), `35` nonlinear grid-current transients, and `8` listening-amp tone stack sweeps.
-- **Presets (5 Classic + 2 Modded):** Based on Marshall `JCM800 2203`, Soldano `SLO-100`, Peavey `5150`, Mesa/Boogie `Dual Rectifier` (Red channel, 250k 10A pot), and `Modded Plexi`, plus `5150-II Inspired` and `Dual Rectifier Tight Mod`.
+- **Solver & Verification:** Exact MNA and trapezoidal state-space model from the first 12AX7 stage to the next grid, verified against `514` `ngspice` AC sweeps (`±0.0001 dB`, `±0.001°`), `35` nonlinear grid-current transients, and `8` listening-amp tone stack sweeps. The Mark IIC+ is checked against a separate nodal solution of its schematic instead (`±0.0001 dB`).
+- **Presets (6 Classic + 2 Modded):** Based on Marshall `JCM800 2203`, Soldano `SLO-100`, Peavey `5150`, Mesa/Boogie `Dual Rectifier` (Red channel, 250k 10A pot), Mesa/Boogie `Mark IIC+` (Lead mode: its whole tone stack and Volume 1, with Bright, Treble Shift, and Bass Shift), and `Modded Plexi`, plus `5150-II Inspired` and `Dual Rectifier Tight Mod`.
 - **Interactive Controls & Modes:** Editable supply (`B+`), `RP`, `CP`, `RK`, `CK`, `CC` (up to `100 nF`), `RB`, treble peaker (`R ∥ C`, `R`, `C`, or off), `RPAR`, `CT`, gain pot value/taper, five bright branch modes, `RSH`, `CD`, `RG`, and `CM`.
-- **Browser Audio & Sharing:** Gain sweep curves at `2, 5, 8, 10`, lightweight listening amps (`JCM800`, `SLO` with NFB switch, `5150`, `Plexi`, or `Bypass`) with `Detailed amp control` modal (Scoop, Presence, Depth, level-matched Master), pickup level scaling for uploaded DIs, A/B comparison, and `v=1` shareable URLs.
+- **Browser Audio & Sharing:** Gain sweep curves at `2, 5, 8, 10`, lightweight listening amps (`JCM800`, `SLO` with NFB switch, `5150`, `Plexi`, `Mark IIC+`, or `Bypass`) with `Detailed amp control` modal (Scoop, Presence, Depth, level-matched Master; on the Mark IIC+, Lead Drive, Lead Master, Master, Presence, pull switches, and five-band graphic EQ), pickup level scaling for uploaded DIs, A/B comparison, and `v=1` shareable URLs.
 
 ## SnickSound Amp Workbench — Key Facts
 

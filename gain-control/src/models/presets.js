@@ -1,26 +1,29 @@
 /**
- * Circuit presets: V1, the coupling cap and the gain control of each amp, up
- * to V2's grid. V1 is a 12AX7 in all of them.
+ * Circuit presets: V1 and the gain control of each amp, with what is between
+ * them, up to V2's grid. V1 is a 12AX7 in all of them.
  *
  * Preset shape:
  *  source: the label shown on the page
- *  topology: "gain" (topologies.js)
+ *  topology: "gain", or "stack" for a gain control that is a tone stack and its volume (topologies.js)
  *  amp: its matching listening amp (amps.js)
  *  bPlus: V1's supply (V), from which its μ and rp are solved
  *  loadShare: V1's AC plate load at 1 kHz, RP included, as a share of RP (v1.js): at Gain 5, or in
  *    the middle of its range over the knob where Gain moves it more
- *  parts: value by part id (topology-gain.js); RGP, the gain pot, { value, taper }.
+ *  inputSource: what drives V1's grid (Ω), on an amp without the usual 68k at its input (v1.js)
+ *  parts: value by part id (the topology's file); a pot, RGP the gain one, { value, taper }.
  *    Only the parts the amp has: the others start from `SPARE_PARTS` when added. A peaker
  *    part left out by its mode is the value it goes back in with
  *  nfb: false where the matching amp plays with its feedback open (`hasNfbSwitch` in amps.js)
- *  branches: the on/off branches the amp has (`BRANCHES` in topology-gain.js)
+ *  branches: the on/off branches the amp has (`BRANCHES` in config.js)
  *  peaker, bright: their modes. brightOn: the front panel's Bright switch
- *  knobs: { gain } on the 0..10 dial scale
+ *  switches: its other switches between V1 and V2, by id (`SHIFTS` in topology-stack.js)
+ *  knobs: the 0..10 dial scale, { gain } and the tone stack's
  *  partNotes: a line of the amp's own on a part, by id, after the shared one in its editor (ui/part-editor.js)
  *  base: the preset this one is a mod of: it has that one's `partNotes`, and its editors say what was stock
  */
 
 const SUPPLY_ESTIMATED = "Estimated, as no official value was found.";
+const TAPER_ESTIMATED = "Its taper is an estimate: the drawing gives none.";
 const RECTIFIER_PEAKERS = "The amp has two peakers in parallel, 680k ∥ 2nF and 2.2M ∥ 82pF. This is their exact sum.";
 
 export const PRESETS = Object.freeze({
@@ -183,6 +186,36 @@ export const PRESETS = Object.freeze({
       BPLUS: SUPPLY_ESTIMATED,
     }),
   }),
+  // Lead mode, 100 W, from a drawing that covers its two boards: the later one's values where they differ,
+  // and none of the "++" mods. V1's supply comes from its dropping resistors, run from the listening amp's
+  // 495 V. CM (V1B's gain ≈ 57) is an estimate. The tapers are replacement parts', all audio, but for the
+  // Middle's, a linear 10k as on the Fender stack it comes from. RSV, on some amps, is out.
+  mark2cplus: Object.freeze({
+    id: "mark2cplus",
+    name: "Mark IIC+",
+    maker: "Mesa/Boogie",
+    source: "Based on the Mesa/Boogie Mark IIC+, in Lead mode",
+    topology: "stack",
+    amp: "mark2c",
+    bPlus: 465,
+    loadShare: 0.40,
+    inputSource: 10e3,
+    parts: Object.freeze({
+      RP: 150e3, RK: 1.5e3, CK: 0.47e-6, CK2: 22e-6, RK2: 15e3,
+      C1: 250e-12, CTS: 750e-12, RTS: 10e6, R4: 100e3, C2: 100e-9, C3: 47e-9,
+      R1: Object.freeze({ value: 250e3, taper: "A" }), R2: Object.freeze({ value: 250e3, taper: "A" }), R3: Object.freeze({ value: 10e3, taper: "B" }),
+      RGP: Object.freeze({ value: 1e6, taper: "A" }), CB: 180e-12, CM: 110e-12,
+    }),
+    branches: Object.freeze(["cathodeCap", "miller"]),
+    peaker: "off", bright: "cap", brightOn: true,
+    switches: Object.freeze({ trebleShift: false, bassShift: false }),
+    knobs: Object.freeze({ gain: 7, treble: 7, mid: 4, bass: 2 }),
+    partNotes: Object.freeze({
+      BPLUS: "Estimated from the power supply's dropping resistors, as no measured value was found.",
+      R3: TAPER_ESTIMATED,
+      RSV: "Found on those upgraded from a Mark IIC.",
+    }),
+  }),
 });
 
 export const DEFAULT_PRESET = "jcm800";
@@ -190,4 +223,5 @@ export const DEFAULT_PRESET = "jcm800";
 /** Starting values for parts an amp doesn't have, once added. */
 export const SPARE_PARTS = Object.freeze({
   CP: 470e-12, RB: 2.2e6, RPAR: 1e6, CT: 220e-12, RBS: 100e3, RBP: 1e6, RSH: 1e6, CD: 220e-12, RG: 470e3,
+  RSV: 100e3,
 });

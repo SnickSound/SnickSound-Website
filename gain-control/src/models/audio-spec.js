@@ -4,23 +4,23 @@
  */
 
 import { networkSpec } from "./config.js";
-import { SPARE_PARTS } from "./presets.js";
+import { PRESETS, SPARE_PARTS } from "./presets.js";
 import { topologyKey } from "./topologies.js";
 import { v1Stages, v1Load } from "./v1.js";
-import { ampStages, ampCab, masterLoudness, playedSettings, v2Grid } from "./amps.js";
+import { ampStages, ampCab, masterLoudness, playedSettings, settingsKey, v2Grid } from "./amps.js";
 import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 
-/** Playback gain (dB) by amp: the default clip through the stock preset at Gain 5, near −20 dBFS after its cab (calcs/p5/levels.mjs). */
-const MAKEUP_DB = Object.freeze({ jcm800: -12.7, slo100: -15.5, peavey5150: -13.1, plexi: -15.4 });
+/** Playback gain (dB) by amp: the default clip through the stock preset at Gain 5, near −20 dBFS after its cab (calcs/p5/levels.mjs), the Mark's at its own Volume 1. */
+const MAKEUP_DB = Object.freeze({ jcm800: -12.7, slo100: -15.5, peavey5150: -13.1, plexi: -15.4, mark2c: -16.5 });
 /** The same with the feedback open, on the Dual Rectifier. */
 const OPEN_MAKEUP_DB = Object.freeze({ slo100: -16.8 });
 /** By circuit, with the amp bypassed. */
-const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7, peavey5150: 7.1, peavey5150ii: 12.0, dualrec: 16.6, "dualrec-tight": 20.4, plexi: 14.9 });
+const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7, peavey5150: 7.1, peavey5150ii: 12.0, dualrec: 16.6, "dualrec-tight": 20.4, plexi: 14.9, mark2cplus: 19.6 });
 
 /**
  * @typedef {Object} AmpChoice
  * @property {string} amp  a listening amp (amps.js)
- * @property {{ scoop?: number, presence?: number, depth?: number, master?: number, nfb?: boolean }} [settings]
+ * @property {Object<string, number|boolean>} [settings]  the amp's own (amps.js), and `nfb`; any left out at its default
  * @property {string} [cab]     the amp's own by default, also for a cab without a speaker load
  * @property {boolean} [bypass]  the network and the cab alone
  * @property {import('./sides.js').PlayedPedal | null} [pedal]  in front of V1. Bypassed, there is no V1 for it to push
@@ -28,10 +28,15 @@ const BYPASS_MAKEUP_DB = Object.freeze({ jcm800: 12.1, slo100: 11.7, peavey5150:
 
 /** The playback gain a side's trim adds to (dB), level-matched over the Master's steps. */
 export function makeupDb(amp, settings) {
-  const { master, nfb } = playedSettings(amp, settings);
-  return (nfb ? MAKEUP_DB : OPEN_MAKEUP_DB)[amp] - masterLoudness(amp, master, nfb);
+  const s = playedSettings(amp, settings);
+  return (s.nfb ? MAKEUP_DB : OPEN_MAKEUP_DB)[amp] - masterLoudness(amp, s);
 }
 export const bypassMakeupDb = (preset) => BYPASS_MAKEUP_DB[preset];
+
+/** What bypasses V1's cathode (F): its cap, and the Bass Shift's once closed, which leaves nothing in series with it. */
+function cathodeBypass({ values: { CK, CK2 }, options }) {
+  return options.bassShift ? (CK ?? 0) + CK2 : CK;
+}
 
 /**
  * The snapshot's id names all it is built from: V1's parts, the pedal and the pickup into it, the amp, its settings
@@ -45,22 +50,23 @@ export function audioSpec(config, { amp, settings, cab, bypass = false, pedal = 
   const network = networkSpec(config);
   if (bypass) return { ...network, snapshot: { id: `bypass/${config.preset}`, bypass: true, makeupDb: bypassMakeupDb(config.preset) }, makeupTrimDb };
   const s = playedSettings(amp, settings), cabId = CAB_SPECS[cab]?.speaker ? cab : ampCab(amp);
-  const { RP, RK, CK } = network.values;
-  const v1 = { RP, RK, CK, bPlus: config.bPlus, load: v1Load(config.preset, RP) };
+  const { RP, RK } = network.values, CK = cathodeBypass(network), source = PRESETS[config.preset].inputSource;
+  const v1 = { RP, RK, CK, bPlus: config.bPlus, load: v1Load(config.preset, RP), source };
   const post = ampStages(amp, s, CAB_SPECS[cabId].speaker);
   return {
     ...network,
     gridLoad: v2Grid(post),
     snapshot: {
-      id: `${amp}/${s.scoop}-${s.presence}-${s.depth}-${s.master}${s.nfb ? "" : "-open"}@${cabId}/v1:${RP}:${RK}:${CK ?? "open"}:${config.bPlus}:${v1.load}${pedal ? `/pedal:${pedal.id}:${Object.values(pedal.knobs).join("-")}@${pedal.pickup}` : ""}`,
+      id: `${amp}/${settingsKey(amp, s)}@${cabId}/v1:${RP}:${RK}:${CK ?? "open"}:${config.bPlus}:${v1.load}${source ? `:from${source}` : ""}${pedal ? `/pedal:${pedal.id}:${Object.values(pedal.knobs).join("-")}@${pedal.pickup}` : ""}`,
       pre: v1Stages(v1, pedal), post, makeupDb: makeupDb(amp, s),
     },
     makeupTrimDb,
   };
 }
 
-/** The same spec with one part more or less, the dull cap: another circuit on the same amp, for the rehearsal. */
+const NEIGHBOUR = Object.freeze({ gain: Object.freeze({ branch: "dullCap", part: "CD" }), stack: Object.freeze({ branch: "volumeFeed", part: "RSV" }) });
+/** The same spec with one part more or less: another circuit on the same amp, for the rehearsal. */
 export function neighbourSpec(spec) {
-  const options = { ...spec.options, dullCap: !spec.options.dullCap };
-  return { ...spec, key: topologyKey(spec.topology, options), options, values: { CD: SPARE_PARTS.CD, ...spec.values } };
+  const { branch, part } = NEIGHBOUR[spec.topology], options = { ...spec.options, [branch]: !spec.options[branch] };
+  return { ...spec, key: topologyKey(spec.topology, options), options, values: { [part]: SPARE_PARTS[part], ...spec.values } };
 }

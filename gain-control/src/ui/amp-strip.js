@@ -4,9 +4,10 @@
  */
 
 import { ampBlocks, hasNfbSwitch, playedSettings } from "../models/amps.js";
+import { EQ_BANDS, EQ_RANGE_DB } from "../models/graphic-eq.js";
 import { bypassMakeupDb, makeupDb } from "../models/audio-spec.js";
 import { PEDALS, PEDAL_LED } from "../models/pedals.js";
-import { BYPASS, playedPedal, setTrim, stockSettings } from "../models/sides.js";
+import { BYPASS, playedPedal, setTrim, settingsOf, stockSettings } from "../models/sides.js";
 import { createMakeupTrim } from "../../../src/lab/ui/makeup-trim.js";
 import { createAmpControls } from "../../../src/lab/ui/amp-controls.js";
 
@@ -23,6 +24,25 @@ const FEEDBACK_OFF = Object.freeze({
   idle: Object.freeze(["depth"]),
   hints: Object.freeze({ nfb: "Off, as in the Dual Rectifier's Red channel in Modern", presence: "Treble after the tone stack", depth: "Needs NFB" }),
 });
+
+/** Every amp's. A knob's stays with it, whatever the amp. */
+const SWITCHES = Object.freeze([
+  { id: "nfb", label: "NFB", title: "Negative feedback around the power amp" },
+  { id: "pullBright", label: "Pull Bright", title: "The amp's Lead Master knob, pulled", hint: "On Lead Master: more gain in the lead stages above the bass" },
+  { id: "pullDeep", label: "Pull Deep", title: "The amp's Master knob, pulled", hint: "On Master: more bass and low mids into the EQ" },
+  { id: "eq", label: "Graphic EQ", title: "The amp's five-band EQ, between its Master and the power amp" },
+]);
+const EQ_IDS = EQ_BANDS.map(({ id }) => id);
+/** The Mark's sliders have nothing to act on with the EQ out. */
+const EQ_ON = Object.freeze({ idle: Object.freeze([]), hints: Object.freeze({ eq: "In dB. Turning the masters up drives the power amp harder, which flattens it" }) });
+const EQ_OFF = Object.freeze({ idle: Object.freeze(EQ_IDS), hints: Object.freeze({ eq: "Out" }) });
+
+/** What the dialog shows for a side's amp. */
+function viewOf({ amp, settings }, own) {
+  if (own.includes("eq")) return { switches: own, ...(settings.eq ? EQ_ON : EQ_OFF) };
+  if (amp === BYPASS) return {};
+  return { switches: hasNfbSwitch(amp) ? ["nfb"] : [], ...(playedSettings(amp, settings).nfb ? FEEDBACK_ON : FEEDBACK_OFF) };
+}
 
 /** How hard a stage is driven, 0 to 3: its peak against its clipping point (dB). */
 const driveLevel = (drive) => { const db = drive > 0 ? 20 * Math.log10(drive) : -Infinity; return db > 6 ? 3 : db > -3 ? 2 : db > -12 ? 1 : 0; };
@@ -41,12 +61,16 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
     dialog, title: "Detailed amp control", stock: stockSettings(side().config.preset),
     note: "For listening only: none of this changes the plot.",
     settings: [
+      { id: "leadDrive", label: "LEAD DRIVE", hint: "Gain of the lead stages" },
+      { id: "leadMaster", label: "LEAD MASTER", hint: "Level out of them, loudness matched" },
+      { id: "mainMaster", label: "MASTER", hint: "Drive into the EQ and power amp, loudness matched" },
       { id: "scoop", label: "SCOOP", hint: "Mid control, reversed" },
       { id: "presence", label: "PRESENCE", hint: "Power amp treble" },
       { id: "depth", label: "DEPTH", hint: "Power amp bass" },
       { id: "master", label: "MASTER", hint: "Power amp drive, loudness matched" },
     ],
-    switches: [{ id: "nfb", label: "NFB", title: "Negative feedback around the power amp" }],
+    faders: { label: "Graphic EQ", switchId: "eq", min: -EQ_RANGE_DB, max: EQ_RANGE_DB, format: (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`, bands: EQ_BANDS },
+    switches: SWITCHES,
     onInput: (id, v) => { side().settings = { ...side().settings, [id]: v }; onChange(); },
   });
   settingsButton.addEventListener("click", controls.open);
@@ -87,10 +111,8 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
       makeup.setValue(makeupTrimDb);
       makeup.setDiffers(differs.has("trim") && otherName);
       makeup.setCalibrated(amp === BYPASS ? bypassMakeupDb(config.preset) : makeupDb(amp, settings), amp === BYPASS);
-      controls.show(settings, {
-        stock: stockSettings(config.preset),
-        ...(amp !== BYPASS && { switches: hasNfbSwitch(amp) ? ["nfb"] : [], ...(playedSettings(amp, settings).nfb ? FEEDBACK_ON : FEEDBACK_OFF) }),
-      });
+      const own = settingsOf(side());
+      controls.show(settings, { stock: stockSettings(config.preset), knobs: own, ...viewOf(side(), own) });
       settingsButton.disabled = amp === BYPASS;
       settingsButton.dataset.modified = String(modified);
       settingsButton.dataset.differs = String(differs.has("settings"));

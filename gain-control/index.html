@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261225d" />
+  <link rel="stylesheet" href="styles.css?v=20261225e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,10 +57,11 @@
         "screenshot": "https://www.snicksound.com/assets/og-gain-control.png",
         "featureList": [
           "Exact first-stage-to-next-grid MNA solver verified against ngspice AC sweeps and grid-current transients",
-          "5 classic and 2 modded presets: JCM800 2203, SLO-100, 5150, Dual Rectifier, Modded Plexi, 5150-II Inspired, and Dual Rectifier Tight Mod",
+          "6 classic and 2 modded presets: JCM800 2203, SLO-100, 5150, Dual Rectifier, Mark IIC+, Modded Plexi, 5150-II Inspired, and Dual Rectifier Tight Mod",
+          "Mark IIC+ gain control in full: its tone stack and Volume 1, with the Bright, Treble Shift, and Bass Shift switches",
           "Live magnitude and phase Bode plots with Gain sweep curves at 2, 5, 8, and 10",
           "Editable plate, cathode, supply, coupling cap, bleed, treble peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
-          "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, custom DI/IR support, and pickup level scaling",
+          "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, Mark IIC+ graphic EQ, custom DI/IR support, and pickup level scaling",
           "Boost and overdrive pedals in front of V1: Tube Screamer, SD-1, Klon Centaur, Micro Amp, and a Treble Booster with adjustable hi-pass",
           "Full A/B comparison with per-side makeup trim and shareable URL state; nothing is uploaded"
         ],
@@ -97,7 +98,7 @@
             "name": "What does the lab model exactly, and what is the listening amp?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot; only switching the amp itself updates CM to match its input stage."
+              "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. On the Mark IIC+ it covers the whole tone stack in place of the coupling cap and peaker. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot; only switching the amp itself updates CM to match its input stage."
             }
           },
           {
@@ -170,6 +171,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Think of a certain famous 'Green Duke' modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes the Mark IIC+ preset different?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On this amp the whole tone stack sits between the first tube stage and the next, so Volume 1, Treble, Bass and Middle together are its gain control. The lab plots all of it, with its Bright, Treble Shift and Bass Shift switches. Treble Shift puts a 750 pF cap across the 250 pF treble cap: about 8 dB more around 500 Hz at the default settings. Bass Shift bypasses V1's cathode for the bass too: about 6 dB more below 150 Hz. V2 in the lab is the amp's V1B. The listening amp is its Lead mode. Lead Drive, Lead Master, Master, Presence, both pull switches and the five-band graphic EQ, set to a V by default, are in Detailed amp control. The schematic gives no preamp voltages, Middle pot taper or transformer data, so the voltages and that taper are estimates, and its four 6L6GCs play through the SLO-100's transformers. Reverb and Simul-Class are left out."
             }
           },
           {
@@ -251,7 +260,7 @@
                 title="Two complete setups, A and B: circuit, Gain, every mod, amp and cab. You hear and edit the side selected. The other side's curve is drawn in blue, and what is set differently is outlined in blue."></div>
               <button class="btn btn-compact" type="button" id="ab-copy" title="Make the other side a copy of the one selected">Copy A→B</button>
               <button class="btn btn-compact btn-toggle" type="button" id="sync-btn" aria-pressed="false"
-                title="Keep Gain the same on A and B: turning one turns both. Turned on, the other side takes this side's Gain."><span class="led" aria-hidden="true"></span>Sync Gain</button>
+                title="Keep Gain the same on A and B: turning one turns both. Turned on, the other side takes this side's Gain. With the Mark IIC+ on both, its tone knobs too."><span class="led" aria-hidden="true"></span>Sync Gain</button>
             </div>
             <div class="lab-preset-field">
               <span class="preset-label-wrap">
@@ -277,11 +286,15 @@
                   <span class="schematic-scroll-hint schematic-scroll-hint-left" aria-hidden="true">‹</span>
                   <span class="schematic-scroll-hint schematic-scroll-hint-right" aria-hidden="true">›</span>
                 </div>
-                <div class="front-panel">
+                <div class="front-panel" id="front-panel">
                   <div class="front-panel-controls" role="group" aria-label="Front panel">
-                    <span id="gain-knob-host"></span>
-                    <button class="btn btn-toggle" type="button" id="bright-btn" aria-pressed="true" title="Connects the bright cap"><span class="led" aria-hidden="true"></span>Bright</button>
-                    <button class="btn btn-toggle" type="button" id="pedal-btn" aria-pressed="false" title="Puts a pedal in front of V1"><span class="led" aria-hidden="true"></span>Pedal</button>
+                    <span id="knobs-host"></span>
+                    <div class="front-panel-switches">
+                      <button class="btn btn-toggle" type="button" id="bright-btn" aria-pressed="true" title="Connects the bright cap"><span class="led" aria-hidden="true"></span>Bright</button>
+                      <button class="btn btn-toggle" type="button" id="treble-shift-btn" aria-pressed="false" title="Adds a second treble cap across the first: more mids and upper mids. The amp's Treble knob, pulled" hidden><span class="led" aria-hidden="true"></span>Treble Shift</button>
+                      <button class="btn btn-toggle" type="button" id="bass-shift-btn" aria-pressed="false" title="Adds a big bypass cap on V1's cathode: more bass and low mids. The amp's Bass knob, pulled" hidden><span class="led" aria-hidden="true"></span>Bass Shift</button>
+                      <button class="btn btn-toggle" type="button" id="pedal-btn" aria-pressed="false" title="Puts a pedal in front of V1"><span class="led" aria-hidden="true"></span>Pedal</button>
+                    </div>
                   </div>
                   <div class="front-panel-actions">
                     <button class="btn" type="button" id="reset-btn">Reset to default</button>
@@ -332,7 +345,7 @@
 
             <div class="lab-footer">
               <ul class="lab-footer-notes">
-                <li><strong>Gain control model:</strong> Exact simulation of the circuit between V1 and V2's grid, checked against SPICE: V1's output impedance, pot loading and Miller capacitance, plus V2's grid current in the audio.</li>
+                <li><strong>Gain control model:</strong> Exact simulation of the circuit between V1 and V2's grid, checked against SPICE (the Mark IIC+ against a separate solution of its schematic): V1's output impedance, pot loading and Miller capacitance, plus V2's grid current in the audio.</li>
                 <li><strong>Presets:</strong> Based on published schematics where available. Values left out or not documented are our estimates.</li>
                 <li><strong>Audio preview:</strong> Plays the same model through a lightweight amp and cab, so you can hear how it drives the stages after it. The optional pedal in front of V1 is an approximation too.</li>
                 <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser. Nothing is uploaded.</li>
@@ -390,12 +403,12 @@
         <div class="section-head">
           <p class="section-kicker">Circuit Reference</p>
           <h2 id="reference-heading">First Gain Stage &amp; Gain Control Values</h2>
-          <p>Every part value between the first 12AX7 stage and the next grid across all 5 classic and 2 modded presets. Select any preset name to load it directly into the lab at Gain 5 with its matching listening amp and cabinet IR.</p>
+          <p>Every part value between the first 12AX7 stage and the next grid across all 6 classic and 2 modded presets. Select any preset name to load it directly into the lab at Gain 5 (the Mark IIC+ at its own defaults) with its matching listening amp and cabinet IR.</p>
         </div>
 
         <div class="lab-ref-block">
           <div class="lab-ref-subhead">
-            <h3 id="presets-heading">5 Classic &amp; 2 Modded Presets</h3>
+            <h3 id="presets-heading">6 Classic &amp; 2 Modded Presets</h3>
             <p>All presets default to a 10A audio taper on the gain pot (editable in the schematic), with Bright on where a bright cap is fitted. Idle plate voltage is calculated from our 12AX7 model at each preset's B+, R<sub>P</sub>, and R<sub>K</sub>.</p>
           </div>
           <div class="lab-preset-table-wrap" role="region" aria-labelledby="presets-heading" tabindex="0">
@@ -528,6 +541,21 @@
                 </tr>
                 <tr>
                   <th scope="row">
+                    <a href="?v=1&amp;p=mark2cplus">Mark IIC+</a>
+                    <span class="lab-preset-subnote">Mesa/Boogie · Lead mode</span>
+                  </th>
+                  <td>465V<sup>*</sup> (268V)</td>
+                  <td>150k</td>
+                  <td>1.5k ∥ 0.47µF<sup>¶</sup></td>
+                  <td colspan="4">Tone stack: 250pF<sup>¶</sup>, 100k, 100nF, 47nF<br />Treble 250k 10A, Bass 250k 10A, Middle 10k B<sup>*</sup></td>
+                  <td>1M 10A (Volume 1)</td>
+                  <td>180pF</td>
+                  <td>—</td>
+                  <td>110pF<sup>*</sup></td>
+                  <td class="amp-cell">Cascaded lead (Mark IIC+)</td>
+                </tr>
+                <tr>
+                  <th scope="row">
                     <a href="?v=1&amp;p=plexi&amp;g=5">Modded Plexi</a>
                     <span class="lab-preset-subnote">Marshall · modded</span>
                   </th>
@@ -547,7 +575,7 @@
               </tbody>
             </table>
           </div>
-          <p class="lab-preset-table-caption"><sup>*</sup> Estimated where not shown on a drawing (Dual Rectifier C<sub>M</sub> includes 20&nbsp;pF drawn at the next grid). <sup>†</sup> Stands in for the SLO-100's idle Normal channel (~0.25&nbsp;dB, 40&nbsp;Hz–12&nbsp;kHz). <sup>‡</sup> Exact parallel sum of 680k&nbsp;∥&nbsp;2&nbsp;nF and 2.2M&nbsp;∥&nbsp;82&nbsp;pF. <sup>§</sup> 250k&nbsp;10A instead of the 1M drawn on RF-1F (1993). 5150-II Inspired applies the II's 1M bleed and 470&nbsp;pF cap-only peaker to the 5150 network.</p>
+          <p class="lab-preset-table-caption"><sup>*</sup> Estimated where not shown on a drawing (Dual Rectifier C<sub>M</sub> includes 20&nbsp;pF drawn at the next grid). <sup>†</sup> Stands in for the SLO-100's idle Normal channel (~0.25&nbsp;dB, 40&nbsp;Hz–12&nbsp;kHz). <sup>‡</sup> Exact parallel sum of 680k&nbsp;∥&nbsp;2&nbsp;nF and 2.2M&nbsp;∥&nbsp;82&nbsp;pF. <sup>§</sup> 250k&nbsp;10A instead of the 1M drawn on RF-1F (1993). <sup>¶</sup> Bass Shift adds 22µF to the 0.47µF, and Treble Shift 750pF to the 250pF. 5150-II Inspired applies the II's 1M bleed and 470&nbsp;pF cap-only peaker to the 5150 network.</p>
         </div>
 
         <div class="coupling-panel lab-solver-panel">
@@ -557,7 +585,8 @@
           </div>
           <p class="lab-solver-copy">Every optional branch is compiled into its own netlist (absent parts are omitted from the matrix rather than approximated with zero or huge values), and V1 is solved inside the network as a 12AX7 small-signal source (<code>μ</code>, <code>r<sub>p</sub></code>) so its plate impedance and cathode shelf track every part swap.</p>
           <ul class="lab-verify-list">
-            <li><strong>AC frequency response:</strong> <code>514</code> independent <code>ngspice</code> sweeps covering all seven presets, Gain positions <code>0</code>–<code>10</code>, all four peaker modes, all five bright modes, and branch combinations match within <code>±0.0001&nbsp;dB</code> magnitude and <code>±0.001°</code> phase.</li>
+            <li><strong>AC frequency response:</strong> <code>514</code> independent <code>ngspice</code> sweeps covering the seven presets with a coupling cap, Gain positions <code>0</code>–<code>10</code>, all four peaker modes, all five bright modes, and branch combinations match within <code>±0.0001&nbsp;dB</code> magnitude and <code>±0.001°</code> phase.</li>
+            <li><strong>Mark IIC+ tone stack:</strong> checked instead against a separate nodal solution written from the schematic: <code>5,600</code> points over every switch combination and a range of knob settings match within <code>±0.0001&nbsp;dB</code>.</li>
             <li><strong>V2 grid current &amp; blocking:</strong> <code>35</code> nonlinear <code>ngspice</code> transient simulations verify V2's grid conduction load inside the network: within <code>0.1%</code> of peak swing at 1.5&nbsp;MHz and <code>1%</code> at the audio engine's 192&nbsp;kHz rate.</li>
             <li><strong>Listening-amp tone stacks:</strong> <code>8</code> <code>ngspice</code> AC sweeps confirm the 5150 and Dual Rectifier stacks inside the listening amps within <code>±0.0001&nbsp;dB</code> and <code>±0.001°</code> (the JCM800, SLO-100, and Plexi stacks share Tone Stack Lab's verified networks).</li>
             <li><strong>Warm-up &amp; real-time safety:</strong> Coupling caps up to <code>100&nbsp;nF</code> get a sized warm-up on branch switches so clicks stay suppressed; tube curves are never solved on the audio thread. Everything runs locally in your browser with no uploads.</li>
@@ -584,7 +613,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot; only switching the amp itself updates C<sub>M</sub> to match its input stage.</p>
+                <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. On the Mark IIC+ it covers the whole tone stack in place of the coupling cap and peaker. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot; only switching the amp itself updates C<sub>M</sub> to match its input stage.</p>
               </div>
             </details>
             <details class="accordion-item">
@@ -666,6 +695,16 @@
               </summary>
               <div class="accordion-body">
                 <p>Think of a certain famous "Green Duke" modded Plexi redraw, treated here as a general starting point rather than an exact trace. No clipping diodes: both the plotted network and the listening amp are all-tube.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What makes the Mark IIC+ preset different?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>On this amp the whole tone stack sits between the first tube stage and the next, so Volume 1, Treble, Bass and Middle together are its gain control. The lab plots all of it, with its Bright, Treble Shift and Bass Shift switches. Treble Shift puts a 750&nbsp;pF cap across the 250&nbsp;pF treble cap: about 8&nbsp;dB more around 500&nbsp;Hz at the default settings. Bass Shift bypasses V1's cathode for the bass too: about 6&nbsp;dB more below 150&nbsp;Hz. V2 in the lab is the amp's V1B.</p>
+                <p>The listening amp is its Lead mode. Lead Drive, Lead Master, Master, Presence, both pull switches and the five-band graphic EQ, set to a V by default, are in <strong>Detailed amp control</strong>. The schematic gives no preamp voltages, Middle pot taper or transformer data, so the voltages and that taper are estimates, and its four 6L6GCs play through the SLO-100's transformers. Reverb and Simul-Class are left out.</p>
               </div>
             </details>
             <details class="accordion-item">

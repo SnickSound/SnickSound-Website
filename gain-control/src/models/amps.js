@@ -1,9 +1,9 @@
 /**
  * The listening amps: everything after V2's grid, from Tone Stack Lab's amps
- * (the JCM800 and SLO) or this one's own (amps-high-gain.js). For hearing the
+ * (the JCM800 and SLO) or this one's own (amps-high-gain.js, amps-mark.js). For hearing the
  * gain control in context, tuned by ear and never plotted.
  *
- * Each has four settings (0–10, `AMP_SETTINGS`), stepped, none of which needs a
+ * Each but the Mark has four settings (0–10, `AMP_SETTINGS`), stepped, none of which needs a
  * new tube curve:
  *   scoop     the Mid control reversed, in the amp's own tone stack
  *   presence  the feedback's presence control
@@ -15,6 +15,10 @@
  * `nfb` (true or false) opens the SLO's feedback, for the Dual Rectifier's Red
  * channel. Presence is then Red's own, a treble cut from the treble pot's wiper to
  * ground (22k, 3 nF and a 25k pot), and Depth does nothing.
+ *
+ * The Mark has its own (`MARK_SETTINGS`) beside Presence: the lead channel's controls, its
+ * Master and the graphic EQ. No Scoop, its tone stack being the gain control itself.
+ * A side keeps every amp's settings, each amp playing its own (`ampSettings`).
  */
 
 import { taper } from "../../../src/lab/models/tapers.js";
@@ -26,8 +30,11 @@ import { jcm800FromV1b, jcm800Power } from "../../../tone-stack/src/models/snaps
 import { sloFromV2a, sloPower } from "../../../tone-stack/src/models/snapshots/slo-100.js";
 import { plexiPower } from "../../../tone-stack/src/models/snapshots/super-lead-1959.js";
 import { peavey5150FromV1b, peavey5150Stack, peavey5150Recovery, plexiFromV1b } from "./amps-high-gain.js";
+import { MARK_SETTINGS, markStages, masterVolumeDb } from "./amps-mark.js";
 
-export const AMP_SETTINGS = Object.freeze({ scoop: 5, presence: 5, depth: 0, master: 5 });
+const AMP_SETTINGS = Object.freeze({ scoop: 5, presence: 5, depth: 0, master: 5 });
+/** Every amp's settings at their defaults: numbers, or true and false for a switch. */
+export const STOCK_SETTINGS = Object.freeze({ ...AMP_SETTINGS, ...MARK_SETTINGS });
 
 const PRESENCE_5150 = Object.freeze({ pot: 10e3, taper: "A", cap: 133e-9 });
 
@@ -40,12 +47,14 @@ const PRESENCE_5150 = Object.freeze({ pot: 10e3, taper: "A", cap: 133e-9 });
  * `afterStack`: what is between them and the inverter.
  * `depth`: the feedback resistor and its shunt, in series as the depth network sees them, and its cap.
  * `tubeData`: Tone Stack Lab's amp whose files hold its power section's tables, and `solves`
- *   the curves they don't, by label (audio/tube-data.js).
+ *   the curves they don't, by label (audio/tube-data.js). Without it, every curve is solved.
  * `miller`: V2's input capacitance, the network's CM when this amp plays another circuit.
  * `masterDb`: loudness at each Master step against 5 (K-weighted, the mean of Gain 2, 5
  * and 8: calcs/p5/levels.mjs), taken back out so Master changes the tone alone.
  * Step 0 is silent; it takes step 1's. `masterDbOpen`: the same with the feedback open,
  * for the amps with the switch.
+ * The Mark comes whole instead, V2's grid to the speaker (`stages`), its `settings` by id, and
+ * `volumeDb` the same loudness against the level its two masters pass on: [dB, dB of loudness], rising.
  */
 const AMPS = Object.freeze({
   jcm800: Object.freeze({
@@ -75,6 +84,13 @@ const AMPS = Object.freeze({
     fromV2: plexiFromV1b, stack: (s) => labStack(STACKS.jcm800, s, { R4: 47e3 }), power: plexiPower,
     depth: Object.freeze({ series: 105e3, cap: 4.7e-9 }), cab: "greenback-4x12", tubeData: "1959", solves: Object.freeze(["V1B", "V2A"]),
   }),
+  mark2c: Object.freeze({
+    label: "Cascaded lead (Mark IIC+)", blocks: Object.freeze(["V1B", "V3B", "V4A", "V2B", "V2A", "EQ", "PI", "POWER"]), miller: 110e-12,
+    settings: Object.freeze(["presence", ...Object.keys(MARK_SETTINGS)]),
+    stages: markStages, volumeDb: Object.freeze([
+      [-38.6, -1.6], [-35.2, 0], [-33.4, 0.6], [-32.2, 1.2], [-30, 1.6], [-28.3, 2], [-26.9, 2.1], [-25.4, 2.3], [-23.7, 2.4], [-20.5, 2.5], [-9.3, 2.6],
+    ]), cab: "evm12l-1x12",
+  }),
 });
 
 export const AMP_IDS = Object.freeze(Object.keys(AMPS));
@@ -82,9 +98,14 @@ export const AMP_IDS = Object.freeze(Object.keys(AMPS));
 /** Only the SLO: the Dual Rectifier plays through it with its feedback open. */
 export const hasNfbSwitch = (id) => !!AMPS[id].masterDbOpen;
 
-/** The settings as the amp plays them: feedback closed without the switch, no Depth with it open. */
+const CLASSIC = Object.freeze(Object.keys(AMP_SETTINGS));
+/** The settings an amp has, by id, but for the NFB switch. */
+export const ampSettings = (id) => AMPS[id].settings ?? CLASSIC;
+
+/** The settings as the amp plays them: its own, feedback closed without the switch, no Depth with it open. */
 export function playedSettings(id, settings) {
-  const s = { ...AMP_SETTINGS, nfb: true, ...settings };
+  const all = { ...STOCK_SETTINGS, ...settings }, s = Object.fromEntries(ampSettings(id).map((k) => [k, all[k]]));
+  s.nfb = settings?.nfb ?? true;
   if (!hasNfbSwitch(id)) s.nfb = true;
   if (!s.nfb) s.depth = 0;
   return s;
@@ -116,9 +137,16 @@ function stackStage(a, s) {
   return s.nfb ? stage : withRedPresence(stage, circuit.nodeNames.indexOf("out") + 1, s.presence);
 }
 
+/** The played settings as text, for a snapshot's id. */
+export function settingsKey(id, s) {
+  if (AMPS[id].settings) return ampSettings(id).map((k) => Number(s[k])).join(":");
+  return `${s.scoop}-${s.presence}-${s.depth}-${s.master}${s.nfb ? "" : "-open"}`;
+}
+
 /** From V2's grid to the speaker. */
 export function ampStages(id, settings, speaker) {
   const a = AMPS[id], s = playedSettings(id, settings);
+  if (a.stages) return a.stages(s, speaker);
   return [
     ...a.fromV2(), stackStage(a, s), ...(a.afterStack?.() ?? []),
     ...withDepth(a.power(speaker, s.presence / 10, s.nfb), a.depth, s.depth),
@@ -133,7 +161,18 @@ export function v2Grid(stages) {
 export const ampLabel = (id) => AMPS[id].label;
 export const ampBlocks = (id) => AMPS[id].blocks;
 export const ampMiller = (id) => AMPS[id].miller;
-export const masterLoudness = (id, master, nfb = true) => (nfb ? AMPS[id].masterDb : AMPS[id].masterDbOpen)[master];
+/** A curve through `points`, [x, y] by rising x, at `x`: straight between them, and level past its ends. */
+function through(points, x) {
+  const next = points.findIndex(([at]) => at > x);
+  if (next <= 0) return points[next === 0 ? 0 : points.length - 1][1];
+  const [[x0, y0], [x1, y1]] = points.slice(next - 1, next + 1);
+  return y0 + ((x - x0) / (x1 - x0)) * (y1 - y0);
+}
+/** How much louder its master volumes make the amp than their defaults do (dB). @param {Object} s  `playedSettings` */
+export function masterLoudness(id, s) {
+  const a = AMPS[id];
+  return a.volumeDb ? through(a.volumeDb, masterVolumeDb(s)) : (s.nfb ? a.masterDb : a.masterDbOpen)[s.master];
+}
 export const ampCab = (id) => AMPS[id].cab;
-/** @returns {{ files: string, solves: readonly string[] }} */
+/** @returns {{ files?: string, solves?: readonly string[] }} */
 export const ampTubeData = (id) => ({ files: AMPS[id].tubeData, solves: AMPS[id].solves });

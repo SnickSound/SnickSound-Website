@@ -4,8 +4,10 @@
  * power stage in context; nothing here is plotted. They put out volts, as loaded by the inverter, or at
  * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit. A
  * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack.
+ * A sine can also leave the preamp out (`direct`).
  */
 
+import { toneGain } from "../../../src/lab/audio/generators.js";
 import { polarity } from "../../../src/lab/dsp/snapshot-chain.js";
 import { DI_VOLTS_PER_FS } from "../../../src/lab/models/snapshots/stages.js";
 import { audioSpec, configFromPreset } from "../../../tone-stack/src/models/config.js";
@@ -39,10 +41,13 @@ const SINGLE_CABS = Object.freeze({ "5f1": "deluxe-1x12", "5f2a": "deluxe-1x12",
 /** The cab each amp is voiced with. */
 export const cabOf = (id) => SINGLE_CABS[id] ?? PRESETS[id].cab;
 
-/** A single-ended amp's: a wire. */
-const jack = (id) => ({
-  key: WIRE, topology: WIRE, options: {}, preset: id, values: {}, tapers: {}, knobs: {}, makeupTrimDb: 0, sign: 1,
-  snapshot: { id, pre: [{ type: "gain", g: DI_VOLTS_PER_FS }], post: [], makeupDb: 0 },
+/** A sine straight into each power amp (V, peak): three times what its gain at 1 kHz makes full power of, the Master full up. */
+const DIRECT_VOLTS = Object.freeze({ "5e3": 53, "5f6a": 11, ab763: 16, ac30tb: 1.5, 1959: 8, jcm800: 8, slo100: 14, ods124: 9 });
+
+/** No preamp: a wire, `g` volts for full scale. */
+const wire = (id, name, g, sign) => ({
+  key: WIRE, topology: WIRE, options: {}, preset: id, values: {}, tapers: {}, knobs: {}, makeupTrimDb: 0, sign,
+  snapshot: { id: name, pre: [{ type: "gain", g }], post: [], makeupDb: 0 },
 });
 
 export function frontFromPreset(id) {
@@ -73,9 +78,14 @@ export function frontSpec(front) {
   return { ...spec, snapshot: { ...spec.snapshot, post: kept, makeupDb: 0 }, sign: polarity(pre) * polarity(kept) };
 }
 
-/** An amp's front end, ready to feed the stage's Master as it is wired: its `spec`, to build, and a `key` that is the same for the same one. */
-export function frontOf({ id, drive }, at) {
-  if (drive.preamp) return { key: id, spec: () => jack(id) };
-  const own = frontFromPreset(id), onto = frontOnto(own, drive, at);
+/**
+ * An amp's front end, ready to feed the stage's Master as it is wired: its `spec`, to build, and a `key` that is the same for the same one.
+ * `direct`: the lab's sine without the preamp, the same way up as through it.
+ */
+export function frontOf({ id, drive }, at, direct = false) {
+  if (drive.preamp) return { key: id, spec: () => wire(id, id, DI_VOLTS_PER_FS, 1) };
+  const own = frontFromPreset(id), name = `${id} direct`;
+  if (direct) return { key: name, spec: () => wire(id, name, DIRECT_VOLTS[id] / toneGain("sine"), frontSpec(own).sign) };
+  const onto = frontOnto(own, drive, at);
   return { key: onto === own ? id : `${id} on a pot`, spec: () => frontSpec(onto) };
 }

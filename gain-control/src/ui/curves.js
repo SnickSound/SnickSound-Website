@@ -50,10 +50,11 @@ function kept(make, keyOf) {
   };
 }
 
-/** One curve per `SWEEP` position; turning Gain doesn't change them. */
+const SWEEP_LABELS = Object.freeze({ gain: "Gain", stack: "Vol 1 at" });
+/** One curve per `SWEEP` position; turning Gain doesn't change them, a tone stack's other knobs do. */
 const sweepCurves = kept(
-  (config) => SWEEP.map((gain) => ({ gain, label: `Gain ${gain}`, db: plottedCurve({ ...config, knobs: { gain } }).db })),
-  ({ knobs, ...rest }) => rest,
+  (config) => SWEEP.map((gain) => ({ gain, label: `${SWEEP_LABELS[topologyOf(config)]} ${gain}`, db: plottedCurve({ ...config, knobs: { ...config.knobs, gain } }).db })),
+  ({ knobs: { gain, ...others }, ...rest }) => ({ ...rest, others }),
 );
 /** The sweep without the position Gain is at: the main curve is drawn there. */
 export const sweepOf = (config) => sweepCurves(config).filter(({ gain }) => Math.abs(gain - config.knobs.gain) > 0.1);
