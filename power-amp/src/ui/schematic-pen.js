@@ -141,22 +141,22 @@ export function createPen(g, addChip, sides) {
     if (two) label(x - r + 2, at(-r) + (up > 0 ? 6 : 2), "×2", "end");
   };
 
-  /** The transformer from `y0` to `y1`, its supply on a centre tap or not, and the speaker. */
-  const output = (y0, y1, centreTap) => {
-    const mid = (y0 + y1) / 2, { x, x2 } = OT;
+  /** The transformer from `y0` to `y1`, its supply on a centre tap or not, and the speaker, or the resistor in its place. */
+  const output = (y0, y1, centreTap, resistive) => {
+    const mid = (y0 + y1) / 2, { x, x2 } = OT, half = resistive ? 28 : 16;
     part(winding(x, y0, y1, 8, 1), true);
     part(`M ${x + 19} ${y0 - 2} L ${x + 19} ${y1 + 2} M ${x + 25} ${y0 - 2} L ${x + 25} ${y1 + 2}`);
     part(winding(x2, y0, y1, 8, -1), true);
     if (centreTap) nodeDot(g, x, mid);
-    wire(`M ${x2} ${y0} L ${X_SPK} ${y0} L ${X_SPK} ${mid - 20}`, true);
+    wire(`M ${x2} ${y0} L ${X_SPK} ${y0} L ${X_SPK} ${mid - half}`, true);
     wire(`M ${x2} ${y1} L ${x2} ${y1 + 12}`);
     groundAt(g, x2, y1 + 22);
-    chip("RAA", x + 72, y0 - 77, "PRIMARY");
+    chip("RAA", x + 74, y0 - 77, "OUTPUT TRANSFORMER");
     chip("TAP", x + 114, y0 - 21, "SECONDARY TAP");
-    part(`M ${X_SPK - 8} ${mid - 16} L ${X_SPK + 4} ${mid - 16} L ${X_SPK + 4} ${mid + 16} L ${X_SPK - 8} ${mid + 16} Z M ${X_SPK + 4} ${mid - 16} L ${X_SPK + 22} ${mid - 32} L ${X_SPK + 22} ${mid + 32} L ${X_SPK + 4} ${mid + 16}`, true);
-    wire(`M ${X_SPK} ${mid - 20} L ${X_SPK} ${mid - 16} M ${X_SPK} ${mid + 16} L ${X_SPK} ${mid + 40}`);
+    part(resistive ? resistorV(X_SPK, mid - half, mid + half, 4) : `M ${X_SPK - 8} ${mid - 16} L ${X_SPK + 4} ${mid - 16} L ${X_SPK + 4} ${mid + 16} L ${X_SPK - 8} ${mid + 16} Z M ${X_SPK + 4} ${mid - 16} L ${X_SPK + 22} ${mid - 32} L ${X_SPK + 22} ${mid + 32} L ${X_SPK + 4} ${mid + 16}`, true);
+    wire(`M ${X_SPK} ${mid + half} L ${X_SPK} ${mid + 40}`);
     groundAt(g, X_SPK, mid + 50);
-    chip("LOAD", X_SPK, mid + 97, "SPEAKER");
+    chip("LOAD", X_SPK, mid + 97, resistive ? "RESISTIVE LOAD" : "SPEAKER");
   };
 
   /** The drawing done, `cy` the power tube's middle: what is over its ratings is listed under it. @returns what moves on it */

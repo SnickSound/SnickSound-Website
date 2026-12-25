@@ -4,7 +4,7 @@ import { StaticStage } from "../dsp/static-stage.js";
 import { chargeTable, rectifierFor } from "../../../src/lab/dsp/supply.js";
 import { solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { screenOhms } from "./circuit-parts.js";
-import { OUTPUT_TRANSFORMERS, windingsAt } from "./output-transformers.js";
+import { transformerOf } from "./output-transformers.js";
 import { drawsOf, inverterIdle } from "./preamp-node.js";
 import { PRESETS, RECTIFIERS } from "./presets.js";
 import { TUBES } from "./tubes.js";
@@ -15,13 +15,13 @@ const TUBE_DRAW = 0.2, PREAMP_DRAW = 0.02;
 const rectifierParts = (s) => ({ ...s, rectifier: RECTIFIERS[s.rectifier] });
 
 const stageOf = (config, supply) => {
-  const { tube, sides, perSide, match, bias, screen, transformer, primary, tap, speaker } = config;
-  const rs = OUTPUT_TRANSFORMERS[transformer].secondary[tap], draws = drawsOf(config);
+  const { tube, sides, perSide, match, bias, screen, primary, tap, speaker } = config;
+  const { ra, rb, [`s${tap}`]: rs } = transformerOf(config), draws = drawsOf(config);
   return {
     tube: TUBES[tube].law, sides, perSide, match, supply: { ...supply, draw: draws.supply },
     bias: bias.kind === "cathode" ? { rk: bias.rk } : { idleA: bias.idleMa / 1e3 },
     screen: { r: screenOhms(screen), draw: draws.screen }, stopper: screen.stopper,
-    primary: windingsAt(transformer, primary),
+    primary: rb === null ? [ra] : [ra, rb],
     load: (primary / tap) * (rs + speaker),
   };
 };
@@ -48,7 +48,7 @@ function chargeOf(config) {
 export const circuitOf = (config) => stageOf(config, { ich: chargeOf(config), r: config.supply.r });
 
 /** The speaker's share of what the primary's reflected load takes: the rest is lost in the secondary. */
-export const delivered = ({ transformer, tap, speaker }) => speaker / (speaker + OUTPUT_TRANSFORMERS[transformer].secondary[tap]);
+export const delivered = (config) => config.speaker / (config.speaker + transformerOf(config)[`s${config.tap}`]);
 
 const E24 = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1, 10];
 /** The nearest standard resistor (E24). */
@@ -92,11 +92,12 @@ const stock = new Map();
 /**
  * A preset's parts, to edit. What the stock stage sets stays through an edit, so its volts move as
  * they would in the amp: the power transformer's winding, and what else hangs on the inverter's supply.
- * `bias` has what either kind takes, the one the amp hasn't matched to its own idle current.
+ * `bias` has what either kind takes, the one the amp hasn't matched to its own idle current; `ot` what is set by hand of the
+ * output transformer (`transformerOf`), the rest its unit's; `load` "speaker", or "resistor" for one that stays the same at every frequency.
  */
 export function configFromPreset(id) {
   if (!stock.has(id)) {
-    const config = structuredClone(PRESETS[id]);
+    const config = { ...structuredClone(PRESETS[id]), load: "speaker", ot: {} };
     if (config.drive.inverter) loadPreamp(config);
     config.winding ??= windingFor(config, config.bPlus);
     const fixed = config.bias.kind === "fixed";

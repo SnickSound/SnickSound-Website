@@ -91,3 +91,30 @@
 
 .sound-note { margin: 0; color: var(--vellum-muted); font-size: 13px; }
 
+/* The output transformer's popover (ui/transformer-panel.js). */
+/* Tall enough to reach the site's header in a short window: over it, so its own close button stays in reach. */
+#chip-editor { z-index: 110; max-height: calc(100dvh - 16px); overflow-y: auto; }
+.ot-panel, .ot-group { display: grid; gap: 6px; }
+.ot-panel { gap: 12px; }
+.ot-field { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--vellum); }
+.ot-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font: inherit;
+  text-align: right;
+}
+.ot-field[data-modified="true"], .ot-field[data-modified="true"] input { color: var(--amber); }
+.ot-field[data-modified="true"] input { border-color: var(--amber); }
+.ot-field input[aria-invalid="true"] { border-color: #e0604a; }
+.ot-taps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ot-taps .ot-field { grid-template-columns: minmax(0, 1fr); gap: 2px; text-align: center; }
+.ot-taps .ot-field input { padding: 4px 2px; text-align: center; }
+/* The tap the speaker is on: only its winding is in the circuit. */
+.ot-taps .ot-field:not([data-used="true"]) { opacity: 0.6; }
+.ot-hint { min-height: 4.4em; }
+.ot-panel .editor-foot .btn { flex: none; }

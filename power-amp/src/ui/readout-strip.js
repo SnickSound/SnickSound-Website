@@ -4,6 +4,7 @@
  */
 
 import { LEVELS, ratingFlags, ratingLevel, worstLoad } from "../models/readouts.js";
+import { el } from "./dom.js";
 
 const mA = (a) => `${(1e3 * a).toFixed(1)} mA`;
 const V = (v) => `${Math.round(v)} V`;
@@ -23,13 +24,6 @@ const WHEN = { idle: "at idle", signal: "driven", live: "as it plays" };
 /** A bar's right end, percent. */
 const BAR_END = 150;
 const along = (percent) => `${(100 * Math.min(percent, BAR_END)) / BAR_END}%`;
-
-function el(tag, attrs = {}, ...children) {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) if (k === "style") e.style.cssText = v; else e.setAttribute(k, v);
-  e.append(...children);
-  return e;
-}
 
 /** Feedback and what the speaker sees, at 1 kHz: a stage with its inverter only. */
 export const feedbackText = ({ feedbackDb }) => (feedbackDb ? `${feedbackDb.toFixed(1)} dB` : "None");

@@ -1,7 +1,7 @@
 /** What the stages' circuits (stage-circuit.js, single-circuit.js) are put together from: element lists as `StageSystem` takes them. */
 
 import { taper } from "../../../src/lab/models/tapers.js";
-import { OUTPUT_TRANSFORMERS, windingsAt } from "./output-transformers.js";
+import { transformerOf } from "./output-transformers.js";
 
 /** Wiring at a grid (F, an estimate: the snapshots'). */
 export const WIRING = 10e-12;
@@ -35,15 +35,14 @@ export function screenFeed(c, screen) {
 }
 
 /** The transformer from the plates' node `v1` to each side's plate (`plates`, one or two), and the speaker, on `m` as the whole primary sees it. */
-export function output(c, { transformer, primary, tap }, plates, speaker) {
-  const windings = windingsAt(transformer, primary), unit = OUTPUT_TRANSFORMERS[transformer], q = primary / tap;
-  const near = unit.primaries[primary] ?? Object.values(unit.primaries)[0], share = 1 / plates.length;
+export function output(c, config, plates, speaker) {
+  const { primary, tap } = config, { lm, ll, cp, ra, rb, [`s${tap}`]: rs } = transformerOf(config), q = primary / tap, share = 1 / plates.length;
   const side = ["a", "b"].slice(0, plates.length);
   side.forEach((s, k) => c.w.push(["v1", `h${s}`, "e", k ? -share : share]));
-  side.forEach((s, k) => c.r.push([`h${s}`, plates[k], windings[k]]));
-  c.r.push(["l", "m", unit.secondary[tap] * q]);
-  c.l.push(["e", "0", near.lm], ["e", "l", near.ll]);
-  c.c.push(["e", "0", near.cp]);
+  side.forEach((s, k) => c.r.push([`h${s}`, plates[k], k ? rb : ra]));
+  c.r.push(["l", "m", rs * q]);
+  c.l.push(["e", "0", lm], ["e", "l", ll]);
+  c.c.push(["e", "0", cp]);
   load(c, speaker, q);
   /** Speaker volts for a volt at the probe `m`. */
   c.turns = Math.sqrt(tap / primary);

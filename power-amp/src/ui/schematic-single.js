@@ -28,11 +28,11 @@ const BIAS = Object.freeze({ xc: 861, y0: 352, y1: 426, chips: 478 });
 /**
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
- * @param {{ cathode: boolean, stopper: boolean, choke: boolean, suppressor: boolean, plates: boolean, filtered: boolean, tone: boolean, stack: boolean,
+ * @param {{ cathode: boolean, stopper: boolean, choke: boolean, suppressor: boolean, resistive: boolean, plates: boolean, filtered: boolean, tone: boolean, stack: boolean,
  *           feedback: "on" | "open" | null }} layout  `cathode` the power tube's bias, `plates` the preamp fed from the plates' node, `filtered` that node a resistor after the reservoir
  * @param {Object<string, string>} values  what is drawn with its value; a part an amp lacks has none
  */
-export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, plates, filtered, tone, stack, feedback }, values) {
+export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, resistive, plates, filtered, tone, stack, feedback }, values) {
   const { chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, turned, wiper, triode, pentode, output, done } = createPen(g, addChip, 1);
   const cyTube = Y_P - TUBE.grid, capped = stack && !cathode, { leak: xLeak, stop } = capped ? CAPPED : GRID;
 
@@ -245,7 +245,7 @@ export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, pl
   nodeDot(g, X_CT, Y_RAIL);
   wire(`M ${X_CT} ${Y_RAIL} L ${X_CT} ${OUT.y1} L ${OT.x} ${OUT.y1}`);
   reading("plate", x + 14, 154);
-  output(OUT.y0, OUT.y1, false);
+  output(OUT.y0, OUT.y1, false, resistive);
 
   // --- The feedback, from the speaker to the second cathode ----------------------------------------------
   if (feedback) {

@@ -3,7 +3,7 @@
  * class A, the tubes' dissipation from idle to full power, and how near they are to their ratings.
  */
 
-import { OUTPUT_TRANSFORMERS } from "./output-transformers.js";
+import { transformerOf } from "./output-transformers.js";
 
 /**
  * Full power, as the datasheets rate their stages: a pair's with the grids' peaks at 0 V, a single
@@ -103,8 +103,8 @@ export const worstLoad = (loads) => loads.reduce((a, b) => (b.percent > a.percen
 /** The ratings run over, in whole percent as shown. */
 export const ratingFlags = (loads) => loads.filter((l) => l.percent > 100);
 
-/** The core's DC, where it is over what the transformer's file recommends: a steady current, not a rating. */
+/** The core's DC, where it is over what the transformer is recommended for: a steady current, not a rating. */
 export function coreNote(config, idle) {
-  const { dcA } = OUTPUT_TRANSFORMERS[config.transformer], side = config.perSide * most(idle, "plateA");
+  const dcA = transformerOf(config).dcMa / 1e3, side = config.perSide * most(idle, "plateA");
   return dcA && side > dcA ? { side, dcA, pair: config.sides === 2 } : null;
 }

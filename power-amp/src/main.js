@@ -8,7 +8,7 @@ import { StaticStage, Unsettled } from "./dsp/static-stage.js";
 import { circuitOf, configFromPreset, delivered } from "./models/circuit.js";
 import { createHeat } from "./models/heat.js";
 import { stockControls } from "./models/masters.js";
-import { resetPart, setPart } from "./models/parts.js";
+import { nameOf, resetPart, setPart } from "./models/parts.js";
 import { PRESETS } from "./models/presets.js";
 import { coreNote, ratingLoads, readouts } from "./models/readouts.js";
 import { loopFigures } from "./models/stage-spec.js";
@@ -20,6 +20,7 @@ import { createPlayer } from "./ui/player.js";
 import { electrodesOver, renderLoads, renderReadouts } from "./ui/readout-strip.js";
 import { createSchematic } from "./ui/schematic.js";
 import { STATES, schematicView } from "./ui/schematic-view.js";
+import { createTransformerPanel } from "./ui/transformer-panel.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,9 +80,12 @@ function edit(change) {
 
 function openEditor(id, anchor) {
   if (editor.openId === id) { editor.close(); return; }
+  const now = () => ({ config, read: solved.read, stock, stockRead }), set = (part, value) => edit((c) => setPart(c, part, value)), reset = (parts) => edit((c) => { for (const part of parts) resetPart(c, stock, part); });
+  // The output transformer's chip opens all of it.
+  const panel = id === "RAA" ? createTransformerPanel({ now, onSet: set, onReset: reset }) : null;
   editor.open({
-    id, anchor, getAnchor: () => schematic.chip(id), onClose: () => schematic.setExpanded(id, false),
-    ...editorFor(id, { config, read: solved.read, stock, stockRead }, (value) => edit((c) => setPart(c, id, value)), () => edit((c) => resetPart(c, stock, id))),
+    id, anchor, getAnchor: () => schematic.chip(id), onClose: () => { panel?.flush(); schematic.setExpanded(id, false); },
+    ...(panel ? { title: nameOf(id, config.sides).toUpperCase(), body: panel.element, foot: false } : editorFor(id, now, set, reset)),
   });
   schematic.setExpanded(id, true);
 }
@@ -116,6 +120,8 @@ function drawOut() {
   const { shown, read } = solved;
   $("schem-title").textContent = shown.sides === 1 ? "Whole amp" : "Power stage";
   schematic.render({ ...schematicView(shown, read, controls, state), labels: chipLabels(shown, read, stock) });
+  // An editor that stays open goes with its chip, which may have been drawn again.
+  if (editor.openId) { editor.reanchor(schematic.chip(editor.openId)); schematic.setExpanded(editor.openId, true); }
   showLoads();
 }
 

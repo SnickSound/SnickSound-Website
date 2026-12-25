@@ -76,11 +76,18 @@ export const OUTPUT_TRANSFORMERS = Object.freeze({
 });
 
 /**
- * A unit's windings at a primary of `ohms`, one of its own or any other: the nearest one's resistance,
- * scaled with the impedance (as many more turns, in as much thinner wire).
+ * A stage's transformer (circuit.js), in full: its unit at the primary's impedance, but for what `ot` sets by hand. At an impedance
+ * the unit isn't made in, the nearest one's with as many more turns in as much thinner wire: its resistances and its inductances go with the impedance.
+ *
+ * { lm, ll, cp } as a unit's, `ra` and `rb` each side's winding (`rb` null on a single-ended one), `s2` to `s16` the
+ * secondary's by tap (Ω), `dcMa` the recommended DC (mA, 0 where it isn't known)
  */
-export function windingsAt(id, ohms) {
-  const { primaries } = OUTPUT_TRANSFORMERS[id];
-  const near = Object.keys(primaries).map(Number).reduce((a, b) => (Math.abs(Math.log(b / ohms)) < Math.abs(Math.log(a / ohms)) ? b : a));
-  return primaries[near].winding.map((r) => (r * ohms) / near);
+export function transformerOf({ transformer, primary, ot }) {
+  const { primaries, secondary, dcA } = OUTPUT_TRANSFORMERS[transformer], off = (z) => Math.abs(Math.log(z / primary));
+  const near = Object.keys(primaries).map(Number).reduce((a, b) => (off(b) < off(a) ? b : a)), { winding: [ra, rb], lm, ll, cp } = primaries[near], k = primary / near;
+  const own = {
+    lm: k * lm, ll: k * ll, cp, ra: k * ra, rb: rb ? k * rb : null,
+    ...Object.fromEntries(TAPS.map((t) => [`s${t}`, secondary[t]])), dcMa: dcA ? 1e3 * dcA : 0,
+  };
+  return Object.fromEntries(Object.entries(own).map(([key, value]) => [key, ot?.[key] ?? value]));
 }

@@ -42,7 +42,7 @@ function singleView(config, read, controls, state) {
   const pots = { volume, ...(tone && { tone }), ...(stack && { treble: stack.treble, bass: stack.bass, middle: stack.middle }) };
   return {
     layout: {
-      single: true, cathode: config.bias.kind === "cathode", stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube),
+      single: true, cathode: config.bias.kind === "cathode", stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube), resistive: config.load === "resistor",
       plates: drive.node.from === "plates", filtered: supply.r > 0, tone: Boolean(tone), stack: Boolean(stack), feedback: feedback && (feedback.series ? "on" : "open"),
     },
     values: {
@@ -64,7 +64,7 @@ function pairView(config, read, controls, state) {
   const [outA, outB] = inverterIdle(drive, node).outs, split = p.kind === "cathodyne", cathode = config.bias.kind === "cathode";
   return {
     layout: {
-      inverter: p.kind, cathode, cut: Boolean(cut), feedback: Boolean(feedback), two: perSide === 2, stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube), wiring, presence: presence?.wiring ?? null,
+      inverter: p.kind, cathode, cut: Boolean(cut), feedback: Boolean(feedback), two: perSide === 2, stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube), resistive: config.load === "resistor", wiring, presence: presence?.wiring ?? null,
       preamp: load >= FED, beside: beside >= FED,
     },
     values: {

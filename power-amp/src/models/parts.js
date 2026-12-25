@@ -2,12 +2,13 @@
  * The parts the schematic edits (ui/schematic.js): where each sits in a config, and what its editor offers.
  *
  * Part shape: { id, kind, name, path, values, limits }, in SI units, `kind` one of "R", "C", "H", "V" (volts),
- * "mA", or "choice" with `options` [value, label]. A value of 0 is the part left out, where the limits allow it.
+ * "wire" (a winding's Ω), "mA", or "choice" with `options` [value, label]. A value of 0 is the part left out, where the limits allow it.
  * `values` and `limits` can go by the stock config: read them with `offered` and `limitsOf`. `one`: its name
  * on a single tube (`nameOf`). Limits with `none` take a 0 as well, for a part left out.
  */
 
 import { biasLike, windingFor } from "./circuit.js";
+import { transformerOf } from "./output-transformers.js";
 import { TUBE_ORDER } from "./tubes.js";
 
 const TAPS = [2, 4, 8, 16].map((v) => [v, `${v} Ω`]);
@@ -44,9 +45,10 @@ export const PARTS = Object.freeze([
     get: (c, { idle }) => idle.supplyV, set: (c, v) => { c.winding = windingFor(c, v); },
   }),
   part("RSG", "R", "Screen resistor", "screen.stopper", [0, 100, 470, 1e3, 1.5e3, 2.2e3, 4.7e3], 0, 10e3),
-  part("RAA", "R", "Output transformer primary", "primary", (stock) => (single(stock) ? [2.5e3, 3.5e3, 5e3, 7e3, 8e3, 10e3] : [1.7e3, 1.9e3, 2.2e3, 3.4e3, 4e3, 6.6e3, 8e3]), 500, 15e3),
+  part("RAA", "R", "Output transformer", "primary", (stock) => (single(stock) ? [2.5e3, 3.5e3, 5e3, 7e3, 8e3, 10e3] : [1.7e3, 1.9e3, 2.2e3, 3.4e3, 4e3, 6.6e3, 8e3]), 500, 15e3),
   choice("TAP", "Secondary tap", "tap", TAPS),
   choice("LOAD", "Speaker load", "speaker", TAPS),
+  choice("LKIND", "Type of load", "load", [["speaker", "Speaker"], ["resistor", "Resistive"]]),
   choice("RECT", "Rectifier", "supply.rectifier", [["silicon", "Silicon"], ["gz34", "GZ34"], ["5y3", "5Y3"]]),
   part("CRES", "C", "Reservoir cap", "supply.c1", [16e-6, 22e-6, 32e-6, 50e-6, 100e-6, 220e-6], 4e-6, 500e-6),
   choice("FEED", "Choke or resistor", "screen.kind", [["choke", "Choke"], ["resistor", "Resistor"]]),
@@ -70,8 +72,32 @@ export const PARTS = Object.freeze([
   }),
 ]);
 
-const BY_ID = new Map(PARTS.map((p) => [p.id, p]));
+/** Round, for a limit. */
+const about = (v) => Number(v.toPrecision(1));
+/** A detail of the output transformer, `key` in `transformerOf`: in the config only once it is set by hand. Up to 20 times over or under the amp's own. */
+const detail = (id, kind, name, key, more) => part(id, kind, name, `ot.${key}`, [], 0, 0, {
+  get: (c) => transformerOf(c)[key],
+  set: (c, v) => { delete c.ot[key]; if (!near(v, transformerOf(c)[key])) c.ot[key] = v; },
+  limits: (stock) => { const own = transformerOf(stock)[key]; return { min: about(own / 20), max: about(20 * own) }; },
+  ...more,
+});
+/** The output transformer in full (ui/transformer-panel.js), its primary's impedance first: that one is a chip's too. */
+export const TRANSFORMER = Object.freeze([
+  PARTS.find((p) => p.id === "RAA"),
+  detail("OTLP", "H", "Inductance", "lm"),
+  detail("OTLL", "H", "Leakage inductance", "ll"),
+  detail("OTCP", "C", "Capacitance", "cp"),
+  detail("OTRA", "wire", "DC resistance, side A", "ra", { one: "DC resistance" }),
+  detail("OTRB", "wire", "DC resistance, side B", "rb"),
+  ...TAPS.map(([tap]) => detail(`OTS${tap}`, "wire", `DC resistance, ${tap} Ω tap`, `s${tap}`)),
+  detail("OTDC", "mA", "Recommended DC, each side", "dcMa", { one: "Recommended DC", limits: { min: 1, max: 1000, none: true } }),
+]);
+
+const BY_ID = new Map([...PARTS, ...TRANSFORMER].map((p) => [p.id, p]));
 export const partOf = (id) => BY_ID.get(id);
+const WITH = Object.freeze({ RAA: TRANSFORMER.map((p) => p.id), LOAD: ["LOAD", "LKIND"] });
+/** All that a chip's editor sets, by id: its own part, and what goes with it. The chip is amber with any of them. */
+export const setBy = (id) => WITH[id] ?? [id];
 export const nameOf = (id, sides) => { const { one, name } = BY_ID.get(id); return sides === 1 ? one ?? name : name; };
 
 const at = (config, path) => path.reduce((o, key) => o[key], config);

@@ -12,8 +12,13 @@ const circuitWith = (config, ...rest) => (config.sides === 1 ? singleCircuit : s
 
 /** Speakers wound for other ohms than their own, by speaker, then ohms: `sourceOf` knows them apart by the object. */
 const wound = new WeakMap();
-/** A cab's speaker as one of the config's nominal impedance: the same cone, its coil wound for it. */
-export function speakerFor({ speaker: ohms }, speaker) {
+const resistors = new Map();
+/** What the stage drives, of the config's nominal impedance: a cab's speaker, the same cone with its coil wound for it, or a plain resistor. */
+export function speakerFor({ speaker: ohms, load }, speaker) {
+  if (load === "resistor") {
+    if (!resistors.has(ohms)) resistors.set(ohms, Object.freeze({ ohms }));
+    return resistors.get(ohms);
+  }
   const k = ohms / (speaker.nominalOhm ?? ohms);
   if (k === 1) return speaker;
   if (!wound.has(speaker)) wound.set(speaker, new Map());
@@ -36,7 +41,7 @@ export function loopFigures(config, bench, cabSpeaker, controls) {
 }
 
 /** Parts whose change jolts the transformer: the sound dips around it. */
-const ABRUPT = ["tube", "perSide", "tap", "speaker", "primary"];
+const ABRUPT = ["tube", "perSide", "tap", "speaker", "load", "primary"];
 export const isAbrupt = (from, to) => ABRUPT.some((k) => from[k] !== to[k]);
 
 /** By bench: `sourceOf`'s last answer. */

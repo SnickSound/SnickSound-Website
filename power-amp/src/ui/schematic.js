@@ -47,12 +47,12 @@ const X_GANG = 650, X_SAFETY = 690, X_CROSS = 690;
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
  * @param {{ inverter: "ltp" | "cathodyne", cathode: boolean, cut: boolean, feedback: boolean, two: boolean, stopper: boolean, choke: boolean,
- *           suppressor: boolean, wiring: string, presence: "rheostat" | "wiper" | null, preamp: boolean, beside: boolean }} layout  `cathode` the power
+ *           suppressor: boolean, resistive: boolean, wiring: string, presence: "rheostat" | "wiper" | null, preamp: boolean, beside: boolean }} layout  `cathode` the power
  *           tubes' bias, `wiring` the Master's, `preamp` and `beside` whether the rest of the preamp takes from the inverter's node, from the screens'
  * @param {Object<string, string>} values  what is drawn with its value; a part an amp lacks has none
  */
 function draw(g, addChip, layout, values) {
-  const { inverter, cathode, cut, feedback, two, stopper, choke, suppressor, wiring, presence: presenceWiring, preamp, beside } = layout;
+  const { inverter, cathode, cut, feedback, two, stopper, choke, suppressor, resistive, wiring, presence: presenceWiring, preamp, beside } = layout;
   const { Y_B, Y_MID, Y_FB, X_OUTB, X_SCREENS, CHOKE } = placesOf(layout), split = inverter === "cathodyne";
   const Y_TUBE = { a: Y_A - TUBE.grid, b: Y_B + TUBE.grid }, Y_PLATE = { a: 162, b: Y_B + 66 };
   const OUT = { y0: Y_MID - 70, y1: Y_MID + 70 }, xg = split ? SPLIT.grid : X_GA;
@@ -292,7 +292,7 @@ function draw(g, addChip, layout, values) {
   reading("plate", x + 14, Y_PLATE.a - 8);
 
   // --- The transformer and the speaker ---------------------------------------------------------------
-  output(OUT.y0, OUT.y1, true);
+  output(OUT.y0, OUT.y1, true, resistive);
 
   // --- The feedback, from its own tap ------------------------------------------------------------------
   if (feedback) {
