@@ -50,6 +50,9 @@ export class PowerEngine {
     /** The dip: 1 open, 0 shut. */
     this.open = 0;
     this.points = 0;
+    /** Counts what is heard of another kind: a front end faded in, a stage behind its dip. */
+    this.changes = 0;
+    this.fading = false;
     this.resets = 0;
     this.alloc(o.maxBlock);
   }
@@ -83,9 +86,10 @@ export class PowerEngine {
   get smooth() { return this.stage && !this.next.abrupt && !this.next.fresh && this.kernel.follows(this.next.program); }
 
   take() {
-    const spec = this.next;
+    const spec = this.next, inPlace = this.stage && !spec.fresh && this.kernel.follows(spec.program);
     this.master = spec.master ?? this.master;
-    if (this.stage && !spec.fresh && this.kernel.follows(spec.program)) this.kernel.change(spec.program);
+    if (!inPlace || spec.abrupt) this.changes++;
+    if (inPlace) this.kernel.change(spec.program);
     else {
       this.kernel.load(spec.program);
       this.os.reset();
@@ -107,6 +111,8 @@ export class PowerEngine {
     if (n > this.block) this.alloc(n);
     const { volts, high, factor, front, kernel } = this;
     front.process(input, volts, this.tap, n, knobs);
+    if (this.fading && !front.switching) this.changes++;
+    this.fading = front.switching;
     // A stage for another front end waits for that one to be heard, and behind the dip for the one before to be gone:
     // its volts are not this stage's, least of all at a single-ended amp's jack.
     if (this.next && front.next < 0 && (this.smooth || (this.open === 0 && !front.switching))) this.take();

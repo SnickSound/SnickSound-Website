@@ -30,7 +30,7 @@ const SILENT = "Sound needs a newer browser. The curves and readouts work withou
  * @param {Object} o
  * @param {(text: string, ms?: number) => void} o.toast
  * @param {Object} o.editor  lab/ui/chip-editor.js, for the pickup's question
- * @param {(trace: { rate: number, points: Float32Array, speaker: Float32Array, fed: Float32Array } | null) => void} o.onTrace  dsp/power-worklet.js's, null once it stops
+ * @param {(trace: { rate: number, points: Float32Array, speaker: Float32Array, fed: Float32Array, of: string } | null) => void} o.onTrace  dsp/power-worklet.js's, `of` what is heard, null once it stops
  * @param {(tone: { key: string, hz: number } | null) => void} o.onInput  another input: which tone, if it is a steady one
  * @param {() => void} o.onEntry  the sine goes in elsewhere (`direct`)
  * @param {() => void} o.onLoad  another cab, so another load on the stage
@@ -57,7 +57,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
     onError: (message) => toast(message),
     onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); choose(id); },
     onCabReset: (id) => { cabs.reset(id); load(id); },
-    onMessage: (message) => { if (message.type === "trace" && audio.state === "playing") onTrace(message); },
+    onMessage: (message) => { if (message.type === "trace" && audio.state === "playing") onTrace({ ...message, of: `${audio.playingId} ${message.changes}` }); },
   });
   transport.attach(audio);
 

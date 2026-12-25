@@ -10,8 +10,10 @@
  *
  * Its transformers are the SLO-100's, as Power Amp Lab has them, the Mark's own being unknown: the supply behind 497 V
  * plates, and an output transformer of 2.2k. The idle current is that amp's too.
- * The preamp's supplies, 480 V at the inverter and 470 V and 465 V after it, are estimates from the
- * dropping resistors; so are the EQ's ±27 V, half of its supply, and every pot's taper.
+ * The preamp's supplies, 483 V at the inverter and 473 V and 467 V after it, are calculated: those plates
+ * through the later board's three 1k dropping resistors, with every tube's draw, the reverb's two included.
+ * The same sum at 525 V plates comes within 3 V of those measured on a 1984 amp (507, 497 and 491 V:
+ * boogieforum.com/threads/mkiic-voltages.85224). The EQ's ±27 V, half of its supply, and every pot's taper are estimates.
  */
 
 import { TUBE_12AX7, TUBE_6L6GC, tubePoint, triodeSmallSignal } from "../../../src/lab/dsp/tubes.js";
@@ -25,7 +27,7 @@ import { EQ_BANDS, eqStages } from "./graphic-eq.js";
 import { rcCircuit } from "./rc-circuit.js";
 
 const P = Object.freeze({
-  bPlus: Object.freeze({ dPlus: 465, d: 470, c: 480 }),
+  bPlus: Object.freeze({ dPlus: 467, d: 473, c: 483 }),
   wiring: 5e-12,                                             // at each grid, an estimate
   v1b: { rl: 100e3, rk: 1.5e3, ck: 22e-6 }, v1bCoupling: 0.1e-6, v1bLeak: 100e3,
   leadFeedCap: 20e-9, leadFeed: 680e3, leadDrive: { value: 1e6, taper: "A" }, v3bLeak: 475e3, v3bGridCap: 120e-12,
@@ -42,8 +44,8 @@ const P = Object.freeze({
   coupling: 0.1e-6, gridLeak: 220e3, gridStopper: 2.2e3, raa: 2.2e3,
 });
 
-/** An estimate, as the SLO's: the inverter's and preamp's draw, from the same supplies. */
-const SUPPLY = Object.freeze({ ...SLO_SUPPLY, c2: 30e-6, iPre: 13e-3 });
+/** `iPre`: the inverter's, preamp's and reverb's draw, from the same sum as the supplies. */
+const SUPPLY = Object.freeze({ ...SLO_SUPPLY, c2: 30e-6, iPre: 14.3e-3 });
 
 const GUARD_HZ = 14000;
 const END = 1;   // a pot's end stop (Ω)

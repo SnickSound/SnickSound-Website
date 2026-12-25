@@ -1311,6 +1311,7 @@
   .lab-whats-new { align-items: flex-start; padding: 7px 10px; font-size: 11.5px; }
   .lab-whats-new-tag { margin-top: 1px; }
   .hw-play { order: 1; width: 82px; padding: 4px 10px; margin-right: 0; }
+  .dock-cut { order: 1; margin-left: auto; gap: 5px; min-height: 30px; }   /* beside PLAY, over the meters where they need their own line */
   .dock-meters { order: 2; margin-left: auto; gap: 4px 8px; }
   .dock-meters .hw-block { padding: 2px 0; gap: 5px; min-height: 30px; }
   .hw-value { min-width: 44px; font-size: 10px; }

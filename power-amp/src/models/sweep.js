@@ -50,8 +50,14 @@ export class Sweep {
     for (const v of volts) sum += v * v;
     const seconds = volts.length / rate, square = sum / volts.length;
     this.square = this.square === null ? square : square + Math.exp(-seconds / AVERAGE) * (this.square - square);
-    this.peaks.push([highest(volts), seconds, highest(input)]);
+    this.peaks.push([highest(volts), seconds, highest(input), square]);
     for (let held = this.peaks.reduce((s, [, t]) => s + t, 0); this.peaks.length > 1 && held - this.peaks[0][1] >= HELD;) held -= this.peaks.shift()[1];
+  }
+
+  /** The readings start over, from the last volts taken. */
+  restart() {
+    this.peaks = this.peaks.slice(-1);
+    this.square = this.peaks[0]?.[3] ?? null;
   }
 
   get peak() { return Math.max(0, ...this.peaks.map(([v]) => v)); }

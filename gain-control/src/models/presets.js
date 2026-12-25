@@ -187,9 +187,9 @@ export const PRESETS = Object.freeze({
     }),
   }),
   // Lead mode, 100 W, from a drawing that covers its two boards: the later one's values where they differ,
-  // and none of the "++" mods. V1's supply comes from its dropping resistors, run from the listening amp's
-  // 495 V. CM (V1B's gain ≈ 57) is an estimate. The tapers are replacement parts', all audio, but for the
-  // Middle's, a linear 10k as on the Fender stack it comes from. RSV, on some amps, is out.
+  // and none of the "++" mods. V1's supply is calculated: the listening amp's 495 V, through its dropping
+  // resistors (amps-mark.js). CM (V1B's gain ≈ 57) is an estimate. The tapers are replacement parts', all
+  // audio, but for the Middle's, a linear 10k as on the Fender stack it comes from. RSV, on some amps, is out.
   mark2cplus: Object.freeze({
     id: "mark2cplus",
     name: "Mark IIC+",
@@ -197,7 +197,7 @@ export const PRESETS = Object.freeze({
     source: "Based on the Mesa/Boogie Mark IIC+, in Lead mode",
     topology: "stack",
     amp: "mark2c",
-    bPlus: 465,
+    bPlus: 467,
     loadShare: 0.40,
     inputSource: 10e3,
     parts: Object.freeze({
@@ -211,7 +211,7 @@ export const PRESETS = Object.freeze({
     switches: Object.freeze({ trebleShift: false, bassShift: false }),
     knobs: Object.freeze({ gain: 7, treble: 7, mid: 4, bass: 2 }),
     partNotes: Object.freeze({
-      BPLUS: "Estimated from the power supply's dropping resistors, as no measured value was found.",
+      BPLUS: "Calculated from the power supply's dropping resistors. The same calculation comes within 3V of the voltages measured on a 1984 amp.",
       R3: TAPER_ESTIMATED,
       RSV: "Found on those upgraded from a Mark IIC.",
     }),

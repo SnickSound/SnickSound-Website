@@ -148,7 +148,7 @@ function showLoads() {
 function listen(trace) {
   const points = trace?.points ?? null;
   plot.trace(points, trace?.rate);
-  scope.take(trace?.speaker ?? null, trace?.rate, trace?.fed);
+  scope.take(trace?.speaker ?? null, trace?.rate, trace?.fed, trace?.of);
   const was = heat.watts, now = performance.now();
   if (points) heat.take(points, now, solved.read.idle.a.plateW); else heat.stop();
   if (points ? now - heatShown < HEAT_EVERY : was === null) return;

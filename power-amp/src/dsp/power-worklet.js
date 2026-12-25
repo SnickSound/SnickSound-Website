@@ -3,7 +3,7 @@
  * (lab/dsp/lab-worklet.js). Params: the front ends' knobs, specVersion. Messages in: { type: "spec", spec }
  * the front end, { type: "extra" }, { type: "tubeData" }. The first two carry `extra`, { stage, master }: the power
  * stage and the drive's gain, for a new front end with it. A program lists only the tube tables not sent before. Out, about 30 times a second: { type: "meter" } and
- * { type: "trace", rate, points, speaker, fed }, all since the last one at the stage's own rate: one power tube's plate volts and amps in turn, the volts on the speaker, and the front end's that made them.
+ * { type: "trace", rate, points, speaker, fed, changes }, all since the last one at the stage's own rate: one power tube's plate volts and amps in turn, the volts on the speaker, and the front end's that made them; `changes`, the engine's.
  */
 
 import "../../../src/lab/dsp/lab-worklet.js";
@@ -72,7 +72,7 @@ class PowerProcessor extends AudioWorkletProcessor {
       this.port.postMessage({ type: "meter", inputPeak: engine.front.takeInputPeak(), drive: engine.front.takeDrive(), stage: engine.takeMeters() });
       if (this.held) {
         const points = this.trace.slice(0, 2 * this.held), speaker = this.speaker.slice(0, this.held), fed = this.fed.slice(0, this.held);
-        this.port.postMessage({ type: "trace", rate: this.rate, points, speaker, fed }, [points.buffer, speaker.buffer, fed.buffer]);
+        this.port.postMessage({ type: "trace", rate: this.rate, points, speaker, fed, changes: engine.changes }, [points.buffer, speaker.buffer, fed.buffer]);
       }
       this.held = 0;
     }

@@ -7,8 +7,9 @@
  *         output 0, the amp:
  *     → cab paths: ConvolverNode (normalize = false) → IR gain → fader
  *                  or the dry "Cab off" fader
- *     → mix ──→ AnalyserNode: the output spectrum (ui/spectrum.js), what you
- *     │         hear before Output Level
+ *     → mix → high cut (BiquadFilterNode, models/high-cut.js)
+ *     │ ──→ AnalyserNode: the output spectrum (ui/spectrum.js), what you
+ *     │     hear before Output Level
  *     → "output-stage" worklet (Output Level + safety limiter) → destination
  *
  * AudioContext is created lazily on the first `play()` user gesture at the device rate.
@@ -24,6 +25,7 @@ import { createSignalSource, signalBuffer } from "./generator-nodes.js";
 import { TONE_DEFAULT_HZ, toneKey, sweepFrequencyAt } from "./generators.js";
 import { downmix, clipGain, irGain, prepareIr } from "./calibration.js";
 import { synthesizeCabIr } from "../dsp/cab-ir.js";
+import { HIGH_CUT_Q_DB, HIGH_CUT_STOCK, highCutHz } from "../models/high-cut.js";
 import { analyserSize } from "../ui/spectrum.js";
 
 /**
@@ -48,6 +50,7 @@ import { analyserSize } from "../ui/spectrum.js";
 
 const FADE_S = 0.03;
 const CAB_FADE_S = 0.04;
+const CUT_GLIDE_S = 0.015;    // the high cut's time constant to a new frequency
 const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save power)
 
 /**
@@ -105,6 +108,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   let fallbackCabId = lab.defaultCab;
   let clipId = lab.defaultClip;
   let level = 1;
+  let cutHz = highCutHz(HIGH_CUT_STOCK);
   const clipLevels = new Map();   // a DI clip's gain over the nominal level, for its pickup
 
   /** id → { label, url?, file?, gen?, buffer?, gain? } (DI clips and test signals) */
@@ -264,14 +268,15 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     };
     output.connect(ctx.destination);
 
-    // The cab paths meet here, before Output Level: the output spectrum's
-    // analyser listens to what you hear, and turning OUT doesn't move it.
+    // The cab paths meet here, before the high cut and Output Level: the output
+    // spectrum's analyser listens to what you hear, and turning OUT doesn't move it.
     const mix = new GainNode(ctx);
-    mix.connect(output);
+    const cut = new BiquadFilterNode(ctx, { type: "lowpass", frequency: cutFrequency(), Q: HIGH_CUT_Q_DB });
+    mix.connect(cut).connect(output);
     const analyser = new AnalyserNode(ctx, {
       fftSize: analyserSize(ctx.sampleRate), smoothingTimeConstant: 0.8, minDecibels: -200, maxDecibels: 0,
     });
-    mix.connect(analyser);
+    cut.connect(analyser);
 
     // Modelled cabs synthesize at this context's rate when first selected (`cabPath`).
     for (const cab of cabs.values()) if (cab.synth) cab.buffer = null;
@@ -299,11 +304,12 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       }
     }
 
-    graph = { stack, output, mix, analyser, paths: new Map() };
+    graph = { stack, output, mix, cut, analyser, paths: new Map() };
     const changed = postSpec(false);   // only if the spec changed while the IRs loaded
     postExtra();
     applyKnobs(changed);
     applyLevel();
+    applyHighCut();
     cabHeld = false;
     switchCab(cabId, true);
     if (standbyCabId) cabPath(standbyCabId);
@@ -391,6 +397,14 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   function applyLevel() {
     if (!graph) return;
     graph.output.port.postMessage({ type: "level", gain: level });
+  }
+
+  /** Off is the filter at half the sample rate, where it passes everything. */
+  const cutFrequency = () => Math.min(cutHz, ctx.sampleRate / 2);
+
+  function applyHighCut() {
+    if (!graph) return;
+    graph.cut.frequency.setTargetAtTime(cutFrequency(), ctx.currentTime, CUT_GLIDE_S);
   }
 
   function switchCab(id, instant) {
@@ -549,6 +563,12 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     setLevel(gain) {
       level = gain;
       applyLevel();
+    },
+
+    /** The high cut after the cab, Hz (Infinity = off). */
+    setHighCut(hz) {
+      cutHz = hz;
+      applyHighCut();
     },
 
     setCab(id) {

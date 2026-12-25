@@ -11,6 +11,8 @@ const SPANS = [2, 5, 20, 50];
 const RANGES = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
 /** It takes a smaller one once the peaks have fitted that for so long (s): a note dying away doesn't pull it up. */
 const PATIENCE = 4;
+/** After a change to something else its volts take this long to be that alone (s): until then nothing is held. */
+const SETTLING = 0.1;
 /** Its readings change this often (ms). */
 const READ_EVERY = 250;
 /** Cycles of a tone the screen has room for. */
@@ -27,6 +29,8 @@ export function createScope({ canvas, spans, input, readings }) {
   let span = 20, range = 50, fits = 0, frame = 0, live = false, readAt = 0, load = { amp: "", ohms: 8, resistive: false, into: "", direct: false };
   /** Whether the input shows, and the sine's frequency where it is one. */
   let both = false, sine = null;
+  /** What is heard, and how long until it is that alone. */
+  let heard = "", settling = 0;
 
   const showSpan = segmented(spans, SPANS.map((ms) => ({ id: ms, label: `${ms} ms` })), (ms) => ms === span, setSpan);
   showSpan();
@@ -63,6 +67,9 @@ export function createScope({ canvas, spans, input, readings }) {
     fits = wanted < range ? fits + seconds : 0;
     if (wanted > range || fits > PATIENCE) { range = wanted; fits = 0; }
   }
+
+  /** The scale starts over too. */
+  function rescale() { settling = 0; range = RANGES[0]; rangeFor(sweep.peak, 0); }
 
   function draw() {
     const dpr = Math.max(1, window.devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
@@ -148,15 +155,22 @@ export function createScope({ canvas, spans, input, readings }) {
   read();
 
   return {
-    /** What the speaker gets since the last time, volts at `rate` a second, and the `fed` ones into the power amp that made them. Null once it stops. */
-    take(volts, rate, fed) {
+    /** What the speaker gets since the last time, volts at `rate` a second, and the `fed` ones into the power amp that made them. Null once it stops. `of`: another one for another input, amp or load. */
+    take(volts, rate, fed, of) {
       const was = live, now = performance.now();
       live = Boolean(volts);
-      if (live && !was) { sweep.clear(); range = RANGES[0]; }
+      if (live && !was) { sweep.clear(); range = RANGES[0]; settling = 0; heard = of; }
       if (live) {
+        const seconds = volts.length / rate;
         sweep.take(volts, rate, fed);
-        rangeFor(sweep.peak, volts.length / rate);
-      }
+        if (of !== heard) { heard = of; settling = SETTLING; }
+        if (settling > 0) {
+          sweep.restart();
+          settling -= seconds;
+          if (settling <= 0) rescale();
+        }
+        rangeFor(sweep.peak, seconds);
+      } else if (settling > 0) rescale();
       if (live !== was || now - readAt > READ_EVERY) { readAt = now; read(); }
       later();
     },
