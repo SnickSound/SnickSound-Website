@@ -124,7 +124,9 @@ export class PowerEngine {
 
     this.os.up(volts, high, n);
     const points = kernel.run(high, factor * n, factor);
-    this.traced.set(kernel.trace(points));
+    // The kernel's current is a side's: one tube's is what the plate curves show.
+    const trace = kernel.trace(points), { perSide } = kernel.program;
+    for (let k = 0; k < 2 * points; k += 2) { this.traced[k] = trace[k]; this.traced[k + 1] = trace[k + 1] / perSide; }
     this.points = points;
     this.os.down(high, volts, n);
 

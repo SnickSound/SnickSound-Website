@@ -1,6 +1,6 @@
 /**
  * What the bench reads off a solved stage (dsp/static-stage.js): idle, full power, what of it is
- * class A, the tubes' dissipation from idle to full power, and the ratings passed.
+ * class A, the tubes' dissipation from idle to full power, and how near they are to their ratings.
  */
 
 /**
@@ -72,17 +72,31 @@ export function readouts(stage, share) {
 }
 
 /**
- * The maximum ratings passed, a flag each: { what, at, value, max }. `at`: "idle", or "signal"
- * between idle and full power. Volts are to the cathode, at idle: the supply only falls from there.
+ * How hard a tube is run, a share of each maximum rating it has: { what, at, value, max, percent }.
+ * `at`: "idle", "signal" (between idle and full power) or "live". Volts are to the cathode, at idle: the
+ * supply only falls from there. `liveW`: the plate's average as it plays, in place of the calculated watts.
  */
-export function ratingFlags({ idle, full, hottest, screenW }, ratings) {
-  const flags = [], signal = { ...ratings, ...ratings.signal };
-  const check = (what, at, value, max) => { if (max && value > max) flags.push({ what, at, value, max }); };
-  for (const what of ["plateV", "screenV", "plateW", "screenW"]) check(what, "idle", most(idle, what), ratings[what]);
-  check("plateW", "signal", hottest.plateW > most(idle, "plateW") ? hottest.plateW : 0, signal.plateW);
-  check("screenW", "signal", screenW, signal.screenW);
+export function ratingLoads({ idle, full, hottest, screenW }, ratings, liveW = null) {
+  const loads = [], signal = { ...ratings, ...ratings.signal };
+  const add = (what, at, value, max) => { if (max) loads.push({ what, at, value, max, percent: Math.round((100 * value) / max) }); };
+  add("plateV", "idle", most(idle, "plateV"), ratings.plateV);
+  add("screenV", "idle", most(idle, "screenV"), ratings.screenV);
+  if (liveW !== null) add("plateW", "live", liveW, signal.plateW);
+  else {
+    add("plateW", "idle", most(idle, "plateW"), ratings.plateW);
+    if (hottest.plateW > most(idle, "plateW")) add("plateW", "signal", hottest.plateW, signal.plateW);
+  }
+  add("screenW", "idle", most(idle, "screenW"), ratings.screenW);
+  add("screenW", "signal", screenW, signal.screenW);
   const cathode = (r) => Math.max(...tubesOf(r).map((t) => t.plateA + t.screenA));
-  check("cathodeA", "idle", cathode(idle), ratings.cathodeA);
-  check("cathodeA", "signal", cathode(full), ratings.cathodeA);
-  return flags;
+  add("cathodeA", "idle", cathode(idle), ratings.cathodeA);
+  add("cathodeA", "signal", cathode(full), ratings.cathodeA);
+  return loads;
 }
+
+/** Percent of a rating where each level ends. Many amps run their tubes over spec on purpose: red is for well past that. */
+export const LEVELS = Object.freeze([["ok", 100], ["yellow", 110], ["orange", 125], ["red", Infinity]]);
+export const ratingLevel = (percent) => LEVELS.find(([, top]) => percent <= top)[0];
+export const worstLoad = (loads) => loads.reduce((a, b) => (b.percent > a.percent ? b : a));
+/** The ratings run over, in whole percent as shown. */
+export const ratingFlags = (loads) => loads.filter((l) => l.percent > 100);

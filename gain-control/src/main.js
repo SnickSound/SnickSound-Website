@@ -6,13 +6,15 @@ import { resolveTapers } from "./models/config.js";
 import { differences, hasBrightSwitch, sameNetwork } from "./models/parts.js";
 import { AMP_IDS, ampLabel } from "./models/amps.js";
 import {
-  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncGain,
+  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, playedPedal, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncGain,
 } from "./models/sides.js";
 import { decodeLab, encodeLab } from "./ui/url-state.js";
 import { FREQS, otherCurveOf, plottedCurve, plateVolts, referenceDb, sweepOf } from "./ui/curves.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
 import { createSchematic } from "./ui/schematic.js";
 import { createAmpStrip } from "./ui/amp-strip.js";
+import { createPedalPanel } from "./ui/pedal-panel.js";
+import { PEDALS } from "./models/pedals.js";
 import { DEFAULT_CLIP, createLabAudio } from "./audio/lab-audio.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../src/lab/audio/assets.js";
 import { taper } from "../../src/lab/models/tapers.js";
@@ -48,6 +50,7 @@ const gainKnob = createKnob({
 });
 $("gain-knob-host").replaceWith(gainKnob.element);
 const showBright = toggleButton($("bright-btn"), config().brightOn, (on) => { config().brightOn = on; update(); });
+const showPedal = toggleButton($("pedal-btn"), side().pedal.on, (on) => { side().pedal.on = on; update(); });
 
 // --- Schematic -----------------------------------------------------------------------
 
@@ -124,6 +127,10 @@ toggleButton($("cab-lock-btn"), lab.cabLock, (on) => { lab.cabLock = on; });
 
 const strip = createAmpStrip({ strip: $("chain-strip"), settingsButton: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: update });
 
+const pedalPanel = createPedalPanel({
+  row: $("pedal-row"), select: $("pedal-select"), knobHost: $("pedal-knobs"), about: $("pedal-about"), side, onChange: update,
+});
+
 const ampSelect = $("amp-select");
 for (const id of AMP_IDS) ampSelect.append(new Option(ampLabel(id), id));
 ampSelect.append(new Option("Bypass (no amp)", BYPASS));
@@ -187,12 +194,12 @@ function showSide() {
 
 function update({ gainOnly = false } = {}) {
   if (lab.knobSync) syncGain(lab);
-  const c = config(), o = comparedSide(lab), otherName = nameOf(otherOf(lab.active));
+  const c = config(), o = comparedSide(lab), otherName = nameOf(otherOf(lab.active)), pedal = playedPedal(side());
   const differs = differences(c, o.config);
 
   drawPlot();
   schematic.render({
-    layout: { branches: c.branches, peaker: c.peaker, bright: c.bright },
+    layout: { branches: c.branches, peaker: c.peaker, bright: c.bright, pedal: pedal && PEDALS[pedal.id].name },
     gain: taper(resolveTapers(c).gain, c.knobs.gain / 10), brightOn: c.brightOn,
     levelNote: `0 dB is this preset's default V1, unloaded: ${referenceDb(c.preset).toFixed(1)} dB of gain`,
     plateNote: `PLATE (${Math.round(plateVolts(c))}V idle)`,
@@ -219,6 +226,12 @@ function update({ gainOnly = false } = {}) {
   const rig = rigDifferences(side(), o);
   ampSelect.value = side().amp;
   ampSelect.dataset.differs = String(rig.has("amp"));
+  const pedalButton = $("pedal-btn"), { on, id } = side().pedal;
+  showPedal(on && side().amp !== BYPASS);
+  pedalButton.disabled = side().amp === BYPASS;
+  pedalButton.dataset.differs = String(rig.has("pedal"));
+  pedalButton.title = pedalButton.disabled ? "Bypassed with the amp" : `${on ? "Takes out" : "Puts in"} a pedal in front of V1: ${PEDALS[id].label}. Choose it in the Listening amp panel.`;
+  pedalPanel.render({ other: o, otherName, differs: rig.has("pedal") });
   const cab = $("cab-select");
   cab.closest(".hw-block").dataset.differs = String(rig.has("cab"));
   if (rig.has("cab")) cab.setAttribute("aria-description", `differs from ${otherName}`);

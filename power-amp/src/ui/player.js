@@ -34,7 +34,7 @@ const SILENT = {
  */
 export function createPlayer({ toast, editor, onTrace, onLoad }) {
   const runs = kernelRuns(), fronts = new Map();
-  /** What the page shows, { config, controls, bench, fullW }, and what the worklet was last given. */
+  /** What the page shows, { config, controls, bench, fullV }, and what the worklet was last given. */
   let shown = null, sent = null, clip = DEFAULT_CLIP;
   /** The tube tables the worklet has, by id: they are most of a stage's size, and a turning knob sends one a frame. */
   const learnt = new Set();
@@ -77,11 +77,11 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
   /** The stage as the engine plays it at the context's rate. `fresh`: for a worklet that has nothing yet. */
   function stageAt(sampleRate, fresh) {
     if (fresh) { sent = null; learnt.clear(); }
-    const { config, controls, bench, fullW } = shown, { speaker } = CAB_SPECS[loadedBy], wiring = wiringOf(config.drive, controls);
+    const { config, controls, bench, fullV } = shown, { speaker } = CAB_SPECS[loadedBy], wiring = wiringOf(config.drive, controls);
     // Lab level is a gain: turning it leaves the circuit as it is.
     const circuit = JSON.stringify(wiring === "level" ? { ...controls, master: 0 } : controls);
     if (sent?.bench === bench && sent.loadedBy === loadedBy && sent.circuit === circuit) return { master: levelGain(config.drive, controls) };
-    const { stage, master } = stageSpec(config, bench, Math.sqrt(2 * fullW * config.speaker), {
+    const { stage, master } = stageSpec(config, bench, fullV, {
       speaker, controls, fs: oversamplingFactor(sampleRate) * sampleRate, makeupDb: MAKEUP_DB[config.id],
     });
     const abrupt = !!sent && (sent.loadedBy !== loadedBy || isAbrupt(sent.config, config)), rewired = !!sent && sent.wiring !== wiring;
@@ -108,7 +108,7 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
       loadedBy = cabOf(id);
       cabs.set(loadedBy);
     },
-    /** Plays the stage on the page: { config, controls, bench, fullW }. */
+    /** Plays the stage on the page: { config, controls, bench, fullV }, `fullV` as `stageSpec`'s. */
     show(next) {
       const on = runs && !!next.config.drive;
       $("play-btn").disabled = !on;

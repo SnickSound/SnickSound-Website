@@ -1,7 +1,7 @@
 /**
  * A/B comparison: two complete setups, one heard and edited, the other drawn
  * on the plot and marked on the schematic. Until A/B is used, B follows A.
- * Each side has its own circuit, listening amp, amp settings, cab and makeup
+ * Each side has its own circuit, pedal, listening amp, amp settings, cab and makeup
  * trim. The clip is shared.
  */
 
@@ -9,6 +9,7 @@ import { cloneConfig, configFromPreset } from "./config.js";
 import { PRESETS } from "./presets.js";
 import { AMP_SETTINGS, ampCab, ampMiller, hasNfbSwitch } from "./amps.js";
 import { audioSpec } from "./audio-spec.js";
+import { DEFAULT_PEDAL, PEDAL_IDS, stockKnobs } from "./pedals.js";
 import { differences, modCount, resetPart, sameNetwork } from "./parts.js";
 import { clampTrim } from "../../../src/lab/models/makeup.js";
 
@@ -17,12 +18,22 @@ export const SIDES = Object.freeze(["a", "b"]);
 export const BYPASS = "bypass";
 
 /**
+ * @typedef {{ id: string, knobs: Object<string, number> }} PlayedPedal  one in front of V1, its knobs 0..10 (pedals.js)
+ *
+ * @typedef {Object} Pedal
+ * @property {boolean} on
+ * @property {string} id  the one selected, on or not
+ * @property {Object<string, Object<string, number>>} knobs  every pedal's own, by its id: each keeps its place while another is tried
+ */
+
+/**
  * @typedef {Object} Side
  * @property {import('./config.js').GainConfig} config
  * @property {string} amp  a listening amp (amps.js), or `BYPASS`
  * @property {typeof AMP_SETTINGS & { nfb: boolean }} settings  `nfb`: the feedback closed, on the amps with a switch for it
  * @property {string} cab
  * @property {number} makeupTrimDb
+ * @property {Pedal} pedal  a new preset keeps it, as a guitarist's own
  */
 
 /**
@@ -50,13 +61,16 @@ function fitNfb(side, keep) {
   if (!keep || !nfbApplies(side)) side.settings.nfb = stockSettings(side.config.preset).nfb;
 }
 
+const newPedal = () => ({ on: false, id: DEFAULT_PEDAL, knobs: Object.fromEntries(PEDAL_IDS.map((id) => [id, stockKnobs(id)])) });
+const clonePedal = ({ on, id, knobs }) => ({ on, id, knobs: Object.fromEntries(Object.entries(knobs).map(([k, v]) => [k, { ...v }])) });
+
 export function newSide(preset) {
   const config = configFromPreset(preset), amp = matchingAmp(config.preset);
-  return { config, amp, settings: stockSettings(config.preset), cab: ampCab(amp), makeupTrimDb: 0 };
+  return { config, amp, settings: stockSettings(config.preset), cab: ampCab(amp), makeupTrimDb: 0, pedal: newPedal() };
 }
 
 export function cloneSide(side) {
-  return { ...side, config: cloneConfig(side.config), settings: { ...side.settings } };
+  return { ...side, config: cloneConfig(side.config), settings: { ...side.settings }, pedal: clonePedal(side.pedal) };
 }
 
 export function newLab(a = newSide()) {
@@ -126,6 +140,20 @@ export function setAmp(side, amp) {
   fitMiller(side);
 }
 
+/** Picks a pedal, and switches it on. */
+export function setPedal(side, id) {
+  side.pedal.id = id;
+  side.pedal.on = true;
+}
+
+/** The selected pedal's knobs. */
+export const pedalKnobs = ({ pedal }) => pedal.knobs[pedal.id];
+
+/** The pedal V1 hears, or null: switched off, or the amp bypassed and V1 with it. @returns {PlayedPedal | null} */
+export function playedPedal(side) {
+  return side.pedal.on && side.amp !== BYPASS ? { id: side.pedal.id, knobs: pedalKnobs(side) } : null;
+}
+
 export function setTrim(side, db) {
   side.makeupTrimDb = clampTrim(db);
 }
@@ -135,13 +163,15 @@ export function settingsModified({ config, settings }) {
   return Object.keys(stock).some((k) => settings[k] !== stock[k]);
 }
 
-/** The controls outside the circuit that differ: "amp", "settings", "trim", "cab". @returns {Set<string>} */
+/** The controls outside the circuit that differ: "amp", "settings", "trim", "cab", "pedal". @returns {Set<string>} */
 export function rigDifferences(a, b) {
   const out = new Set();
   if (a.amp !== b.amp) out.add("amp");
   if (Object.keys(AMP_SETTINGS).some((k) => a.settings[k] !== b.settings[k]) || (nfbApplies(a) && nfbApplies(b) && a.settings.nfb !== b.settings.nfb)) out.add("settings");
   if (a.makeupTrimDb !== b.makeupTrimDb) out.add("trim");
   if (a.cab !== b.cab) out.add("cab");
+  const p = a.pedal, q = b.pedal, knobs = pedalKnobs(b);
+  if (p.on !== q.on || p.id !== q.id || Object.entries(pedalKnobs(a)).some(([k, v]) => knobs[k] !== v)) out.add("pedal");
   return out;
 }
 
@@ -153,7 +183,7 @@ export function sameSide(a, b) {
 export function sideSpec(side) {
   const { config, amp, settings, cab, makeupTrimDb } = side;
   const bypass = amp === BYPASS;
-  return audioSpec(config, { amp: bypass ? matchingAmp(config.preset) : amp, settings, cab, bypass }, { makeupTrimDb });
+  return audioSpec(config, { amp: bypass ? matchingAmp(config.preset) : amp, settings, cab, bypass, pedal: playedPedal(side) }, { makeupTrimDb });
 }
 
 export const fullName = (preset) => `${PRESETS[preset].maker} ${PRESETS[preset].name}`;

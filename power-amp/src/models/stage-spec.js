@@ -44,7 +44,8 @@ function sourceOf(system, config, bench, speaker, onPot) {
 /**
  * @param {object} config
  * @param {import("../dsp/static-stage.js").StaticStage} bench  the same config's
- * @param {number} fullV  the speaker's peak volts at full power: digital full scale before `makeupDb`
+ * @param {number} fullV  the speaker's peak volts at the stock stage's full power: digital full scale before `makeupDb`. An edited stage
+ *        keeps it, so that one with less power is heard with less
  * @param {{ speaker: object, fs: number, controls?: object, makeupDb?: number, front?: string }} o  `fs` the stage's own rate,
  *        `front` the front end that feeds it, its own amp's where left out
  * @returns { stage, master }  what the engine plays (`setStage`, `setMaster`)

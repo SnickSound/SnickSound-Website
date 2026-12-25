@@ -22,7 +22,7 @@ const GRID = "grid|";
 
 /** The keys of the curves solved here: V1's, and the amp's `solves`. */
 function solvedKeys({ pre, post }, solves) {
-  const stages = [pre.find((d) => d.type === "shape"), ...post.filter((d) => d.type === "shape" && solves.includes(d.label))];
+  const stages = [pre.find((d) => d.label === "V1"), ...post.filter((d) => d.type === "shape" && solves.includes(d.label))];
   return tableNames(stages);
 }
 

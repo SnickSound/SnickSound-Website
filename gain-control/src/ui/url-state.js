@@ -18,6 +18,9 @@
  *   nf            its NFB switch, 0 or 1, on the amps that have one
  *   cab           cab, when not the preset's
  *   mk            makeup trim (dB)
+ *   pd            the pedal in front of V1
+ *   ps            its switch, 0 when it is off
+ *   pg, pt, pl    its gain, tone and level, 0..10, whatever the pedal calls them
  * Shared:
  *   ab=b          side B shown
  *   clip          input clip or test signal
@@ -31,7 +34,8 @@ import { PRESETS, DEFAULT_PRESET } from "../models/presets.js";
 import { PEAKER_MODES, BRIGHT_MODES, BRANCHES } from "../models/topology-gain.js";
 import { PARTS, B_PLUS, samePart, stockValue, partValue } from "../models/parts.js";
 import { AMP_SETTINGS, AMP_IDS } from "../models/amps.js";
-import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, nfbApplies, sameSide, setAmp, setTrim, stockSettings } from "../models/sides.js";
+import { DEFAULT_PEDAL, PEDAL_IDS, PEDAL_STEP, stockKnobs } from "../models/pedals.js";
+import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, nfbApplies, pedalKnobs, sameSide, setAmp, setPedal, setTrim, stockSettings } from "../models/sides.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../../src/lab/audio/assets.js";
 import { TAPERS } from "../../../src/lab/models/tapers.js";
 import { parseValue, encodeValue } from "../../../src/lab/models/units.js";
@@ -41,6 +45,7 @@ const B_PREFIX = "b.";
 const V1_SUPPLY_KEY = "vb", TAPER_KEY = "rgpt", NFB_KEY = "nf";
 const MODES = Object.freeze({ peaker: { key: "pk", values: PEAKER_MODES }, bright: { key: "br", values: BRIGHT_MODES } });
 const SETTING_KEYS = Object.freeze({ scoop: "sc", presence: "pr", depth: "dp", master: "ms" });
+const PEDAL_KEY = "pd", PEDAL_SWITCH_KEY = "ps", PEDAL_KNOB_KEYS = Object.freeze({ gain: "pg", tone: "pt", level: "pl" });
 
 const keyOf = (id) => (id === B_PLUS ? V1_SUPPLY_KEY : id.toLowerCase());
 const branchKeys = Object.freeze(Object.fromEntries(Object.entries(BRANCHES).map(([branch, id]) => [keyOf(id), branch])));
@@ -69,6 +74,12 @@ function writeSide(q, prefix, side) {
   if (side.settings.nfb !== stockSettings(config.preset).nfb) set(NFB_KEY, side.settings.nfb ? 1 : 0);
   if (side.cab !== defaultCab(side) && side.cab !== USER_IR_ID) set("cab", side.cab);
   if (side.makeupTrimDb) set("mk", side.makeupTrimDb);
+  const { on, id } = side.pedal, stock = stockKnobs(id), turned = Object.entries(pedalKnobs(side)).filter(([k, v]) => v !== stock[k]);
+  if (on || id !== DEFAULT_PEDAL || turned.length) {
+    set(PEDAL_KEY, id);
+    if (!on) set(PEDAL_SWITCH_KEY, 0);
+    for (const [k, v] of turned) set(PEDAL_KNOB_KEYS[k], v);
+  }
 }
 
 /** A number in range from a link, or undefined. */
@@ -104,6 +115,12 @@ function readSide(q, prefix, fallbackPreset) {
   const cab = get("cab");
   side.cab = cab !== USER_IR_ID && CABS.some((c) => c.id === cab) ? cab : defaultCab(side);
   setTrim(side, numberIn(get("mk"), -Infinity, Infinity) ?? 0);
+  if (PEDAL_IDS.includes(get(PEDAL_KEY))) {
+    setPedal(side, get(PEDAL_KEY));
+    side.pedal.on = get(PEDAL_SWITCH_KEY) !== "0";
+    const knobs = pedalKnobs(side);
+    for (const k of Object.keys(knobs)) knobs[k] = Math.round((numberIn(get(PEDAL_KNOB_KEYS[k]), 0, 10) ?? knobs[k]) / PEDAL_STEP) * PEDAL_STEP;
+  }
   return side;
 }
 

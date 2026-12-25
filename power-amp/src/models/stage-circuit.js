@@ -27,17 +27,20 @@ const pot = (top, wiper, bottom, { pot: track, taper: law }, turned) => {
   return [[top, wiper, track - lower], [wiper, bottom, lower]];
 };
 
-/** The inverter's DC point on `volts`: its current and its nodes. */
+/** The inverter's DC point on `volts`: its current, its triodes' grid and plate volts to the cathode, and its plates' to ground. */
 export function inverterIdle(drive, volts) {
   const { inverter: p, feedback } = drive, tube = TRIODES[p.tube];
   if (p.kind === "cathodyne") {
     const b = cathodyneBias({ tube, bPlus: volts, rPlate: p.plate, rBias: p.bias, rTail: p.tail });
-    return { amps: b.i0, triodes: [[b.vgk0, b.vp0 - b.vk0]] };
+    return { amps: b.i0, triodes: [[b.vgk0, b.vp0 - b.vk0]], plates: [b.vp0] };
   }
   const tail = p.tail + (feedback ? par(feedback.shunt, feedback.series) : 0);
   const b = ltpBias({ tube, bPlus: volts, rl1: p.plates[0], rl2: p.plates[1], rk: p.rk, rTail: tail }), vgk = b.vt0 - b.vk0;
-  return { amps: b.ia0 + b.ib0, triodes: [[vgk, b.vpa0 - b.vk0], [vgk, b.vpb0 - b.vk0]] };
+  return { amps: b.ia0 + b.ib0, triodes: [[vgk, b.vpa0 - b.vk0], [vgk, b.vpb0 - b.vk0]], plates: [b.vpa0, b.vpb0] };
 }
+
+/** The inverter's node, behind its feed from the screens' at `screenNodeV`. */
+export const inverterVolts = (drive, screenNodeV) => solveIncreasing((v) => v + drive.inverter.feed * (inverterIdle(drive, v).amps + drive.nodeDraw) - screenNodeV, 1, screenNodeV);
 
 /** What else the inverter's node feeds (A), with the stock stage at rest on the inverter's approved volts. */
 export function inverterNodeDraw(drive, screenNodeV) {
@@ -131,7 +134,7 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   }
 
   // Supply: the reservoir, the screens' node, the inverter's. Its draws keep every node where the bench has it.
-  const volts = solveIncreasing((v) => v + p.feed * (inverterIdle(drive, v).amps + drive.nodeDraw) - idle.screenNodeV, 1, idle.screenNodeV), quiet = inverterIdle(drive, volts);
+  const volts = inverterVolts(drive, idle.screenNodeV), quiet = inverterIdle(drive, volts);
   c.r.push(["v1", "v2", screen.feed], ["v2", "bp", p.feed]);
   c.c.push(["v1", "0", supply.c1], ["v2", "0", drive.filter], ["bp", "0", p.filter]);
   c.draw.push(["bp", drive.nodeDraw], ["v2", screen.draw - (idle.screenNodeV - volts) / p.feed]);

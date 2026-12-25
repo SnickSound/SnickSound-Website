@@ -33,6 +33,43 @@
 /* A reading on the schematic, worked out from the parts. */
 .schematic .lbl-reading { fill: var(--signal-blue); }
 
+/* The pedal in front of V1: on the drawing, and its row in the listening amp's panel. */
+.schematic .pedal-box { fill: var(--navy-sunken); stroke: var(--steel); stroke-width: 2; }
+.schematic .pedal-box:not(.pedal-on) { fill: none; stroke-dasharray: 3 3; }
+.schematic .pedal-on { stroke: var(--amber); }
+.schematic .pedal-light { fill: var(--amber); }
+.schematic .pedal-switch { fill: none; stroke: var(--vellum-muted); stroke-width: 1.6; }
+
+.pedal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+}
+.pedal-pick { display: flex; align-items: center; gap: 8px; }
+.pedal-knobs { display: flex; align-items: flex-start; gap: 14px; }
+.pedal-knobs .knob { min-width: 78px; }
+.pedal-knobs .knob-dial { width: 44px; height: 44px; }
+/* A reading under the knob, which the labs' knobs otherwise keep for screen readers. */
+.pedal-knobs .knob-sub {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+  color: var(--signal-blue);
+  font-size: 10px;
+}
+.pedal-knobs .knob[data-disabled="true"] { opacity: 0.45; }
+.pedal-knobs .knob[data-disabled="true"] .knob-dial { cursor: default; }
+.pedal-about { flex: 1 1 240px; margin: 0; max-width: 62ch; color: var(--vellum-muted); font-size: 11.5px; line-height: 1.5; }
+/* Switched off, its knobs can still be set. */
+.pedal-row[data-on="false"] .pedal-knobs, .pedal-row[data-on="false"] .pedal-about { opacity: 0.6; }
+
 /* A/B: set differently on the other side (blue, as the knobs and chips). */
 .amp-select[data-differs="true"] {
   border-color: var(--signal-blue);

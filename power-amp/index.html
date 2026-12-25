@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261224b" />
+  <link rel="stylesheet" href="styles.css?v=20261225c" />
 </head>
 <body data-nav-section="power-amp">
   <header class="site-header" data-site-header></header>
@@ -28,14 +28,42 @@
             <div class="lab-preset-field">
               <label class="field-label" for="preset-select">Preset</label>
               <select class="select" id="preset-select"></select>
+              <button class="btn btn-compact" type="button" id="reset-btn">Reset to default</button>
             </div>
           </div>
 
           <div class="lab">
             <div class="lab-loading badge" id="lab-loading" role="status" hidden><span class="led" aria-hidden="true"></span><span data-text></span></div>
             <noscript><p class="noscript">The Power Amp Lab needs JavaScript enabled.</p></noscript>
-            <div class="lab-hero-grid bench-grid">
-              <section class="panel" aria-labelledby="plate-title">
+            <div class="lab-hero-grid bench-grid" id="bench-grid">
+              <section class="panel area-drawing" id="schematic-panel" aria-labelledby="schem-title" hidden>
+                <div class="panel-head">
+                  <h2 class="tape" id="schem-title">Power stage</h2>
+                  <span class="panel-caption">Click any value to mod<span class="narrow-only"> · swipe sideways for the full circuit</span></span>
+                  <div class="panel-tools">
+                    <span class="field-label" id="state-label">Voltages at</span>
+                    <div class="segmented" id="state-pick" role="radiogroup" aria-labelledby="state-label"></div>
+                  </div>
+                </div>
+                <div class="panel-body schematic-shell" id="schematic-shell">
+                  <div class="schematic-wrap" id="schematic-wrap">
+                    <div class="schematic-stage" id="schematic-host"></div>
+                  </div>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-left" aria-hidden="true">‹</span>
+                  <span class="schematic-scroll-hint schematic-scroll-hint-right" aria-hidden="true">›</span>
+                </div>
+              </section>
+
+              <section class="panel front-panel area-front" id="front-panel" aria-labelledby="front-title" hidden>
+                <div class="panel-head">
+                  <h2 class="tape" id="front-title">Front panel</h2>
+                </div>
+                <div class="panel-body front-knobs" id="front-knobs">
+                  <label class="front-wiring"><span class="field-label">Master type</span><select id="master-wiring"></select></label>
+                </div>
+              </section>
+
+              <section class="panel area-plate" aria-labelledby="plate-title">
                 <div class="panel-head">
                   <h2 class="tape" id="plate-title">Plate curves</h2>
                   <span class="panel-caption" id="plate-caption"></span>
@@ -46,34 +74,28 @@
                 </div>
               </section>
 
-              <section class="panel" aria-labelledby="parts-title">
+              <section class="panel area-readouts" aria-labelledby="readouts-title">
+                <div class="panel-head">
+                  <h2 class="tape" id="readouts-title">Readouts</h2>
+                </div>
+                <div class="panel-body readout-groups">
+                  <dl class="readouts" id="readouts"></dl>
+                  <dl class="readouts" id="operating-point"></dl>
+                  <div class="tube-limits">
+                    <h3 class="field-label">Each tube, against its ratings</h3>
+                    <ul id="tube-limits"></ul>
+                  </div>
+                  <ul class="rating-flags" id="rating-flags"></ul>
+                </div>
+              </section>
+
+              <section class="panel area-parts" id="parts-panel" aria-labelledby="parts-title">
                 <div class="panel-head">
                   <h2 class="tape" id="parts-title">Parts</h2>
-                  <div class="panel-tools"><button class="btn btn-compact" type="button" id="reset-btn">Reset to default</button></div>
                 </div>
                 <form class="panel-body parts-form" id="parts-form"></form>
               </section>
             </div>
-
-            <section class="panel front-panel" id="front-panel" aria-labelledby="front-title" hidden>
-              <div class="panel-head">
-                <h2 class="tape" id="front-title">Front panel</h2>
-              </div>
-              <div class="panel-body front-knobs" id="front-knobs">
-                <label class="front-wiring"><span class="field-label">Master type</span><select id="master-wiring"></select></label>
-              </div>
-            </section>
-
-            <section class="panel" aria-labelledby="readouts-title">
-              <div class="panel-head">
-                <h2 class="tape" id="readouts-title">Readouts</h2>
-              </div>
-              <div class="panel-body">
-                <p class="bench-error" id="bench-error" role="status" hidden></p>
-                <dl class="readouts" id="readouts"></dl>
-                <ul class="rating-flags" id="rating-flags"></ul>
-              </div>
-            </section>
 
             <p class="sound-note" id="sound-note" role="status" hidden></p>
             <div class="lab-dock">

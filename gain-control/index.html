@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261223d" />
+  <link rel="stylesheet" href="styles.css?v=20261225a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -46,7 +46,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-22",
+        "dateModified": "2026-12-25",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -61,6 +61,7 @@
           "Live magnitude and phase Bode plots with Gain sweep curves at 2, 5, 8, and 10",
           "Editable plate, cathode, supply, coupling cap, bleed, treble peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
           "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, custom DI/IR support, and pickup level scaling",
+          "Boost and overdrive pedals in front of V1: Tube Screamer, SD-1, Klon Centaur, Micro Amp, and a Treble Booster with adjustable hi-pass",
           "Full A/B comparison with per-side makeup trim and shareable URL state; nothing is uploaded"
         ],
         "author": {
@@ -78,7 +79,7 @@
         "@id": "https://www.snicksound.com/gain-control/#faq",
         "url": "https://www.snicksound.com/gain-control/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-22",
+        "dateModified": "2026-12-25",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -97,6 +98,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside Detailed amp control and never alter the plot; only switching the amp itself updates CM to match its input stage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do the boost and overdrive pedals do?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Switch on Pedal under the schematic to put one in front of V1, as many players do with high-gain amps, and choose it in the Listening amp panel: Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. Pedals change the sound only, never the plot."
             }
           },
           {
@@ -272,6 +281,7 @@
                   <div class="front-panel-controls" role="group" aria-label="Front panel">
                     <span id="gain-knob-host"></span>
                     <button class="btn btn-toggle" type="button" id="bright-btn" aria-pressed="true" title="Connects the bright cap"><span class="led" aria-hidden="true"></span>Bright</button>
+                    <button class="btn btn-toggle" type="button" id="pedal-btn" aria-pressed="false" title="Puts a pedal in front of V1"><span class="led" aria-hidden="true"></span>Pedal</button>
                   </div>
                   <div class="front-panel-actions">
                     <button class="btn" type="button" id="reset-btn">Reset to default</button>
@@ -306,6 +316,14 @@
                 </div>
               </div>
               <div class="panel-body">
+                <div class="pedal-row" id="pedal-row" role="group" aria-label="Pedal in front of V1">
+                  <div class="pedal-pick">
+                    <label class="field-label" for="pedal-select">Pedal</label>
+                    <select class="select amp-select" id="pedal-select" title="A boost or overdrive in front of V1. Choosing one switches it on."></select>
+                  </div>
+                  <div class="pedal-knobs" id="pedal-knobs"></div>
+                  <p class="pedal-about" id="pedal-about"></p>
+                </div>
                 <ol class="chain" id="chain-strip" aria-label="Signal chain"></ol>
               </div>
             </section>
@@ -314,10 +332,10 @@
               <ul class="lab-footer-notes">
                 <li><strong>Gain control model:</strong> Exact simulation of the circuit between V1 and V2's grid, checked against SPICE: V1's output impedance, pot loading and Miller capacitance, plus V2's grid current in the audio.</li>
                 <li><strong>Presets:</strong> Based on published schematics where available. Values left out or not documented are our estimates.</li>
-                <li><strong>Audio preview:</strong> Plays the same model through a lightweight amp and cab, so you can hear how it drives the stages after it.</li>
+                <li><strong>Audio preview:</strong> Plays the same model through a lightweight amp and cab, so you can hear how it drives the stages after it. The optional pedal in front of V1 is an approximation too.</li>
                 <li><strong>Privacy:</strong> Any DI clip or custom IR you load stays in your browser. Nothing is uploaded.</li>
               </ul>
-              <p id="lab-disclaimer" class="lab-disclaimer"><sup>*</sup> Provided for educational purposes only. Amplifier and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.</p>
+              <p id="lab-disclaimer" class="lab-disclaimer"><sup>*</sup> Provided for educational purposes only. Amplifier, pedal and speaker names are trademarks of their respective owners and are used solely to identify well-known classic circuits; SnickSound is not affiliated with or endorsed by them.</p>
             </div>
 
             <div class="lab-dock">
@@ -565,6 +583,15 @@
               </summary>
               <div class="accordion-body">
                 <p>The plotted model covers V1 (12AX7 plate, cathode, supply, and optional plate cap), coupling cap, bleed, treble peaker, gain pot, bright branch, shunt/dull cap, grid stopper, and the next stage's input capacitance, plus its grid current in audio. Everything after that grid is a lightweight listening amp for hearing the network in context. Its controls live inside <strong>Detailed amp control</strong> and never alter the plot; only switching the amp itself updates C<sub>M</sub> to match its input stage.</p>
+              </div>
+            </details>
+            <details class="accordion-item">
+              <summary class="accordion-trigger">
+                <span>What do the boost and overdrive pedals do?</span>
+                <span class="accordion-icon" aria-hidden="true">+</span>
+              </summary>
+              <div class="accordion-body">
+                <p>Switch on Pedal under the schematic to put one in front of V1, as many players do with high-gain amps, and choose it in the Listening amp panel: Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. Pedals change the sound only, never the plot.</p>
               </div>
             </details>
             <details class="accordion-item">

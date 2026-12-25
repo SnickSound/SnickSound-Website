@@ -1,6 +1,6 @@
 /**
  * The gain control's drawing (models/topology-gain.js), signal left to right:
- * V1, the coupling cap, the bleed, the peaker, the Gain pot with the bright
+ * the pedal in front, V1, the coupling cap, the bleed, the peaker, the Gain pot with the bright
  * branch over it, then what loads its wiper, up to V2's grid.
  *
  * An on/off branch is always drawn, faint while out of the circuit, with a chip
@@ -25,6 +25,7 @@ const Y_S = 190;                       // the signal, plate to pot
 const Y_W = 250;                       // the wiper's line, to V2's grid
 const X_V1 = 110, Y_V1 = 300, R_V1 = 32;
 const Y_RAIL = 100, Y_K = 356, X_BY = 185;   // X_BY: the caps across RP and RK
+const PEDAL = Object.freeze({ x: 36, y: 282, w: 30, h: 36, name: 336 });   // on the wire into V1's grid
 const X_CC = 300;
 const DROP = Object.freeze({ y0: 215, y1: 275, gnd: 295, chip: 340 });    // parts from the signal to ground
 const WDROP = Object.freeze({ y0: 275, y1: 335, gnd: 355, chip: 407 });   // and from the wiper's line
@@ -42,9 +43,9 @@ const spoken = (id) => MODE_NAMES[id] ?? (id === B_PLUS ? partOf(id).name : `${p
 /**
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
- * @param {{branches: Object<string, boolean>, peaker: string, bright: string}} layout
+ * @param {{branches: Object<string, boolean>, peaker: string, bright: string, pedal: string|null}} layout  `pedal`: its name, when it is on
  */
-function draw(g, addChip, { branches, peaker, bright }) {
+function draw(g, addChip, { branches, peaker, bright, pedal }) {
   const chip = (parent, id, x, y, name) => addChip(parent, id, x, y, name, spoken(id));
   const wire = (d, signal = false, parent = g) => s("path", { class: signal ? "wire signal" : "wire", d }, parent);
   const partPath = (id, d, signal, parent) => s("path", { class: signal ? "part signal" : "part", d, "data-el": id }, parent);
@@ -78,6 +79,15 @@ function draw(g, addChip, { branches, peaker, bright }) {
   s("text", { class: "lbl-term", x: 14, y: Y_V1 - 16 }, g).textContent = "IN";
   s("circle", { cx: 22, cy: Y_V1, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
   wire(`M 27 ${Y_V1} L ${X_V1 - R_V1} ${Y_V1}`, true);
+  // The pedal, a box with its light and footswitch: on the wire, or left out and the wire through it.
+  const box = branch(!!pedal);
+  box.dataset.pedal = "";
+  s("rect", { class: pedal ? "pedal-box pedal-on" : "pedal-box", x: PEDAL.x, y: PEDAL.y, width: PEDAL.w, height: PEDAL.h, rx: 3 }, box);
+  if (pedal) {
+    s("circle", { class: "pedal-light", cx: PEDAL.x + PEDAL.w / 2, cy: PEDAL.y + 9, r: 2.6 }, box);
+    s("circle", { class: "pedal-switch", cx: PEDAL.x + PEDAL.w / 2, cy: PEDAL.y + 25, r: 5 }, box);
+    label(12, PEDAL.name, pedal);
+  }
   const tube = s("g", { "data-tube": "V1" }, g);
   s("circle", { class: "part", cx: X_V1, cy: Y_V1, r: R_V1 }, tube);
   s("path", { class: "part signal", d: `M ${X_V1 - 12} ${Y_V1 - 16} L ${X_V1 + 12} ${Y_V1 - 16} M ${X_V1} ${Y_V1 - 16} L ${X_V1} ${Y_V1 - R_V1}`, "data-pin": "plate" }, tube);

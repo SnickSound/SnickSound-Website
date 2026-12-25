@@ -1,11 +1,12 @@
 /**
- * The signal chain under the schematic: V1 and the modeled network,
+ * The signal chain under the schematic: the pedal, when it is on, V1 and the modeled network,
  * the listening amp's stages with their drive lights, the makeup trim and the cab.
  */
 
 import { ampBlocks, hasNfbSwitch, playedSettings } from "../models/amps.js";
 import { bypassMakeupDb, makeupDb } from "../models/audio-spec.js";
-import { BYPASS, setTrim, stockSettings } from "../models/sides.js";
+import { PEDALS, PEDAL_LED } from "../models/pedals.js";
+import { BYPASS, playedPedal, setTrim, stockSettings } from "../models/sides.js";
 import { createMakeupTrim } from "../../../src/lab/ui/makeup-trim.js";
 import { createAmpControls } from "../../../src/lab/ui/amp-controls.js";
 
@@ -51,21 +52,22 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
   settingsButton.addEventListener("click", controls.open);
 
   let leds = new Map(), builtFor = null;
-  const block = (kind, name, lit) => {
+  const block = (kind, name, lit, stage = name) => {
     const tape = el("span", { class: "chain-tape" });
     if (lit) {
       const led = el("span", { class: "chain-led", "aria-hidden": "true" });
-      leds.set(name, led);
+      leds.set(stage, led);
       tape.append(led);
     }
     tape.append(name);
     return el("li", { class: "chain-block", "data-kind": kind }, tape);
   };
 
-  function build(amp, preset) {
+  function build(amp, preset, pedal) {
     leds = new Map();
     const cab = block("cab", "CAB", false);
     strip.replaceChildren(
+      ...(pedal ? [block("stage", PEDALS[pedal.id].name, true, PEDAL_LED)] : []),
       block("stage", "V1", true), block("stack", "GAIN CONTROL", false),
       ...ampBlocks(amp === BYPASS ? preset : amp).map((b) => (b === "STACK" ? block("fixed", "TONE STACK", false) : block("stage", b, true))),
       makeup.element, cab,
@@ -79,8 +81,8 @@ export function createAmpStrip({ strip, settingsButton, dialog, side, onChange }
      * @param {boolean} cabOn
      */
     render({ differs, otherName, cabOn, modified, matchingAmp }) {
-      const { config, amp, settings, makeupTrimDb } = side(), key = `${amp}|${matchingAmp}`;
-      if (key !== builtFor) { builtFor = key; build(amp, matchingAmp); }
+      const { config, amp, settings, makeupTrimDb } = side(), pedal = playedPedal(side()), key = `${amp}|${matchingAmp}|${pedal?.id}`;
+      if (key !== builtFor) { builtFor = key; build(amp, matchingAmp, pedal); }
       strip.lastElementChild.dataset.on = String(cabOn);
       makeup.setValue(makeupTrimDb);
       makeup.setDiffers(differs.has("trim") && otherName);
