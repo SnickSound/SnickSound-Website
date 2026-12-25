@@ -27,6 +27,9 @@ export const masterAt = (drive, at = {}) => at.master ?? drive.master?.at ?? 10;
 /** Lab level's gain on the drive, on the true master's taper: between the two, only the pot's loading is heard. */
 export const levelGain = (drive, at) => (wiringOf(drive, at) === "level" ? taper(TRUE_MASTER.taper, masterAt(drive, at) / 10) : 1);
 
+/** The knobs that do nothing with the feedback off: those in its own line. A Presence across the shunt still takes it out from under the tail. */
+export const idleControls = ({ feedback: { on, presence, depth } }) => (on ? [] : [...(presence?.wiring === "series" ? ["presence"] : []), ...(depth ? ["depth"] : [])]);
+
 /** Every control the stage has, at its stock position: 0 to 10, and the Master's `wiring`. */
 export function stockControls(drive) {
   const { feedback, cut, volume, tone, stack } = drive;

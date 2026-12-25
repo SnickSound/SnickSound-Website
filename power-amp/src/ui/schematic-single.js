@@ -10,8 +10,8 @@ import { FEED, OT, TUBE, X_CPI, X_CT, X_LEAK, X_NODE_V, X_STOP, X_TAP, X_V1, X_V
 
 /** Without the feedback under it all, there is less to show. */
 export const singleHeight = ({ feedback }) => (feedback ? 632 : 520);
-/** The plates' signal line, the triodes' grids', their cathodes', and the feedback under all. */
-const Y_P = 228, Y_G = 335, Y_K = 384, Y_FB = 550;
+/** The plates' signal line, the triodes' grids', their cathodes', the end of those' resistors, and the feedback under all. */
+const Y_P = 228, Y_G = 335, Y_K = 384, Y_J = 446, Y_FB = 550;
 const R = 28, CHOKE = Object.freeze({ x0: 992, x1: 1056 }), X_SCREENS = 948;
 const X_IN = 22, X_A = 140, X_B = 430, X_NODE = 470;
 const VOL = Object.freeze({ x: 262, y0: 262, y1: 352, out: 296 });
@@ -29,11 +29,11 @@ const BIAS = Object.freeze({ xc: 861, y0: 352, y1: 426, chips: 478 });
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
  * @param {{ cathode: boolean, stopper: boolean, choke: boolean, suppressor: boolean, resistive: boolean, plates: boolean, filtered: boolean, tone: boolean, stack: boolean,
- *           feedback: "on" | "open" | null }} layout  `cathode` the power tube's bias, `plates` the preamp fed from the plates' node, `filtered` that node a resistor after the reservoir
+ *           feedback: "on" | "open" | null }} layout  `feedback` open where it is switched off,  `cathode` the power tube's bias, `plates` the preamp fed from the plates' node, `filtered` that node a resistor after the reservoir
  * @param {Object<string, string>} values  what is drawn with its value; a part an amp lacks has none
  */
 export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, resistive, plates, filtered, tone, stack, feedback }, values) {
-  const { chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, turned, wiper, triode, pentode, output, done } = createPen(g, addChip, 1);
+  const { chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, turned, wiper, triode, pentode, output, fromTap, done } = createPen(g, addChip, 1);
   const cyTube = Y_P - TUBE.grid, capped = stack && !cathode, { leak: xLeak, stop } = capped ? CAPPED : GRID;
 
   // --- The supply ------------------------------------------------------------------------
@@ -72,8 +72,8 @@ export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, re
   label(55, 383, values.jack);
   part(resistorH(56, 102, Y_G, 4), true);
   label(79, Y_G - 17, values.stopper1, "middle");
-  /** A triode with its plate resistor from the rail, and its cathode's resistor and cap. */
-  const stage = (x, id, { plate, rk, ck }) => {
+  /** A triode with its plate resistor from the rail, and its cathode's resistor and cap, a `shunt` under them. */
+  const stage = (x, id, { plate, rk, ck, shunt }) => {
     triode(x, Y_G, R, -1);
     label(x + R + 8, Y_G + 4, values.triode);
     drop(x, Y_RAIL, Y_P, 104, 164);
@@ -81,18 +81,23 @@ export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, re
     wire(`M ${x} ${Y_P} L ${x} ${Y_G - R}`, true);
     nodeDot(g, x, Y_P, true);
     reading(id, x - 8, Y_P + 4, "end");
-    drop(x, Y_G + R, 446, 394, 438);
-    groundAt(g, x, 456);
+    drop(x, Y_G + R, Y_J, 394, 438);
     label(x - 13, 438, rk, "end");
+    if (shunt) {
+      nodeDot(g, x, Y_J);
+      drop(x, Y_J, 508, Y_J + 10, 502);
+      label(x - 13, 486, shunt, "end");
+    }
+    groundAt(g, x, shunt ? 518 : 456);
     if (!ck) return;
     nodeDot(g, x, Y_K);
     wire(`M ${x} ${Y_K} L ${x + 40} ${Y_K}`);
-    across(x + 40, Y_K, 446);
-    groundAt(g, x + 40, 456);
+    across(x + 40, Y_K, Y_J);
+    if (shunt) wire(`M ${x + 40} ${Y_J} L ${x} ${Y_J}`); else groundAt(g, x + 40, 456);
     label(x + 58, 419, ck);
   };
   stage(X_A, "plateA", { plate: values.plate1, rk: values.rk1, ck: values.ck1 });
-  stage(X_B, "plateB", { plate: values.plate2, rk: values.rk2, ck: values.ck2 });
+  stage(X_B, "plateB", { plate: values.plate2, rk: values.rk2, ck: values.ck2, shunt: values.shunt });
 
   // --- The volume between them ----------------------------------------------------------------
   const { x: xv, y0, y1, out } = VOL;
@@ -247,13 +252,14 @@ export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, re
   reading("plate", x + 14, 154);
   output(OUT.y0, OUT.y1, false, resistive);
 
-  // --- The feedback, from the speaker to the second cathode ----------------------------------------------
+  // --- The feedback, from the speaker to the second cathode, or under its resistor ---------------------------
   if (feedback) {
+    const y = values.shunt ? Y_J : Y_K;
     nodeDot(g, X_TAP, OUT.y0, true);
-    nodeDot(g, X_B, Y_K);
-    wire(`M ${X_TAP} ${OUT.y0} L ${X_TAP} ${Y_FB} L ${X_STOP[1]} ${Y_FB} M ${X_STOP[0]} ${Y_FB} L 500 ${Y_FB} L 500 ${Y_K} L ${X_B} ${Y_K}`);
-    if (feedback === "on") part(resistorH(X_STOP[0], X_STOP[1], Y_FB, 4));
-    else for (const at of [X_STOP[0] + 5, X_STOP[1] - 5]) terminal(at, Y_FB, "steel");
+    nodeDot(g, X_B, y);
+    fromTap(OUT.y0, Y_FB, feedback === "open");
+    wire(`M ${X_TAP} ${Y_FB} L ${X_STOP[1]} ${Y_FB} M ${X_STOP[0]} ${Y_FB} L 500 ${Y_FB} L 500 ${y} L ${X_B} ${y}`);
+    part(resistorH(X_STOP[0], X_STOP[1], Y_FB, 4));
     chip("RFB", (X_STOP[0] + X_STOP[1]) / 2, Y_FB + 44, "FEEDBACK");
     reading("feedback", X_STOP[1] + 14, Y_FB - 10);
   }

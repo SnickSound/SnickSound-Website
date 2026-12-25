@@ -9,10 +9,13 @@
 import { taper } from "../../../src/lab/models/tapers.js";
 import { POWER_GRIDS } from "../dsp/port-laws.js";
 import { END_STOP, WIRING, output, pot, screenFeed } from "./circuit-parts.js";
-import { TRIODES, TRIODE_C } from "./drives.js";
+import { TRIODES, TRIODE_C, driverOf, loopOf } from "./drives.js";
 import { CROSS_LINE, DUAL_GANG, masterAt, potAhead, wiringOf } from "./masters.js";
-import { inverterIdle, nodeVolts } from "./preamp-node.js";
+import { inverterIdle, nodeLoad, nodeVolts } from "./preamp-node.js";
 import { TUBES } from "./tubes.js";
+
+/** Between a driver's plate and a true master: large enough not to be heard (F). */
+export const BLOCKING = 1e-6;
 
 /**
  * @param {object} config  a preset's shape, as `configFromPreset` completes it (circuit.js)
@@ -22,18 +25,24 @@ import { TUBES } from "./tubes.js";
  *        the Master's wiring (masters.js); stock where left out
  */
 export function stageCircuit(config, bench, speaker, at = {}) {
-  const { drive, perSide: n, match, primary, supply, screen, bias } = config, { inverter: p, node, grids, feedback, cut } = drive;
+  const { drive, perSide: n, match, primary, supply, screen, bias } = config, { inverter: p, node, grids, cut } = drive, feedback = loopOf(drive), driver = driverOf(drive);
   const { idle } = bench, tube = TUBES[config.tube], c = { r: [], c: [], l: [], w: [], v: [["in", "in"]], tubes: [] };
   const knob = (control, id) => at[id] ?? control.at;
 
   // Into the inverter.
   const f = feedback ? "f" : "0", cathode = bias.kind === "cathode" ? "vk" : "0", rest = bias.kind === "cathode" ? "0" : "bias";
   const ahead = potAhead(drive, at), wiring = wiringOf(drive, at), turned = masterAt(drive, at) / 10;
+  if (driver) {
+    // From its grid, the feedback under its cathode's resistor and cap. The network ahead of it has its Miller capacitance.
+    c.r.push(["in", "gd", driver.source], ["bp", ahead ? "pd" : "i1", driver.plate], ["kd", f, driver.rk]);
+    c.c.push(["kd", f, driver.ck]);
+    if (ahead) c.c.push(["pd", "mt", BLOCKING]);
+  } else c.r.push(["in", ahead ? "mt" : "i1", drive.source]);
   if (ahead) {
     // Its top lug on "mt", its wiper on the input cap.
-    c.r.push(["in", "mt", drive.source], ...pot("mt", "i1", "0", ahead, turned));
+    c.r.push(...pot("mt", "i1", "0", ahead, turned));
     if (ahead.bright) c.c.push(["mt", "i1", ahead.bright]);
-  } else c.r.push(["in", "i1", drive.source]);
+  }
   c.c.push(["i1", "ga", p.into]);
   const outs = p.kind === "ltp" ? ["pa", "pb"] : ["pa", "k"], { cgk, cgp } = TRIODE_C[p.tube];
   c.c.push(["ga", "k", cgk], ["ga", "pa", cgp]);
@@ -65,9 +74,9 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   output(c, config, ["qa", "qb"], speaker);
   if (bias.kind === "cathode") { c.r.push(["vk", "0", bias.rk]); c.c.push(["vk", "0", drive.bypass]); }
 
-  // Feedback from its tap: as many volts as the turns give it of the speaker's.
+  // Feedback from its tap: as many volts as the turns give it of the speaker's. A driver turns the signal over once more, so the winding is too.
   if (feedback) {
-    c.w.push(["fb", "0", "m", -Math.sqrt(feedback.tap / primary)]);
+    if (feedback.on) c.w.push(["fb", "0", "m", (driver ? 1 : -1) * Math.sqrt(feedback.tap / primary)]);
     const { presence, more } = feedback, turn = presence && taper(presence.taper, knob(presence, "presence") / 10);
     if (presence?.wiring === "series") {
       // The rheostat with the first of the ends.
@@ -90,15 +99,16 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   }
 
   // Supply: the reservoir, the screens' node, the inverter's, and the rest of the preamp as a resistor on either.
-  const quiet = inverterIdle(drive, nodeVolts(drive, idle));
+  const quiet = inverterIdle(drive, nodeVolts(drive, idle)), others = nodeLoad(drive);
   screenFeed(c, screen);
   c.r.push(["v2", "bp", node.feed]);
-  if (node.load) c.r.push(["bp", "0", 1 / node.load]);
+  if (others) c.r.push(["bp", "0", 1 / others]);
   if (node.beside) c.r.push(["v2", "0", 1 / node.beside]);
   c.c.push(["v1", "0", supply.c1], ["v2", "0", drive.filter], ["bp", "0", node.filter]);
   c.rectifier = { node: "v1", ...bench.circuit.supply.ich, rest: idle.supplyV };
 
   const triode = TRIODES[p.tube];
+  if (driver) c.tubes.push({ kind: "triode", law: triode, grid: triode.grid, count: 1, scale: 1, g: "gd", k: "kd", p: ahead ? "pd" : "i1", rest: [-quiet.driver.cathodeV, quiet.driver.plateV - quiet.driver.cathodeV] });
   quiet.triodes.forEach((v, k) => c.tubes.push({ kind: "triode", law: triode, grid: triode.grid, count: 1, scale: 1, g: k ? "gb" : "ga", k: "k", p: k ? "pb" : "pa", rest: v }));
   [["a", 1, idle.a], ["b", match, idle.b]].forEach(([s, scale, i]) => {
     if (screen.stopper) c.r.push(["v2", `s${s}`, screen.stopper / n]);

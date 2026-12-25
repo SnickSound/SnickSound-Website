@@ -51,6 +51,12 @@
 .front-wiring { display: grid; gap: 4px; flex: 0 1 190px; min-width: 130px; }
 .front-wiring[hidden] { display: none; }
 .front-wiring [data-modified="true"] { border-color: var(--amber); }
+.front-feedback { display: grid; justify-items: start; gap: 5px; min-width: 200px; }   /* its note's longest, so the knobs after it stay put */
+.front-feedback .btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.front-feedback small { color: var(--vellum-muted); font-size: 11.5px; }
+.front-feedback small[data-modified="true"] { color: var(--amber); }
+.front-knobs .knob[data-disabled="true"] { opacity: 0.45; }
+.front-knobs .knob[data-disabled="true"] .knob-dial { cursor: default; }
 
 /* The preamp's channel, in the detailed amp control (src/lab/ui/amp-controls.js). */
 .amp-controls-choice { display: grid; justify-items: start; gap: 6px; }

@@ -143,6 +143,7 @@ export class PowerEngine {
 
     this.os.up(volts, high, n);
     for (let k = 0; k < factor * n; k++) this.fed[k] = (this.sign / lift) * high[k];
+    const changing = !!kernel.next;   // in place, at this block's end: until then it is the stage before
     const points = kernel.run(high, factor * n, 1);
     // The kernel's current is a side's: one tube's is what the plate curves show.
     const trace = kernel.trace(points), { perSide } = kernel.program, up = this.sign * Math.sign(stage.level);
@@ -151,7 +152,7 @@ export class PowerEngine {
     this.points = points;
     this.os.down(high, volts, n);
 
-    const step = this.next && !this.smooth && front.next < 0 ? -this.fall : this.rise;
+    const step = this.next && !this.smooth && front.next < 0 ? -this.fall : changing ? 0 : this.rise;
     let finite = true;
     for (let i = 0; i < n; i++) {
       level += ease * (stage.level - level);

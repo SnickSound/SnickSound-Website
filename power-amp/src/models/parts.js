@@ -4,7 +4,7 @@
  * Part shape: { id, kind, name, path, values, limits }, in SI units, `kind` one of "R", "C", "H", "V" (volts),
  * "wire" (a winding's Ω), "mA", or "choice" with `options` [value, label]. A value of 0 is the part left out, where the limits allow it.
  * `values` and `limits` can go by the stock config: read them with `offered` and `limitsOf`. `one`: its name
- * on a single tube (`nameOf`). Limits with `none` take a 0 as well, for a part left out.
+ * on a single tube (`nameOf`). Limits with `none` take a 0 as well, for a part left out. The feedback's own switch is on the front panel.
  */
 
 import { biasLike, windingFor } from "./circuit.js";
@@ -18,6 +18,8 @@ const choice = (id, name, path, options, more) => Object.freeze({ id, kind: "cho
 const E6 = [1, 1.5, 2.2, 3.3, 4.7, 6.8], E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
 const RAIL_CAPS = [8e-6, 16e-6, 22e-6, 32e-6, 50e-6, 100e-6, 220e-6];
 const single = ({ sides }) => sides === 1;
+/** A feedback resistor straight onto a cathode, no shunt with it. */
+const onCathode = ({ drive: { feedback } }) => !feedback.shunt;
 /** The `series` values from `r` / `under` to `over` times it. */
 const around = (r, series, under, over) => [1, 2, 3, 4, 5, 6].flatMap((n) => series.map((e) => Number(`${e}e${n}`))).filter((v) => v >= r / under && v <= over * r);
 
@@ -66,9 +68,9 @@ export const PARTS = Object.freeze([
     one: "Grid leak", limits: (stock) => ({ min: 47e3, max: single(stock) ? 4.7e6 : 1e6 }),
   }),
   part("RGS", "R", "Grid stoppers", "drive.grids.stopper", [1e3, 1.5e3, 2.2e3, 5.6e3, 10e3, 22e3, 47e3], 100, 100e3, { one: "Grid stopper" }),
-  // From 820 Ω on a Twin to 100k on a Marshall: each amp's own range. A single-ended one can do without.
-  part("RFB", "R", "Feedback resistor", "drive.feedback.series", (stock) => (single(stock) ? [0, 10e3, 15e3, 22e3, 33e3, 47e3, 100e3] : around(stock.drive.feedback.series, E6, 4, 5)), 0, 0, {
-    limits: (stock) => { const { series } = stock.drive.feedback; return single(stock) ? { min: 4.7e3, max: 470e3, none: true } : { min: series / 5, max: 10 * series }; },
+  // From 820 Ω on a Twin to 100k on a Marshall: each amp's own range.
+  part("RFB", "R", "Feedback resistor", "drive.feedback.series", (stock) => (onCathode(stock) ? [10e3, 15e3, 22e3, 33e3, 47e3, 100e3] : around(stock.drive.feedback.series, E6, 4, 5)), 0, 0, {
+    limits: (stock) => { const { series } = stock.drive.feedback; return onCathode(stock) ? { min: 4.7e3, max: 470e3 } : { min: series / 5, max: 10 * series }; },
   }),
 ]);
 

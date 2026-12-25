@@ -159,6 +159,15 @@ export function createPen(g, addChip, sides) {
     chip("LOAD", X_SPK, mid + 97, resistive ? "RESISTIVE LOAD" : "SPEAKER");
   };
 
+  /** The feedback's line down from its tap at `y0` to `y1`, a gap in it with the loop `open`. */
+  const fromTap = (y0, y1, open) => {
+    if (!open) { wire(`M ${X_TAP} ${y0} L ${X_TAP} ${y1}`); return; }
+    const top = y0 + 66, end = top + 32;
+    wire(`M ${X_TAP} ${y0} L ${X_TAP} ${top - 5} M ${X_TAP} ${end + 5} L ${X_TAP} ${y1}`);
+    for (const y of [top, end]) terminal(X_TAP, y, "steel");
+    part(`M ${X_TAP - 3} ${end - 4} L ${X_TAP - 17} ${top + 3}`);
+  };
+
   /** The drawing done, `cy` the power tube's middle: what is over its ratings is listed under it. @returns what moves on it */
   const done = (cy) => {
     const badges = s("g", {}, g);
@@ -186,5 +195,5 @@ export function createPen(g, addChip, sides) {
     };
   };
 
-  return { g, chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, toPreamp, turned, wiper, triode, pentode, output, done };
+  return { g, chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, toPreamp, turned, wiper, triode, pentode, output, fromTap, done };
 }

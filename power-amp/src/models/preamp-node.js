@@ -6,27 +6,39 @@
 
 import { cathodyneBias, ltpBias, solveIncreasing, triodeBias } from "../../../src/lab/dsp/tubes.js";
 import { par } from "./circuit-parts.js";
-import { TRIODES } from "./drives.js";
+import { TRIODES, driverOf, loopOf } from "./drives.js";
 
-/** What is under a long-tail pair's tail at rest (Ω): the feedback's resistors, its winding a short, a Depth or a Presence among them at 0. */
-const underTail = ({ shunt, series, more }) => (more ? par(shunt + more.ends, series + more.ends) : par(shunt, series));
+/** What the loop puts under a tail or a cathode at rest (Ω): its resistors, its winding a short, a Depth or a Presence among them at 0. */
+const underTail = ({ on, shunt, series, more }) => {
+  const ends = more?.ends ?? 0;
+  return on ? par(shunt + ends, series + ends) : shunt + ends;
+};
 
-/** The inverter's DC point on `volts`: its current, its triodes' grid and plate volts to the cathode, and its two outputs' to ground. */
+/** A cathodyne's driver at rest on `volts`, the feedback's shunt under its cathode: its current, its cathode's and its plate's volts to ground. */
+function driverIdle({ inverter: p, driver, feedback }, volts) {
+  const { i0, vp0 } = triodeBias({ tube: TRIODES[p.tube], bPlus: volts, rPlate: driver.plate, rk: driver.rk + underTail(feedback) });
+  return { amps: i0, cathodeV: i0 * (driver.rk + underTail(feedback)), plateV: vp0 };
+}
+
+/**
+ * The inverter's DC point on `volts`: its current, its triodes' grid and plate volts to the cathode, and its two outputs' to ground.
+ * With a `driver` in the circuit (`driverIdle`), its current too.
+ */
 export function inverterIdle(drive, volts) {
-  const { inverter: p, feedback } = drive, tube = TRIODES[p.tube];
+  const { inverter: p } = drive, tube = TRIODES[p.tube], loop = loopOf(drive);
   if (p.kind === "cathodyne") {
-    const b = cathodyneBias({ tube, bPlus: volts, rPlate: p.plate, rBias: p.bias, rTail: p.tail });
-    return { amps: b.i0, triodes: [[b.vgk0, b.vp0 - b.vk0]], outs: [b.vp0, b.vk0] };
+    const b = cathodyneBias({ tube, bPlus: volts, rPlate: p.plate, rBias: p.bias, rTail: p.tail }), driver = driverOf(drive) && driverIdle(drive, volts);
+    return { amps: b.i0 + (driver?.amps ?? 0), triodes: [[b.vgk0, b.vp0 - b.vk0]], outs: [b.vp0, b.vk0], driver };
   }
-  const tail = p.tail + (feedback ? underTail(feedback) : 0);
+  const tail = p.tail + (loop ? underTail(loop) : 0);
   const b = ltpBias({ tube, bPlus: volts, rl1: p.plates[0], rl2: p.plates[1], rk: p.rk, rTail: tail }), vgk = b.vt0 - b.vk0;
   return { amps: b.ia0 + b.ib0, triodes: [[vgk, b.vpa0 - b.vk0], [vgk, b.vpb0 - b.vk0]], outs: [b.vpa0, b.vpb0] };
 }
 
 /** A single-ended amp's preamp on `volts`: its current, and each triode's cathode and plate volts to ground. */
 export function preampIdle({ preamp: p, feedback }, volts) {
-  // The feedback's winding is a short at rest: its resistor is across the second cathode's.
-  const seconds = feedback?.series ? par(p.second.rk, feedback.series) : p.second.rk;
+  // The feedback's winding is a short at rest: its resistor is across the second cathode's, or the shunt under it.
+  const { on, series, shunt } = feedback, { rk } = p.second, seconds = !on ? rk : shunt ? rk + par(shunt, series) : par(rk, series);
   const [a, b] = [[p.first.plate, p.first.rk], [p.second.plate, seconds]].map(([rPlate, rk]) => triodeBias({ tube: TRIODES[p.tube], bPlus: volts, rPlate, rk }));
   return { amps: a.i0 + b.i0, triodes: [a, b].map(({ vk0, vp0 }) => ({ cathodeV: vk0, plateV: vp0 })) };
 }
@@ -34,9 +46,14 @@ export function preampIdle({ preamp: p, feedback }, volts) {
 const idleOf = (drive, volts) => (drive.inverter ? inverterIdle : preampIdle)(drive, volts);
 const above = ({ node }, { supplyV, screenNodeV }) => (node.from === "plates" ? supplyV : screenNodeV);
 
+/** What else hangs on the node (S): the rest of the preamp, without the driver where that one is in the circuit. */
+export const nodeLoad = (drive) => drive.node.load - (driverOf(drive) ? drive.node.driver : 0);
+/** The driver's part of a stock node's `load` (S): what it takes there at `volts` with the feedback off, its cathode's resistor its own. */
+export const driverLoad = ({ inverter: p, driver }, volts) => (driver ? triodeBias({ tube: TRIODES[p.tube], bPlus: volts, rPlate: driver.plate, rk: driver.rk }).i0 / volts : 0);
+
 /** The node's volts, with the nodes before it `at` theirs. @param {{ supplyV: number, screenNodeV: number }} at */
 export function nodeVolts(drive, at) {
-  const { feed, load } = drive.node, from = above(drive, at);
+  const { feed } = drive.node, load = nodeLoad(drive), from = above(drive, at);
   return solveIncreasing((v) => v + feed * (idleOf(drive, v).amps + load * v) - from, 0, from);
 }
 /** What goes through its dropping resistor (A). */

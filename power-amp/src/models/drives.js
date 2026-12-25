@@ -15,13 +15,16 @@
  *             the screens' node by another way. A config has the rest of the preamp as `load` and `beside` (circuit.js)
  *   grids     { coupling, leak, stopper } (`stopper` one tube's)
  *   filter    the screens' node's cap; `bypass` the cathode resistor's
- *   feedback  { series, shunt, tap (Ω), presence, depth, more } or null.
+ *   feedback  { on, added, series, shunt, tap (Ω), presence, depth, more }: `on` its switch, `added` where the amp has no loop of its
+ *             own and the lab adds one (`loopOf`).
  *             presence: { wiring, taper, cap, at } with wiring "rheostat" (`pot` in series with the cap,
  *             across the shunt), "wiper" (the shunt is the pot, the cap from its wiper to ground) or "series"
  *             (`pot` in series with the feedback resistor, no cap of its own)
  *             more, with "series": { ends, seriesCap, shuntCap }: a resistor of `ends` (Ω) before the feedback resistor and one after it, and a
  *             cap across it and across the shunt. The tail is on the near side of the second, the second grid's cap and the shunt on the far one
  *             depth: { pot, taper, cap, at }, in series with the feedback resistor
+ *   driver    { plate, rk, ck, source }: the triode ahead of a cathodyne, which has no input of its own for a loop. In the circuit
+ *             with the feedback on (`driverOf`), into its cathode: the shunt is under `rk` and its cap. `source` is then what drives its grid
  *   cut       { pot, taper, cap, at }: a rheostat and a cap from one power grid line to the other
  *   source    what the stock front end drives the stage from (Ω): its Master's top lug, or the inverter's input cap
  *   master    the amp's own Master, ahead of that cap: { pot, taper, bright (a cap from top lug to wiper), at }, or null (masters.js)
@@ -35,7 +38,7 @@
  *   tone      { pot, taper, high, low, at } or null: a pot with its wiper on the volume's top, `high` a cap to the volume's wiper, `low` to ground
  *   stack     { cap, slope, bassCap, middleCap, treble, bass, middle } or null: a tone stack from the second plate to the power
  *             grid. `grids.coupling` then only comes in with a fixed bias, after the stack: its pots would take that to ground
- *   feedback  { series } or null: from the speaker to the second cathode, 0 left open
+ *   feedback  { on, added, series, shunt }: from the speaker to the second cathode, or to a `shunt` under its resistor and cap
  */
 
 import { TUBE_12AT7, TUBE_12AX7, ltpBias, solveIncreasing } from "../../../src/lab/dsp/tubes.js";
@@ -48,7 +51,7 @@ import { JCM800_ESTIMATES, JCM800_PARTS } from "../../../tone-stack/src/models/s
 import { ODS_PARTS, ODS_V1A, ODS_V1B, bPlusForPlate } from "../../../tone-stack/src/models/snapshots/ods-124.js";
 import { SLO_ESTIMATES, SLO_PARTS } from "../../../tone-stack/src/models/snapshots/slo-100.js";
 import { PLEXI_PARTS } from "../../../tone-stack/src/models/snapshots/super-lead-1959.js";
-import { TWEED_5E3_PARTS, TWEED_5E3_PI } from "../../../tone-stack/src/models/snapshots/tweed-5e3.js";
+import { TWEED_5E3_PARTS, TWEED_5E3_PI, TWEED_5E3_V2A } from "../../../tone-stack/src/models/snapshots/tweed-5e3.js";
 import { TWIN_PARTS } from "../../../tone-stack/src/models/snapshots/twin-ab763.js";
 
 export const TRIODES = Object.freeze({ "12AX7": TUBE_12AX7, "12AT7": TUBE_12AT7 });
@@ -67,17 +70,20 @@ const ltp = (pi, parts) => Object.freeze({
 /** The supply that puts a long-tail pair's first plate at the volts its sheet prints. */
 const voltsFor = (pi, tail, plateV) => solveIncreasing((b) => ltpBias({ ...pi, rTail: tail, bPlus: b }).vpa0 - plateV, plateV, 1000);
 
-const drive = ({ inverter, node, coupling, leak, stopper, filter, bypass = null, feedback = null, cut = null, source, master = null }) => Object.freeze({
-  inverter, node: Object.freeze({ load: 0, beside: 0, ...node }), grids: Object.freeze({ coupling, leak, stopper }), filter, bypass, feedback: feedback && Object.freeze(feedback), cut: cut && Object.freeze(cut), source, master: master && Object.freeze(master),
+/** A loop as an amp comes: its own is on. */
+const loopFrom = (feedback) => Object.freeze({ on: !feedback.added, added: false, ...feedback });
+const drive = ({ inverter, node, coupling, leak, stopper, filter, bypass = null, feedback, driver = null, cut = null, source, master = null }) => Object.freeze({
+  inverter, node: Object.freeze({ load: 0, beside: 0, ...node }), grids: Object.freeze({ coupling, leak, stopper }), filter, bypass, feedback: loopFrom(feedback), driver: driver && Object.freeze(driver),
+  cut: cut && Object.freeze(cut), source, master: master && Object.freeze(master),
 });
 const rheostat = ({ pot, taper, cap }, at) => Object.freeze({ wiring: "rheostat", pot, taper, cap, at });
 const wiper = ({ taper, cap }, at) => Object.freeze({ wiring: "wiper", taper, cap, at });
 const loop = ({ rSeries, rShunt, tapOhm }, more = {}) => ({ series: rSeries, shunt: rShunt, tap: tapOhm, presence: null, depth: null, ...more });
 
 const knob = (pot, taper, at, more = {}) => Object.freeze({ pot, taper, at, ...more });
-const single = ({ from = "screens", feed, filter, first, second, volume, tone = null, stack = null, grids, screens, bypass, feedback = null }) => Object.freeze({
+const single = ({ from = "screens", feed, filter, first, second, volume, tone = null, stack = null, grids, screens, bypass, feedback }) => Object.freeze({
   node: Object.freeze({ from, feed, filter, load: 0, beside: 0 }), preamp: Object.freeze({ tube: "12AX7", first: Object.freeze(first), second: Object.freeze({ stopper: 0, bright: 0, leak: 0, ck: 0, ...second }) }),
-  volume, tone, stack: stack && Object.freeze(stack), grids: Object.freeze(grids), filter: screens, bypass, feedback: feedback && Object.freeze(feedback),
+  volume, tone, stack: stack && Object.freeze(stack), grids: Object.freeze(grids), filter: screens, bypass, feedback: loopFrom(feedback),
 });
 /** The 5F1's, the 5F2-A's with its tone control added. The volume on the 5E3's taper. */
 const tweedSingle = (tone = null) => single({
@@ -87,7 +93,8 @@ const tweedSingle = (tone = null) => single({
 });
 
 export const DRIVES = Object.freeze({
-  // The cathodyne on B+3, behind 22k and 16 µF.
+  // The cathodyne on B+3, behind 22k and 16 µF. No feedback: the lab's goes into V2A as a Princeton Reverb's does (AA1164), Fender's
+  // other cathodyne with two 6V6s, with its parts. `source` there is the tone network's, from the snapshot.
   "5e3": drive({
     inverter: Object.freeze({
       kind: "cathodyne", tube: "12AX7", plate: TWEED_5E3_PI.rPlate, bias: TWEED_5E3_PI.rBias, tail: TWEED_5E3_PI.rTail,
@@ -96,6 +103,7 @@ export const DRIVES = Object.freeze({
     node: { volts: TWEED_5E3_PI.bPlus, feed: 22e3, filter: 16e-6 },
     coupling: TWEED_5E3_PARTS.powerCoupling, leak: TWEED_5E3_PARTS.biasFeed, stopper: TWEED_5E3_PARTS.gridStopper,
     filter: 16e-6, bypass: TWEED_5E3_PARTS.power.cathode.ck, source: 34.5e3,
+    feedback: { added: true, series: 2.7e3, shunt: 47, tap: 8 }, driver: { plate: TWEED_5E3_V2A.rPlate, rk: TWEED_5E3_V2A.rk, ck: TWEED_5E3_V2A.ck, source: 139e3 },
   }),
   // Fender's 5F6-A sheet, but for the grid stoppers: it draws none.
   "5f6a": drive({
@@ -109,12 +117,13 @@ export const DRIVES = Object.freeze({
     coupling: TWIN_PARTS.powerCoupling, leak: TWIN_PARTS.biasFeed, stopper: TWIN_PARTS.gridStopper, filter: 20e-6,
     feedback: loop(TWIN_PARTS.feedback), source: 125e3,
   }),
-  // OS/065: the second grid goes to ground through the other channel's 0.047 µF, 22k and 8 µF to the inverter. No feedback.
+  // OS/065: the second grid goes to ground through the other channel's 0.047 µF, 22k and 8 µF to the inverter. No feedback:
+  // the lab's has a Twin's 100 Ω under the tail, and a resistor for about as much feedback as the other amps have.
   ac30tb: drive({
     inverter: ltp(AC30_PI, { into: 47e-9, second: 47e-9 }), node: { volts: voltsFor(AC30_PI, AC30_PI.rTail, AC30_PI.plateV), feed: 22e3, filter: 8e-6, shares: true },
     coupling: AC30_PARTS.powerCoupling, leak: AC30_PARTS.biasFeed, stopper: AC30_PARTS.gridStopper, filter: 16e-6, bypass: AC30_PARTS.power.cathode.ck,
     cut: { pot: AC30_PARTS.cut.least, taper: AC30_PARTS.cut.taper, cap: AC30_PARTS.cut.c, at: 10 * (1 - inverseTaper(AC30_PARTS.cut.taper, 124e3 / AC30_PARTS.cut.least)) },
-    source: 143e3,
+    feedback: { added: true, series: 4.7e3, shunt: 100, tap: 8 }, source: 143e3,
   }),
   // Unicord's 1970 drawing, on the JCM800's supply feed. The snapshot's volts for the inverter would take twice what the
   // amp's tubes draw through it: V1's two (1.1 and 0.6 mA), V2A (1.1) and the follower (1.6) are counted here instead.
@@ -166,14 +175,20 @@ export const DRIVES = Object.freeze({
   "5f1hw": single({
     feed: 47e3, filter: 33e-6, screens: 33e-6, bypass: 100e-6,
     first: { stopper: 68e3, plate: 100e3, rk: 1.5e3, ck: 22e-6, out: 22e-9 }, volume: knob(MEG, "A30", 3, { bright: 100e-12 }), second: { stopper: 100e3, plate: 100e3, rk: 1.5e3 },
-    grids: { coupling: 47e-9, leak: 220e3, stopper: 5.6e3 }, feedback: { series: 0 },
+    // The amp has it disconnected. The 5F1's resistor.
+    grids: { coupling: 47e-9, leak: 220e3, stopper: 5.6e3 }, feedback: { on: false, series: 22e3 },
   }),
-  // The schematic (rev 11, 1999). It says log, no more: 15A, as the JCM800's.
+  // The schematic (rev 11, 1999). It says log, no more: 15A, as the JCM800's. No feedback: the lab's goes round the tone stack too.
   axp1: single({
     from: "plates", feed: 10e3, filter: 47e-6, screens: 47e-6, bypass: 100e-6,
     first: { stopper: 68e3, plate: 100e3, rk: 1.5e3, ck: 1e-6, out: 22e-9 }, volume: knob(MEG, "A15", 5),
     second: { stopper: 470e3, bright: 470e-12, leak: 470e3, plate: 100e3, rk: 820, ck: 1e-6 },
     stack: { cap: 270e-12, slope: 100e3, bassCap: 15e-9, middleCap: 15e-9, treble: knob(250e3, "B", 5), bass: knob(MEG, "A15", 5), middle: knob(25e3, "B", 5) },
-    grids: { coupling: 22e-9, leak: 2.2e6, stopper: 5.6e3 },
+    grids: { coupling: 22e-9, leak: 2.2e6, stopper: 5.6e3 }, feedback: { added: true, series: 3.3e3, shunt: 100 },
   }),
 });
+
+/** The loop's parts in the circuit. Switched off, an amp's own is cut at its winding and they stay; one the lab adds goes out whole: null. */
+export const loopOf = ({ feedback }) => (feedback.on || !feedback.added ? feedback : null);
+/** The triode ahead of the cathodyne, where it is in the circuit; null where the front end has it. */
+export const driverOf = ({ driver, feedback }) => (feedback?.on && driver ? driver : null);

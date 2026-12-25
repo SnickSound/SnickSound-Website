@@ -5,7 +5,7 @@ import { chargeTable, rectifierFor } from "../../../src/lab/dsp/supply.js";
 import { solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { screenOhms } from "./circuit-parts.js";
 import { transformerOf } from "./output-transformers.js";
-import { drawsOf, inverterIdle } from "./preamp-node.js";
+import { drawsOf, driverLoad, inverterIdle } from "./preamp-node.js";
 import { PRESETS, RECTIFIERS } from "./presets.js";
 import { TUBES } from "./tubes.js";
 
@@ -81,6 +81,7 @@ function loadPreamp(config) {
     const volts = node.volts ?? solveIncreasing((v) => v + node.feed * (inverterIdle(drive, v).amps + node.others) - screenNodeV, 0, screenNodeV);
     const through = (screenNodeV - volts) / node.feed;
     node.load = (through - inverterIdle(drive, volts).amps) / volts;
+    node.driver = driverLoad(drive, volts);
     node.beside = node.shares ? (screen.draw - through) / screenNodeV : 0;
   }
 }

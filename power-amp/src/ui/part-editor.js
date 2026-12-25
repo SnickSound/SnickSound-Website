@@ -56,7 +56,7 @@ const NOTES = Object.freeze({
     cathode: { all: "Hold the grids at ground, and load the inverter.", single: "Holds the grid at ground, and loads what drives it." },
   },
   RGS: { all: "In series with each tube's grid. Limit its current when it is driven past 0 V.", single: "In series with the tube's grid. Limits its current when it is driven past 0 V." },
-  RFB: { all: "From the speaker back to the inverter. A smaller one gives more feedback: less gain and a tighter low end.", single: "From the speaker back to the second triode's cathode. A smaller one gives more feedback: less gain and a tighter low end." },
+  RFB: { all: "From the speaker back to the inverter, or to the triode ahead of it. A smaller one gives more feedback: less gain and a tighter low end.", single: "From the speaker back to the second triode's cathode. A smaller one gives more feedback: less gain and a tighter low end." },
 });
 
 export const noteOf = (id, { sides, bias, tap }) => {

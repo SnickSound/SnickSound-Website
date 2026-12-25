@@ -3,6 +3,7 @@
 import { StageResponse, magnitude } from "../dsp/stage-response.js";
 import { StageSystem } from "../dsp/stage-system.js";
 import { stageProgram } from "../dsp/stage-program.js";
+import { driverOf } from "./drives.js";
 import { madeOnPot } from "./front-ends.js";
 import { levelGain } from "./masters.js";
 import { singleCircuit } from "./single-circuit.js";
@@ -40,9 +41,9 @@ export function loopFigures(config, bench, cabSpeaker, controls) {
   return { feedbackDb: Math.max(0, r.feedbackDb(1000)), outputOhm: magnitude(r.outputZ(1000, speaker)), loadOhm: config.speaker };
 }
 
-/** Parts whose change jolts the transformer: the sound dips around it. */
+/** Parts whose change jolts the transformer, or the gain, as the feedback's switch does: the sound dips around it. */
 const ABRUPT = ["tube", "perSide", "tap", "speaker", "load", "primary"];
-export const isAbrupt = (from, to) => ABRUPT.some((k) => from[k] !== to[k]);
+export const isAbrupt = (from, to) => ABRUPT.some((k) => from[k] !== to[k]) || from.drive.feedback.on !== to.drive.feedback.on;
 
 /** By bench: `sourceOf`'s last answer. */
 const sources = new WeakMap();
@@ -58,7 +59,7 @@ function sourceOf(system, config, bench, speaker, onPot) {
   const had = sources.get(bench);
   if (had?.speaker === speaker && had.onPot === onPot) return had;
   const r = new StageResponse(system, stageCircuit(config, bench, speaker, { wiring: onPot ? "true" : "level", master: 10 }));
-  const now = { speaker, onPot, lift: 1 / r.reach(onPot ? "mt" : "ga", 1000), sign: Math.sign(r.gain(1000)[0]) };
+  const now = { speaker, onPot, lift: 1 / r.reach(driverOf(config.drive) ? "gd" : onPot ? "mt" : "ga", 1000), sign: Math.sign(r.gain(1000)[0]) };
   sources.set(bench, now);
   return now;
 }

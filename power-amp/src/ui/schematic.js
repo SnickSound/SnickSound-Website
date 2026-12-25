@@ -2,7 +2,8 @@
  * A push-pull stage's drawing (models/stage-circuit.js): the supply along the top, right to left, over the
  * signal, left to right: a long-tail pair, the power tubes, the transformer and the speaker, with the
  * feedback back along the bottom. The Master is drawn where its wiring puts it (models/masters.js). The two sides are the same, so only the upper one has chips.
- * What has no chip is drawn with its value. The preamp ahead of the inverter isn't: only what it takes from the supply.
+ * What has no chip is drawn with its value. The preamp ahead of the inverter isn't: only what it takes from the supply, and a
+ * cathodyne's driver while the feedback goes into it.
  * A cathode-biased stage's sides are further apart, for the resistor and the cap between them, and so are those with a
  * Cut between their grids.
  *
@@ -34,6 +35,8 @@ const PI = Object.freeze({ xa: 250, xb: 360, y: 335, r: 28, plateA: Y_A, plateB:
 const X_GB = 418, X_C2 = 470, X_ACROSS = 440;
 /** A cathodyne: its triode, its grid's node, its cathode's and the junction under its bias resistor. */
 const SPLIT = Object.freeze({ x: 330, grid: 240, k: 392, j: 466 });
+/** The driver ahead of it: its triode, the junction under its cathode's resistor, a true master after it, the inverter's input cap, and the feedback's way up. */
+const DRIVER = Object.freeze({ x: 96, ck: 56, j: 466, pot: 160, y0: 262, y1: 330, wiper: 198, cap: 214, fb: 180 });
 const X_CUT = 602;
 /** The cathodes' own resistor and cap, and their chips. */
 const BIAS = Object.freeze({ xr: 832, xc: 903, y0: 352, y1: 426, chips: 478 });
@@ -51,17 +54,17 @@ const X_GANG = 650, X_SAFETY = 690, X_CROSS = 690;
 /**
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
- * @param {{ inverter: "ltp" | "cathodyne", cathode: boolean, cut: boolean, feedback: boolean, two: boolean, stopper: boolean, choke: boolean,
+ * @param {{ inverter: "ltp" | "cathodyne", cathode: boolean, cut: boolean, feedback: "on" | "open" | null, driver: boolean, two: boolean, stopper: boolean, choke: boolean,
  *           suppressor: boolean, resistive: boolean, wiring: string, presence: "rheostat" | "wiper" | "series" | null, preamp: boolean, beside: boolean }} layout  `cathode` the power
- *           tubes' bias, `wiring` the Master's, `preamp` and `beside` whether the rest of the preamp takes from the inverter's node, from the screens'
+ *           tubes' bias, `feedback` open where it is switched off, `driver` a cathodyne's own in the circuit, `wiring` the Master's, `preamp` and `beside` whether the rest of the preamp takes from the inverter's node, from the screens'
  * @param {Object<string, string>} values  what is drawn with its value; a part an amp lacks has none
  */
 function draw(g, addChip, layout, values) {
-  const { inverter, cathode, cut, feedback, two, stopper, choke, suppressor, resistive, wiring, presence: presenceWiring, preamp, beside } = layout;
+  const { inverter, cathode, cut, feedback, driver, two, stopper, choke, suppressor, resistive, wiring, presence: presenceWiring, preamp, beside } = layout;
   const { Y_B, Y_MID, Y_FB, X_OUTB, X_SCREENS, CHOKE } = placesOf(layout), split = inverter === "cathodyne";
   const Y_TUBE = { a: Y_A - TUBE.grid, b: Y_B + TUBE.grid }, Y_PLATE = { a: 162, b: Y_B + 66 };
   const OUT = { y0: Y_MID - 70, y1: Y_MID + 70 }, xg = split ? SPLIT.grid : X_GA;
-  const { chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, toPreamp, turned, wiper, triode, pentode, output, done } = createPen(g, addChip, 2);
+  const { chip, wire, part, text, label, reading, drop, across, railCap, terminal, rectifier, screenFeed, preampFeed, toPreamp, turned, wiper, triode, pentode, output, fromTap, done } = createPen(g, addChip, 2);
 
   // --- The supply ------------------------------------------------------------------------
   rectifier(CHOKE.x1);
@@ -72,23 +75,61 @@ function draw(g, addChip, layout, values) {
   preampFeed("INVERTER CAP", X_NODE);
   if (preamp) toPreamp("preamp", X_NODE);
   if (beside) toPreamp("beside", X_V2);
-  wire(`M ${FEED.x0} ${Y_RAIL} L ${split ? SPLIT.x : PI.xa} ${Y_RAIL}`);
+  wire(`M ${FEED.x0} ${Y_RAIL} L ${driver ? DRIVER.x : split ? SPLIT.x : PI.xa} ${Y_RAIL}`);
+  if (driver) nodeDot(g, SPLIT.x, Y_RAIL);
   reading("supply", X_CT + 6, Y_RAIL - 9);
   reading("screens", X_SCREENS + 6, Y_RAIL - 9);
   reading("inverter", X_NODE_V, Y_RAIL - 9, "middle");
 
   // --- In, and a Master ahead of the inverter -------------------------------------------------
-  const { xb, y: yT, r: rT } = PI, xa = split ? SPLIT.x : PI.xa, xk = (xa + xb) / 2, ahead = wiring === "own" || wiring === "true", POT = { y0: 300, y1: 372 }, yIn = ahead ? POT.y0 - 8 : yT;
+  const { xb, y: yT, r: rT } = PI, xa = split ? SPLIT.x : PI.xa, xk = (xa + xb) / 2, ahead = wiring === "own" || wiring === "true", POT = { y0: 300, y1: 372 }, yIn = ahead && !driver ? POT.y0 - 8 : yT;
+  /** A pot ahead of the inverter: its track down `x`, its name under it, its wiper's lead by `path`. */
+  const master = (x, y0, y1, path) => {
+    part(resistorV(x, y0, y1, 5), true);
+    wire(`M ${x} ${y1} L ${x} ${y1 + 14}`);
+    groundAt(g, x, y1 + 24);
+    label(x, y1 + 52, "MASTER", "middle");
+    label(x, y1 + 67, values.master, "middle");
+    turned("master", wiper(x, y0, y1, true, path, true));
+  };
   text("lbl-term", X_IN - 8, yIn - 16, "IN");
   terminal(X_IN, yIn, "amber");
-  if (ahead) {
+  if (driver) {
+    // Its triode as the inverter's, the feedback under its cathode's resistor and cap.
+    const { x, ck, j, pot, y0, y1, wiper: xw, cap, fb } = DRIVER, yK = SPLIT.k;
+    wire(`M ${X_IN + 5} ${yT} L ${x - rT} ${yT}`, true);
+    triode(x, yT, rT, -1);
+    label(x - 14, yT + 46, values.triode, "end");
+    label(x + 14, j + 24, "DRIVER");
+    drop(x, Y_RAIL, Y_A, 104, 164);
+    label(x - 14, 138, values.driverPlate, "end");
+    wire(`M ${x} ${Y_A} L ${x} ${yT - rT}`, true);
+    nodeDot(g, x, Y_A, true);
+    reading("driver", x - 8, Y_A + 4, "end");
+    drop(x, yT + rT, j, yK + 12, j - 14);
+    label(x + 14, (yK + j) / 2 + 3, values.driverRk);
+    wire(`M ${x} ${yK} L ${ck} ${yK} M ${ck} ${j} L ${x} ${j}`);
+    across(ck, yK, j);
+    label(ck - 18, (yK + j) / 2 + 4, values.driverCk, "end");
+    for (const y of [yK, j]) nodeDot(g, x, y);
+    drop(x, j, j + 90, j + 16, j + 76);
+    label(x - 14, j + 50, values.shunt, "end");
+    groundAt(g, x, j + 100);
+    wire(`M ${x} ${j} L ${fb} ${j} L ${fb} ${Y_FB}`);
+    if (ahead) {
+      // A cap keeps the plate's volts off the pot.
+      wire(`M ${x} ${Y_A} L 123 ${Y_A} M 133 ${Y_A} L ${pot} ${Y_A} L ${pot} ${y0}`, true);
+      capH(g, 128, Y_A, true);
+      label(128, Y_A - 20, values.blocking, "middle");
+      master(pot, y0, y1, (y) => `L ${xw} ${y} L ${xw} ${yT} L ${cap - 5} ${yT}`);
+    } else wire(`M ${x} ${Y_A} L ${pot} ${Y_A} L ${pot} ${yT} L ${cap - 5} ${yT}`, true);
+    if (wiring === "level") {
+      label(X_IN - 8, j + 134, "LAB LEVEL");
+      label(X_IN - 8, j + 149, "not in the circuit");
+    }
+  } else if (ahead) {
     wire(`M ${X_IN + 5} ${yIn} L ${X_POT} ${yIn} L ${X_POT} ${POT.y0}`, true);
-    part(resistorV(X_POT, POT.y0, POT.y1, 5), true);
-    wire(`M ${X_POT} ${POT.y1} L ${X_POT} ${POT.y1 + 14}`);
-    groundAt(g, X_POT, POT.y1 + 24);
-    label(X_POT, POT.y1 + 52, "MASTER", "middle");
-    label(X_POT, POT.y1 + 67, values.master, "middle");
-    turned("master", wiper(X_POT, POT.y0, POT.y1, true, (y) => `L 112 ${y} L 112 ${yT} L ${X_CIN - 5} ${yT}`, true));
+    master(X_POT, POT.y0, POT.y1, (y) => `L 112 ${y} L 112 ${yT} L ${X_CIN - 5} ${yT}`);
     if (values.bright) {
       // From the pot's top to its wiper, clear of the arrow at full.
       const y = yIn - 28;
@@ -107,9 +148,10 @@ function draw(g, addChip, layout, values) {
   }
 
   // --- The phase inverter ----------------------------------------------------------------------
-  capH(g, X_CIN, yT, true);
-  label(X_CIN, yT - 20, values.into, "middle");
-  wire(`M ${X_CIN + 5} ${yT} L ${xa - rT} ${yT}`, true);
+  const xIn = driver ? DRIVER.cap : X_CIN;
+  capH(g, xIn, yT, true);
+  label(xIn, driver ? yT + 29 : yT - 20, values.into, "middle");
+  wire(`M ${xIn + 5} ${yT} L ${xa - rT} ${yT}`, true);
   nodeDot(g, xg, yT, true);
   triode(xa, yT, rT, -1);
   if (split) {
@@ -318,7 +360,8 @@ function draw(g, addChip, layout, values) {
     // From the tap leftwards, around what is in its line.
     const breaks = [...(inLine ? [[IN_LINE.x0, IN_LINE.x1]] : []), ...(values.end ? [ENDS[1]] : []), X_STOP, ...(values.end ? [ENDS[0]] : [])];
     nodeDot(g, OT.x2, yTap);
-    wire(`M ${OT.x2} ${yTap} L ${X_TAP} ${yTap} L ${X_TAP} ${Y_FB} ${breaks.map(([x0, x1]) => `L ${x1} ${Y_FB} M ${x0} ${Y_FB}`).join(" ")} L ${presenceWiring === "rheostat" ? X_PRES : xk} ${Y_FB}`);
+    wire(`M ${OT.x2} ${yTap} L ${X_TAP} ${yTap} M ${X_TAP} ${Y_FB} ${breaks.map(([x0, x1]) => `L ${x1} ${Y_FB} M ${x0} ${Y_FB}`).join(" ")} L ${driver ? DRIVER.fb : presenceWiring === "rheostat" ? X_PRES : xk} ${Y_FB}`);
+    fromTap(yTap, Y_FB, feedback === "open");
     label(X_TAP + 7, yTap + 30, values.feedbackTap);
     part(resistorH(X_STOP[0], X_STOP[1], Y_FB, 4));
     chip("RFB", (X_STOP[0] + X_STOP[1]) / 2, Y_FB + 44, "FEEDBACK");
@@ -337,9 +380,11 @@ function draw(g, addChip, layout, values) {
       groundAt(g, X_SHUNT_C, Y_FB + 74);
       label(X_SHUNT_C + 20, Y_FB + 37, values.shuntCap);
     }
-    for (const at of [xk, X_C2]) nodeDot(g, at, Y_FB);
-    drop(xk, Y_FB, Y_FB + 64, Y_FB + 10, Y_FB + 56);
-    groundAt(g, xk, Y_FB + 74);
+    if (!split) {
+      for (const at of [xk, X_C2]) nodeDot(g, at, Y_FB);
+      drop(xk, Y_FB, Y_FB + 64, Y_FB + 10, Y_FB + 56);
+      groundAt(g, xk, Y_FB + 74);
+    }
     if (inLine) {
       // A rheostat, the Depth's with a cap across it: what is in the circuit is left of the wiper, none of it with the knob down.
       const { x0, x1 } = IN_LINE, mid = (x0 + x1) / 2, yCap = Y_FB - 28, yLead = Y_FB + 28;
@@ -361,7 +406,7 @@ function draw(g, addChip, layout, values) {
       });
     }
     const xp = X_PRES;
-    if (!presenceWiring || presenceWiring === "series") label(xk + 14, Y_FB + 37, values.shunt);
+    if (!presenceWiring || presenceWiring === "series") { if (!split) label(xk + 14, Y_FB + 37, values.shunt); }
     else if (presenceWiring === "rheostat") {
       // A cap and a rheostat across the shunt.
       const y0 = Y_FB + 30, y1 = Y_FB + 78;

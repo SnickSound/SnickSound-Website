@@ -7,7 +7,8 @@ import { createPlatePlot, renderPlateLegend } from "../../src/lab/ui/plate-plot.
 import { StaticStage, Unsettled } from "./dsp/static-stage.js";
 import { circuitOf, configFromPreset, delivered } from "./models/circuit.js";
 import { createHeat } from "./models/heat.js";
-import { potAhead, stockControls } from "./models/masters.js";
+import { driverOf } from "./models/drives.js";
+import { idleControls, potAhead, stockControls } from "./models/masters.js";
 import { nameOf, resetPart, setPart } from "./models/parts.js";
 import { preampSource, stockPreamp } from "./models/preamps.js";
 import { PRESETS } from "./models/presets.js";
@@ -29,7 +30,7 @@ const $ = (id) => document.getElementById(id);
 
 const plot = createPlatePlot($("plate-canvas"));
 const scope = createScope({ canvas: $("scope-canvas"), spans: $("scope-spans"), input: $("scope-input"), readings: $("scope-readings") });
-const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wiring"), onInput: turn });
+const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wiring"), feedback: $("feedback-btn"), feedbackNote: $("feedback-note"), onInput: turn, onFeedback: switchFeedback });
 const preampPanel = createPreampPanel({ button: $("amp-settings-btn"), dialog: $("amp-controls"), onInput: dial });
 const select = $("preset-select");
 const toast = createToast($("toast")), editor = createChipEditor($("chip-editor"));
@@ -106,11 +107,19 @@ function turn(id, value) {
     turning = 0;
     const { shown, stage, read } = solved;
     read.loop = loopFigures(shown, stage, player.speaker, controls);
+    showFeedback();
     listOut(read);
     drawOut();
     playOut();
     across();
   });
+}
+
+/** The feedback in or out. The inverter's or the second triode's rest moves a little with it: an edit, then, not a knob. */
+function switchFeedback(on) { edit((c) => { c.drive.feedback.on = on; }); }
+function showFeedback() {
+  const { shown: { drive }, read } = solved;
+  panel.showFeedback({ on: drive.feedback.on, stock: stock.drive.feedback.on, db: read.loop.feedbackDb, idle: idleControls(drive) });
 }
 
 /** A control of the preamp's: only the sound follows, once a frame, and the stage where another part of the preamp drives it. */
@@ -138,7 +147,7 @@ function across() {
   showPreamp();
   scope.setLoad({
     amp: id, ohms: speaker, resistive: load === "resistor", direct: player.direct,
-    into: drive.preamp ? "at the guitar jack" : `into the ${potAhead(drive, controls) ? "Master" : "power amp"}`,
+    into: drive.preamp ? "at the guitar jack" : `into the ${driverOf(drive) ? "driver" : potAhead(drive, controls) ? "Master" : "power amp"}`,
   });
 }
 
@@ -152,7 +161,8 @@ function drawOut() {
   const { shown, read } = solved;
   $("schem-title").textContent = shown.sides === 1 ? "Whole amp" : "Power stage";
   schematic.render({ ...schematicView(shown, read, controls, state), labels: chipLabels(shown, read, stock) });
-  // An editor that stays open goes with its chip, which may have been drawn again.
+  // An editor that stays open goes with its chip, which may have been drawn again, or be gone with its part.
+  if (editor.openId && !schematic.chip(editor.openId)) editor.close({ restoreFocus: false });
   if (editor.openId) { editor.reanchor(schematic.chip(editor.openId)); schematic.setExpanded(editor.openId, true); }
   showLoads();
 }
@@ -183,6 +193,7 @@ function render(shown = config) {
   plot.update(view);
   renderPlateLegend($("plate-legend"), view);
   showView();
+  showFeedback();
   listOut(read);
   drawOut();
   playOut();

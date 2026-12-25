@@ -3,7 +3,8 @@
  * Control Lab, up to its phase inverter, as the shared amp engine plays them (lab/dsp/amp-engine.js). Approximate, for hearing the
  * power stage in context; nothing here is plotted. They put out volts, as loaded by the inverter, or at
  * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit. A
- * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack.
+ * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack. The 5E3's ends one
+ * triode sooner with its feedback on: that one is then in the circuit too (`driverOf` in drives.js).
  * A sine can also leave the preamp out (`direct`). Its channel, knobs and switches: preamps.js.
  */
 
@@ -17,6 +18,7 @@ import { PRESETS as GAIN_CONTROLS } from "../../../gain-control/src/models/prese
 import { audioSpec, configFromPreset } from "../../../tone-stack/src/models/config.js";
 import { PRESETS } from "../../../tone-stack/src/models/presets.js";
 import { WIRE } from "../dsp/front-network.js";
+import { driverOf } from "./drives.js";
 import { TRUE_MASTER, wiringOf } from "./masters.js";
 import { preampFront, stockPreamp } from "./preamps.js";
 
@@ -29,6 +31,8 @@ const REPLACED = Object.freeze({
   "5e3": ["hp", "block"], "5f6a": ["tilt", "nfb"], ab763: ["hp", "lp", "nfb"], ac30tb: [], 1959: ["tilt", "nfb"],
   jcm800: ["tilt", "nfb"], slo100: ["tilt", "nfb"], mark2cplus: ["hp", "tilt", "tilt", "nfb"], ods124: ["hp", "tilt", "nfb"],
 });
+/** The triode ahead of a cathodyne, by its snapshot's name for it. */
+const DRIVERS = Object.freeze({ "5e3": "V2A" });
 /** Gain Control Lab's listening amp behind its circuit, for the amps that come from there. */
 const GAIN_CONTROL_AMPS = Object.freeze({ mark2cplus: GAIN_CONTROLS.mark2cplus.amp });
 /** Whether an amp's front end is Gain Control Lab's. */
@@ -52,6 +56,8 @@ export const cabOf = (id) => SINGLE_CABS[id] ?? (isGainControl(id) ? ampCab(GAIN
 
 /** A sine straight into each power amp (V, peak): three times what its gain at 1 kHz makes full power of, the Master full up. */
 const DIRECT_VOLTS = Object.freeze({ "5e3": 53, "5f6a": 11, ab763: 16, ac30tb: 1.5, 1959: 8, jcm800: 8, slo100: 14, mark2cplus: 11, ods124: 9 });
+/** The same with the driver in the circuit, at its grid: what makes as much of it at the inverter with the loop open. */
+const DRIVER_VOLTS = Object.freeze({ "5e3": 0.9 });
 
 /** No preamp: a wire, `g` volts for full scale. */
 const wire = (id, name, g, sign) => ({
@@ -73,26 +79,36 @@ export function frontOnto(front, drive, at) {
 /** Whether the front end's volts already have the Master's track on them, or only the bare inverter. */
 export const madeOnPot = (id, drive, at) => !!drive.master || (wiringOf(drive, at) === "true" && ONTO_LOAD.includes(id));
 
-/** A 1959 snapshot with the guitar in one channel alone: the other plays nothing. Its id says so: the engine keeps them by it. */
+/** A snapshot's id for another version of it: the engine keeps them by it. */
+const tagged = (id, tag) => `${id}${id.includes("~") ? "," : "~"}${tag}`;
+
+/** A 1959 snapshot with the guitar in one channel alone: the other plays nothing. */
 function pluggedInto(channel, { id, pre, ...rest }) {
   const played = (d) => (d.type === "split" ? { ...d, branches: [d.branches[PLEXI_CHANNELS.indexOf(channel)]] } : d);
-  return { ...rest, id: `${id}${id.includes("~") ? "," : "~"}in:${channel}`, pre: pre.map(played) };
+  return { ...rest, id: tagged(id, `in:${channel}`), pre: pre.map(played) };
+}
+
+/** What stays of the stages ahead of a `driver` that is in the circuit: its grid's blocking, on the network's caps. Its cathode's shelf is the circuit's. */
+function upToDriver(driver, post) {
+  const at = post.findIndex((d) => d.label === driver);
+  if (at < 0) throw new Error(`no ${driver} in the front end`);
+  return post.slice(0, at).filter((d) => d.type !== "shelf");
 }
 
 /**
- * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`, and the one channel `plugged`;
- *        or a Gain Control Lab one with its amp's `settings`
+ * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`, the one channel `plugged`, and the
+ *        `driver` that is in the circuit; or a Gain Control Lab one with its amp's `settings`
  * @returns the engine's spec, its snapshot cut at the inverter and played as above, and `sign`: −1 where the front end inverts
  */
 export function frontSpec(front) {
   const spec = isGainControl(front.preset) ? gainControlSpec(front, { amp: GAIN_CONTROL_AMPS[front.preset], settings: front.settings })
     : audioSpec(front, front.level, undefined, { ampBright: front.ampBright, ampSettings: front.settings });
   if (front.plugged) spec.snapshot = pluggedInto(front.plugged, spec.snapshot);
-  const { pre, post } = spec.snapshot;
+  const { id, pre, post } = spec.snapshot, { driver } = front;
   const at = post.findIndex((d) => d.label === "PI"), own = REPLACED[front.preset], cut = post.slice(at - own.length, at).map((d) => d.type);
   if (at < 0 || cut.join() !== own.join()) throw new Error(`${front.preset}: its front end no longer ends where this lab takes over (${cut})`);
-  const kept = post.slice(0, at - own.length);
-  return { ...spec, snapshot: { ...spec.snapshot, post: kept, makeupDb: 0 }, sign: polarity(pre) * polarity(kept) };
+  const kept = driver ? upToDriver(driver, post) : post.slice(0, at - own.length);
+  return { ...spec, snapshot: { ...spec.snapshot, id: driver ? tagged(id, `to:${driver}`) : id, post: kept, makeupDb: 0 }, sign: polarity(pre) * polarity(kept) };
 }
 
 /**
@@ -102,8 +118,8 @@ export function frontSpec(front) {
  */
 export function frontOf({ id, drive }, at, { state, direct = false } = {}) {
   if (drive.preamp) return { key: id, spec: () => wire(id, id, DI_VOLTS_PER_FS, 1), knobs: {} };
-  const own = frontFromPreset(id, state), name = `${id} direct`, keyOf = (front) => JSON.stringify({ ...front, knobs: undefined });
-  if (direct) return { key: `${name} ${keyOf(own)}`, spec: () => wire(id, name, DIRECT_VOLTS[id] / toneGain("sine"), frontSpec(own).sign), knobs: {} };
+  const driver = driverOf(drive) ? DRIVERS[id] : null, own = { ...frontFromPreset(id, state), ...(driver && { driver }) }, name = `${id} direct${driver ? ` to ${driver}` : ""}`, keyOf = (front) => JSON.stringify({ ...front, knobs: undefined });
+  if (direct) return { key: `${name} ${keyOf(own)}`, spec: () => wire(id, name, (driver ? DRIVER_VOLTS : DIRECT_VOLTS)[id] / toneGain("sine"), frontSpec(own).sign), knobs: {} };
   const onto = frontOnto(own, drive, at);
   return { key: keyOf(onto), spec: () => frontSpec(onto), knobs: onto.knobs };
 }
