@@ -4,7 +4,7 @@
  * power stage in context; nothing here is plotted. They put out volts, as loaded by the inverter, or at
  * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit. A
  * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack.
- * A sine can also leave the preamp out (`direct`).
+ * A sine can also leave the preamp out (`direct`). Its channel, knobs and switches: preamps.js.
  */
 
 import { toneGain } from "../../../src/lab/audio/generators.js";
@@ -14,6 +14,7 @@ import { audioSpec, configFromPreset } from "../../../tone-stack/src/models/conf
 import { PRESETS } from "../../../tone-stack/src/models/presets.js";
 import { WIRE } from "../dsp/front-network.js";
 import { TRUE_MASTER, wiringOf } from "./masters.js";
+import { preampFront, stockPreamp } from "./preamps.js";
 
 /**
  * The stages ahead of a snapshot's inverter that belong to its old power section, or that this lab's
@@ -24,14 +25,14 @@ const REPLACED = Object.freeze({
   "5e3": ["hp", "block"], "5f6a": ["tilt", "nfb"], ab763: ["hp", "lp", "nfb"], ac30tb: [], 1959: ["tilt", "nfb"],
   jcm800: ["tilt", "nfb"], slo100: ["tilt", "nfb"], ods124: ["hp", "tilt", "nfb"],
 });
-/** A first-order treble loss ahead of the inverter (Hz), set by ear on a power stage that keeps its top end. */
-export const ROLL_OFF_HZ = 6000;
 /** The stacks that feed the inverter themselves: its input capacitance is the circuit's here, not theirs. */
 const INTO_INVERTER = Object.freeze(["5f6a", "1959", "ac30tb", "jcm800", "slo100"]);
 /** Those with no Master: the inverter is their load `RL`, and a true master joins it there. */
 const ONTO_LOAD = Object.freeze(["5f6a", "1959", "ac30tb"]);
-/** The Masters of the amps that have one, full up: from its top lug on, the pot is the stage's. */
-const OWN_MASTER = Object.freeze({ jcm800: { volume: 10 }, slo100: { volume: 10 }, ods124: null });
+/** The Masters at the end of a stack, full up: from its top lug on, the pot is the stage's. The ODS's is in its snapshot (preamps.js). */
+const OWN_MASTER = Object.freeze({ jcm800: { volume: 10 }, slo100: { volume: 10 } });
+/** The 1959's two channels, as its snapshot has them side by side. */
+const PLEXI_CHANNELS = Object.freeze(["normal", "lead"]);
 
 export const FRONT_ENDS = Object.freeze(Object.keys(REPLACED));
 
@@ -50,12 +51,10 @@ const wire = (id, name, g, sign) => ({
   snapshot: { id: name, pre: [{ type: "gain", g }], post: [], makeupDb: 0 },
 });
 
-export function frontFromPreset(id) {
-  const c = configFromPreset(id);
-  return {
-    ...c, ...(INTO_INVERTER.includes(id) && { miller: false }), knobs: { ...c.knobs, ...OWN_MASTER[id] },
-    level: undefined, settings: id === "ods124" ? { master: 10 } : undefined, ampBright: undefined,
-  };
+/** An amp's front end with its preamp in a `state` (preamps.js). */
+export function frontFromPreset(id, state = stockPreamp(id)) {
+  const c = configFromPreset(id), { knobs, ...rest } = preampFront(id, state);
+  return { ...c, ...(INTO_INVERTER.includes(id) && { miller: false }), ...rest, knobs: { ...c.knobs, ...knobs, ...OWN_MASTER[id] } };
 }
 
 /** A front end that feeds a stage's Master wired `at` (masters.js), its stack loaded by a true one. */
@@ -66,26 +65,35 @@ export function frontOnto(front, drive, at) {
 /** Whether the front end's volts already have the Master's track on them, or only the bare inverter. */
 export const madeOnPot = (id, drive, at) => !!drive.master || (wiringOf(drive, at) === "true" && ONTO_LOAD.includes(id));
 
+/** A 1959 snapshot with the guitar in one channel alone: the other plays nothing. Its id says so: the engine keeps them by it. */
+function pluggedInto(channel, { id, pre, ...rest }) {
+  const played = (d) => (d.type === "split" ? { ...d, branches: [d.branches[PLEXI_CHANNELS.indexOf(channel)]] } : d);
+  return { ...rest, id: `${id}${id.includes("~") ? "," : "~"}in:${channel}`, pre: pre.map(played) };
+}
+
 /**
- * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`
+ * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`, and the one channel `plugged`
  * @returns the engine's spec, its snapshot cut at the inverter and played as above, and `sign`: −1 where the front end inverts
  */
 export function frontSpec(front) {
-  const spec = audioSpec(front, front.level, undefined, { ampBright: front.ampBright, ampSettings: front.settings }), { pre, post } = spec.snapshot;
+  const spec = audioSpec(front, front.level, undefined, { ampBright: front.ampBright, ampSettings: front.settings });
+  if (front.plugged) spec.snapshot = pluggedInto(front.plugged, spec.snapshot);
+  const { pre, post } = spec.snapshot;
   const at = post.findIndex((d) => d.label === "PI"), own = REPLACED[front.preset], cut = post.slice(at - own.length, at).map((d) => d.type);
   if (at < 0 || cut.join() !== own.join()) throw new Error(`${front.preset}: its front end no longer ends where this lab takes over (${cut})`);
-  const kept = [...post.slice(0, at - own.length), { type: "lp", hz: ROLL_OFF_HZ }];
+  const kept = post.slice(0, at - own.length);
   return { ...spec, snapshot: { ...spec.snapshot, post: kept, makeupDb: 0 }, sign: polarity(pre) * polarity(kept) };
 }
 
 /**
- * An amp's front end, ready to feed the stage's Master as it is wired: its `spec`, to build, and a `key` that is the same for the same one.
+ * An amp's front end, its preamp in a `state`, ready to feed the stage's Master as it is wired: its `spec`, to build, a `key` that is
+ * the same for the same one, and where its stack's `knobs` are, which the engine turns within it.
  * `direct`: the lab's sine without the preamp, the same way up as through it.
  */
-export function frontOf({ id, drive }, at, direct = false) {
-  if (drive.preamp) return { key: id, spec: () => wire(id, id, DI_VOLTS_PER_FS, 1) };
-  const own = frontFromPreset(id), name = `${id} direct`;
-  if (direct) return { key: name, spec: () => wire(id, name, DIRECT_VOLTS[id] / toneGain("sine"), frontSpec(own).sign) };
+export function frontOf({ id, drive }, at, { state, direct = false } = {}) {
+  if (drive.preamp) return { key: id, spec: () => wire(id, id, DI_VOLTS_PER_FS, 1), knobs: {} };
+  const own = frontFromPreset(id, state), name = `${id} direct`, keyOf = (front) => JSON.stringify({ ...front, knobs: undefined });
+  if (direct) return { key: `${name} ${keyOf(own)}`, spec: () => wire(id, name, DIRECT_VOLTS[id] / toneGain("sine"), frontSpec(own).sign), knobs: {} };
   const onto = frontOnto(own, drive, at);
-  return { key: onto === own ? id : `${id} on a pot`, spec: () => frontSpec(onto) };
+  return { key: keyOf(onto), spec: () => frontSpec(onto), knobs: onto.knobs };
 }

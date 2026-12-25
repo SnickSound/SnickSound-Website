@@ -68,7 +68,13 @@ export class PowerEngine {
     this.fed = new Float32Array(this.factor * n);
   }
 
-  setFront(spec) { this.front.setSpec(spec); this.nextSign = spec.sign; }
+  /** Another channel can come out the other way up. The stage takes that as it would another stage: behind its dip, once the channel is heard. */
+  setFront(spec) {
+    this.front.setSpec(spec);
+    this.nextSign = spec.sign;
+    if (!this.stage || spec.sign === this.sign) return;
+    if (this.next) this.next.abrupt = true; else this.next = { ...this.stage, abrupt: true, fresh: false, master: this.master };
+  }
 
   /** @param {StageSpec} spec  one still waiting for its dip leaves it to this one */
   setStage(spec) {
@@ -97,7 +103,10 @@ export class PowerEngine {
       this.level = spec.level;
       this.lift = spec.lift;
     }
-    if (this.nextSign !== undefined) this.sign = this.nextSign;
+    if (this.nextSign !== undefined && this.nextSign !== this.sign) {
+      this.sign = this.nextSign;
+      this.masterNow = 0;   // as above
+    }
     this.stage = spec;
     this.next = null;
   }

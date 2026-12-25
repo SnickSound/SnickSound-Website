@@ -139,7 +139,7 @@ export const DRIVES = Object.freeze({
     inverter: ltp(ODS_PARTS.pi, { into: ODS_PARTS.piCoupling, second: 0.1e-6 }), node: { others: 3.7e-3, feed: 2.2e3, filter: 20e-6 },
     coupling: ODS_PARTS.powerCoupling, leak: ODS_PARTS.biasFeed, stopper: ODS_PARTS.gridStopper, filter: 20e-6,
     feedback: loop(ODS_PARTS.feedback, { presence: rheostat({ ...ODS_PARTS.presence, pot: ODS_PARTS.presence.track }, 4) }),
-    // V1B's plate; on the OD channel, the Ratio's wiper would drive it. The Master where the snapshot has it: 8 % of its track.
+    // V1B's plate; on the OD channel, the Ratio's wiper drives it (preamps.js). The Master where the snapshot has it: 8 % of its track.
     source: plateImpedance({ ...ODS_V1B, bPlus: bPlusForPlate(ODS_V1A) }),
     master: { pot: ODS_PARTS.master.track, taper: ODS_PARTS.master.taper, bright: ODS_PARTS.master.bright, at: 10 * inverseTaper(ODS_PARTS.master.taper, 0.08) },
   }),

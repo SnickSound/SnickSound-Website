@@ -37,7 +37,7 @@ const SILENT = "Sound needs a newer browser. The curves and readouts work withou
  */
 export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad }) {
   const runs = kernelRuns(), fronts = new Map();
-  /** What the page shows, { config, controls, bench, fullV }, and what the worklet was last given. */
+  /** What the page shows, { config, controls, preamp, bench, fullV }, and what the worklet was last given. */
   let shown = null, sent = null, clip = DEFAULT_CLIP, entry = "jack";
   /** The tube tables the worklet has, by id: they are most of a stage's size, and a turning knob sends one a frame. */
   const learnt = new Set();
@@ -89,7 +89,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
   /** The stage on the page behind what feeds it now. */
   function feed() {
     $("entry-block").hidden = !hasEntries();
-    if (shown) audio.setStack(frontFor(shown.config, shown.controls), stageAt.bind(null));
+    if (shown) audio.setStack(frontFor(shown), stageAt.bind(null));
   }
 
   function load(id) {
@@ -116,10 +116,13 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
   }
 
   /** The amp's front end, or the wire in its place, ready to feed the stage's Master. */
-  function frontFor(config, controls) {
-    const { key, spec } = frontOf(config, controls, direct());
-    if (!fronts.has(key)) fronts.set(key, spec());
-    return fronts.get(key);
+  function frontFor({ config, controls, preamp }) {
+    const { key, spec, knobs } = frontOf(config, controls, { state: preamp, direct: direct() });
+    if (!fronts.has(key)) {
+      if (fronts.size > 100) fronts.clear();
+      fronts.set(key, spec());
+    }
+    return { ...fronts.get(key), knobs };
   }
 
   $("play-btn").disabled = !runs;
@@ -137,7 +140,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
       loadedBy = cabOf(id);
       cabs.set(loadedBy);
     },
-    /** Plays the stage on the page: { config, controls, bench, fullV }, `fullV` as `stageSpec`'s. */
+    /** Plays the stage on the page: { config, controls, preamp, bench, fullV }, `preamp` a state of models/preamps.js, `fullV` as `stageSpec`'s. */
     show(next) {
       if (!runs) return;
       shown = next;

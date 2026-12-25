@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261225a" />
-  <link rel="stylesheet" href="styles.css?v=20261225h" />
+  <link rel="stylesheet" href="styles.css?v=20261225i" />
 </head>
 <body data-nav-section="power-amp">
   <header class="site-header" data-site-header></header>
@@ -57,6 +57,9 @@
               <section class="panel front-panel area-front" id="front-panel" aria-labelledby="front-title">
                 <div class="panel-head">
                   <h2 class="tape" id="front-title">Front panel</h2>
+                  <div class="panel-tools">
+                    <button class="btn btn-compact" type="button" id="amp-settings-btn">Detailed amp control</button>
+                  </div>
                 </div>
                 <div class="panel-body front-knobs" id="front-knobs">
                   <label class="front-wiring"><span class="field-label">Master type</span><select id="master-wiring"></select></label>
@@ -153,6 +156,7 @@
   <footer class="site-footer" data-site-footer></footer>
 
   <div class="chip-editor" id="chip-editor" role="dialog" aria-modal="false" hidden></div>
+  <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
   <script type="module" src="src/main.js"></script>

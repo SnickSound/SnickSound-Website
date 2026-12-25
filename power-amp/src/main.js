@@ -9,6 +9,7 @@ import { circuitOf, configFromPreset, delivered } from "./models/circuit.js";
 import { createHeat } from "./models/heat.js";
 import { potAhead, stockControls } from "./models/masters.js";
 import { nameOf, resetPart, setPart } from "./models/parts.js";
+import { preampSource, stockPreamp } from "./models/preamps.js";
 import { PRESETS } from "./models/presets.js";
 import { coreNote, ratingLoads, readouts } from "./models/readouts.js";
 import { loopFigures } from "./models/stage-spec.js";
@@ -17,6 +18,7 @@ import { createFrontPanel } from "./ui/front-panel.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
 import { plateView } from "./ui/plate-view.js";
 import { createPlayer } from "./ui/player.js";
+import { createPreampPanel } from "./ui/preamp-panel.js";
 import { createScope } from "./ui/scope.js";
 import { electrodesOver, renderLoads, renderReadouts } from "./ui/readout-strip.js";
 import { createSchematic } from "./ui/schematic.js";
@@ -28,6 +30,7 @@ const $ = (id) => document.getElementById(id);
 const plot = createPlatePlot($("plate-canvas"));
 const scope = createScope({ canvas: $("scope-canvas"), spans: $("scope-spans"), input: $("scope-input"), readings: $("scope-readings") });
 const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wiring"), onInput: turn });
+const preampPanel = createPreampPanel({ button: $("amp-settings-btn"), dialog: $("amp-controls"), onInput: dial });
 const select = $("preset-select");
 const toast = createToast($("toast")), editor = createChipEditor($("chip-editor"));
 const player = createPlayer({ toast, editor, onTrace: listen, onInput: (tone) => scope.suit(tone), onEntry: across, onLoad: () => render() });
@@ -42,8 +45,10 @@ function solve(config) {
 let config, stock, stockRead, stockLoads;
 /** The front panel's knobs, 0 to 10, and the Master's wiring. */
 let controls = null, stockPanel = null;
+/** The preamp ahead of the stage: its channel, knobs and switches (models/preamps.js). */
+let preamp = null;
 /** The stage on the page: { shown, stage, read }. */
-let solved = null, turning = 0;
+let solved = null, turning = 0, dialing = 0;
 /** What the drawing's volts are taken at. */
 let state = "idle";
 /** The tubes' heat as they play, and when the page last showed it (ms). */
@@ -58,6 +63,7 @@ function load(id) {
   stockPanel = stockControls(stock.drive);
   controls = { ...stockPanel };
   panel.show(controls, stockPanel);
+  preamp = stockPreamp(id);
   stockRead = solve(stock).read;
   stockLoads = ratingLoads(stockRead, TUBES[stock.tube].ratings);
   config = structuredClone(stock);
@@ -107,15 +113,29 @@ function turn(id, value) {
   });
 }
 
+/** A control of the preamp's: only the sound follows, once a frame, and the stage where another part of the preamp drives it. */
+function dial(id, value) {
+  preamp = { ...preamp, [id]: value };
+  showPreamp();
+  dialing ||= requestAnimationFrame(() => {
+    dialing = 0;
+    const source = preampSource(config.id, preamp) ?? stock.drive.source;
+    if (source === config.drive.source) playOut(); else edit((c) => { c.drive.source = source; });
+  });
+}
+
+const showPreamp = () => preampPanel.show(solved.shown.id, preamp, player.direct);
+
 /** The stage to the player. Loudness goes by power: the stock stage's full power, in volts on the speaker there is. */
 function playOut() {
   const { shown, stage } = solved;
-  player.show({ config: shown, controls, bench: stage, fullV: Math.sqrt(2 * stockRead.fullW * shown.speaker) });
+  player.show({ config: shown, controls, preamp, bench: stage, fullV: Math.sqrt(2 * stockRead.fullW * shown.speaker) });
 }
 
-/** What the scope is across, at both ends of the power amp. */
+/** What the scope is across, at both ends of the power amp. The preamp's controls go with where the signal goes in. */
 function across() {
   const { id, speaker, load, drive } = solved.shown;
+  showPreamp();
   scope.setLoad({
     amp: id, ohms: speaker, resistive: load === "resistor", direct: player.direct,
     into: drive.preamp ? "at the guitar jack" : `into the ${potAhead(drive, controls) ? "Master" : "power amp"}`,
