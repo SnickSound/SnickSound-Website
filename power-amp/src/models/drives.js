@@ -5,19 +5,22 @@
  * whole preamp (below).
  *
  * Drive shape (SI units):
- *   inverter  { kind: "ltp", tube, plates: [first, second], rk, tail, leak, into, second, across } or
+ *   inverter  { kind: "ltp", tube, plates: [first, second], rk, tail, leak, leakB, into, second, across, plateCap } or
  *             { kind: "cathodyne", tube, plate, bias, tail, leak, into }: `into` its input cap,
  *             `second` the second grid's cap (to the feedback node, or ground without feedback),
- *             `across` a cap from plate to plate
+ *             `leakB` the second grid's own leak where it isn't `leak`, `across` a cap from plate to plate, `plateCap` one across the second plate's resistor
  *   node      the inverter's supply: { feed, filter, volts or others, shares }: its dropping resistor from the screens'
  *             node and its cap; `volts` there at idle, from the amp's sheet, or `others`, what the rest of the preamp
  *             draws there at idle (A), and the volts are what comes of it; `shares` where some of the preamp is fed from
  *             the screens' node by another way. A config has the rest of the preamp as `load` and `beside` (circuit.js)
  *   grids     { coupling, leak, stopper } (`stopper` one tube's)
  *   filter    the screens' node's cap; `bypass` the cathode resistor's
- *   feedback  { series, shunt, tap (Ω), presence, depth } or null.
+ *   feedback  { series, shunt, tap (Ω), presence, depth, more } or null.
  *             presence: { wiring, taper, cap, at } with wiring "rheostat" (`pot` in series with the cap,
- *             across the shunt) or "wiper" (the shunt is the pot, the cap from its wiper to ground)
+ *             across the shunt), "wiper" (the shunt is the pot, the cap from its wiper to ground) or "series"
+ *             (`pot` in series with the feedback resistor, no cap of its own)
+ *             more, with "series": { ends, seriesCap, shuntCap }: a resistor of `ends` (Ω) before the feedback resistor and one after it, and a
+ *             cap across it and across the shunt. The tail is on the near side of the second, the second grid's cap and the shunt on the far one
  *             depth: { pot, taper, cap, at }, in series with the feedback resistor
  *   cut       { pot, taper, cap, at }: a rheostat and a cap from one power grid line to the other
  *   source    what the stock front end drives the stage from (Ω): its Master's top lug, or the inverter's input cap
@@ -38,6 +41,7 @@
 import { TUBE_12AT7, TUBE_12AX7, ltpBias, solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { plateImpedance } from "../../../src/lab/models/snapshots/stages.js";
 import { inverseTaper } from "../../../src/lab/models/tapers.js";
+import { MARK_FEEDBACK, MARK_PARTS, MARK_SUPPLY } from "../../../gain-control/src/models/amps-mark.js";
 import { AC30_PARTS, AC30_PI } from "../../../tone-stack/src/models/snapshots/ac30-tb.js";
 import { BASSMAN_PARTS } from "../../../tone-stack/src/models/snapshots/bassman-5f6a.js";
 import { JCM800_ESTIMATES, JCM800_PARTS } from "../../../tone-stack/src/models/snapshots/jcm800-2203.js";
@@ -132,6 +136,19 @@ export const DRIVES = Object.freeze({
     coupling: SLO_PARTS.piCoupling, leak: SLO_PARTS.gridLeak, stopper: 2.2e3, filter: 50e-6,
     feedback: loop(SLO_PARTS.feedback, { presence: rheostat(SLO_PARTS.presence, 5), depth: Object.freeze({ pot: 1e6, taper: "A", cap: SLO_PARTS.depth.cap, at: 0 }) }),
     source: SLO_ESTIMATES.stackOut, master: { pot: SLO_ESTIMATES.masterTrack, taper: SLO_ESTIMATES.masterTaper, at: 5 },
+  }),
+  // The drawing (assets/schematics), the later board's parts where it gives two, as Gain Control Lab has them: that lab's tail is this one
+  // with what is under it. The graphic EQ's output drives it: its Master is ahead of the EQ, so it is one of the preamp's knobs (preamps.js).
+  mark2cplus: drive({
+    inverter: ltp({ ...MARK_PARTS.pi, rTail: 22e3 }, { leak: MARK_PARTS.piLeak, leakB: 150e3, into: MARK_PARTS.piCoupling, second: 0.1e-6, plateCap: 120e-12 }),
+    node: { volts: MARK_PARTS.bPlus.c, feed: 1e3, filter: 30e-6 },
+    coupling: MARK_PARTS.coupling, leak: MARK_PARTS.gridLeak, stopper: MARK_PARTS.gridStopper, filter: MARK_SUPPLY.c2,
+    feedback: {
+      series: MARK_FEEDBACK.r, shunt: MARK_FEEDBACK.shunt, tap: MARK_FEEDBACK.tapOhm, depth: null,
+      presence: Object.freeze({ wiring: "series", pot: MARK_FEEDBACK.presence.value, taper: MARK_FEEDBACK.presence.taper, at: 5 }),
+      more: Object.freeze({ ends: MARK_FEEDBACK.fixed / 2, seriesCap: MARK_FEEDBACK.c, shuntCap: MARK_FEEDBACK.shuntCap }),
+    },
+    source: MARK_PARTS.piSource,
   }),
   // The 1988 sheet; the plates' balance trimmer centred. V1's two and the overdrive's two draw 0.9 mA each: through the
   // sheet's 2.2k the inverter's plates come to 6 % over the 280 V it prints.

@@ -1,12 +1,15 @@
 /**
  * What each amp has ahead of its power stage: the channel or the jack the guitar is in, the preamp's knobs and its
- * switches, as "Detailed amp control" shows them (ui/preamp-panel.js). The circuits are Tone Stack Lab's: a knob is its
- * stack's own, or one of the snapshot's around it. The Master, Presence, Depth and Cut are the stage's (masters.js). A
+ * switches, as "Detailed amp control" shows them (ui/preamp-panel.js). The circuits are Tone Stack Lab's, the Mark IIC+'s
+ * Gain Control Lab's: a knob is its stack's own, or one of the snapshot's around it. The Master, Presence, Depth and Cut are the stage's (masters.js). A
  * single-ended amp isn't here: its preamp is in the stage's circuit, its knobs on the front panel.
  *
- * An amp's state is flat: `input`, the channel or jack, then each knob (0 to 10) and switch by id.
+ * An amp's state is flat: `input`, the channel or jack, then each knob (0 to 10), graphic EQ slider (dB) and switch by id.
  */
 
+import { MARK_SETTINGS } from "../../../gain-control/src/models/amps-mark.js";
+import { EQ_BANDS } from "../../../gain-control/src/models/graphic-eq.js";
+import { PRESETS as GAIN_CONTROLS } from "../../../gain-control/src/models/presets.js";
 import { plateImpedance } from "../../../src/lab/models/snapshots/stages.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { PRESETS, knobsFor } from "../../../tone-stack/src/models/config.js";
@@ -17,6 +20,7 @@ import { ODS_OD_STAGE, ODS_PARTS, bPlusForPlate } from "../../../tone-stack/src/
 export const PREAMP_KNOBS = Object.freeze([
   { id: "gain", label: "GAIN", step: AMP_KNOB_STEP },
   { id: "volume", label: "VOLUME" },
+  { id: "volume1", label: "VOLUME 1" },
   { id: "brightVolume", label: "BRIGHT VOLUME" },
   { id: "normalVolume", label: "NORMAL VOLUME" },
   { id: "normal", label: "NORMAL VOLUME", step: AMP_KNOB_STEP },
@@ -29,21 +33,30 @@ export const PREAMP_KNOBS = Object.freeze([
   { id: "bass", label: "BASS" },
   { id: "level", label: "LEVEL", step: AMP_KNOB_STEP },
   { id: "ratio", label: "RATIO", step: AMP_KNOB_STEP },
+  { id: "leadDrive", label: "LEAD DRIVE", step: AMP_KNOB_STEP },
+  { id: "leadMaster", label: "LEAD MASTER", step: AMP_KNOB_STEP },
+  { id: "mainMaster", label: "MASTER", step: AMP_KNOB_STEP },
 ].map((k) => Object.freeze({ step: 0, ...k })));
 
 /** Every switch any amp has. */
 export const PREAMP_SWITCHES = Object.freeze([
   { id: "jumper", label: "Jumper" },
   { id: "bright", label: "Bright" },
+  { id: "trebleShift", label: "Treble Shift" },
+  { id: "bassShift", label: "Bass Shift" },
+  { id: "pullBright", label: "Pull Bright" },
+  { id: "pullDeep", label: "Pull Deep" },
   { id: "midBoost", label: "Mid Boost" },
   { id: "jazz", label: "Jazz" },
   { id: "pab", label: "PAB" },
+  { id: "eq", label: "Graphic EQ" },
 ].map(Object.freeze));
 
 /** Where a snapshot has its own knobs, on a level. */
 const stockAt = (id, level = defaultLevel(id)) => Object.fromEntries(ampControls(id, level).map((c) => [c.id, c.stock]));
 const inputs = (label, options) => Object.freeze({ label, options: Object.freeze(options.map(([id, name]) => Object.freeze({ id, label: name }))) });
 const GAIN = "Preamp gain", UNPLUGGED = "Not plugged in";
+const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
 
 /**
  * What drives the ODS's Master on its OD channel: the Ratio's wiper (Ω), its knob at `dial`.
@@ -56,13 +69,17 @@ function ratioWiper(dial) {
   return (lower * above) / (lower + above);
 }
 
+/** The Mark's Volume 1 and tone controls, the network's own, by its names: `gain` is Volume 1. */
+const markStack = ({ volume1, treble, mid, bass }) => ({ gain: volume1, treble, mid, bass });
+
 /**
  * By amp:
  *   input     what the guitar can be plugged into or switched to: { label, options }, none where there is one way in
  *   knobs     the ids it has, `labels` where one has another name on this amp; `switches` likewise
- *   stock     where they are, the stack's knobs aside
+ *   stock     where they are, a Tone Stack Lab stack's knobs aside
  *   front     a state as the front end takes it (front-ends.js): the snapshot's `level`, `settings` and `ampBright`,
- *             the stack's switches, and the one channel that is `plugged`
+ *             the stack's switches, and the one channel that is `plugged`; a Gain Control Lab amp's `brightOn`, `switches`,
+ *             `settings` and `knobs`
  *   hints     a line under a control, in a state
  *   idle      knobs that do nothing in a state, greyed out; `hidden` another channel's, out of sight
  *   source    what drives the stage in a state (Ω), where it isn't always the drive's own `source` (drives.js)
@@ -137,6 +154,21 @@ const AMPS = Object.freeze({
       normalGain: GAIN, odGain: GAIN, bright: ampBrightTitle("slo100", input),
     }),
   },
+  mark2cplus: {
+    knobs: ["volume1", "treble", "mid", "bass", "leadDrive", "leadMaster", "mainMaster", ...EQ_BANDS.map(({ id }) => id)],
+    switches: ["bright", "trebleShift", "bassShift", "pullBright", "pullDeep", "eq"],
+    stock: () => { const { knobs: { gain, ...tone }, brightOn, switches } = GAIN_CONTROLS.mark2cplus; return { volume1: gain, ...tone, ...MARK_SETTINGS, bright: brightOn, ...switches }; },
+    front: (state) => ({
+      brightOn: state.bright, switches: pick(state, ["trebleShift", "bassShift"]), settings: pick(state, Object.keys(MARK_SETTINGS)), knobs: markStack(state),
+    }),
+    idle: ({ eq }) => (eq ? [] : EQ_BANDS.map(({ id }) => id)),
+    hints: ({ eq }) => ({
+      volume1: "Gain into the lead stages", leadDrive: "Gain of the lead stages", leadMaster: "Level out of them", mainMaster: "Drive into the EQ and the power amp",
+      bright: "Volume 1, pulled: more treble, most at low settings", trebleShift: "Treble, pulled: more mids and upper mids", bassShift: "Bass, pulled: more bass and low mids",
+      pullBright: "Lead Master, pulled: more gain in the lead stages above the bass", pullDeep: "Master, pulled: more bass and low mids into the EQ",
+      eq: eq ? "In dB, between Master and the power amp. Turning the masters up flattens it" : "Out",
+    }),
+  },
   ods124: {
     input: inputs("CHANNEL", [["clean", "Clean"], ["od", "OD"]]),
     knobs: ["volume", "treble", "mid", "bass", "level", "ratio"], switches: ["bright", "midBoost", "jazz", "pab"],
@@ -157,15 +189,14 @@ const AMPS = Object.freeze({
 /** Whether an amp has a preamp of its own ahead of the stage. */
 export const hasPreamp = (id) => Object.hasOwn(AMPS, id);
 
-/** The knobs of an amp's that are its stack's. */
-const stackKnobs = (id) => knobsFor(id).filter((k) => AMPS[id].knobs.includes(k));
-const pick = (from, keys) => Object.fromEntries(keys.map((k) => [k, from[k]]));
+/** The knobs of an amp's that are its Tone Stack Lab stack's, if that is where it is from. */
+const stackKnobs = (id) => (Object.hasOwn(PRESETS, id) ? knobsFor(id).filter((k) => AMPS[id].knobs.includes(k)) : []);
 
 /** An amp's preamp as it comes: {} for a single-ended one. */
-export const stockPreamp = (id) => (hasPreamp(id) ? { ...pick(PRESETS[id].knobs, stackKnobs(id)), ...AMPS[id].stock() } : {});
+export const stockPreamp = (id) => (hasPreamp(id) ? { ...pick(PRESETS[id]?.knobs, stackKnobs(id)), ...AMPS[id].stock() } : {});
 
-/** A state over an amp's Tone Stack Lab config: `knobs` the stack's own, the rest as `front` above. */
-export const preampFront = (id, state) => ({ ...AMPS[id].front(state), knobs: pick(state, stackKnobs(id)) });
+/** A state over an amp's config in its own lab: `knobs` the stack's own, the rest as `front` above. */
+export const preampFront = (id, state) => ({ knobs: pick(state, stackKnobs(id)), ...AMPS[id].front(state) });
 
 /** What drives the stage in a state (Ω), null where it is the drive's own `source`. */
 export const preampSource = (id, state) => (hasPreamp(id) ? AMPS[id].source?.(state) ?? null : null);

@@ -9,7 +9,7 @@
 import "../../../src/lab/dsp/lab-worklet.js";
 import { installTubeTables } from "../../../src/lab/dsp/snapshot-chain.js";
 import { decodeTubeData } from "../../../src/lab/dsp/tube-data.js";
-import { TONE_STACK } from "../../../tone-stack/src/dsp/stack-engine.js";
+import { FRONT_NETWORK } from "./front-network.js";
 import { PowerEngine } from "./power-engine.js";
 
 const METER_HZ = 30;
@@ -18,7 +18,7 @@ const HOLD = Object.freeze({});
 class PowerProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
-      ...TONE_STACK.knobs.map((name) => ({ name, defaultValue: 5, minValue: 0, maxValue: 10, automationRate: "a-rate" })),
+      ...FRONT_NETWORK.knobs.map((name) => ({ name, defaultValue: 5, minValue: 0, maxValue: 10, automationRate: "a-rate" })),
       { name: "specVersion", defaultValue: 0, minValue: 0, maxValue: 16777216, automationRate: "k-rate" },
     ];
   }

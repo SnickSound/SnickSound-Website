@@ -44,7 +44,7 @@ const P = Object.freeze({
   coupling: 0.1e-6, gridLeak: 220e3, gridStopper: 2.2e3, raa: 2.2e3,
 });
 
-/** `iPre`: the inverter's, preamp's and reverb's draw, from the same sum as the supplies. */
+/** `iPre`: the inverter's, preamp's and reverb's draw, from the same sum as the supplies. `c2` the screens' cap. */
 const SUPPLY = Object.freeze({ ...SLO_SUPPLY, c2: 30e-6, iPre: 14.3e-3 });
 
 const GUARD_HZ = 14000;
@@ -157,6 +157,9 @@ export function markPower(speaker, presence) {
   const rIn = ltpInputImpedance({ mu: inverter.mu, rp: inverter.rp, rl1: P.pi.rl1, rl2: P.pi.rl2, rk: P.pi.rk, rTail: P.tail, rg: P.piLeak });
   return [{ type: "hp", hz: 1 / (2 * Math.PI * P.piCoupling * rIn) }, ...feedbackLift({ series, factor }), ...power];
 }
+
+/** Its power section's parts, for Power Amp Lab, which solves them as one circuit. */
+export { P as MARK_PARTS, SUPPLY as MARK_SUPPLY, FEEDBACK as MARK_FEEDBACK };
 
 /** From V1B's grid to the speaker. */
 export const markStages = (settings, speaker) => [...leadPreamp(settings), ...graphicEq(settings), ...markPower(speaker, settings.presence)];

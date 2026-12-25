@@ -60,7 +60,7 @@ function singleView(config, read, controls, state) {
 
 function pairView(config, read, controls, state) {
   const { drive, screen, perSide } = config, { inverter: p, feedback, cut } = drive, now = read[state], node = nodeVolts(drive, now), { load, beside } = drive.node;
-  const wiring = wiringOf(drive, controls), master = { own: drive.master, true: TRUE_MASTER, dual: DUAL_GANG, cross: CROSS_LINE }[wiring], { presence, depth } = feedback ?? {};
+  const wiring = wiringOf(drive, controls), master = { own: drive.master, true: TRUE_MASTER, dual: DUAL_GANG, cross: CROSS_LINE }[wiring], { presence, depth, more } = feedback ?? {};
   const [outA, outB] = inverterIdle(drive, node).outs, split = p.kind === "cathodyne", cathode = config.bias.kind === "cathode";
   return {
     layout: {
@@ -70,11 +70,12 @@ function pairView(config, read, controls, state) {
     values: {
       master: master && pot(master), bright: wiring === "own" && master.bright ? formatCapacitance(master.bright) : null, safety: formatResistance(DUAL_GANG.safety), into: formatCapacitance(p.into), triode: p.tube,
       ...(split ? { plateA: formatResistance(p.plate), rk: formatResistance(p.bias) }
-        : { plateA: formatResistance(p.plates[0]), plateB: formatResistance(p.plates[1]), rk: formatResistance(p.rk), second: formatCapacitance(p.second) }),
+        : { plateA: formatResistance(p.plates[0]), plateB: formatResistance(p.plates[1]), rk: formatResistance(p.rk), second: formatCapacitance(p.second), leakB: formatResistance(p.leakB ?? p.leak), plateCap: p.plateCap && formatCapacitance(p.plateCap) }),
       tail: formatResistance(p.tail), leak: formatResistance(p.leak), across: p.across && formatCapacitance(p.across),
       ...(cut && { cut: pot(cut), cutCap: formatCapacitance(cut.cap) }),
       ...(feedback && { feedbackTap: `${feedback.tap} Ω tap`, shunt: formatResistance(feedback.shunt) }),
-      ...(presence && { presenceCap: formatCapacitance(presence.cap), presence: pot({ pot: feedback.shunt, ...presence }) }),
+      ...(more && { end: formatResistance(more.ends), seriesCap: formatCapacitance(more.seriesCap), shuntCap: formatCapacitance(more.shuntCap) }),
+      ...(presence && { presenceCap: presence.cap && formatCapacitance(presence.cap), presence: pot({ pot: feedback.shunt, ...presence }) }),
       ...(depth && { depthCap: formatCapacitance(depth.cap), depth: pot(depth) }),
     },
     readings: {

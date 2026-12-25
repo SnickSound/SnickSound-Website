@@ -37,7 +37,12 @@ const SPLIT = Object.freeze({ x: 330, grid: 240, k: 392, j: 466 });
 const X_CUT = 602;
 /** The cathodes' own resistor and cap, and their chips. */
 const BIAS = Object.freeze({ xr: 832, xc: 903, y0: 352, y1: 426, chips: 478 });
-const DEPTH = Object.freeze({ x0: 966, x1: 1042 });
+/** A rheostat in the feedback's own line: a Depth, or a Presence wired that way. */
+const IN_LINE = Object.freeze({ x0: 966, x1: 1042 });
+/** Where the feedback has more in it: the resistors after its own and before it, the tail's end between, and the cap across the shunt. */
+const ENDS = Object.freeze([[484, 530], [866, 912]]), X_TAIL = 548, X_SHUNT_C = 400;
+/** The cap across the second plate's resistor. */
+const X_PLATE_C = 322;
 const X_PRES = 228;
 
 /** The grids' own Masters: the dual gang's wipers and the resistor that keeps a lifted one biased, the cross-line pot. */
@@ -47,7 +52,7 @@ const X_GANG = 650, X_SAFETY = 690, X_CROSS = 690;
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
  * @param {{ inverter: "ltp" | "cathodyne", cathode: boolean, cut: boolean, feedback: boolean, two: boolean, stopper: boolean, choke: boolean,
- *           suppressor: boolean, resistive: boolean, wiring: string, presence: "rheostat" | "wiper" | null, preamp: boolean, beside: boolean }} layout  `cathode` the power
+ *           suppressor: boolean, resistive: boolean, wiring: string, presence: "rheostat" | "wiper" | "series" | null, preamp: boolean, beside: boolean }} layout  `cathode` the power
  *           tubes' bias, `wiring` the Master's, `preamp` and `beside` whether the rest of the preamp takes from the inverter's node, from the screens'
  * @param {Object<string, string>} values  what is drawn with its value; a part an amp lacks has none
  */
@@ -138,6 +143,13 @@ function draw(g, addChip, layout, values) {
     nodeDot(g, xb, Y_RAIL);
     label(xa - 14, 138, values.plateA, "end");
     label(xb + 14, 138, values.plateB);
+    if (values.plateCap) {
+      nodeDot(g, X_PLATE_C, Y_RAIL);
+      across(X_PLATE_C, Y_RAIL, 190, 134);
+      wire(`M ${X_PLATE_C} 190 L ${xb} 190`);
+      nodeDot(g, xb, 190);
+      label(X_PLATE_C - 20, 138, values.plateCap, "end");
+    }
     wire(`M ${xa} ${PI.plateA} L ${xa} ${yT - rT} M ${xb} ${PI.plateB} L ${xb} ${yT - rT}`, true);
     nodeDot(g, xa, PI.plateA, true);
     nodeDot(g, xb, PI.plateB, true);
@@ -149,13 +161,19 @@ function draw(g, addChip, layout, values) {
     drop(xk, yK, yTail, yK + 8, yTail - 8);
     label(xk + 14, (yK + yTail) / 2 + 4, values.rk);
     nodeDot(g, xk, yTail);
-    drop(xk, yTail, feedback ? Y_FB : yTail + 104, yTail + 34, yTail + 94);
-    label(xk + 14, yTail + 68, values.tail);
+    if (values.end) {
+      // Past the second grid's cap, to the far side of the last resistor in the feedback's line.
+      const y = Y_FB - 34;
+      drop(xk, yTail, y, yTail + 24, yTail + 84);
+      wire(`${hopping(y, xk, X_TAIL, [X_C2])} L ${X_TAIL} ${Y_FB}`);
+      nodeDot(g, X_TAIL, Y_FB);
+    } else drop(xk, yTail, feedback ? Y_FB : yTail + 104, yTail + 34, yTail + 94);
+    label(xk + 14, yTail + (values.end ? 58 : 68), values.tail);
     // The grids' leaks to the tail's top; the second grid's cap to the feedback, or to ground without any.
     for (const x of [X_GA, X_GB]) drop(x, yT, yTail, yT + 28, yT + 84);
     wire(`M ${X_GA} ${yTail} L ${X_GB} ${yTail}`);
     label(X_GA - 13, yT + 60, values.leak, "end");
-    label(X_GB - 13, yT + 60, values.leak, "end");
+    label(X_GB - 13, yT + 60, values.leakB, "end");
     wire(`M ${xb + rT} ${yT} L ${X_C2} ${yT}`);
     nodeDot(g, X_GB, yT);
     across(X_C2, yT, feedback ? Y_FB : 524, 500);
@@ -296,35 +314,54 @@ function draw(g, addChip, layout, values) {
 
   // --- The feedback, from its own tap ------------------------------------------------------------------
   if (feedback) {
-    const yTap = OUT.y0 + 5 * (OUT.y1 - OUT.y0) / 8;
+    const yTap = OUT.y0 + 5 * (OUT.y1 - OUT.y0) / 8, inLine = values.depth ? "depth" : presenceWiring === "series" ? "presence" : null;
+    // From the tap leftwards, around what is in its line.
+    const breaks = [...(inLine ? [[IN_LINE.x0, IN_LINE.x1]] : []), ...(values.end ? [ENDS[1]] : []), X_STOP, ...(values.end ? [ENDS[0]] : [])];
     nodeDot(g, OT.x2, yTap);
-    wire(`M ${OT.x2} ${yTap} L ${X_TAP} ${yTap} L ${X_TAP} ${Y_FB} ${values.depth ? `L ${DEPTH.x1} ${Y_FB} M ${DEPTH.x0} ${Y_FB}` : ""} L ${X_STOP[1]} ${Y_FB} M ${X_STOP[0]} ${Y_FB} L ${presenceWiring === "rheostat" ? X_PRES : xk} ${Y_FB}`);
+    wire(`M ${OT.x2} ${yTap} L ${X_TAP} ${yTap} L ${X_TAP} ${Y_FB} ${breaks.map(([x0, x1]) => `L ${x1} ${Y_FB} M ${x0} ${Y_FB}`).join(" ")} L ${presenceWiring === "rheostat" ? X_PRES : xk} ${Y_FB}`);
     label(X_TAP + 7, yTap + 30, values.feedbackTap);
     part(resistorH(X_STOP[0], X_STOP[1], Y_FB, 4));
     chip("RFB", (X_STOP[0] + X_STOP[1]) / 2, Y_FB + 44, "FEEDBACK");
-    reading("feedback", X_STOP[1] + 14, Y_FB - 10);
+    reading("feedback", X_STOP[1] + (values.seriesCap ? 26 : 14), Y_FB - (values.end ? 16 : 10));
+    if (values.end) for (const [x0, x1] of ENDS) { part(resistorH(x0, x1, Y_FB, 4)); label((x0 + x1) / 2, Y_FB + 21, values.end, "middle"); }
+    if (values.seriesCap) {
+      const [x0, x1] = [X_STOP[0] - 14, X_STOP[1] + 14], mid = (x0 + x1) / 2, y = Y_FB - 26;
+      for (const at of [x0, x1]) nodeDot(g, at, Y_FB);
+      wire(`M ${x0} ${Y_FB} L ${x0} ${y} L ${mid - 5} ${y} M ${mid + 5} ${y} L ${x1} ${y} L ${x1} ${Y_FB}`);
+      capH(g, mid, y);
+      label(mid, y - 16, values.seriesCap, "middle");
+    }
+    if (values.shuntCap) {
+      nodeDot(g, X_SHUNT_C, Y_FB);
+      across(X_SHUNT_C, Y_FB, Y_FB + 64, Y_FB + 33);
+      groundAt(g, X_SHUNT_C, Y_FB + 74);
+      label(X_SHUNT_C + 20, Y_FB + 37, values.shuntCap);
+    }
     for (const at of [xk, X_C2]) nodeDot(g, at, Y_FB);
     drop(xk, Y_FB, Y_FB + 64, Y_FB + 10, Y_FB + 56);
     groundAt(g, xk, Y_FB + 74);
-    if (values.depth) {
-      // A rheostat with a cap across it: what is in the circuit is left of the wiper, none of it with the knob down.
-      const { x0, x1 } = DEPTH, mid = (x0 + x1) / 2, yCap = Y_FB - 28, yLead = Y_FB + 28;
+    if (inLine) {
+      // A rheostat, the Depth's with a cap across it: what is in the circuit is left of the wiper, none of it with the knob down.
+      const { x0, x1 } = IN_LINE, mid = (x0 + x1) / 2, yCap = Y_FB - 28, yLead = Y_FB + 28;
       part(resistorH(x0, x1, Y_FB, 6));
-      for (const at of [x0 - 12, x1 + 12]) nodeDot(g, at, Y_FB);
-      wire(`M ${x0 - 12} ${Y_FB} L ${x0 - 12} ${yCap} L ${mid - 5} ${yCap} M ${mid + 5} ${yCap} L ${x1 + 12} ${yCap} L ${x1 + 12} ${yLead}`);
-      capH(g, mid, yCap);
-      label(x1 + 20, yCap + 4, values.depthCap);
-      label(mid, yLead + 18, "DEPTH", "middle");
-      label(mid, yLead + 33, values.depth, "middle");
+      nodeDot(g, x1 + 12, Y_FB);
+      if (inLine === "depth") {
+        nodeDot(g, x0 - 12, Y_FB);
+        wire(`M ${x0 - 12} ${Y_FB} L ${x0 - 12} ${yCap} L ${mid - 5} ${yCap} M ${mid + 5} ${yCap} L ${x1 + 12} ${yCap} L ${x1 + 12} ${yLead}`);
+        capH(g, mid, yCap);
+        label(x1 + 20, yCap + 4, values.depthCap);
+      } else wire(`M ${x1 + 12} ${Y_FB} L ${x1 + 12} ${yLead}`);
+      label(mid, yLead + 18, inLine.toUpperCase(), "middle");
+      label(mid, yLead + 33, values[inLine], "middle");
       const arrow = s("path", { class: "wiper" }, g), lead = wire("");
-      turned("depth", (share) => {
+      turned(inLine, (share) => {
         const at = x0 + share * (x1 - x0);
         arrow.setAttribute("d", `M ${at} ${Y_FB + 8} L ${at - 6} ${Y_FB + 19} L ${at + 6} ${Y_FB + 19} Z`);
         lead.setAttribute("d", `M ${at} ${Y_FB + 19} L ${at} ${yLead} L ${x1 + 12} ${yLead}`);
       });
     }
     const xp = X_PRES;
-    if (!presenceWiring) label(xk + 14, Y_FB + 37, values.shunt);
+    if (!presenceWiring || presenceWiring === "series") label(xk + 14, Y_FB + 37, values.shunt);
     else if (presenceWiring === "rheostat") {
       // A cap and a rheostat across the shunt.
       const y0 = Y_FB + 30, y1 = Y_FB + 78;

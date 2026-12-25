@@ -38,9 +38,10 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   const outs = p.kind === "ltp" ? ["pa", "pb"] : ["pa", "k"], { cgk, cgp } = TRIODE_C[p.tube];
   c.c.push(["ga", "k", cgk], ["ga", "pa", cgp]);
   if (p.kind === "ltp") {
-    c.r.push(["ga", "t", p.leak], ["gb", "t", p.leak], ["k", "t", p.rk], ["t", f, p.tail], ["bp", "pa", p.plates[0]], ["bp", "pb", p.plates[1]]);
+    c.r.push(["ga", "t", p.leak], ["gb", "t", p.leakB ?? p.leak], ["k", "t", p.rk], ["t", feedback?.more ? "ft" : f, p.tail], ["bp", "pa", p.plates[0]], ["bp", "pb", p.plates[1]]);
     c.c.push(["gb", f, p.second], ["gb", "k", cgk], ["gb", "pb", cgp]);
     if (p.across) c.c.push(["pa", "pb", p.across]);
+    if (p.plateCap) c.c.push(["bp", "pb", p.plateCap]);
   } else {
     c.r.push(["ga", "j", p.leak], ["k", "j", p.bias], ["j", "0", p.tail], ["bp", "pa", p.plate]);
   }
@@ -67,20 +68,24 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   // Feedback from its tap: as many volts as the turns give it of the speaker's.
   if (feedback) {
     c.w.push(["fb", "0", "m", -Math.sqrt(feedback.tap / primary)]);
-    if (feedback.depth) {
+    const { presence, more } = feedback, turn = presence && taper(presence.taper, knob(presence, "presence") / 10);
+    if (presence?.wiring === "series") {
+      // The rheostat with the first of the ends.
+      c.r.push(["fb", "d", Math.max(END_STOP, turn * presence.pot) + more.ends], ["d", "ft", feedback.series], ["ft", f, more.ends]);
+      c.c.push(["d", "ft", more.seriesCap], [f, "0", more.shuntCap]);
+    } else if (feedback.depth) {
       // In the circuit at 0 too, on its end stop: turned up, it finds its cap in place.
       const { taper: law, pot, cap } = feedback.depth;
       c.r.push(["fb", "d", Math.max(END_STOP, taper(law, knob(feedback.depth, "depth") / 10) * pot)], ["d", f, feedback.series]);
       c.c.push(["fb", "d", cap]);
     } else c.r.push(["fb", f, feedback.series]);
-    const { presence } = feedback, turn = presence && taper(presence.taper, knob(presence, "presence") / 10);
     if (presence?.wiring === "wiper") {
       const lower = Math.min(feedback.shunt - END_STOP, Math.max(END_STOP, turn * feedback.shunt));
       c.r.push([f, "pr", feedback.shunt - lower], ["pr", "0", lower]);
       c.c.push(["pr", "0", presence.cap]);
     } else {
       c.r.push([f, "0", feedback.shunt]);
-      if (presence) { c.c.push([f, "pr", presence.cap]); c.r.push(["pr", "0", Math.max(END_STOP, (1 - turn) * presence.pot)]); }
+      if (presence?.wiring === "rheostat") { c.c.push([f, "pr", presence.cap]); c.r.push(["pr", "0", Math.max(END_STOP, (1 - turn) * presence.pot)]); }
     }
   }
 

@@ -1,6 +1,6 @@
 /**
- * The listening front ends: each amp's preamp and tone stack from Tone Stack Lab, up to its phase
- * inverter, as the shared amp engine plays them (lab/dsp/amp-engine.js). Approximate, for hearing the
+ * The listening front ends: each amp's preamp and tone stack from Tone Stack Lab, the Mark IIC+'s from Gain
+ * Control Lab, up to its phase inverter, as the shared amp engine plays them (lab/dsp/amp-engine.js). Approximate, for hearing the
  * power stage in context; nothing here is plotted. They put out volts, as loaded by the inverter, or at
  * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit. A
  * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack.
@@ -10,6 +10,10 @@
 import { toneGain } from "../../../src/lab/audio/generators.js";
 import { polarity } from "../../../src/lab/dsp/snapshot-chain.js";
 import { DI_VOLTS_PER_FS } from "../../../src/lab/models/snapshots/stages.js";
+import { ampCab } from "../../../gain-control/src/models/amps.js";
+import { audioSpec as gainControlSpec } from "../../../gain-control/src/models/audio-spec.js";
+import { configFromPreset as gainControlConfig } from "../../../gain-control/src/models/config.js";
+import { PRESETS as GAIN_CONTROLS } from "../../../gain-control/src/models/presets.js";
 import { audioSpec, configFromPreset } from "../../../tone-stack/src/models/config.js";
 import { PRESETS } from "../../../tone-stack/src/models/presets.js";
 import { WIRE } from "../dsp/front-network.js";
@@ -23,8 +27,12 @@ import { preampFront, stockPreamp } from "./preamps.js";
  */
 const REPLACED = Object.freeze({
   "5e3": ["hp", "block"], "5f6a": ["tilt", "nfb"], ab763: ["hp", "lp", "nfb"], ac30tb: [], 1959: ["tilt", "nfb"],
-  jcm800: ["tilt", "nfb"], slo100: ["tilt", "nfb"], ods124: ["hp", "tilt", "nfb"],
+  jcm800: ["tilt", "nfb"], slo100: ["tilt", "nfb"], mark2cplus: ["hp", "tilt", "tilt", "nfb"], ods124: ["hp", "tilt", "nfb"],
 });
+/** Gain Control Lab's listening amp behind its circuit, for the amps that come from there. */
+const GAIN_CONTROL_AMPS = Object.freeze({ mark2cplus: GAIN_CONTROLS.mark2cplus.amp });
+/** Whether an amp's front end is Gain Control Lab's. */
+const isGainControl = (id) => Object.hasOwn(GAIN_CONTROL_AMPS, id);
 /** The stacks that feed the inverter themselves: its input capacitance is the circuit's here, not theirs. */
 const INTO_INVERTER = Object.freeze(["5f6a", "1959", "ac30tb", "jcm800", "slo100"]);
 /** Those with no Master: the inverter is their load `RL`, and a true master joins it there. */
@@ -40,10 +48,10 @@ export const FRONT_ENDS = Object.freeze(Object.keys(REPLACED));
 const SINGLE_CABS = Object.freeze({ "5f1": "deluxe-1x12", "5f2a": "deluxe-1x12", "5f1hw": "deluxe-1x12", axp1: "deluxe-1x12" });
 
 /** The cab each amp is voiced with. */
-export const cabOf = (id) => SINGLE_CABS[id] ?? PRESETS[id].cab;
+export const cabOf = (id) => SINGLE_CABS[id] ?? (isGainControl(id) ? ampCab(GAIN_CONTROL_AMPS[id]) : PRESETS[id].cab);
 
 /** A sine straight into each power amp (V, peak): three times what its gain at 1 kHz makes full power of, the Master full up. */
-const DIRECT_VOLTS = Object.freeze({ "5e3": 53, "5f6a": 11, ab763: 16, ac30tb: 1.5, 1959: 8, jcm800: 8, slo100: 14, ods124: 9 });
+const DIRECT_VOLTS = Object.freeze({ "5e3": 53, "5f6a": 11, ab763: 16, ac30tb: 1.5, 1959: 8, jcm800: 8, slo100: 14, mark2cplus: 11, ods124: 9 });
 
 /** No preamp: a wire, `g` volts for full scale. */
 const wire = (id, name, g, sign) => ({
@@ -53,7 +61,7 @@ const wire = (id, name, g, sign) => ({
 
 /** An amp's front end with its preamp in a `state` (preamps.js). */
 export function frontFromPreset(id, state = stockPreamp(id)) {
-  const c = configFromPreset(id), { knobs, ...rest } = preampFront(id, state);
+  const c = (isGainControl(id) ? gainControlConfig : configFromPreset)(id), { knobs, ...rest } = preampFront(id, state);
   return { ...c, ...(INTO_INVERTER.includes(id) && { miller: false }), ...rest, knobs: { ...c.knobs, ...knobs, ...OWN_MASTER[id] } };
 }
 
@@ -72,11 +80,13 @@ function pluggedInto(channel, { id, pre, ...rest }) {
 }
 
 /**
- * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`, and the one channel `plugged`
+ * @param {object} front  a Tone Stack Lab config with its amp's `level`, `settings` and `ampBright`, and the one channel `plugged`;
+ *        or a Gain Control Lab one with its amp's `settings`
  * @returns the engine's spec, its snapshot cut at the inverter and played as above, and `sign`: −1 where the front end inverts
  */
 export function frontSpec(front) {
-  const spec = audioSpec(front, front.level, undefined, { ampBright: front.ampBright, ampSettings: front.settings });
+  const spec = isGainControl(front.preset) ? gainControlSpec(front, { amp: GAIN_CONTROL_AMPS[front.preset], settings: front.settings })
+    : audioSpec(front, front.level, undefined, { ampBright: front.ampBright, ampSettings: front.settings });
   if (front.plugged) spec.snapshot = pluggedInto(front.plugged, spec.snapshot);
   const { pre, post } = spec.snapshot;
   const at = post.findIndex((d) => d.label === "PI"), own = REPLACED[front.preset], cut = post.slice(at - own.length, at).map((d) => d.type);

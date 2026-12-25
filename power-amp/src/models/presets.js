@@ -1,6 +1,6 @@
 /**
- * Stock power stages. The push-pull ones take their values from Tone Stack Lab's snapshots, so the
- * labs can't drift apart; what this lab adds is the output transformer (output-transformers.js), with
+ * Stock power stages. The push-pull ones take their values from Tone Stack Lab's snapshots, the Mark IIC+'s
+ * from Gain Control Lab's, so the labs can't drift apart; what this lab adds is the output transformer (output-transformers.js), with
  * its own primary where the snapshot's differs. The 5F1s and the 5F2-A have Amp Workbench's values.
  * Screen and plate volts come out of the parts here: only the plates' node is given, or its winding.
  *
@@ -26,6 +26,7 @@ import { AC30_PARTS, AC30_SUPPLY } from "../../../tone-stack/src/models/snapshot
 import { BASSMAN_PARTS, BASSMAN_SUPPLY } from "../../../tone-stack/src/models/snapshots/bassman-5f6a.js";
 import { JCM800_PARTS } from "../../../tone-stack/src/models/snapshots/jcm800-2203.js";
 import { ODS_PARTS, ODS_SUPPLY } from "../../../tone-stack/src/models/snapshots/ods-124.js";
+import { MARK_PARTS, MARK_SUPPLY } from "../../../gain-control/src/models/amps-mark.js";
 import { SLO_PARTS, SLO_SUPPLY } from "../../../tone-stack/src/models/snapshots/slo-100.js";
 import { PLEXI_PARTS, PLEXI_SUPPLY } from "../../../tone-stack/src/models/snapshots/super-lead-1959.js";
 import { TWEED_5E3_PARTS, TWEED_5E3_SUPPLY } from "../../../tone-stack/src/models/snapshots/tweed-5e3.js";
@@ -72,6 +73,8 @@ export const PRESETS = Object.freeze({
   jcm800: fromSnapshot("jcm800", "JCM800 2203", "EL34", { power: JCM800_PARTS.power, supply: PLEXI_SUPPLY, transformer: "pp100", choke: 5 }),
   // 2.2k plate to plate here; the snapshot still has 1.9k.
   slo100: fromSnapshot("slo100", "SLO-100", "6L6GC", { power: SLO_PARTS.power, supply: SLO_SUPPLY, primary: 2200, transformer: "pp100hifi", choke: 3 }),
+  // The Mark's own transformers are unknown: both are the SLO's, with its volts and its idle current (amps-mark.js).
+  mark2cplus: fromSnapshot("mark2cplus", "Mark IIC+", "6L6GC", { power: SLO_PARTS.power, supply: MARK_SUPPLY, primary: MARK_PARTS.raa, transformer: "pp100hifi", choke: 3 }),
   ods124: fromSnapshot("ods124", "Overdrive Special #124", "6L6GC", { power: ODS_PARTS.power, supply: ODS_SUPPLY, perSide: 2, transformer: "pp100w", choke: 4 }),
   "5f1": Object.freeze({ id: "5f1", name: "5F1 Featherweight", ...TWEED_SINGLE, drive: DRIVES["5f1"] }),
   "5f2a": Object.freeze({ id: "5f2a", name: "5F2-A Ivy League", ...TWEED_SINGLE, drive: DRIVES["5f2a"] }),

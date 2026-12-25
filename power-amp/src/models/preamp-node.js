@@ -8,6 +8,9 @@ import { cathodyneBias, ltpBias, solveIncreasing, triodeBias } from "../../../sr
 import { par } from "./circuit-parts.js";
 import { TRIODES } from "./drives.js";
 
+/** What is under a long-tail pair's tail at rest (Ω): the feedback's resistors, its winding a short, a Depth or a Presence among them at 0. */
+const underTail = ({ shunt, series, more }) => (more ? par(shunt + more.ends, series + more.ends) : par(shunt, series));
+
 /** The inverter's DC point on `volts`: its current, its triodes' grid and plate volts to the cathode, and its two outputs' to ground. */
 export function inverterIdle(drive, volts) {
   const { inverter: p, feedback } = drive, tube = TRIODES[p.tube];
@@ -15,7 +18,7 @@ export function inverterIdle(drive, volts) {
     const b = cathodyneBias({ tube, bPlus: volts, rPlate: p.plate, rBias: p.bias, rTail: p.tail });
     return { amps: b.i0, triodes: [[b.vgk0, b.vp0 - b.vk0]], outs: [b.vp0, b.vk0] };
   }
-  const tail = p.tail + (feedback ? par(feedback.shunt, feedback.series) : 0);
+  const tail = p.tail + (feedback ? underTail(feedback) : 0);
   const b = ltpBias({ tube, bPlus: volts, rl1: p.plates[0], rl2: p.plates[1], rk: p.rk, rTail: tail }), vgk = b.vt0 - b.vk0;
   return { amps: b.ia0 + b.ib0, triodes: [[vgk, b.vpa0 - b.vk0], [vgk, b.vpb0 - b.vk0]], outs: [b.vpa0, b.vpb0] };
 }

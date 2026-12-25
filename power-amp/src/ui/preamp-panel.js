@@ -1,7 +1,11 @@
 /** "Detailed amp control": the preamp ahead of the stage, its channel, knobs and switches (models/preamps.js), in the labs' dialog. */
 
+import { EQ_BANDS, EQ_RANGE_DB } from "../../../gain-control/src/models/graphic-eq.js";
 import { createAmpControls } from "../../../src/lab/ui/amp-controls.js";
 import { PREAMP_KNOBS, PREAMP_SWITCHES, hasPreamp, preampView, samePreamp, stockPreamp } from "../models/preamps.js";
+
+/** The Mark's sliders, as Gain Control Lab has them. */
+const GRAPHIC_EQ = Object.freeze({ label: "Graphic EQ", switchId: "eq", min: -EQ_RANGE_DB, max: EQ_RANGE_DB, format: (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`, bands: EQ_BANDS });
 
 /**
  * @param {Object} o
@@ -13,7 +17,7 @@ export function createPreampPanel({ button, dialog, onInput }) {
   const controls = createAmpControls({
     dialog, title: "Detailed amp control", stock: {}, format: (v) => v.toFixed(1),
     note: "The preamp ahead of this power stage: heard, and seen on the scope and the plate curves while it plays.",
-    choice: "input", settings: PREAMP_KNOBS, switches: PREAMP_SWITCHES, onInput,
+    choice: "input", settings: PREAMP_KNOBS, faders: GRAPHIC_EQ, switches: PREAMP_SWITCHES, onInput,
   });
   button.addEventListener("click", controls.open);
   return {

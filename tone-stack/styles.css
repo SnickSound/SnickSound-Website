@@ -1408,6 +1408,67 @@
   .amp-controls-knob { flex-basis: calc(50% - 5px); }
 }
 
+/* A graphic EQ in the detailed amp control (src/lab/ui/fader.js). */
+.amp-controls-faders {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+}
+.amp-controls-faders[hidden] { display: none; }
+.amp-controls-faders > div { flex: 1 1 0; min-width: 0; }
+.fader { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fader-label { color: var(--vellum); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; }
+.fader-track {
+  appearance: none;
+  -webkit-appearance: none;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 34px;
+  height: 116px;
+  margin: 0;
+  /* The slot, and a line across it at 0. */
+  background:
+    linear-gradient(var(--bg-deep), var(--bg-deep)) center / 5px 100% no-repeat,
+    linear-gradient(var(--steel), var(--steel)) center / 100% 1px no-repeat;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.fader-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 14px;
+  background: linear-gradient(180deg, #b9c7d4 0 5px, var(--amber) 5px 8px, #7f93a6 8px);
+  border: 1px solid var(--navy-sunken);
+  border-radius: 2px;
+}
+.fader-track::-moz-range-thumb {
+  width: 26px;
+  height: 14px;
+  background: linear-gradient(180deg, #b9c7d4 0 5px, var(--amber) 5px 8px, #7f93a6 8px);
+  border: 1px solid var(--navy-sunken);
+  border-radius: 2px;
+}
+.fader-track:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.fader-value {
+  min-width: 36px;
+  padding: 1px 5px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: 2px;
+  color: var(--vellum);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+}
+.fader[data-modified="true"] .fader-value { border-color: var(--amber); }
+.fader[data-disabled="true"] { opacity: 0.45; }
+.fader[data-disabled="true"] .fader-track { cursor: default; }
+
 /* Static preset reference table below the lab. */
 .lab-preset-table-wrap {
   width: 100%;

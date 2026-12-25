@@ -56,7 +56,7 @@
 .amp-controls-choice { display: grid; justify-items: start; gap: 6px; }
 .amp-controls-choice[hidden] { display: none; }
 .amp-controls-choice p { margin: 0; color: var(--vellum-muted); font-size: 11.5px; }
-.amp-controls-switch .btn { flex: none; min-width: 112px; white-space: nowrap; }
+.amp-controls-switch .btn { flex: none; min-width: 132px; white-space: nowrap; }
 
 .readouts {
   display: grid;
