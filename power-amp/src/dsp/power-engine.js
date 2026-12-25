@@ -60,7 +60,9 @@ export class PowerEngine {
     this.tap = new Float64Array(n);
     this.high = new Float64Array(this.factor * n);
     this.os.alloc(n);
-    this.traced = new Float32Array(2 * n);
+    this.traced = new Float32Array(2 * this.factor * n);
+    this.speaker = new Float32Array(this.factor * n);
+    this.fed = new Float32Array(this.factor * n);
   }
 
   setFront(spec) { this.front.setSpec(spec); this.nextSign = spec.sign; }
@@ -97,7 +99,8 @@ export class PowerEngine {
   }
 
   /**
-   * One block. @param {Object<string, Float32Array>} knobs  the front end's
+   * One block. What it traced, at `factor` times the rate, `points` of each: `traced` one power tube's plate volts and amps in
+   * turn, `speaker` the volts on the speaker and `fed` the front end's that made them, the way up the sound is. @param {Object<string, Float32Array>} knobs  the front end's
    * `tap`: the drive into the inverter's input, volts.
    */
   process(input, out, n, knobs) {
@@ -124,10 +127,12 @@ export class PowerEngine {
     this.peak = Math.max(this.peak ?? 0, peak);
 
     this.os.up(volts, high, n);
-    const points = kernel.run(high, factor * n, factor);
+    for (let k = 0; k < factor * n; k++) this.fed[k] = (this.sign / lift) * high[k];
+    const points = kernel.run(high, factor * n, 1);
     // The kernel's current is a side's: one tube's is what the plate curves show.
-    const trace = kernel.trace(points), { perSide } = kernel.program;
+    const trace = kernel.trace(points), { perSide } = kernel.program, up = this.sign * Math.sign(stage.level);
     for (let k = 0; k < 2 * points; k += 2) { this.traced[k] = trace[k]; this.traced[k + 1] = trace[k + 1] / perSide; }
+    for (let k = 0; k < points; k++) this.speaker[k] = up * high[k];
     this.points = points;
     this.os.down(high, volts, n);
 

@@ -4,9 +4,11 @@
  */
 
 import { CABS, CLIPS, DEFAULT_CLIP, TEST_SIGNALS } from "../../../src/lab/audio/assets.js";
+import { toneKey } from "../../../src/lab/audio/generators.js";
 import { oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
 import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 import { createCabSelect } from "../../../src/lab/ui/cab-select.js";
+import { segmented } from "../../../src/lab/ui/controls.js";
 import { createInputSelect } from "../../../src/lab/ui/input-select.js";
 import { createPickupSelect } from "../../../src/lab/ui/pickup-select.js";
 import { createTransport } from "../../../src/lab/ui/transport.js";
@@ -20,19 +22,23 @@ import { isAbrupt, stageSpec } from "../models/stage-spec.js";
 const $ = (id) => document.getElementById(id);
 /** The plate curves have no frequency axis for a spectrum or a tone's marker. */
 const NO_PLOT = { setSpectrum() {}, setMarkers() {}, setTuning() {} };
+/** The one input that can leave the preamp out, and where it goes in. */
+const SINE = "sine", ENTRIES = [{ id: "jack", label: "Guitar jack" }, { id: "power", label: "Power amp" }];
 const SILENT = "Sound needs a newer browser. The curves and readouts work without it.";
 
 /**
  * @param {Object} o
  * @param {(text: string, ms?: number) => void} o.toast
  * @param {Object} o.editor  lab/ui/chip-editor.js, for the pickup's question
- * @param {(points: Float32Array | null) => void} o.onTrace
+ * @param {(trace: { rate: number, points: Float32Array, speaker: Float32Array, fed: Float32Array } | null) => void} o.onTrace  dsp/power-worklet.js's, null once it stops
+ * @param {(tone: { key: string, hz: number } | null) => void} o.onInput  another input: which tone, if it is a steady one
+ * @param {() => void} o.onEntry  the sine goes in elsewhere (`direct`)
  * @param {() => void} o.onLoad  another cab, so another load on the stage
  */
-export function createPlayer({ toast, editor, onTrace, onLoad }) {
+export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad }) {
   const runs = kernelRuns(), fronts = new Map();
   /** What the page shows, { config, controls, bench, fullV }, and what the worklet was last given. */
-  let shown = null, sent = null, clip = DEFAULT_CLIP;
+  let shown = null, sent = null, clip = DEFAULT_CLIP, entry = "jack";
   /** The tube tables the worklet has, by id: they are most of a stage's size, and a turning knob sends one a frame. */
   const learnt = new Set();
   /** The cab the stage is loaded by: with the cab off, the last one. */
@@ -49,9 +55,9 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
   const audio = createLabAudio({
     ...transport.hooks,
     onError: (message) => toast(message),
-    onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); },
+    onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); choose(id); },
     onCabReset: (id) => { cabs.reset(id); load(id); },
-    onMessage: ({ type, points }) => { if (type === "trace" && audio.state === "playing") onTrace(points); },
+    onMessage: (message) => { if (message.type === "trace" && audio.state === "playing") onTrace(message); },
   });
   transport.attach(audio);
 
@@ -62,8 +68,29 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
   });
   const input = createInputSelect({
     select: $("clip-select"), fileInput: $("clip-file"), audio, plot: NO_PLOT, toast, clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: clip,
-    onChoose: (id) => { clip = id; pickup.show(); }, onUpload: pickup.ask,
+    onChoose: choose, onUpload: pickup.ask,
   });
+  const showEntry = segmented($("entry-pick"), ENTRIES, (id) => id === entry, (id) => { entry = id; showEntry(); feed(); onEntry(); });
+  showEntry();
+
+  function choose(id) {
+    const key = toneKey(TEST_SIGNALS.find((s) => s.id === id)?.gen);
+    clip = id;
+    pickup.show();
+    onInput(key ? { key, hz: audio.toneHz(key) } : null);
+    feed();
+    onEntry();
+  }
+
+  /** Whether there is a preamp to leave out: a single-ended amp's is the stage's own. */
+  const hasEntries = () => clip === SINE && !!shown && !shown.config.drive.preamp;
+  const direct = () => hasEntries() && entry === "power";
+
+  /** The stage on the page behind what feeds it now. */
+  function feed() {
+    $("entry-block").hidden = !hasEntries();
+    if (shown) audio.setStack(frontFor(shown.config, shown.controls), stageAt.bind(null));
+  }
 
   function load(id) {
     if (!CAB_SPECS[id]?.speaker || id === loadedBy) return;
@@ -88,9 +115,9 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
     return { stage: { ...stage, program: { ...stage.program, tables }, abrupt, fresh: rewired }, master };
   }
 
-  /** The amp's front end, ready to feed the stage's Master. */
+  /** The amp's front end, or the wire in its place, ready to feed the stage's Master. */
   function frontFor(config, controls) {
-    const { key, spec } = frontOf(config, controls);
+    const { key, spec } = frontOf(config, controls, direct());
     if (!fronts.has(key)) fronts.set(key, spec());
     return fronts.get(key);
   }
@@ -103,6 +130,8 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
     /** Whether the stages can be heard here. */
     plays: runs,
     get speaker() { return CAB_SPECS[loadedBy].speaker; },
+    /** Whether a sine plays straight into the power amp. */
+    get direct() { return direct(); },
     /** Another amp's own cab, ahead of its stage. */
     useCabOf(id) {
       loadedBy = cabOf(id);
@@ -112,7 +141,7 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
     show(next) {
       if (!runs) return;
       shown = next;
-      audio.setStack(frontFor(next.config, next.controls), stageAt.bind(null));
+      feed();
     },
   };
 }

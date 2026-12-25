@@ -2,8 +2,8 @@
  * The lab's worklet module: "power-amp", the engine of power-engine.js, and "output-stage"
  * (lab/dsp/lab-worklet.js). Params: the front ends' knobs, specVersion. Messages in: { type: "spec", spec }
  * the front end, { type: "extra" }, { type: "tubeData" }. The first two carry `extra`, { stage, master }: the power
- * stage and the drive's gain, for a new front end with it. A program lists only the tube tables not sent before. Out: { type: "meter" } and { type: "trace" }, the power
- * tube's plate volts and amps, about 30 times a second.
+ * stage and the drive's gain, for a new front end with it. A program lists only the tube tables not sent before. Out, about 30 times a second: { type: "meter" } and
+ * { type: "trace", rate, points, speaker, fed }, all since the last one at the stage's own rate: one power tube's plate volts and amps in turn, the volts on the speaker, and the front end's that made them.
  */
 
 import "../../../src/lab/dsp/lab-worklet.js";
@@ -14,8 +14,6 @@ import { PowerEngine } from "./power-engine.js";
 
 const METER_HZ = 30;
 const HOLD = Object.freeze({});
-/** Points a trace message holds at most. */
-const TRACE = 2048;
 
 class PowerProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
@@ -35,7 +33,12 @@ class PowerProcessor extends AudioWorkletProcessor {
     this.take(o.extra);
     this.every = Math.round(sampleRate / METER_HZ);
     this.count = 0;
-    this.trace = new Float32Array(2 * TRACE);
+    this.rate = this.engine.factor * sampleRate;
+    /** Room for a message's points: up to a block over. */
+    this.room = this.engine.factor * (this.every + 1024);
+    this.trace = new Float32Array(2 * this.room);
+    this.speaker = new Float32Array(this.room);
+    this.fed = new Float32Array(this.room);
     this.held = 0;
     this.port.onmessage = ({ data }) => {
       if (data?.type === "spec") {
@@ -58,14 +61,19 @@ class PowerProcessor extends AudioWorkletProcessor {
     const n = out.length, { engine } = this;
     engine.process(input?.[0] ?? null, out, n, parameters.specVersion[0] === this.specVersion ? parameters : HOLD);
     for (const o of outputs) for (let c = o === outputs[0] ? 1 : 0; c < o.length; c++) o[c].set(out);
-    const room = Math.min(engine.points, TRACE - this.held);
-    this.trace.set(engine.traced.subarray(0, 2 * room), 2 * this.held);
-    this.held += room;
+    const more = Math.min(engine.points, this.room - this.held);
+    this.trace.set(engine.traced.subarray(0, 2 * more), 2 * this.held);
+    this.speaker.set(engine.speaker.subarray(0, more), this.held);
+    this.fed.set(engine.fed.subarray(0, more), this.held);
+    this.held += more;
     this.count += n;
     if (this.count >= this.every) {
       this.count = 0;
       this.port.postMessage({ type: "meter", inputPeak: engine.front.takeInputPeak(), drive: engine.front.takeDrive(), stage: engine.takeMeters() });
-      if (this.held) this.port.postMessage({ type: "trace", points: this.trace.slice(0, 2 * this.held) });
+      if (this.held) {
+        const points = this.trace.slice(0, 2 * this.held), speaker = this.speaker.slice(0, this.held), fed = this.fed.slice(0, this.held);
+        this.port.postMessage({ type: "trace", rate: this.rate, points, speaker, fed }, [points.buffer, speaker.buffer, fed.buffer]);
+      }
       this.held = 0;
     }
     return true;

@@ -7,7 +7,7 @@ import { createPlatePlot, renderPlateLegend } from "../../src/lab/ui/plate-plot.
 import { StaticStage, Unsettled } from "./dsp/static-stage.js";
 import { circuitOf, configFromPreset, delivered } from "./models/circuit.js";
 import { createHeat } from "./models/heat.js";
-import { stockControls } from "./models/masters.js";
+import { potAhead, stockControls } from "./models/masters.js";
 import { nameOf, resetPart, setPart } from "./models/parts.js";
 import { PRESETS } from "./models/presets.js";
 import { coreNote, ratingLoads, readouts } from "./models/readouts.js";
@@ -17,6 +17,7 @@ import { createFrontPanel } from "./ui/front-panel.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
 import { plateView } from "./ui/plate-view.js";
 import { createPlayer } from "./ui/player.js";
+import { createScope } from "./ui/scope.js";
 import { electrodesOver, renderLoads, renderReadouts } from "./ui/readout-strip.js";
 import { createSchematic } from "./ui/schematic.js";
 import { STATES, schematicView } from "./ui/schematic-view.js";
@@ -25,10 +26,11 @@ import { createTransformerPanel } from "./ui/transformer-panel.js";
 const $ = (id) => document.getElementById(id);
 
 const plot = createPlatePlot($("plate-canvas"));
+const scope = createScope({ canvas: $("scope-canvas"), spans: $("scope-spans"), input: $("scope-input"), readings: $("scope-readings") });
 const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wiring"), onInput: turn });
 const select = $("preset-select");
 const toast = createToast($("toast")), editor = createChipEditor($("chip-editor"));
-const player = createPlayer({ toast, editor, onTrace: listen, onLoad: () => render() });
+const player = createPlayer({ toast, editor, onTrace: listen, onInput: (tone) => scope.suit(tone), onEntry: across, onLoad: () => render() });
 const schematic = createSchematic($("schematic-host"), { onChip: openEditor, label: "Schematic with editable component values" });
 
 function solve(config) {
@@ -101,6 +103,7 @@ function turn(id, value) {
     listOut(read);
     drawOut();
     playOut();
+    across();
   });
 }
 
@@ -108,6 +111,15 @@ function turn(id, value) {
 function playOut() {
   const { shown, stage } = solved;
   player.show({ config: shown, controls, bench: stage, fullV: Math.sqrt(2 * stockRead.fullW * shown.speaker) });
+}
+
+/** What the scope is across, at both ends of the power amp. */
+function across() {
+  const { id, speaker, load, drive } = solved.shown;
+  scope.setLoad({
+    amp: id, ohms: speaker, resistive: load === "resistor", direct: player.direct,
+    into: drive.preamp ? "at the guitar jack" : `into the ${potAhead(drive, controls) ? "Master" : "power amp"}`,
+  });
 }
 
 function listOut(read) {
@@ -132,9 +144,11 @@ function showLoads() {
   schematic.load(electrodesOver(loads));
 }
 
-/** The live trace, null once it stops. */
-function listen(points) {
-  plot.trace(points);
+/** What the stage does as it plays (dsp/power-worklet.js), null once it stops. */
+function listen(trace) {
+  const points = trace?.points ?? null;
+  plot.trace(points, trace?.rate);
+  scope.take(trace?.speaker ?? null, trace?.rate, trace?.fed);
   const was = heat.watts, now = performance.now();
   if (points) heat.take(points, now, solved.read.idle.a.plateW); else heat.stop();
   if (points ? now - heatShown < HEAT_EVERY : was === null) return;
@@ -148,10 +162,23 @@ function render(shown = config) {
   const view = plateView(stage, read, ratings, player.plays);
   plot.update(view);
   renderPlateLegend($("plate-legend"), view);
-  $("plate-caption").textContent = `${shown.tube}, screen at ${Math.round(read.idle.a.screenV)} V`;
+  showView();
   listOut(read);
   drawOut();
   playOut();
+  across();
+}
+
+/** What the panel beside the readouts shows. */
+const VIEWS = [{ id: "plate", label: "Plate curves" }, { id: "scope", label: "Scope" }];
+let view = "plate";
+const pickView = segmented($("view-pick"), VIEWS, (id) => id === view, (id) => { view = id; showView(); });
+function showView() {
+  const { shown, read } = solved;
+  pickView();
+  for (const { id } of VIEWS) $(`${id}-view`).hidden = id !== view;
+  $("view-title").textContent = VIEWS.find(({ id }) => id === view).label;
+  $("view-caption").textContent = view === "plate" ? `${shown.tube}, screen at ${Math.round(read.idle.a.screenV)} V` : `Across the ${shown.load === "resistor" ? "resistive load" : "speaker"}`;
 }
 
 const showState = segmented($("state-pick"), STATES, (id) => id === state, (id) => { state = id; showState(); drawOut(); });

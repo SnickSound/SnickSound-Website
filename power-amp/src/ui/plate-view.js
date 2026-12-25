@@ -54,6 +54,7 @@ function loadLines(stage, idle, vMax) {
 export function plateView(stage, read, ratings, heard) {
   const { circuit: { tube } } = stage, { idle, full } = read, { plateV, plateA, screenV } = idle.a, { wave } = full;
   const top = (max, count) => { const s = niceStep(max, count); return Math.ceil(max / s) * s; };
+  // Room for the tube's swing at full power.
   const vMax = top(1.04 * Math.max(...wave.plateV, idle.supplyV), 9), iMax = top(1.1 * Math.max(...wave.plateA, 2 * plateA), 6);
   const volts = Float64Array.from({ length: POINTS }, (_, k) => vMax * (k / (POINTS - 1)) ** 1.6);   // closer together at the knee
   return {
@@ -62,9 +63,8 @@ export function plateView(stage, read, ratings, heard) {
     limit: { watts: ratings.plateW, label: `${ratings.plateW} W max` },
     lines: loadLines(stage, idle, vMax),
     idle: { v: plateV, i: plateA, label: "Idle" },
-    path: { volts: wave.plateV, amps: wave.plateA, label: "At full power" },
-    ...(heard && { live: "As it plays" }),
+    ...(heard && { live: "As it plays, brightest where it stays longest" }),
     gridAt: (v, i) => gridFor(tube, screenV, v, i),
-    summary: `Plate curves with the screen at ${Math.round(screenV)} V. Idle: ${Math.round(plateV)} V, ${(1e3 * plateA).toFixed(1)} mA. At full power one tube swings from ${Math.round(Math.min(...wave.plateV))} to ${Math.round(Math.max(...wave.plateV))} V and peaks at ${Math.round(1e3 * Math.max(...wave.plateA))} mA.`,
+    summary: `Plate curves with the screen at ${Math.round(screenV)} V. Idle: ${Math.round(plateV)} V, ${(1e3 * plateA).toFixed(1)} mA.`,
   };
 }

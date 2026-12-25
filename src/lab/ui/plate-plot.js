@@ -1,18 +1,19 @@
 /**
  * A power tube's plate curves on a canvas: plate current against plate volts at even grid steps, the
- * dissipation limit, straight load lines, the idle point and the path the tube takes under drive, with
- * the live trace of what plays over them (`trace`). A crosshair reads volts, current, watts and the grid volts under the pointer.
+ * dissipation limit, straight load lines and the idle point, with a heat map of what plays over them (`trace`) and the
+ * highest volts it reaches. A crosshair reads volts, current, watts and the grid volts under the pointer.
  */
 
-const COLORS = {
+import { createDwellMap } from "./dwell-map.js";
+
+export const COLORS = {
   field: "#0f1d2c",
   border: "rgba(100,125,148,0.45)",
   grid: "rgba(100,125,148,0.16)",
   label: "#8ea3b7",
   family: "rgba(142,163,183,0.62)",
   line: "rgba(237,232,220,0.75)",
-  path: "#e68a3e",
-  glow: "rgba(230,138,62,0.28)",
+  idle: "#e68a3e",
   limit: "#e0604a",
   over: "rgba(224,96,74,0.09)",
   live: "#7fb4e0",
@@ -20,12 +21,14 @@ const COLORS = {
   tipBg: "rgba(9,17,26,0.92)",
   tipText: "#ede8dc",
 };
-const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
-/** How bright the last traces are, the newest first: older ones fade, as on a scope. */
-const PERSISTENCE = [0.8, 0.22, 0.1];
-/** Points of each shown, its latest: at 48 kHz some 11 ms, about a cycle of the low E. More of them hides the curves. */
-const TRACE_POINTS = 512;
-const PAD = { left: 48, right: 14, top: 12, bottom: 34 };
+export const FONT = "500 10.5px 'IBM Plex Mono', ui-monospace, monospace";
+/** What is this near the volts' axis (px) is a tube cut off. In class B that is half its time. */
+const CUT_OFF = 6;
+/** How long the highest volts stay marked (s). */
+const PEAK_HELD = 2;
+/** Room kept for them at the end of their axis (px). */
+const PEAK_WIDE = 92;
+export const PAD = { left: 48, right: 14, top: 12, bottom: 34 };
 
 /** An axis step of 1, 2 or 5 times a power of ten, for about `count` of them up to `max`. */
 export function niceStep(max, count) {
@@ -41,23 +44,21 @@ export function niceStep(max, count) {
  * @property {{ watts: number, label: string }} limit
  * @property {{ label: string, points: [number, number][], dashed?: boolean }[]} lines  straight, two points each
  * @property {{ v: number, i: number, label: string }} idle
- * @property {{ volts: ArrayLike<number>, amps: ArrayLike<number>, label: string }} path
  * @property {string} [live]  the live trace's name in the key, where there is one
  * @property {(v: number, i: number) => number | null} gridAt  the grid volts that give `i` at `v`
  * @property {string} summary  the plot in words, for its accessible name
  */
 
 const SWATCHES = {
-  path: `<path d="M1 6h24" stroke="${COLORS.path}" stroke-width="2.6"/>`,
   line: `<path d="M1 6h24" stroke="${COLORS.line}" stroke-width="1.3"/>`,
   dashed: `<path d="M1 6h24" stroke="${COLORS.line}" stroke-width="1.3" stroke-dasharray="2 4"/>`,
-  live: `<path d="M1 6h24" stroke="${COLORS.live}" stroke-width="1.6"/>`,
+  live: `<path d="M1 6h24" stroke="${COLORS.live}" stroke-width="3" opacity="0.45"/><path d="M8 6h10" stroke="#fff" stroke-width="3"/>`,
   limit: `<path d="M1 6h24" stroke="${COLORS.limit}" stroke-width="1.6" stroke-dasharray="6 4"/>`,
 };
 
 /** The plot's key, a list item for each kind of line. */
-export function renderPlateLegend(list, { path, live, lines, limit }) {
-  const items = [["path", path.label], ...(live ? [["live", live]] : []), ...lines.map((l) => [l.dashed ? "dashed" : "line", l.label]), ["limit", limit.label]];
+export function renderPlateLegend(list, { live, lines, limit }) {
+  const items = [...(live ? [["live", live]] : []), ...lines.map((l) => [l.dashed ? "dashed" : "line", l.label]), ["limit", limit.label]];
   list.replaceChildren(...items.map(([kind, label]) => {
     const li = document.createElement("li");
     li.innerHTML = `<svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true">${SWATCHES[kind]}</svg>`;
@@ -70,11 +71,18 @@ export function createPlatePlot(canvas) {
   /** @type {PlateView | null} */
   let view = null;
   let hover = null;
-  /** The curves on their own, painted once: the trace and the crosshair go over them. */
+  /** The curves on their own, painted once, clear between them: the heat map goes under, the crosshair over. */
   const still = document.createElement("canvas");
   let painted = null;
-  /** The last traces, volts and amps in turn, the newest first. */
-  let traces = [], frame = 0;
+  /** What plays: where the tube has been, and the highest volts of each of the last traces, [volts, seconds]. */
+  const heat = createDwellMap();
+  let peaks = [], frame = 0;
+
+  /** The plot's own places on a canvas `w` by `h`. */
+  function places(w, h) {
+    const right = w - PAD.right, bottom = h - PAD.bottom;
+    return { right, bottom, X: (v) => PAD.left + (v / view.vMax) * (right - PAD.left), Y: (i) => bottom - (i / view.iMax) * (bottom - PAD.top) };
+  }
 
   function draw() {
     if (!view) return;
@@ -89,31 +97,38 @@ export function createPlatePlot(canvas) {
       paint(still.getContext("2d"), dpr, w, h);
       painted = view;
     }
-    const ctx = canvas.getContext("2d"), right = w - PAD.right, bottom = h - PAD.bottom;
-    const X = (v) => PAD.left + (v / view.vMax) * (right - PAD.left), Y = (i) => bottom - (i / view.iMax) * (bottom - PAD.top);
+    const ctx = canvas.getContext("2d"), { right, bottom, X, Y } = places(w, h);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, wide, high);
-    ctx.drawImage(still, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.font = FONT;
-    if (traces.length) {
+    ctx.fillStyle = COLORS.field;
+    ctx.fillRect(PAD.left, PAD.top, right - PAD.left, bottom - PAD.top);
+    if (peaks.length) {
       ctx.save();
       ctx.beginPath();
       ctx.rect(PAD.left, PAD.top, right - PAD.left, bottom - PAD.top);
       ctx.clip();
-      ctx.strokeStyle = COLORS.live;
-      ctx.lineWidth = 1;
-      ctx.lineJoin = "round";
-      for (let n = traces.length - 1; n >= 0; n--) {
-        const points = traces[n];
-        ctx.globalAlpha = PERSISTENCE[n];
-        ctx.beginPath();
-        for (let k = 0; k + 1 < points.length; k += 2) ctx[k ? "lineTo" : "moveTo"](X(points[k]), Y(points[k + 1]));
-        ctx.stroke();
-      }
+      heat.draw(ctx, bottom - CUT_OFF);
       ctx.restore();
     }
+    ctx.drawImage(still, 0, 0, w, h);
+    if (peaks.length) highest(ctx, { right, bottom, X });
     if (hover) crosshair(ctx, { right, bottom, X, Y });
+  }
+
+  /** The highest volts lately, marked on their axis, at its end if they are past it. */
+  function highest(ctx, { right, bottom, X }) {
+    const v = Math.max(...peaks.map(([volts]) => volts)), past = v > view.vMax, x = past ? right : X(v), text = `Peak ${Math.round(v)} V${past ? " →" : ""}`;
+    ctx.fillStyle = COLORS.live;
+    if (!past) { ctx.beginPath(); ctx.moveTo(x, bottom); ctx.lineTo(x - 4, bottom - 7); ctx.lineTo(x + 4, bottom - 7); ctx.fill(); }
+    const tw = ctx.measureText(text).width + 8, tx = Math.min(right - tw - 2, Math.max(PAD.left + 2, x - tw / 2));
+    ctx.fillStyle = COLORS.tipBg;
+    ctx.fillRect(tx, bottom - 25, tw, 16);
+    ctx.fillStyle = COLORS.live;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, tx + 4, bottom - 17);
   }
 
   function paint(ctx, dpr, w, h) {
@@ -122,22 +137,10 @@ export function createPlatePlot(canvas) {
     ctx.font = FONT;
     ctx.lineJoin = "round";
 
-    const { vMax, iMax } = view, right = w - PAD.right, bottom = h - PAD.bottom;
-    const X = (v) => PAD.left + (v / vMax) * (right - PAD.left), Y = (i) => bottom - (i / iMax) * (bottom - PAD.top);
+    const { vMax, iMax } = view, { right, bottom, X, Y } = places(w, h);
     const stroke = (volts, amps, color, width) => {
       ctx.beginPath();
       for (let k = 0; k < volts.length; k++) ctx[k ? "lineTo" : "moveTo"](X(volts[k]), Y(amps[k]));
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke();
-    };
-    /** The same through its points' midpoints: rounded within a pixel or so of them. */
-    const curve = (volts, amps, color, width) => {
-      const last = volts.length - 1;
-      ctx.beginPath();
-      ctx.moveTo(X(volts[0]), Y(amps[0]));
-      for (let k = 1; k < last; k++) ctx.quadraticCurveTo(X(volts[k]), Y(amps[k]), X((volts[k] + volts[k + 1]) / 2), Y((amps[k] + amps[k + 1]) / 2));
-      ctx.lineTo(X(volts[last]), Y(amps[last]));
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
       ctx.stroke();
@@ -160,8 +163,6 @@ export function createPlatePlot(canvas) {
     };
 
     // Frame and axes.
-    ctx.fillStyle = COLORS.field;
-    ctx.fillRect(PAD.left, PAD.top, right - PAD.left, bottom - PAD.top);
     ctx.lineWidth = 1;
     ctx.fillStyle = COLORS.label;
     const vStep = niceStep(vMax, w < 480 ? 5 : 9), iStep = niceStep(iMax, 6);
@@ -211,18 +212,17 @@ export function createPlatePlot(canvas) {
       stroke(points.map((p) => p[0]), points.map((p) => p[1]), COLORS.line, 1.1);
     }
     ctx.setLineDash([]);
-    curve(view.path.volts, view.path.amps, COLORS.glow, 6);
-    curve(view.path.volts, view.path.amps, COLORS.path, 2.2);
 
     const { idle } = view;
     ctx.beginPath(); ctx.arc(X(idle.v), Y(idle.i), 7, 0, 2 * Math.PI); ctx.fillStyle = COLORS.field; ctx.fill();
-    ctx.beginPath(); ctx.arc(X(idle.v), Y(idle.i), 5, 0, 2 * Math.PI); ctx.fillStyle = COLORS.path; ctx.fill();
+    ctx.beginPath(); ctx.arc(X(idle.v), Y(idle.i), 5, 0, 2 * Math.PI); ctx.fillStyle = COLORS.idle; ctx.fill();
     ctx.restore();
 
     // Labels last, the ones that matter most first.
     tag(idle.label, X(idle.v) + 10, Y(idle.i) - 12, COLORS.tipText);
     const at = Math.min(vMax * 0.92, watts / (iMax * 0.09));
     tag(view.limit.label, X(at) - 20, Y(watts / at) - 11, COLORS.tipText);
+    boxes.push({ x: right - PEAK_WIDE, y: bottom - 17, w: PEAK_WIDE });
     const { volts, curves } = view.family;
     for (const { label, amps } of curves) {
       let k = volts.length - 1;
@@ -274,13 +274,26 @@ export function createPlatePlot(canvas) {
   return {
     /** @param {PlateView} next */
     update(next) {
+      if (next.vMax !== view?.vMax || next.iMax !== view.iMax) heat.clear();
       view = next;
       canvas.setAttribute("aria-label", next.summary);
       draw();
     },
-    /** What the tube does as it plays: plate volts and amps in turn, drawn at the next frame. None once it stops. */
-    trace(points) {
-      traces = points ? [points.slice(-2 * TRACE_POINTS), ...traces].slice(0, PERSISTENCE.length) : [];
+    /** What the tube does as it plays, all since the last time: plate volts and amps in turn, `rate` of them a second. Null once it stops. */
+    trace(points, rate) {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!points) { peaks = []; heat.clear(); }
+      else if (view) {
+        let most = 0;
+        for (let k = 0; k < points.length; k += 2) most = Math.max(most, points[k]);
+        peaks.push([most, points.length / 2 / rate]);
+        for (let held = peaks.reduce((s, [, t]) => s + t, 0); peaks.length > 1 && held - peaks[0][1] >= PEAK_HELD;) held -= peaks.shift()[1];
+        if (w && h) {
+          const { X, Y } = places(w, h);
+          heat.size(w, h);
+          heat.add(points, 1 / rate, X, Y);
+        } else heat.clear();   // out of sight nothing is followed
+      }
       frame ||= requestAnimationFrame(() => { frame = 0; draw(); });
     },
   };

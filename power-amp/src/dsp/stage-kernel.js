@@ -10,8 +10,8 @@ import { PARAMS } from "./stage-program.js";
 
 /** The longest block, in samples at the stage's rate. */
 export const LONGEST = 4096;
-/** Trace points kept a block, and the numbers in each: volts, amps. */
-const TRACE = 1024;
+/** Trace points kept a block, every sample's at most: volts and amps in each. */
+const TRACE = LONGEST;
 const SLOT = 128 * 1024;
 const MOST_STEPS = 24;
 /** Where the header (kernel.ts, `run`) keeps what is read back or set here. */

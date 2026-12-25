@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261225f" />
+  <link rel="stylesheet" href="styles.css?v=20261225h" />
 </head>
 <body data-nav-section="power-amp">
   <header class="site-header" data-site-header></header>
@@ -63,14 +63,27 @@
                 </div>
               </section>
 
-              <section class="panel area-plate" aria-labelledby="plate-title">
+              <section class="panel area-plate" aria-labelledby="view-title">
                 <div class="panel-head">
-                  <h2 class="tape" id="plate-title">Plate curves</h2>
-                  <span class="panel-caption" id="plate-caption"></span>
+                  <h2 class="tape" id="view-title">Plate curves</h2>
+                  <span class="panel-caption" id="view-caption"></span>
+                  <div class="panel-tools">
+                    <div class="segmented" id="view-pick" role="radiogroup" aria-label="View"></div>
+                  </div>
                 </div>
-                <div class="panel-body plot-wrap">
+                <div class="panel-body plot-wrap" id="plate-view">
                   <canvas class="plot-canvas" id="plate-canvas" role="img" aria-label="Plate curves"></canvas>
                   <ul class="plate-legend" id="plate-legend"></ul>
+                </div>
+                <div class="panel-body plot-wrap" id="scope-view" hidden>
+                  <canvas class="plot-canvas" id="scope-canvas" role="img" aria-label="The speaker's voltage over time, as the amp plays"></canvas>
+                  <div class="scope-foot">
+                    <div class="scope-readings" id="scope-readings"></div>
+                    <div class="scope-tools">
+                      <button type="button" class="btn btn-toggle" id="scope-input" aria-pressed="false" title="The power amp's input behind its output, drawn to the same height"><span class="led" aria-hidden="true"></span>Input</button>
+                      <div class="segmented" id="scope-spans" role="radiogroup" aria-label="Time across the screen"></div>
+                    </div>
+                  </div>
                 </div>
               </section>
 
@@ -100,6 +113,10 @@
                   <label class="hw-label" for="clip-select">INPUT</label>
                   <select class="hw-select" id="clip-select"></select>
                   <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
+                </div>
+                <div class="hw-block dock-entry" id="entry-block" title="Where the sine goes in: the guitar jack, or straight into the power amp, without the preamp. There the Master sets its level." hidden>
+                  <span class="hw-label" id="entry-label">SINE INTO</span>
+                  <div class="segmented" id="entry-pick" role="radiogroup" aria-labelledby="entry-label"></div>
                 </div>
                 <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1." hidden>
                   <label class="hw-label" for="pickup-select">PICKUP</label>

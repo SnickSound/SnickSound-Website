@@ -1,6 +1,8 @@
 /* Power Amp Lab: what it adds to the labs' shared styles (tone-stack/styles.css). */
 
-#plate-canvas { height: 420px; touch-action: pan-y; cursor: crosshair; }
+#plate-canvas { height: 420px; }
+#scope-canvas { height: 390px; }   /* its foot is the taller one: the panel keeps its size from tab to tab */
+#plate-canvas { cursor: crosshair; }
 
 .bench-grid { grid-template-areas: "drawing" "front" "plate" "readouts"; }
 .area-drawing { grid-area: drawing; }
@@ -14,14 +16,23 @@
   .bench-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "drawing drawing" "front front" "plate readouts"; }
 }
 @media (max-width: 640px) {
-  #plate-canvas { height: 320px; }
+  #plate-canvas, #scope-canvas { height: 320px; }
   .front-knobs .front-wiring { flex-basis: 130px; }
   .lab-preset-field { flex-wrap: wrap; }
+  .dock-entry { order: 4; flex: 1 1 100%; }   /* under INPUT and CAB, which stay side by side */
+  .dock-entry .segmented { flex: 1; }
+  .dock-entry .segmented button { flex: 1; }
   .tube-limits li { grid-template-columns: 112px minmax(0, 1fr) 44px; }
 }
 
 .plate-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0 0 0 48px; color: var(--vellum-muted); font-size: 11.5px; }
 .plate-legend li { display: flex; align-items: center; gap: 7px; }
+.scope-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin: 8px 0 0; padding: 0 14px 0 48px; }
+.scope-readings { flex: 1 1 100%; display: grid; gap: 3px; color: var(--vellum-muted); font-size: 11.5px; }
+.scope-readings p { display: flex; align-items: baseline; gap: 7px; margin: 0; }
+.scope-readings p[hidden], .scope-readings svg[hidden] { display: none; }
+.scope-readings svg { flex: none; }
+.scope-tools { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
 
 .front-wiring select {
   width: 100%;
