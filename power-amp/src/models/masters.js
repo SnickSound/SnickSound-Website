@@ -6,7 +6,8 @@
  *           would keep its volts off the pot is taken as large enough not to be heard
  *   dual    after the inverter: a dual-gang pot in place of the power grids' leaks
  *   cross   after the inverter: one pot from grid line to grid line
- * Every one is at 10 to start with, an amp's own where its front end was voiced.
+ * Every one is at 10 to start with, an amp's own where its front end was voiced. A single-ended amp has
+ * none: its whole preamp is in the circuit, and what its front panel has is its own volume and tone.
  */
 
 import { taper } from "../../../src/lab/models/tapers.js";
@@ -19,7 +20,7 @@ export const DUAL_GANG = Object.freeze({ pot: 250e3, taper: "A15", safety: 2.2e6
 export const CROSS_LINE = Object.freeze({ pot: 250e3, taper: "A" });
 
 /** @returns {"own" | "level" | "true" | "dual" | "cross"} */
-export const wiringOf = (drive, at = {}) => (drive.master ? "own" : at.wiring ?? "level");
+export const wiringOf = (drive, at = {}) => (drive.master || drive.preamp ? "own" : at.wiring ?? "level");
 /** The pot ahead of the inverter, if there is one: { pot, taper, bright? }. */
 export const potAhead = (drive, at) => drive.master ?? (wiringOf(drive, at) === "true" ? TRUE_MASTER : null);
 export const masterAt = (drive, at = {}) => at.master ?? drive.master?.at ?? 10;
@@ -28,7 +29,10 @@ export const levelGain = (drive, at) => (wiringOf(drive, at) === "level" ? taper
 
 /** Every control the stage has, at its stock position: 0 to 10, and the Master's `wiring`. */
 export function stockControls(drive) {
-  const { feedback, cut } = drive;
+  const { feedback, cut, volume, tone, stack } = drive;
+  if (drive.preamp) {
+    return { wiring: wiringOf(drive), volume: volume.at, ...(tone && { tone: tone.at }), ...(stack && { treble: stack.treble.at, bass: stack.bass.at, middle: stack.middle.at }) };
+  }
   return {
     wiring: wiringOf(drive), master: masterAt(drive),
     ...(feedback?.presence && { presence: feedback.presence.at }), ...(feedback?.depth && { depth: feedback.depth.at }), ...(cut && { cut: cut.at }),

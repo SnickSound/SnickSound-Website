@@ -12,13 +12,15 @@ import { audioSpec } from "./audio-spec.js";
 import { DEFAULT_PEDAL, PEDAL_IDS, stockKnobs } from "./pedals.js";
 import { differences, modCount, resetPart, sameNetwork } from "./parts.js";
 import { clampTrim } from "../../../src/lab/models/makeup.js";
+import { DEFAULT_PICKUP } from "../../../src/lab/models/pickups.js";
 
 export const SIDES = Object.freeze(["a", "b"]);
 /** The listening amp left out: the network and the cab alone. */
 export const BYPASS = "bypass";
 
 /**
- * @typedef {{ id: string, knobs: Object<string, number> }} PlayedPedal  one in front of V1, its knobs 0..10 (pedals.js)
+ * @typedef {{ id: string, knobs: Object<string, number>, pickup: string }} PlayedPedal  one in front of V1, its knobs 0..10 (pedals.js),
+ *          and the pickup on the guitar it loads
  *
  * @typedef {Object} Pedal
  * @property {boolean} on
@@ -150,8 +152,8 @@ export function setPedal(side, id) {
 export const pedalKnobs = ({ pedal }) => pedal.knobs[pedal.id];
 
 /** The pedal V1 hears, or null: switched off, or the amp bypassed and V1 with it. @returns {PlayedPedal | null} */
-export function playedPedal(side) {
-  return side.pedal.on && side.amp !== BYPASS ? { id: side.pedal.id, knobs: pedalKnobs(side) } : null;
+export function playedPedal(side, pickup = DEFAULT_PICKUP) {
+  return side.pedal.on && side.amp !== BYPASS ? { id: side.pedal.id, knobs: pedalKnobs(side), pickup } : null;
 }
 
 export function setTrim(side, db) {
@@ -179,11 +181,11 @@ export function sameSide(a, b) {
   return sameNetwork(a.config, b.config) && !differences(b.config, a.config).size && !rigDifferences(a, b).size;
 }
 
-/** What the audio plays for a side. */
-export function sideSpec(side) {
+/** What the audio plays for a side. `pickup`: the clip's, for a pedal to load; left out, as for a test signal, the nominal one. */
+export function sideSpec(side, pickup) {
   const { config, amp, settings, cab, makeupTrimDb } = side;
   const bypass = amp === BYPASS;
-  return audioSpec(config, { amp: bypass ? matchingAmp(config.preset) : amp, settings, cab, bypass, pedal: playedPedal(side) }, { makeupTrimDb });
+  return audioSpec(config, { amp: bypass ? matchingAmp(config.preset) : amp, settings, cab, bypass, pedal: playedPedal(side, pickup) }, { makeupTrimDb });
 }
 
 export const fullName = (preset) => `${PRESETS[preset].maker} ${PRESETS[preset].name}`;

@@ -8,7 +8,7 @@ import { TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "../../../src/lab/d
 import { limitPlate, limitScreen } from "./power-tubes.js";
 
 /** Grid current's law, by power tube. */
-export const POWER_GRIDS = Object.freeze({ EL34: TUBE_EL34.grid, "6L6GC": TUBE_6L6GC.grid, 5881: TUBE_6L6GC.grid, EL84: TUBE_EL84.grid, "6V6GT": TUBE_6V6GT.grid });
+export const POWER_GRIDS = Object.freeze({ EL34: TUBE_EL34.grid, "6L6GC": TUBE_6L6GC.grid, 5881: TUBE_6L6GC.grid, EL84: TUBE_EL84.grid, "6V6GT": TUBE_6V6GT.grid, "6V6S": TUBE_6V6GT.grid });
 
 const EDGE = 0.25;
 export const softplus = (z) => (z > 0 ? z + Math.log1p(Math.exp(-z)) : Math.log1p(Math.exp(z)));

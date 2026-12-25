@@ -1,7 +1,7 @@
-/** A solved stage as the drawing shows it (schematic.js): its layout, its fixed values, its readings. */
+/** A solved stage as its drawing shows it (schematic.js, schematic-single.js): its layout, its fixed values, its readings, its wipers. */
 
 import { CROSS_LINE, DUAL_GANG, TRUE_MASTER, masterAt, wiringOf } from "../models/masters.js";
-import { inverterIdle, inverterVolts } from "../models/stage-circuit.js";
+import { feedAmps, inverterIdle, nodeVolts, preampIdle } from "../models/preamp-node.js";
 import { TAPERS, taper } from "../../../src/lab/models/tapers.js";
 import { formatCapacitance, formatResistance } from "../../../src/lab/models/units.js";
 import { feedbackText } from "./readout-strip.js";
@@ -9,10 +9,23 @@ import { feedbackText } from "./readout-strip.js";
 /** What the drawing's volts are taken at. */
 export const STATES = Object.freeze([{ id: "idle", label: "Idle" }, { id: "full", label: "Full power" }]);
 
-/** Under this a choke is likelier than a resistor (Ω). */
-const CHOKE_OHMS = 400;
 const V = (v) => `${v.toFixed(Math.abs(v) < 100 ? 1 : 0).replace("-", "−")} V`;
 const pot = ({ pot: ohms, taper: law }) => `${formatResistance(ohms)} ${TAPERS[law].label}`;
+const mA = (amps) => `${(1e3 * amps).toFixed(1)} mA`;
+/** A lighter load than this on a node (S, 0.5 mA at 250 V) is what the sheet's volts and the tubes don't agree on, not something fed from it. */
+const FED = 2e-6;
+/** The input jack's own resistor to ground, the same on every amp here. It only loads what is plugged in. */
+const JACK = "1M";
+/** What both drawings read off a stage. */
+const common = (read, now, state, drive) => {
+  const plate = 1e3 * now.a.plateA;
+  return {
+    feed: mA(feedAmps(drive, now)),
+    supply: V(now.supplyV), screens: V(now.screenNodeV), cathode: now.cathodeV ? V(now.cathodeV) : "", bias: V(read.idle.gridV),
+    plate: `${plate.toFixed(plate < 100 ? 1 : 0)} mA${state === "full" ? " average" : read.idle.b ? " each" : ""}`,
+    drive: `${read.full.amp.toFixed(1)} V peak`, feedback: read.loop.feedbackDb ? `${feedbackText(read.loop)} of feedback at 1 kHz` : "No feedback at 1 kHz",
+  };
+};
 
 /**
  * @param {object} config
@@ -20,28 +33,58 @@ const pot = ({ pot: ohms, taper: law }) => `${formatResistance(ohms)} ${TAPERS[l
  * @param {object} controls  the front panel's
  * @param {"idle" | "full"} state
  */
-export function schematicView(config, read, controls, state) {
-  const { drive, screen, perSide } = config, { inverter: p, feedback } = drive, now = read[state], node = inverterVolts(drive, now.screenNodeV);
-  const wiring = wiringOf(drive, controls), master = { own: drive.master, true: TRUE_MASTER, dual: DUAL_GANG, cross: CROSS_LINE }[wiring], { presence, depth } = feedback;
-  const [plateA, plateB] = inverterIdle(drive, node).plates, mA = 1e3 * now.a.plateA;
+export const schematicView = (config, read, controls, state) => (config.sides === 1 ? singleView : pairView)(config, read, controls, state);
+
+/** A single-ended amp's. */
+function singleView(config, read, controls, state) {
+  const { drive, screen, supply } = config, { preamp: p, volume, tone, stack, feedback } = drive, now = read[state];
+  const node = nodeVolts(drive, now), { triodes: [a, b] } = preampIdle(drive, node), { first, second } = p, R = (v) => (v ? formatResistance(v) : null), C = (v) => (v ? formatCapacitance(v) : null);
+  const pots = { volume, ...(tone && { tone }), ...(stack && { treble: stack.treble, bass: stack.bass, middle: stack.middle }) };
   return {
-    layout: { two: perSide === 2, stopper: screen.stopper > 0, choke: screen.feed < CHOKE_OHMS, suppressor: /^EL/.test(config.tube), wiring, presence: presence?.wiring ?? null },
+    layout: {
+      single: true, cathode: config.bias.kind === "cathode", stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube),
+      plates: drive.node.from === "plates", filtered: supply.r > 0, tone: Boolean(tone), stack: Boolean(stack), feedback: feedback && (feedback.series ? "on" : "open"),
+    },
     values: {
-      screenCap: formatCapacitance(drive.filter), feed: formatResistance(p.feed), inverterCap: formatCapacitance(p.filter),
-      master: master && pot(master), bright: wiring === "own" && master.bright ? formatCapacitance(master.bright) : null, safety: formatResistance(DUAL_GANG.safety), into: formatCapacitance(p.into), triode: p.tube, plateA: formatResistance(p.plates[0]), plateB: formatResistance(p.plates[1]),
-      rk: formatResistance(p.rk), tail: formatResistance(p.tail), leak: formatResistance(p.leak), second: formatCapacitance(p.second), across: p.across && formatCapacitance(p.across),
-      feedbackTap: `${feedback.tap} Ω tap`, shunt: formatResistance(feedback.shunt),
+      supplyR: R(supply.r), supplyCap: C(supply.c2), triode: p.tube,
+      jack: JACK, stopper1: R(first.stopper), plate1: R(first.plate), rk1: R(first.rk), ck1: C(first.ck), out1: C(first.out),
+      stopper2: R(second.stopper), bright2: C(second.bright), leak2: R(second.leak), plate2: R(second.plate), rk2: R(second.rk), ck2: C(second.ck),
+      ...Object.fromEntries(Object.entries(pots).map(([id, control]) => [id, pot(control)])), bright1: C(volume.bright),
+      ...(tone && { toneHigh: C(tone.high), toneLow: C(tone.low) }),
+      ...(stack && { stackCap: C(stack.cap), slope: R(stack.slope), bassCap: C(stack.bassCap), middleCap: C(stack.middleCap) }),
+    },
+    readings: { ...common(read, now, state, drive), preamp: V(node), plateA: V(a.plateV), plateB: V(b.plateV) },
+    wipers: Object.fromEntries(Object.entries(pots).map(([id, { taper: law }]) => [id, taper(law, controls[id] / 10)])),
+  };
+}
+
+function pairView(config, read, controls, state) {
+  const { drive, screen, perSide } = config, { inverter: p, feedback, cut } = drive, now = read[state], node = nodeVolts(drive, now), { load, beside } = drive.node;
+  const wiring = wiringOf(drive, controls), master = { own: drive.master, true: TRUE_MASTER, dual: DUAL_GANG, cross: CROSS_LINE }[wiring], { presence, depth } = feedback ?? {};
+  const [outA, outB] = inverterIdle(drive, node).outs, split = p.kind === "cathodyne", cathode = config.bias.kind === "cathode";
+  return {
+    layout: {
+      inverter: p.kind, cathode, cut: Boolean(cut), feedback: Boolean(feedback), two: perSide === 2, stopper: screen.stopper > 0, choke: screen.kind === "choke", suppressor: /^EL/.test(config.tube), wiring, presence: presence?.wiring ?? null,
+      preamp: load >= FED, beside: beside >= FED,
+    },
+    values: {
+      master: master && pot(master), bright: wiring === "own" && master.bright ? formatCapacitance(master.bright) : null, safety: formatResistance(DUAL_GANG.safety), into: formatCapacitance(p.into), triode: p.tube,
+      ...(split ? { plateA: formatResistance(p.plate), rk: formatResistance(p.bias) }
+        : { plateA: formatResistance(p.plates[0]), plateB: formatResistance(p.plates[1]), rk: formatResistance(p.rk), second: formatCapacitance(p.second) }),
+      tail: formatResistance(p.tail), leak: formatResistance(p.leak), across: p.across && formatCapacitance(p.across),
+      ...(cut && { cut: pot(cut), cutCap: formatCapacitance(cut.cap) }),
+      ...(feedback && { feedbackTap: `${feedback.tap} Ω tap`, shunt: formatResistance(feedback.shunt) }),
       ...(presence && { presenceCap: formatCapacitance(presence.cap), presence: pot({ pot: feedback.shunt, ...presence }) }),
       ...(depth && { depthCap: formatCapacitance(depth.cap), depth: pot(depth) }),
     },
     readings: {
-      supply: V(now.supplyV), screens: V(now.screenNodeV), inverter: V(node), plateA: V(plateA), plateB: V(plateB), bias: V(read.idle.gridV),
-      plate: `${mA.toFixed(mA < 100 ? 1 : 0)} mA ${state === "idle" ? "each" : "average"}`,
-      drive: `${read.full.amp.toFixed(1)} V peak`,
-      feedback: read.loop.feedbackDb ? `${feedbackText(read.loop)} of feedback at 1 kHz` : "No feedback at 1 kHz",
+      ...common(read, now, state, drive), inverter: V(node), preamp: mA(load * node), beside: mA(beside * now.screenNodeV), outA: V(outA), outB: V(outB),
     },
-    master: master ? taper(master.taper, masterAt(drive, controls) / 10) : 0,
-    presence: presence ? taper(presence.taper, controls.presence / 10) : 0,
-    depth: depth ? taper(depth.taper, controls.depth / 10) : 0,
+    wipers: {
+      master: master ? taper(master.taper, masterAt(drive, controls) / 10) : 0,
+      presence: presence ? taper(presence.taper, controls.presence / 10) : 0,
+      cut: cut ? taper(cut.taper, 1 - controls.cut / 10) : 0,
+      depth: depth ? taper(depth.taper, controls.depth / 10) : 0,
+    },
   };
 }

@@ -4,12 +4,12 @@
  *
  * A part changes in place, in the middle of a note (`StageKernel.change`). Where that would thump
  * (another tube, another tap), the sound dips for a few milliseconds around it. A stage the running
- * one can't hand over to, or a Master wired another way, starts from rest behind the same dip, once the front end's crossfade begins.
+ * one can't hand over to, or one with its Master or its bias wired another way, starts from rest behind the same dip, once the front end's crossfade is over.
  */
 
 import { LabAmpEngine } from "../../../src/lab/dsp/amp-engine.js";
 import { Oversampler, oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
-import { TONE_STACK } from "../../../tone-stack/src/dsp/stack-engine.js";
+import { FRONT_NETWORK } from "./front-network.js";
 import { StageKernel } from "./stage-kernel.js";
 
 export const POWER_DEFAULTS = Object.freeze({
@@ -35,7 +35,7 @@ export class PowerEngine {
     const o = { ...POWER_DEFAULTS, ...options };
     this.fs = fs;
     this.factor = oversamplingFactor(fs);
-    this.front = new LabAmpEngine(fs, TONE_STACK, { maxBlock: o.maxBlock, maxSnapshots: 40, ...o.front });
+    this.front = new LabAmpEngine(fs, FRONT_NETWORK, { maxBlock: o.maxBlock, maxSnapshots: 40, ...o.front });
     this.kernel = new StageKernel();
     this.os = new Oversampler(fs);
     this.fall = 1 / Math.max(1, Math.round((o.dipMs / 1e3) * fs));
@@ -104,8 +104,9 @@ export class PowerEngine {
     if (n > this.block) this.alloc(n);
     const { volts, high, factor, front, kernel } = this;
     front.process(input, volts, this.tap, n, knobs);
-    // A stage for another front end waits for that one to be heard.
-    if (this.next && front.next < 0 && (this.smooth || this.open === 0)) this.take();
+    // A stage for another front end waits for that one to be heard, and behind the dip for the one before to be gone:
+    // its volts are not this stage's, least of all at a single-ended amp's jack.
+    if (this.next && front.next < 0 && (this.smooth || (this.open === 0 && !front.switching))) this.take();
     const { stage } = this;
     if (!stage) { out.fill(0, 0, n); this.points = 0; return; }
 

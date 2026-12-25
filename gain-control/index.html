@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
   <link rel="stylesheet" href="../tone-stack/styles.css?v=20261223g" />
-  <link rel="stylesheet" href="styles.css?v=20261225a" />
+  <link rel="stylesheet" href="styles.css?v=20261225d" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -105,7 +105,7 @@
             "name": "What do the boost and overdrive pedals do?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Switch on Pedal under the schematic to put one in front of V1, as many players do with high-gain amps, and choose it in the Listening amp panel: Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. Pedals change the sound only, never the plot."
+              "text": "Click the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot."
             }
           },
           {
@@ -322,6 +322,8 @@
                     <select class="select amp-select" id="pedal-select" title="A boost or overdrive in front of V1. Choosing one switches it on."></select>
                   </div>
                   <div class="pedal-knobs" id="pedal-knobs"></div>
+                  <div class="push-meter" id="push-meter" role="group" aria-label="How hard V1 is driven" title="Peaks over the last 2 seconds. PUSH is how much louder the pedal makes the guitar on average."></div>
+                  <div class="pedal-curve" id="pedal-curve" title="What the pedal does to the guitar's signal, with its load on the pickup. 0dB is the guitar itself. Where the two curves part, the pedal clips."></div>
                   <p class="pedal-about" id="pedal-about"></p>
                 </div>
                 <ol class="chain" id="chain-strip" aria-label="Signal chain"></ol>
@@ -349,7 +351,7 @@
                   <select class="hw-select" id="clip-select"></select>
                   <input type="file" id="clip-file" accept="audio/*,.wav,.mp3,.flac" hidden />
                 </div>
-                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1." hidden>
+                <div class="hw-block dock-pickup" id="pickup-block" title="The pickup your clip was recorded with. It sets how hard the clip drives V1, and how a pedal loads the pickup." hidden>
                   <label class="hw-label" for="pickup-select">PICKUP</label>
                   <select class="hw-select" id="pickup-select"></select>
                 </div>
@@ -591,7 +593,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Switch on Pedal under the schematic to put one in front of V1, as many players do with high-gain amps, and choose it in the Listening amp panel: Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. Pedals change the sound only, never the plot.</p>
+                <p>Click the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot.</p>
               </div>
             </details>
             <details class="accordion-item">

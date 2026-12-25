@@ -10,10 +10,10 @@
  *   bias       { volts } (the grids' DC), { idleA } (a tube's idle plate current: the volts are
  *              solved) or { rk } (one bypassed resistor under every tube)
  *   supply     the plates' node: { volts } held, or { ich: { vLo, vHi, table }, r, draw }: the
- *              rectifier's current into the reservoir (lab/dsp/supply.js), then `r`; `draw` (A) what
- *              else the node feeds
+ *              rectifier's current into the reservoir (lab/dsp/supply.js), then `r`; `draw(v, o)` what
+ *              else the node feeds at `v`: onto `o`, its current and its slope, null for nothing
  *   screen     the screens' node: { r, draw } from the plates' through `r`, or from its own supply
- *              with { volts }; `stopper` each tube's screen resistor
+ *              with { volts }; `draw` as the supply's; `stopper` each tube's screen resistor
  *   primary    [rA, rB]: each side's winding resistance; single-ended [r]
  *   load       reflected to the whole primary, the secondary's resistance included (Ω)
  */
@@ -148,15 +148,20 @@ export class StaticStage {
     const { supply, screen, bias } = this.circuit, x = this.state, own = screen.volts !== undefined;
     J.fill(0);
     const row = (k, value, set) => { F[k] = value; for (let c = 0; c < STATE; c++) J[k * STATE + c] = set(c); };
-    const unit = (k, c) => (k === c ? 1 : 0), draw = screen.draw ?? 0;
+    const unit = (k, c) => (k === c ? 1 : 0), p = [0, 0], s = [0, 0];
+    supply.draw?.(x[VB], p);
+    screen.draw?.(x[VS], s);
+    const screens = mean[1] + s[0], load = mean[0] + p[0] + (own ? 0 : screens);
+    const more = (c) => slope[c][1] + s[1] * unit(VS, c);
+    this.loadA = load;
     if (supply.ich) {
-      const o = [0, 0], r = supply.r ?? 0, load = mean[0] + (supply.draw ?? 0) + (own ? 0 : mean[1] + draw);
+      const o = [0, 0], r = supply.r ?? 0;
       charge(supply.ich, x[VB] + r * load, o);
-      row(VB, o[0] - load, (c) => o[1] * unit(VB, c) + (o[1] * r - 1) * (slope[c][0] + (own ? 0 : slope[c][1])));
+      row(VB, o[0] - load, (c) => o[1] * unit(VB, c) + (o[1] * r - 1) * (slope[c][0] + p[1] * unit(VB, c) + (own ? 0 : more(c))));
     } else {
       row(VB, x[VB] - supply.volts, (c) => unit(VB, c));
     }
-    row(VS, x[VS] - (own ? screen.volts : x[VB]) + screen.r * (mean[1] + draw), (c) => unit(VS, c) - (own ? 0 : unit(VB, c)) + screen.r * slope[c][1]);
+    row(VS, x[VS] - (own ? screen.volts : x[VB]) + screen.r * screens, (c) => unit(VS, c) - (own ? 0 : unit(VB, c)) + screen.r * more(c));
     if (mode === "cathode") row(VK, x[VK] - bias.rk * (mean[0] + mean[1]), (c) => unit(VK, c) - bias.rk * (slope[c][0] + slope[c][1]));
     else if (mode === "idle") row(VK, mean[3] - this.circuit.perSide * bias.idleA, (c) => slope[c][3]);
     else row(VK, 0, (c) => unit(VK, c));
@@ -202,7 +207,7 @@ export class StaticStage {
     if (mode === "idle") x[VK] = 0;
     this.rested = x.slice();
     const n = c.perSide, tube = (s) => ({ plateA: s.i / n, screenA: s.j / n, plateV: s.p, screenV: s.s, plateW: (s.i * s.p) / n, screenW: (s.j * s.s) / n });
-    return { supplyV: x[VB], screenNodeV: x[VS], cathodeV: vk, gridV: this.vg - vk, dcA: x[DC], a: tube(a), b: b ? tube(b) : null };
+    return { supplyV: x[VB], screenNodeV: x[VS], cathodeV: vk, gridV: this.vg - vk, dcA: x[DC], loadA: this.loadA, a: tube(a), b: b ? tube(b) : null };
   }
 
   /**

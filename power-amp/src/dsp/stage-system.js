@@ -7,7 +7,7 @@
  * circuit: element lists, nodes by name, "0" ground:
  *   r [a, b, Ω], c [a, b, F], l [a, b, H]
  *   w [p, q, e, k]   an ideal winding: V(p) − V(q) = k·V(e), its current back into e
- *   v [node, volts | "in"]   sources to ground       draw [node, A]   constant currents to ground
+ *   v [node, volts | "in"]   sources to ground
  *   rectifier { node, vLo, vHi, table }   current into the reservoir at its last volts
  *   tubes { kind: "triode" | "pentode", law, grid, count, scale, g, k, p, s, rest }   `rest` port volts to start from
  *   probes: nodes read out
@@ -40,9 +40,8 @@ export class StageSystem {
     this.nodes = ids.size - 1;
     /** The elements with a memory, capacitors first. */
     this.stores = [...circuit.c.map((e) => ({ cap: true, e })), ...circuit.l.map((e) => ({ cap: false, e }))];
-    this.sources = [...circuit.v.map(([n, x]) => ({ node: n, volts: x === "in" ? 0 : x })), ...circuit.draw.map(([n, x]) => ({ node: n, amps: x }))];
     this.input = circuit.v.findIndex((e) => e[1] === "in");
-    this.src = Float64Array.from(this.sources, (s) => s.volts ?? s.amps);
+    this.src = Float64Array.from(circuit.v, ([, x]) => (x === "in" ? 0 : x));
     this.N = this.ports.length;
     this.K = this.stores.length;
     this.v = Float64Array.from(this.tubes.flatMap((t) => t.rest));
@@ -76,7 +75,7 @@ export class StageSystem {
     const map = (rows) => ({
       rows: rows.length,
       h: fill(rows, K, (r, k) => from(r, this.stores[k].e)),
-      s: fill(rows, this.sources.length, (r, k) => (k < volts ? across(r, nn + nw + k) : -from(r, [this.sources[k].node, "0"]))),
+      s: fill(rows, volts, (r, k) => across(r, nn + nw + k)),
       t: fill(rows, 1, (r) => (c.rectifier ? from(r, [c.rectifier.node, "0"]) : 0)),
       i: fill(rows, N, (r, k) => -from(r, this.ports[k])),
     });

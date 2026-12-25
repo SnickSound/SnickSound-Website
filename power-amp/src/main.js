@@ -10,36 +10,34 @@ import { createHeat } from "./models/heat.js";
 import { stockControls } from "./models/masters.js";
 import { resetPart, setPart } from "./models/parts.js";
 import { PRESETS } from "./models/presets.js";
-import { ratingLoads, readouts } from "./models/readouts.js";
+import { coreNote, ratingLoads, readouts } from "./models/readouts.js";
 import { loopFigures } from "./models/stage-spec.js";
 import { TUBES } from "./models/tubes.js";
 import { createFrontPanel } from "./ui/front-panel.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
-import { coreNote, createPartsForm } from "./ui/parts-form.js";
 import { plateView } from "./ui/plate-view.js";
 import { createPlayer } from "./ui/player.js";
 import { electrodesOver, renderLoads, renderReadouts } from "./ui/readout-strip.js";
-import { DRAWN, createSchematic } from "./ui/schematic.js";
+import { createSchematic } from "./ui/schematic.js";
 import { STATES, schematicView } from "./ui/schematic-view.js";
 
 const $ = (id) => document.getElementById(id);
 
 const plot = createPlatePlot($("plate-canvas"));
-const form = createPartsForm($("parts-form"), edit);
-const panel = createFrontPanel({ panel: $("front-panel"), host: $("front-knobs"), wiring: $("master-wiring"), onInput: turn });
+const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wiring"), onInput: turn });
 const select = $("preset-select");
 const toast = createToast($("toast")), editor = createChipEditor($("chip-editor"));
 const player = createPlayer({ toast, editor, onTrace: listen, onLoad: () => render() });
-const schematic = createSchematic($("schematic-host"), { onChip: openEditor, label: "Power stage schematic with editable component values" });
+const schematic = createSchematic($("schematic-host"), { onChip: openEditor, label: "Schematic with editable component values" });
 
 function solve(config) {
   const stage = new StaticStage(circuitOf(config)), read = readouts(stage, delivered(config));
-  if (config.drive) read.loop = loopFigures(config, stage, player.speaker, controls);
+  read.loop = loopFigures(config, stage, player.speaker, controls);
   return { stage, read };
 }
 
-let config, stock, stockRead, stockLoads, stockFullV;
-/** The front panel's knobs, 0 to 10, and the Master's wiring; null on a stage without an inverter. */
+let config, stock, stockRead, stockLoads;
+/** The front panel's knobs, 0 to 10, and the Master's wiring. */
 let controls = null, stockPanel = null;
 /** The stage on the page: { shown, stage, read }. */
 let solved = null, turning = 0;
@@ -54,11 +52,10 @@ function load(id) {
   heat.stop();
   player.useCabOf(id);
   stock = configFromPreset(id);
-  stockPanel = stock.drive && stockControls(stock.drive);
-  controls = stockPanel && { ...stockPanel };
+  stockPanel = stockControls(stock.drive);
+  controls = { ...stockPanel };
   panel.show(controls, stockPanel);
   stockRead = solve(stock).read;
-  stockFullV = Math.sqrt(2 * stockRead.fullW * stock.speaker);
   stockLoads = ratingLoads(stockRead, TUBES[stock.tube].ratings);
   config = structuredClone(stock);
   render();
@@ -95,29 +92,29 @@ function turn(id, value) {
   panel.mark(controls);
   turning ||= requestAnimationFrame(() => {
     turning = 0;
-    if (!controls) return;
     const { shown, stage, read } = solved;
     read.loop = loopFigures(shown, stage, player.speaker, controls);
-    listOut(shown, read);
+    listOut(read);
     drawOut();
-    player.show({ config: shown, controls, bench: stage, fullV: stockFullV });
+    playOut();
   });
 }
 
-const drawn = (shown) => DRAWN.includes(shown.id);
+/** The stage to the player. Loudness goes by power: the stock stage's full power, in volts on the speaker there is. */
+function playOut() {
+  const { shown, stage } = solved;
+  player.show({ config: shown, controls, bench: stage, fullV: Math.sqrt(2 * stockRead.fullW * shown.speaker) });
+}
 
-function listOut(shown, read) {
-  renderReadouts({ output: $("readouts"), operating: $("operating-point") }, read, drawn(shown));
+function listOut(read) {
+  renderReadouts($("readouts"), read);
   showLoads();
 }
 
 /** The drawing, its volts at `state`. */
 function drawOut() {
-  const { shown, read } = solved, on = drawn(shown);
-  $("bench-grid").dataset.drawn = String(on);
-  $("schematic-panel").hidden = !on;
-  $("parts-panel").hidden = on;   // the drawing's chips do it
-  if (!on) return;
+  const { shown, read } = solved;
+  $("schem-title").textContent = shown.sides === 1 ? "Whole amp" : "Power stage";
   schematic.render({ ...schematicView(shown, read, controls, state), labels: chipLabels(shown, read, stock) });
   showLoads();
 }
@@ -126,7 +123,7 @@ function drawOut() {
 function showLoads() {
   const { shown, read } = solved, loads = ratingLoads(read, TUBES[shown.tube].ratings, heat.watts);
   renderLoads({ limits: $("tube-limits"), flags: $("rating-flags") }, loads, stockLoads, coreNote(shown, read.idle));
-  if (drawn(shown)) schematic.load(electrodesOver(loads));
+  schematic.load(electrodesOver(loads));
 }
 
 /** The live trace, null once it stops. */
@@ -142,14 +139,13 @@ function listen(points) {
 function render(shown = config) {
   const { stage, read } = solve(shown), { ratings } = TUBES[shown.tube];
   solved = { shown, stage, read };
-  const view = plateView(stage, read, ratings, player.plays(shown));
+  const view = plateView(stage, read, ratings, player.plays);
   plot.update(view);
   renderPlateLegend($("plate-legend"), view);
   $("plate-caption").textContent = `${shown.tube}, screen at ${Math.round(read.idle.a.screenV)} V`;
-  form.render(shown, read, stock, stockRead);
-  listOut(shown, read);
+  listOut(read);
   drawOut();
-  player.show({ config: shown, controls, bench: stage, fullV: stockFullV });
+  playOut();
 }
 
 const showState = segmented($("state-pick"), STATES, (id) => id === state, (id) => { state = id; showState(); drawOut(); });

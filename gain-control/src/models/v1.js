@@ -35,13 +35,22 @@ export function v1Stages({ RP, RK, CK, bPlus, load }, pedal = null) {
   const outCap = pedal && PEDALS[pedal.id].outCap;
   return [
     attenuate(DI_VOLTS_PER_FS),
-    ...(pedal ? pedalStages(pedal.id, pedal.knobs) : []),
+    ...(pedal ? pedalStages(pedal.id, pedal.knobs, pedal.pickup) : []),
     ...(outCap ? [blocking(outCap, op.pos)] : []),
     { type: "lp", hz: 1 / (2 * Math.PI * INPUT.stopper * cin) },
     { type: "shape", label: "V1", pos: op.pos, neg: op.neg, curve, ...(cathode && { cathode }) },
     { type: "gain", g: -open },
     { type: "lp", hz: 20000 },
   ];
+}
+
+/**
+ * Where V1 starts to clip (volts at its grid), from a side's snapshot: the nearer of grid current and cutoff.
+ * By then the wave's other half has lost as much, so it holds both ways. Null with V1 bypassed.
+ */
+export function v1ClipVolts({ pre }) {
+  const v1 = pre?.find((stage) => stage.label === "V1");
+  return v1 ? Math.min(v1.pos, v1.neg) : null;
 }
 
 /** The AC plate load V1's curve is solved on: fixed, since it moves too little over Gain's turn to hear. */

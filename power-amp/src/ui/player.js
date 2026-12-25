@@ -1,6 +1,6 @@
 /**
  * The bench's sound: the dock (lab/ui/transport.js), the clip and the cab, and the stage on the page
- * played behind its amp's own front end. A stage with no inverter has no sound yet.
+ * played behind its amp's own front end.
  */
 
 import { CABS, CLIPS, DEFAULT_CLIP, TEST_SIGNALS } from "../../../src/lab/audio/assets.js";
@@ -12,7 +12,7 @@ import { createPickupSelect } from "../../../src/lab/ui/pickup-select.js";
 import { createTransport } from "../../../src/lab/ui/transport.js";
 import { createLabAudio } from "../audio/lab-audio.js";
 import { kernelRuns } from "../dsp/stage-kernel.js";
-import { cabOf, frontFromPreset, frontOnto, frontSpec } from "../models/front-ends.js";
+import { cabOf, frontOf } from "../models/front-ends.js";
 import { MAKEUP_DB } from "../models/loudness.js";
 import { levelGain, wiringOf } from "../models/masters.js";
 import { isAbrupt, stageSpec } from "../models/stage-spec.js";
@@ -20,10 +20,7 @@ import { isAbrupt, stageSpec } from "../models/stage-spec.js";
 const $ = (id) => document.getElementById(id);
 /** The plate curves have no frequency axis for a spectrum or a tone's marker. */
 const NO_PLOT = { setSpectrum() {}, setMarkers() {}, setTuning() {} };
-const SILENT = {
-  browser: "Sound needs a newer browser. The curves and readouts work without it.",
-  stage: "Single-ended stages have no sound yet: curves and readouts only.",
-};
+const SILENT = "Sound needs a newer browser. The curves and readouts work without it.";
 
 /**
  * @param {Object} o
@@ -84,7 +81,7 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
     const { stage, master } = stageSpec(config, bench, fullV, {
       speaker, controls, fs: oversamplingFactor(sampleRate) * sampleRate, makeupDb: MAKEUP_DB[config.id],
     });
-    const abrupt = !!sent && (sent.loadedBy !== loadedBy || isAbrupt(sent.config, config)), rewired = !!sent && sent.wiring !== wiring;
+    const abrupt = !!sent && (sent.loadedBy !== loadedBy || isAbrupt(sent.config, config)), rewired = !!sent && (sent.wiring !== wiring || sent.config.bias.kind !== config.bias.kind);
     const tables = new Map([...stage.program.tables].filter(([id]) => !learnt.has(id)));
     for (const id of tables.keys()) learnt.add(id);
     sent = { config, bench, loadedBy, wiring, circuit };
@@ -92,29 +89,28 @@ export function createPlayer({ toast, editor, onTrace, onLoad }) {
   }
 
   /** The amp's front end, ready to feed the stage's Master. */
-  function frontFor({ id, drive }, controls) {
-    const own = frontFromPreset(id), onto = frontOnto(own, drive, controls), key = onto === own ? id : `${id} on a pot`;
-    if (!fronts.has(key)) fronts.set(key, frontSpec(onto));
+  function frontFor(config, controls) {
+    const { key, spec } = frontOf(config, controls);
+    if (!fronts.has(key)) fronts.set(key, spec());
     return fronts.get(key);
   }
 
+  $("play-btn").disabled = !runs;
+  $("sound-note").hidden = runs;
+  $("sound-note").textContent = runs ? "" : SILENT;
+
   return {
-    /** Whether a stage can be heard here. */
-    plays: (config) => runs && !!config.drive,
+    /** Whether the stages can be heard here. */
+    plays: runs,
     get speaker() { return CAB_SPECS[loadedBy].speaker; },
     /** Another amp's own cab, ahead of its stage. */
     useCabOf(id) {
-      if (!(id in MAKEUP_DB)) return;
       loadedBy = cabOf(id);
       cabs.set(loadedBy);
     },
     /** Plays the stage on the page: { config, controls, bench, fullV }, `fullV` as `stageSpec`'s. */
     show(next) {
-      const on = runs && !!next.config.drive;
-      $("play-btn").disabled = !on;
-      $("sound-note").hidden = on;
-      $("sound-note").textContent = on ? "" : SILENT[runs ? "stage" : "browser"];
-      if (!on) { audio.stop(); return; }
+      if (!runs) return;
       shown = next;
       audio.setStack(frontFor(next.config, next.controls), stageAt.bind(null));
     },

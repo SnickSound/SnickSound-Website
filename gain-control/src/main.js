@@ -6,17 +6,21 @@ import { resolveTapers } from "./models/config.js";
 import { differences, hasBrightSwitch, sameNetwork } from "./models/parts.js";
 import { AMP_IDS, ampLabel } from "./models/amps.js";
 import {
-  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, playedPedal, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncGain,
+  BYPASS, SIDES, comparedSide, copyActive, defaultCab, engage, fullName, loadPreset, matchingAmp, otherOf, pedalKnobs, resetParts, rigDifferences, setAmp, settingsModified, sideLabel, sideSpec, syncGain,
 } from "./models/sides.js";
 import { decodeLab, encodeLab } from "./ui/url-state.js";
 import { FREQS, otherCurveOf, plottedCurve, plateVolts, referenceDb, sweepOf } from "./ui/curves.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
-import { createSchematic } from "./ui/schematic.js";
+import { PEDAL_CHIP, createSchematic } from "./ui/schematic.js";
 import { createAmpStrip } from "./ui/amp-strip.js";
-import { createPedalPanel } from "./ui/pedal-panel.js";
+import { createPedalPanel, pedalEditor } from "./ui/pedal-panel.js";
+import { createPushMeter } from "./ui/push-meter.js";
+import { createPedalCurve } from "./ui/pedal-curve.js";
 import { PEDALS } from "./models/pedals.js";
+import { v1ClipVolts } from "./models/v1.js";
 import { DEFAULT_CLIP, createLabAudio } from "./audio/lab-audio.js";
 import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../src/lab/audio/assets.js";
+import { DEFAULT_PICKUP } from "../../src/lab/models/pickups.js";
 import { taper } from "../../src/lab/models/tapers.js";
 import { createBodePlot } from "../../src/lab/ui/bode-plot.js";
 import { createCabSelect } from "../../src/lab/ui/cab-select.js";
@@ -40,7 +44,7 @@ const toast = createToast($("toast"));
 const writeUrl = createShareLink({ encode: () => encodeLab(lab), button: $("share-btn"), toast });
 const plot = createBodePlot({ magCanvas: $("mag-canvas"), phaseCanvas: $("phase-canvas") });
 const editor = createChipEditor($("chip-editor"));
-const schematic = createSchematic($("schematic-host"), { onChip: openEditor, label: "Gain control schematic with editable component values" });
+const schematic = createSchematic($("schematic-host"), { onChip: openEditor, onPedal: () => switchPedal(!side().pedal.on), label: "Gain control schematic with editable component values" });
 
 // --- Front panel ---------------------------------------------------------------------
 
@@ -50,13 +54,21 @@ const gainKnob = createKnob({
 });
 $("gain-knob-host").replaceWith(gainKnob.element);
 const showBright = toggleButton($("bright-btn"), config().brightOn, (on) => { config().brightOn = on; update(); });
-const showPedal = toggleButton($("pedal-btn"), side().pedal.on, (on) => { side().pedal.on = on; update(); });
+const showPedal = toggleButton($("pedal-btn"), side().pedal.on, switchPedal);
+/** From its button or the schematic. The amp bypassed, there is no V1 for it to push. */
+function switchPedal(on) {
+  if (side().amp === BYPASS) return;
+  side().pedal.on = on;
+  update();
+}
 
 // --- Schematic -----------------------------------------------------------------------
 
 function openEditor(id, anchor) {
   if (editor.openId === id) { editor.close(); return; }
-  editor.open({ id, anchor, getAnchor: () => schematic.chip(id), onClose: () => schematic.setExpanded(id, false), ...editorFor(config(), id, update) });
+  if (id === PEDAL_CHIP && side().amp === BYPASS) return;
+  const options = id === PEDAL_CHIP ? pedalEditor(side(), update) : editorFor(config(), id, update);
+  editor.open({ id, anchor, getAnchor: () => schematic.chip(id), onClose: () => schematic.setExpanded(id, false), ...options });
   schematic.setExpanded(id, true);
 }
 
@@ -95,16 +107,18 @@ function drawPlot() {
 
 // --- Audio ---------------------------------------------------------------------------
 
+const push = createPushMeter($("push-meter")), pedalCurve = createPedalCurve($("pedal-curve"));
 const transport = createTransport({
   el: {
     play: $("play-btn"), playLabel: $("play-label"), badge: $("audio-badge"), loading: $("lab-loading"),
     inValue: $("in-value"), inMeter: $("in-meter"),
     outBlock: $("out-block"), outKnob: $("out-knob-host"), outValue: $("out-value"), outMeter: $("out-meter"), outAuto: $("out-auto"),
   },
-  plot, toast, onState: () => input.refresh(), onDrive: (d) => strip.showDrive(d),
+  plot, toast, onState: (state) => { input.refresh(); for (const m of [push, pedalCurve]) m.setPlaying(state === "playing"); }, onDrive: (d) => strip.showDrive(d),
 });
 const audio = createLabAudio({
   ...transport.hooks,
+  onMeter: (m) => { transport.hooks.onMeter(m); push.meter(m); pedalCurve.meter(m); },
   onError: (message) => toast(message),
   onClipReset: (id) => {
     pickup.dismiss();
@@ -142,12 +156,13 @@ toggleButton($("amp-lock-btn"), lab.ampLock, (on) => { lab.ampLock = on; });
 const currentClip = () => lab.clip ?? DEFAULT_CLIP;
 const pickup = createPickupSelect({
   block: $("pickup-block"), select: $("pickup-select"), clipSelect: $("clip-select"), editor, audio, clips: CLIPS, currentClip,
-  effect: "It sets how hard the clip drives V1.",
+  effect: "It sets how hard the clip drives V1, and how a pedal loads the pickup.",
+  onPick: () => update(),
 });
 const input = createInputSelect({
   select: $("clip-select"), fileInput: $("clip-file"), audio, plot, toast, clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: currentClip(),
-  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; pickup.show(); writeUrl(); },
-  onUpload: pickup.ask,
+  onChoose: (id) => { lab.clip = id === DEFAULT_CLIP ? null : id; pickup.show(); update(); },
+  onUpload: (id) => { pickup.ask(id); update(); },
 });
 audio.setClip(currentClip());
 
@@ -194,16 +209,21 @@ function showSide() {
 
 function update({ gainOnly = false } = {}) {
   if (lab.knobSync) syncGain(lab);
-  const c = config(), o = comparedSide(lab), otherName = nameOf(otherOf(lab.active)), pedal = playedPedal(side());
-  const differs = differences(c, o.config);
+  const c = config(), o = comparedSide(lab), otherName = nameOf(otherOf(lab.active));
+  const differs = differences(c, o.config), rig = rigDifferences(side(), o);
+  const { pedal } = side(), idle = side().amp === BYPASS, pedalOn = pedal.on && !idle;
+  const pedalTip = idle ? "Bypassed with the amp" : pedal.on ? `Switches the ${PEDALS[pedal.id].label} off` : `Puts the ${PEDALS[pedal.id].label} in front of V1`;
 
   drawPlot();
   schematic.render({
-    layout: { branches: c.branches, peaker: c.peaker, bright: c.bright, pedal: pedal && PEDALS[pedal.id].name },
+    layout: { branches: c.branches, peaker: c.peaker, bright: c.bright },
     gain: taper(resolveTapers(c).gain, c.knobs.gain / 10), brightOn: c.brightOn,
+    pedal: { on: pedalOn, idle, name: PEDALS[pedal.id].label, tip: pedalTip },
     levelNote: `0 dB is this preset's default V1, unloaded: ${referenceDb(c.preset).toFixed(1)} dB of gain`,
     plateNote: `PLATE (${Math.round(plateVolts(c))}V idle)`,
-    ...(!gainOnly && { labels: chipLabels(c, differs, otherName) }),
+    ...(!gainOnly && {
+      labels: { ...chipLabels(c, differs, otherName), [PEDAL_CHIP]: { text: PEDALS[pedal.id].name, modified: false, differs: rig.has("pedal") && otherName } },
+    }),
   });
   gainKnob.setDiffers(differs.has("gain") && otherName);
   writeUrl();
@@ -223,23 +243,26 @@ function update({ gainOnly = false } = {}) {
   $("ab-copy").textContent = `Copy ${nameOf(lab.active)}→${otherName}`;
   syncAbToggle();
 
-  const rig = rigDifferences(side(), o);
   ampSelect.value = side().amp;
   ampSelect.dataset.differs = String(rig.has("amp"));
-  const pedalButton = $("pedal-btn"), { on, id } = side().pedal;
-  showPedal(on && side().amp !== BYPASS);
-  pedalButton.disabled = side().amp === BYPASS;
+  const pedalButton = $("pedal-btn");
+  showPedal(pedalOn);
+  pedalButton.disabled = idle;
   pedalButton.dataset.differs = String(rig.has("pedal"));
-  pedalButton.title = pedalButton.disabled ? "Bypassed with the amp" : `${on ? "Takes out" : "Puts in"} a pedal in front of V1: ${PEDALS[id].label}. Choose it in the Listening amp panel.`;
-  pedalPanel.render({ other: o, otherName, differs: rig.has("pedal") });
+  pedalButton.title = pedalTip;
+  pedalPanel.render({ other: o, otherName, differs: rig.has("pedal"), pickup: pickup.current });
   const cab = $("cab-select");
   cab.closest(".hw-block").dataset.differs = String(rig.has("cab"));
   if (rig.has("cab")) cab.setAttribute("aria-description", `differs from ${otherName}`);
   else cab.removeAttribute("aria-description");
   strip.render({ differs: rig, otherName, cabOn: side().cab !== "off", modified: settingsModified(side()), matchingAmp: matchingAmp(c.preset) });
 
-  audio.setStack(sideSpec(side()));
-  audio.setStandby(sideSpec(o), o.cab);
+  const spec = sideSpec(side(), pickup.current);
+  const key = `${spec.snapshot.id}|${currentClip()}`;
+  push.render({ clip: v1ClipVolts(spec.snapshot), pedal: pedalOn, key });
+  pedalCurve.render({ id: pedal.id, knobs: pedalKnobs(side()), pickup: pickup.current ?? DEFAULT_PICKUP, on: pedalOn, key });
+  audio.setStack(spec);
+  audio.setStandby(sideSpec(o, pickup.current), o.cab);
 }
 
 initSiteShell({ activeSection: "gain-control" });

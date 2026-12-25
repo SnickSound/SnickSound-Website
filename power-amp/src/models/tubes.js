@@ -23,4 +23,9 @@ export const TUBES = Object.freeze({
   EL84: tube("EL84", 10.8, 0.5, { plateV: 300, screenV: 300, plateW: 12, screenW: 2, cathodeA: 0.065, signal: { screenW: 4 } }),
   // GE ET-T914, design-center.
   "6V6GT": tube("6V6GT", 9, 0.7, { plateV: 315, screenV: 285, plateW: 12, screenW: 2 }),
+  // JJ's sheet, limiting values as a pentode. The 6V6GT's law and capacitances (the sheet's are the same). It gives no screen
+  // dissipation: the 6V6GT's.
+  "6V6S": tube("6V6GT", 9, 0.7, { plateV: 500, screenV: 450, plateW: 14, screenW: 2 }),
 });
+/** The tubes a stage can take, in the order they are offered. */
+export const TUBE_ORDER = Object.freeze(["6V6GT", "6V6S", "EL84", "5881", "6L6GC", "EL34"]);

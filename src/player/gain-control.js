@@ -7,7 +7,7 @@
 import { createAudio } from '../lab/audio/lab-audio.js';
 import { CLIPS } from '../lab/audio/assets.js';
 import { clipPickup, pickupGain } from '../lab/models/pickups.js';
-import { GAIN_CONTROL_AUDIO } from '../../gain-control/src/audio/lab-audio.js';
+import { DEFAULT_CLIP, GAIN_CONTROL_AUDIO } from '../../gain-control/src/audio/lab-audio.js';
 import { sideSpec } from '../../gain-control/src/models/sides.js';
 import { decodeLab } from '../../gain-control/src/ui/url-state.js';
 import { labPlayer } from './lab-player.js';
@@ -26,7 +26,7 @@ const AUDIO = Object.freeze({
  */
 export function setupOf(query) {
   const lab = decodeLab(query), side = lab.sides[lab.active];
-  return { cab: side.cab, spec: sideSpec(side), preset: side.config.preset };
+  return { cab: side.cab, spec: sideSpec(side, clipPickup(DEFAULT_CLIP)), preset: side.config.preset };
 }
 
 function create(hooks) {

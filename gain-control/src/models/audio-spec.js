@@ -34,7 +34,7 @@ export function makeupDb(amp, settings) {
 export const bypassMakeupDb = (preset) => BYPASS_MAKEUP_DB[preset];
 
 /**
- * The snapshot's id names all it is built from: V1's parts, the pedal, the amp, its settings
+ * The snapshot's id names all it is built from: V1's parts, the pedal and the pickup into it, the amp, its settings
  * and the speaker. A change of any of them switches lanes with a crossfade; the
  * network's own changes don't touch it. `gridLoad`: V2's grid current on the
  * network, left out in bypass, which is linear.
@@ -52,7 +52,7 @@ export function audioSpec(config, { amp, settings, cab, bypass = false, pedal = 
     ...network,
     gridLoad: v2Grid(post),
     snapshot: {
-      id: `${amp}/${s.scoop}-${s.presence}-${s.depth}-${s.master}${s.nfb ? "" : "-open"}@${cabId}/v1:${RP}:${RK}:${CK ?? "open"}:${config.bPlus}:${v1.load}${pedal ? `/pedal:${pedal.id}:${Object.values(pedal.knobs).join("-")}` : ""}`,
+      id: `${amp}/${s.scoop}-${s.presence}-${s.depth}-${s.master}${s.nfb ? "" : "-open"}@${cabId}/v1:${RP}:${RK}:${CK ?? "open"}:${config.bPlus}:${v1.load}${pedal ? `/pedal:${pedal.id}:${Object.values(pedal.knobs).join("-")}@${pedal.pickup}` : ""}`,
       pre: v1Stages(v1, pedal), post, makeupDb: makeupDb(amp, s),
     },
     makeupTrimDb,

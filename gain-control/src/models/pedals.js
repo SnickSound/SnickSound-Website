@@ -3,14 +3,15 @@
  * voicing they push it. Each is its circuit's filters and gains from published
  * part values, around one static clipping curve fitted to its diodes, op-amp or
  * transistor. Left out: buffers, op-amp bandwidth, noise, and corners
- * outside the audio band. For listening only, never plotted.
+ * outside the audio band. For listening only: the lab's plot leaves them out.
  *
- * Volts in, volts out, from an output impedance too low to matter at V1's grid stopper.
+ * Volts in, from a DI, whose guitar the pedal's input loads (pickup-load.js); volts out, from an output impedance too low to matter at V1's grid stopper.
  * No DOM access (AudioWorklet-safe).
  */
 
 import { taper } from "../../../src/lab/models/tapers.js";
 import { attenuate, par } from "../../../src/lab/models/snapshots/stages.js";
+import { DI_LOAD, bassCutHz, pickupInto, pickupThroughCap } from "./pickup-load.js";
 
 /** The clipping stage's name in the engine's drive readings (the chain strip's light). */
 export const PEDAL_LED = "PEDAL";
@@ -151,40 +152,27 @@ const microAmp = ({ gain }) => [
 // --- Treble booster -----------------------------------------------------------------------------
 
 /**
- * A Rangemaster: one germanium transistor, whose 9.6k input loads the pickup. The pickup's
- * inductance and the input cap then make a peak, not a plain high-pass: that is its
- * mid push. The transistor idles near one end of its swing: it clips at 2.2 V one way
- * and 5.8 V the other (a simulated OC44 stage at 0.22 mA).
+ * A Rangemaster: one germanium transistor, whose 9.6k input loads the pickup into a peak in the
+ * mids, not a plain high-pass (`pickupThroughCap`). The transistor idles near one end of its swing: it clips
+ * at 2.2 V one way and 5.8 V the other (a simulated OC44 stage at 0.22 mA). `zIn` moves with the
+ * signal on a real one; here it is the idle one's.
  */
 const RANGEMASTER = Object.freeze({ zIn: 9.6e3, gain: 87, up: 5.8, down: 2.2, outCap: 10e-9 });
-/** A middling humbucker. A clip's own pickup isn't known this closely. */
-const PICKUP = Object.freeze({ r: 7e3, l: 3.5 });
 
-/** The input cap: the stock 5 nF at 8, larger below it (80 nF at 0). */
-const inputCap = (tone) => 5e-9 * 2 ** ((8 - 10 * tone) / 2);
+/** The input, with its cap by the Hi-pass knob: the stock 5 nF at 8, larger below it (80 nF at 0). */
+const boosterInput = (tone) => ({ zIn: RANGEMASTER.zIn, cap: 5e-9 * 2 ** ((8 - 10 * tone) / 2) });
 
-/** The band the pickup and the input cap leave: its middle (Hz), Q, and gain there. */
-function boosterBand(tone) {
-  const c = inputCap(tone), r = PICKUP.r + RANGEMASTER.zIn;
-  return { hz: hzOf(Math.sqrt(PICKUP.l * c)), q: Math.sqrt(PICKUP.l / c) / r, g: RANGEMASTER.zIn / r };
-}
+const trebleBooster = ({ gain, tone }, pickup) => [
+  ...pickupThroughCap(pickup, boosterInput(tone)),
+  attenuate(-RANGEMASTER.gain),
+  clip({ pos: RANGEMASTER.up, neg: RANGEMASTER.down, kPos: 3, kNeg: 2.7 }),
+  attenuate(taper("A", gain)),
+];
 
-/** Where its bass cut starts: 3 dB down on the peak's low side (Hz). */
-function hiPassHz(tone) {
-  const { hz, q } = boosterBand(tone), h = 1 / (2 * q);
-  return hz * (Math.sqrt(1 + h * h) - h);
-}
-
-function trebleBooster({ gain, tone }) {
-  const { hz, q, g } = boosterBand(tone);
-  return [
-    // A band-pass of that Q: the pair is one of Q 1/2, which the resonance trades for its own.
-    { type: "hp", hz }, { type: "lp", hz }, { type: "resonance", hz, qn: 0.5, qd: q },
-    attenuate(-(g / q) * RANGEMASTER.gain),
-    clip({ pos: RANGEMASTER.up, neg: RANGEMASTER.down, kPos: 3, kNeg: 2.7 }),
-    attenuate(taper("A", gain)),
-  ];
-}
+const boosterHint = ({ tone }, pickup) => {
+  const hz = bassCutHz(pickup, boosterInput(tone / 10));
+  return `Cuts below ${hz >= 1000 ? `${(hz / 1000).toFixed(1)}kHz` : `${Math.round(hz / 10) * 10}Hz`}`;
+};
 
 // ---------------------------------------------------------------------------------------------------
 
@@ -194,33 +182,34 @@ const pedal = (o) => Object.freeze({ ...o, knobs: Object.freeze(o.knobs) });
 /**
  * `name`: on the chain strip and the schematic. `knobs`: the ones it has, by the three every
  * pedal shares ("gain", "tone", "level"), with a starting point in front of a high-gain amp.
- * `hint`: under the knob, a line or its reading as it turns. `outCap`: an output cap small enough for V1's grid current to charge.
+ * `hint`: under the knob, its reading as it turns, for the clip's pickup. `zIn`: the input's ohms; left out, its stages
+ * have the pickup's load in them. `outCap`: an output cap small enough for V1's grid current to charge.
  */
 export const PEDALS = Object.freeze({
   ts: pedal({
-    label: "Tube Screamer", name: "TS", stages: tubeScreamer,
+    label: "Tube Screamer", name: "TS", stages: tubeScreamer, zIn: 446e3,
     about: "Cuts the lows before it clips and rolls off the highs after: a tight mid push. For high gain, Drive low and Level high.",
     knobs: [knob("gain", "DRIVE", 1), knob("tone", "TONE", 5), knob("level", "LEVEL", 10)],
   }),
   sd1: pedal({
-    label: "SD-1 Super Overdrive", name: "SD-1", stages: sd1,
+    label: "SD-1 Super Overdrive", name: "SD-1", stages: sd1, zIn: DI_LOAD,
     about: "The Tube Screamer's circuit with a third diode: one side of the wave clips later than the other. A little less bass gets in.",
     knobs: [knob("gain", "DRIVE", 1), knob("tone", "TONE", 5), knob("level", "LEVEL", 10)],
   }),
   klon: pedal({
-    label: "Klon Centaur", name: "KLON", stages: centaur,
+    label: "Klon Centaur", name: "KLON", stages: centaur, zIn: DI_LOAD,
     about: "Germanium clipping blended with the clean signal, which gives way as Gain goes up. Plenty of output to push V1 with.",
     knobs: [knob("gain", "GAIN", 2), knob("tone", "TREBLE", 5), knob("level", "OUTPUT", 5)],
   }),
   microamp: pedal({
-    label: "Micro Amp", name: "MICRO AMP", stages: microAmp,
+    label: "Micro Amp", name: "MICRO AMP", stages: microAmp, zIn: 6.8e6,
     about: "The same signal, only louder. It clips when its 9V supply runs out, around 3V: past where V1 does.",
     knobs: [knob("gain", "GAIN", 7, ({ gain }) => `+${(20 * Math.log10(microAmpGain(gain / 10) * (10 / 10.47))).toFixed(1)}dB`)],
   }),
   treble: pedal({
     label: "Treble Booster", name: "BOOSTER", stages: trebleBooster, outCap: RANGEMASTER.outCap,
-    about: "A Rangemaster-style germanium stage. It loads the pickup, so it lifts the upper mids. Hi-pass sets how much bass is left: 8 is the original's 5nF cap.",
-    knobs: [knob("gain", "BOOST", 6), knob("tone", "HI-PASS", 8, ({ tone }) => { const hz = hiPassHz(tone / 10); return `Cuts below ${hz >= 1000 ? `${(hz / 1000).toFixed(1)}kHz` : `${Math.round(hz / 10) * 10}Hz`}`; })],
+    about: "A Rangemaster-style germanium stage. Its low input impedance loads the pickup, so each type gets its own peak in the mids; active ones get none. Hi-pass sets how much bass is left: 8 is the original's 5nF cap.",
+    knobs: [knob("gain", "BOOST", 6), knob("tone", "HI-PASS", 8, boosterHint)],
   }),
 });
 
@@ -235,7 +224,9 @@ export const stockKnobs = (id) => Object.fromEntries(PEDALS[id].knobs.map((k) =>
  * A pedal's stages, volts to volts.
  * @param {string} id
  * @param {Object<string, number>} knobs  0..10, by the ids in its `knobs`
+ * @param {string} pickup  on the guitar plugged into it (src/lab/models/pickups.js)
  */
-export function pedalStages(id, knobs) {
-  return PEDALS[id].stages(Object.fromEntries(PEDALS[id].knobs.map((k) => [k.id, knobs[k.id] / 10])));
+export function pedalStages(id, knobs, pickup) {
+  const { zIn, stages, knobs: own } = PEDALS[id];
+  return [...(zIn ? pickupInto(pickup, zIn) : []), ...stages(Object.fromEntries(own.map((k) => [k.id, knobs[k.id] / 10])), pickup)];
 }

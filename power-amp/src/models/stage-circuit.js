@@ -6,67 +6,24 @@
  * on one operating point.
  */
 
-import { cathodyneBias, ltpBias, solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { POWER_GRIDS } from "../dsp/port-laws.js";
+import { END_STOP, WIRING, output, pot, screenFeed } from "./circuit-parts.js";
 import { TRIODES, TRIODE_C } from "./drives.js";
 import { CROSS_LINE, DUAL_GANG, masterAt, potAhead, wiringOf } from "./masters.js";
-import { OUTPUT_TRANSFORMERS, windingsAt } from "./output-transformers.js";
+import { inverterIdle, nodeVolts } from "./preamp-node.js";
 import { TUBES } from "./tubes.js";
 
-/** Wiring at each side's grids (F, an estimate: the snapshots'). */
-const WIRING = 10e-12;
-/** A rheostat's or a wiper's end stop (Ω). */
-const END_STOP = 1;
-
-const par = (a, b) => (a * b) / (a + b);
-
-/** A pot as its two resistors, top lug to wiper and wiper to bottom, each an end stop at least. */
-const pot = (top, wiper, bottom, { pot: track, taper: law }, turned) => {
-  const lower = Math.min(track - END_STOP, Math.max(END_STOP, taper(law, turned) * track));
-  return [[top, wiper, track - lower], [wiper, bottom, lower]];
-};
-
-/** The inverter's DC point on `volts`: its current, its triodes' grid and plate volts to the cathode, and its plates' to ground. */
-export function inverterIdle(drive, volts) {
-  const { inverter: p, feedback } = drive, tube = TRIODES[p.tube];
-  if (p.kind === "cathodyne") {
-    const b = cathodyneBias({ tube, bPlus: volts, rPlate: p.plate, rBias: p.bias, rTail: p.tail });
-    return { amps: b.i0, triodes: [[b.vgk0, b.vp0 - b.vk0]], plates: [b.vp0] };
-  }
-  const tail = p.tail + (feedback ? par(feedback.shunt, feedback.series) : 0);
-  const b = ltpBias({ tube, bPlus: volts, rl1: p.plates[0], rl2: p.plates[1], rk: p.rk, rTail: tail }), vgk = b.vt0 - b.vk0;
-  return { amps: b.ia0 + b.ib0, triodes: [[vgk, b.vpa0 - b.vk0], [vgk, b.vpb0 - b.vk0]], plates: [b.vpa0, b.vpb0] };
-}
-
-/** The inverter's node, behind its feed from the screens' at `screenNodeV`. */
-export const inverterVolts = (drive, screenNodeV) => solveIncreasing((v) => v + drive.inverter.feed * (inverterIdle(drive, v).amps + drive.nodeDraw) - screenNodeV, 1, screenNodeV);
-
-/** What else the inverter's node feeds (A), with the stock stage at rest on the inverter's approved volts. */
-export function inverterNodeDraw(drive, screenNodeV) {
-  const { volts, feed } = drive.inverter;
-  return (screenNodeV - volts) / feed - inverterIdle(drive, volts).amps;
-}
-
-/** The speaker's impedance (lab/models/cabs.js) from `m` to ground, `q` times: coil, then the cone's resonance. A plain `ohms` for a resistor. */
-function load(c, speaker, q) {
-  if (speaker.ohms) { c.r.push(["m", "0", speaker.ohms * q]); return; }
-  const { reOhm, leH, rlOhm, fHz, qms, qes } = speaker, w = 2 * Math.PI * fHz, rm = (reOhm * qms) / qes;
-  c.r.push(["m", "coil", reOhm * q], ["coil", "cone", rlOhm * q], ["cone", "0", rm * q]);
-  c.l.push(["coil", "cone", leH * q], ["cone", "0", (rm / (w * qms)) * q]);
-  c.c.push(["cone", "0", qms / (w * rm) / q]);
-}
-
 /**
- * @param {object} config  a preset's shape, `winding` and `drive.nodeDraw` added (circuit.js)
+ * @param {object} config  a preset's shape, as `configFromPreset` completes it (circuit.js)
  * @param {import("../dsp/static-stage.js").StaticStage} bench  the same config's
  * @param {object} speaker  a cab's `speaker`, or { ohms }
  * @param {{ presence?: number, depth?: number, cut?: number, master?: number, wiring?: string }} [at]  controls, 0 to 10, and
  *        the Master's wiring (masters.js); stock where left out
  */
 export function stageCircuit(config, bench, speaker, at = {}) {
-  const { drive, perSide: n, match, transformer, primary, tap, supply, screen, bias } = config, { inverter: p, grids, feedback, cut } = drive;
-  const { idle } = bench, tube = TUBES[config.tube], unit = OUTPUT_TRANSFORMERS[transformer], c = { r: [], c: [], l: [], w: [], v: [["in", "in"]], draw: [], tubes: [] };
+  const { drive, perSide: n, match, primary, supply, screen, bias } = config, { inverter: p, node, grids, feedback, cut } = drive;
+  const { idle } = bench, tube = TUBES[config.tube], c = { r: [], c: [], l: [], w: [], v: [["in", "in"]], tubes: [] };
   const knob = (control, id) => at[id] ?? control.at;
 
   // Into the inverter.
@@ -104,13 +61,7 @@ export function stageCircuit(config, bench, speaker, at = {}) {
   }
 
   // Tubes, transformer, speaker.
-  const [ra, rb] = windingsAt(transformer, primary), z = Object.values(unit.primaries)[0], q = primary / tap;
-  const near = unit.primaries[primary] ?? z;
-  c.w.push(["v1", "ha", "e", 0.5], ["v1", "hb", "e", -0.5]);
-  c.r.push(["ha", "qa", ra], ["hb", "qb", rb], ["l", "m", unit.secondary[tap] * q]);
-  c.l.push(["e", "0", near.lm], ["e", "l", near.ll]);
-  c.c.push(["e", "0", near.cp]);
-  load(c, speaker, q);
+  output(c, config, ["qa", "qb"], speaker);
   if (bias.kind === "cathode") { c.r.push(["vk", "0", bias.rk]); c.c.push(["vk", "0", drive.bypass]); }
 
   // Feedback from its tap: as many volts as the turns give it of the speaker's.
@@ -133,12 +84,13 @@ export function stageCircuit(config, bench, speaker, at = {}) {
     }
   }
 
-  // Supply: the reservoir, the screens' node, the inverter's. Its draws keep every node where the bench has it.
-  const volts = inverterVolts(drive, idle.screenNodeV), quiet = inverterIdle(drive, volts);
-  c.r.push(["v1", "v2", screen.feed], ["v2", "bp", p.feed]);
-  c.c.push(["v1", "0", supply.c1], ["v2", "0", drive.filter], ["bp", "0", p.filter]);
-  c.draw.push(["bp", drive.nodeDraw], ["v2", screen.draw - (idle.screenNodeV - volts) / p.feed]);
-  if (supply.draw) c.draw.push(["v1", supply.draw]);
+  // Supply: the reservoir, the screens' node, the inverter's, and the rest of the preamp as a resistor on either.
+  const quiet = inverterIdle(drive, nodeVolts(drive, idle));
+  screenFeed(c, screen);
+  c.r.push(["v2", "bp", node.feed]);
+  if (node.load) c.r.push(["bp", "0", 1 / node.load]);
+  if (node.beside) c.r.push(["v2", "0", 1 / node.beside]);
+  c.c.push(["v1", "0", supply.c1], ["v2", "0", drive.filter], ["bp", "0", node.filter]);
   c.rectifier = { node: "v1", ...bench.circuit.supply.ich, rest: idle.supplyV };
 
   const triode = TRIODES[p.tube];
@@ -151,7 +103,5 @@ export function stageCircuit(config, bench, speaker, at = {}) {
     });
   });
   c.probes = ["m", "v1", "v2", "bp", cathode];
-  /** Speaker volts for a volt at the probe `m`. */
-  c.turns = Math.sqrt(tap / primary);
   return c;
 }

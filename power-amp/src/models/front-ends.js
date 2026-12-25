@@ -2,12 +2,15 @@
  * The listening front ends: each amp's preamp and tone stack from Tone Stack Lab, up to its phase
  * inverter, as the shared amp engine plays them (lab/dsp/amp-engine.js). Approximate, for hearing the
  * power stage in context; nothing here is plotted. They put out volts, as loaded by the inverter, or at
- * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit.
+ * the top lug of the Master ahead of it where there is one: the pot is in the stage's circuit. A
+ * single-ended amp is in the stage's circuit whole: its front end is the clip itself, in volts at the jack.
  */
 
 import { polarity } from "../../../src/lab/dsp/snapshot-chain.js";
+import { DI_VOLTS_PER_FS } from "../../../src/lab/models/snapshots/stages.js";
 import { audioSpec, configFromPreset } from "../../../tone-stack/src/models/config.js";
 import { PRESETS } from "../../../tone-stack/src/models/presets.js";
+import { WIRE } from "../dsp/front-network.js";
 import { TRUE_MASTER, wiringOf } from "./masters.js";
 
 /**
@@ -30,8 +33,17 @@ const OWN_MASTER = Object.freeze({ jcm800: { volume: 10 }, slo100: { volume: 10 
 
 export const FRONT_ENDS = Object.freeze(Object.keys(REPLACED));
 
-/** The cab each front end's amp is voiced with. */
-export const cabOf = (id) => PRESETS[id].cab;
+/** The cab each single-ended amp plays through: the lab has no 1×8 for the 5F1 and the 5F2-A. */
+const SINGLE_CABS = Object.freeze({ "5f1": "deluxe-1x12", "5f2a": "deluxe-1x12", "5f1hw": "deluxe-1x12", axp1: "deluxe-1x12" });
+
+/** The cab each amp is voiced with. */
+export const cabOf = (id) => SINGLE_CABS[id] ?? PRESETS[id].cab;
+
+/** A single-ended amp's: a wire. */
+const jack = (id) => ({
+  key: WIRE, topology: WIRE, options: {}, preset: id, values: {}, tapers: {}, knobs: {}, makeupTrimDb: 0, sign: 1,
+  snapshot: { id, pre: [{ type: "gain", g: DI_VOLTS_PER_FS }], post: [], makeupDb: 0 },
+});
 
 export function frontFromPreset(id) {
   const c = configFromPreset(id);
@@ -59,4 +71,11 @@ export function frontSpec(front) {
   if (at < 0 || cut.join() !== own.join()) throw new Error(`${front.preset}: its front end no longer ends where this lab takes over (${cut})`);
   const kept = [...post.slice(0, at - own.length), { type: "lp", hz: ROLL_OFF_HZ }];
   return { ...spec, snapshot: { ...spec.snapshot, post: kept, makeupDb: 0 }, sign: polarity(pre) * polarity(kept) };
+}
+
+/** An amp's front end, ready to feed the stage's Master as it is wired: its `spec`, to build, and a `key` that is the same for the same one. */
+export function frontOf({ id, drive }, at) {
+  if (drive.preamp) return { key: id, spec: () => jack(id) };
+  const own = frontFromPreset(id), onto = frontOnto(own, drive, at);
+  return { key: onto === own ? id : `${id} on a pot`, spec: () => frontSpec(onto) };
 }

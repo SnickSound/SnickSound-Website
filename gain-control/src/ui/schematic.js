@@ -5,7 +5,7 @@
  *
  * An on/off branch is always drawn, faint while out of the circuit, with a chip
  * to put it in. The peaker and the bright branch have a chip for what they are
- * made of; their parts have chips only while in use.
+ * made of; their parts have chips only while in use. The pedal is a switch itself, with a chip for which one.
  *
  * Each drawn part carries its netlist id (`data-el`), each of V1's leads its
  * pin, V1's supply `data-rail` (AC ground) and what is out of the circuit
@@ -25,7 +25,7 @@ const Y_S = 190;                       // the signal, plate to pot
 const Y_W = 250;                       // the wiper's line, to V2's grid
 const X_V1 = 110, Y_V1 = 300, R_V1 = 32;
 const Y_RAIL = 100, Y_K = 356, X_BY = 185;   // X_BY: the caps across RP and RK
-const PEDAL = Object.freeze({ x: 36, y: 282, w: 30, h: 36, name: 336 });   // on the wire into V1's grid
+const PEDAL = Object.freeze({ x: 37, y: 280, w: 30, h: 38, chip: 353 });   // on the wire into V1's grid
 const X_CC = 300;
 const DROP = Object.freeze({ y0: 215, y1: 275, gnd: 295, chip: 340 });    // parts from the signal to ground
 const WDROP = Object.freeze({ y0: 275, y1: 335, gnd: 355, chip: 407 });   // and from the wiper's line
@@ -36,16 +36,19 @@ const BRIGHT = Object.freeze({ x0: 690, x1: 846, y: 70, yR: 122, sw0: 792, sw1: 
 const X_RSH = 794, X_CD = 880;
 const RG = Object.freeze({ x0: 896, x1: 956 }), X_CM = 970, X_OUT = 1016;
 
-const MODE_NAMES = Object.freeze({ PK: "Peaker", BR: "Bright" });
+/** The chip for which pedal: not a part of the circuit, unlike the rest. */
+export const PEDAL_CHIP = "PEDAL";
+const MODE_NAMES = Object.freeze({ PK: "Peaker", BR: "Bright", [PEDAL_CHIP]: "Pedal" });
 /** A chip's name for screen readers. */
 const spoken = (id) => MODE_NAMES[id] ?? (id === B_PLUS ? partOf(id).name : `${partOf(id).name} ${id}`);
 
 /**
  * @param {SVGGElement} g
  * @param {(g: SVGGElement, id: string, x: number, y: number, name: string, describe: string) => SVGGElement} addChip
- * @param {{branches: Object<string, boolean>, peaker: string, bright: string, pedal: string|null}} layout  `pedal`: its name, when it is on
+ * @param {() => void} onPedal  the pedal clicked
+ * @param {{branches: Object<string, boolean>, peaker: string, bright: string}} layout
  */
-function draw(g, addChip, { branches, peaker, bright, pedal }) {
+function draw(g, addChip, onPedal, { branches, peaker, bright }) {
   const chip = (parent, id, x, y, name) => addChip(parent, id, x, y, name, spoken(id));
   const wire = (d, signal = false, parent = g) => s("path", { class: signal ? "wire signal" : "wire", d }, parent);
   const partPath = (id, d, signal, parent) => s("path", { class: signal ? "part signal" : "part", d, "data-el": id }, parent);
@@ -79,15 +82,16 @@ function draw(g, addChip, { branches, peaker, bright, pedal }) {
   s("text", { class: "lbl-term", x: 14, y: Y_V1 - 16 }, g).textContent = "IN";
   s("circle", { cx: 22, cy: Y_V1, r: 5, fill: "none", stroke: "var(--amber)", "stroke-width": 2 }, g);
   wire(`M 27 ${Y_V1} L ${X_V1 - R_V1} ${Y_V1}`, true);
-  // The pedal, a box with its light and footswitch: on the wire, or left out and the wire through it.
-  const box = branch(!!pedal);
-  box.dataset.pedal = "";
-  s("rect", { class: pedal ? "pedal-box pedal-on" : "pedal-box", x: PEDAL.x, y: PEDAL.y, width: PEDAL.w, height: PEDAL.h, rx: 3 }, box);
-  if (pedal) {
-    s("circle", { class: "pedal-light", cx: PEDAL.x + PEDAL.w / 2, cy: PEDAL.y + 9, r: 2.6 }, box);
-    s("circle", { class: "pedal-switch", cx: PEDAL.x + PEDAL.w / 2, cy: PEDAL.y + 25, r: 5 }, box);
-    label(12, PEDAL.name, pedal);
-  }
+  // The pedal, a box with its light and footswitch: on the wire, or switched off and the wire through it.
+  const xPedal = PEDAL.x + PEDAL.w / 2;
+  const pedalBox = s("g", { class: "pedal", role: "button", tabindex: "0", "data-pedal": "" }, g), pedalTip = s("title", {}, pedalBox);
+  s("rect", { class: "pedal-hit", x: PEDAL.x - 5, y: PEDAL.y - 5, width: PEDAL.w + 10, height: PEDAL.h + 10 }, pedalBox);
+  s("rect", { class: "pedal-box", x: PEDAL.x, y: PEDAL.y, width: PEDAL.w, height: PEDAL.h, rx: 3 }, pedalBox);
+  s("circle", { class: "pedal-light", cx: xPedal, cy: PEDAL.y + 8, r: 2.8 }, pedalBox);
+  s("circle", { class: "pedal-switch", cx: xPedal, cy: PEDAL.y + 29, r: 5 }, pedalBox);
+  pedalBox.addEventListener("click", onPedal);
+  pedalBox.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPedal(); } });
+  const pedalChip = chip(g, PEDAL_CHIP, 50, PEDAL.chip, "PEDAL");
   const tube = s("g", { "data-tube": "V1" }, g);
   s("circle", { class: "part", cx: X_V1, cy: Y_V1, r: R_V1 }, tube);
   s("path", { class: "part signal", d: `M ${X_V1 - 12} ${Y_V1 - 16} L ${X_V1 + 12} ${Y_V1 - 16} M ${X_V1} ${Y_V1 - 16} L ${X_V1} ${Y_V1 - R_V1}`, "data-pin": "plate" }, tube);
@@ -211,8 +215,16 @@ function draw(g, addChip, { branches, peaker, bright, pedal }) {
   level.dataset.note = "level";
 
   return {
-    /** @param {{ gain: number, brightOn: boolean, levelNote: string, plateNote: string }} view  `gain`: the pot's fraction, ground to wiper */
-    render({ gain, brightOn, levelNote, plateNote }) {
+    /**
+     * @param {{ gain: number, brightOn: boolean, pedal: { on: boolean, idle: boolean, name: string, tip: string }, levelNote: string, plateNote: string }} view
+     *        `gain`: the pot's fraction, ground to wiper. `pedal.idle`: nothing for it to push, so neither it nor its chip answers
+     */
+    render({ gain, brightOn, pedal, levelNote, plateNote }) {
+      pedalBox.toggleAttribute("data-out", !pedal.on);
+      pedalBox.setAttribute("aria-pressed", String(pedal.on));
+      pedalBox.setAttribute("aria-label", `${pedal.name} in front of V1`);
+      for (const e of [pedalBox, pedalChip]) e.setAttribute("aria-disabled", String(pedal.idle));
+      if (pedalTip.textContent !== pedal.tip) pedalTip.textContent = pedal.tip;
       const y = POT.y1 - gain * (POT.y1 - POT.y0);
       arrow.setAttribute("d", arrowPath(X_POT + 8, y, true));
       lead.setAttribute("d", `M ${X_POT + 19} ${y} L ${X_WIPER} ${y} L ${X_WIPER} ${Y_W}`);
@@ -229,9 +241,9 @@ function draw(g, addChip, { branches, peaker, bright, pedal }) {
 
 /**
  * @param {HTMLElement} host
- * @param {{ onChip: (id: string, chip: SVGGElement) => void, label: string }} o
+ * @param {{ onChip: (id: string, chip: SVGGElement) => void, onPedal: () => void, label: string }} o
  */
-export function createSchematic(host, { onChip, label }) {
+export function createSchematic(host, { onChip, onPedal, label }) {
   const svg = s("svg", { class: "schematic", viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": label });
   host.prepend(svg);
   host.style.setProperty("--schem-w", String(W));
@@ -250,7 +262,7 @@ export function createSchematic(host, { onChip, label }) {
         layoutKey = key;
         svg.replaceChildren();
         chips.clear();
-        drawing = draw(s("g", {}, svg), chip, view.layout);
+        drawing = draw(s("g", {}, svg), chip, onPedal, view.layout);
       }
       drawing.render(view);
       for (const [id, l] of Object.entries(view.labels ?? {})) setChip(id, l.text, l.modified, l.differs);

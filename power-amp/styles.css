@@ -2,20 +2,16 @@
 
 #plate-canvas { height: 420px; touch-action: pan-y; cursor: crosshair; }
 
-.bench-grid { grid-template-areas: "front" "plate" "parts" "readouts"; }
-.bench-grid[data-drawn="true"] { grid-template-areas: "drawing" "front" "plate" "readouts"; }
+.bench-grid { grid-template-areas: "drawing" "front" "plate" "readouts"; }
 .area-drawing { grid-area: drawing; }
 .area-front { grid-area: front; }
 .area-plate { grid-area: plate; }
 .area-readouts { grid-area: readouts; }
-.area-parts { grid-area: parts; }
-.bench-grid > [hidden] { display: none; }
 #reset-btn { flex: none; white-space: nowrap; }
 /* Room for the reset button beside the preset. */
 .lab-preset-field { flex-basis: 420px; max-width: 520px; }
 @media (min-width: 1121px) {
-  .bench-grid { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); grid-template-areas: "front front" "plate parts" "readouts readouts"; }
-  .bench-grid[data-drawn="true"] { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "drawing drawing" "front front" "plate readouts"; }
+  .bench-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "drawing drawing" "front front" "plate readouts"; }
 }
 @media (max-width: 640px) {
   #plate-canvas { height: 320px; }
@@ -27,18 +23,7 @@
 .plate-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0 0 0 48px; color: var(--vellum-muted); font-size: 11.5px; }
 .plate-legend li { display: flex; align-items: center; gap: 7px; }
 
-.parts-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px 14px;
-  align-content: start;
-}
-.parts-form label { display: grid; gap: 4px; min-width: 0; align-content: end; }
-.parts-form label[hidden] { display: none; }
-.parts-form .field-label span { text-transform: none; }
-.front-wiring select,
-.parts-form select,
-.parts-form input {
+.front-wiring select {
   width: 100%;
   min-width: 0;
   padding: 6px 8px;
@@ -49,8 +34,6 @@
   font: inherit;
   font-size: 13px;
 }
-.parts-form [data-modified="true"] { border-color: var(--amber); }
-.parts-form [aria-invalid="true"] { border-color: #e0604a; }
 
 .front-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
 .front-knobs .knob-dial { width: 52px; height: 52px; }
@@ -69,7 +52,6 @@
 .readouts dd small { display: block; color: var(--vellum-muted); font-size: 11.5px; }
 
 .readout-groups { display: grid; gap: 18px; align-content: start; }
-.readouts[hidden] { display: none; }
 
 /* Percent of a tube's rating. Yellow and orange are common on stock amps; red is well past that. */
 [data-level="ok"] { --load: var(--signal-blue); }

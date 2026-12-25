@@ -34,11 +34,19 @@
 .schematic .lbl-reading { fill: var(--signal-blue); }
 
 /* The pedal in front of V1: on the drawing, and its row in the listening amp's panel. */
-.schematic .pedal-box { fill: var(--navy-sunken); stroke: var(--steel); stroke-width: 2; }
-.schematic .pedal-box:not(.pedal-on) { fill: none; stroke-dasharray: 3 3; }
-.schematic .pedal-on { stroke: var(--amber); }
-.schematic .pedal-light { fill: var(--amber); }
-.schematic .pedal-switch { fill: none; stroke: var(--vellum-muted); stroke-width: 1.6; }
+.schematic .pedal { cursor: pointer; }
+.schematic .pedal:focus { outline: none; }
+.schematic .pedal-hit { fill: transparent; }
+.schematic .pedal-box { fill: transparent; stroke: var(--steel); stroke-width: 2; stroke-dasharray: 3 3; }
+.schematic .pedal-light, .schematic .pedal-switch { fill: var(--navy-sunken); stroke: var(--steel); stroke-width: 1.6; }
+.schematic .pedal[aria-disabled="false"]:hover :is(.pedal-box, .pedal-switch) { stroke: var(--vellum-muted); }
+.schematic .pedal[aria-pressed="true"] .pedal-box { fill: var(--navy-sunken); stroke: var(--amber); stroke-dasharray: none; }
+.schematic .pedal[aria-pressed="true"] .pedal-light { fill: var(--amber); stroke: var(--amber); }
+.schematic .pedal[aria-pressed="true"] .pedal-switch { stroke: var(--vellum-muted); }
+.schematic .pedal[aria-pressed="true"]:hover .pedal-box { fill: var(--slate); }
+.schematic .pedal:focus-visible .pedal-hit { stroke: var(--amber); stroke-width: 1.5; }
+/* Bypassed with the amp. */
+.schematic :is(.pedal, .chip)[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 
 .pedal-row {
   display: flex;
@@ -55,6 +63,8 @@
 .pedal-knobs { display: flex; align-items: flex-start; gap: 14px; }
 .pedal-knobs .knob { min-width: 78px; }
 .pedal-knobs .knob-dial { width: 44px; height: 44px; }
+/* Room for three, so that what follows stays in place from one pedal to another. */
+@media (min-width: 1121px) { .pedal-knobs { min-width: 262px; } }
 /* A reading under the knob, which the labs' knobs otherwise keep for screen readers. */
 .pedal-knobs .knob-sub {
   position: static;
@@ -66,9 +76,42 @@
 }
 .pedal-knobs .knob[data-disabled="true"] { opacity: 0.45; }
 .pedal-knobs .knob[data-disabled="true"] .knob-dial { cursor: default; }
-.pedal-about { flex: 1 1 240px; margin: 0; max-width: 62ch; color: var(--vellum-muted); font-size: 11.5px; line-height: 1.5; }
+.pedal-about { flex: 1 1 240px; margin: 0; max-width: 125ch; color: var(--vellum-muted); font-size: 11.5px; line-height: 1.5; }
+/* How hard V1 is hit (ui/push-meter.js). Its bars run from 24 dB under V1's clipping point to 8 dB over it. */
+.push-meter { --clip-at: 75%; flex: 0 0 262px; font-size: 10.5px; }
+.push-meter[hidden] { display: none; }
+.push-head { display: flex; justify-content: space-between; align-items: baseline; min-height: 16px; margin-bottom: 5px; }
+.push-gain { color: var(--amber); font-weight: 600; letter-spacing: 0.06em; }
+.push-line { display: grid; grid-template-columns: 54px minmax(0, 1fr) 34px; align-items: center; gap: 8px; min-height: 15px; }
+.push-name { color: var(--vellum-muted); letter-spacing: 0.06em; }
+.push-volts { color: var(--vellum); text-align: right; font-variant-numeric: tabular-nums; }
+.push-bar { position: relative; height: 9px; background: var(--bg-deep); border: 1px solid var(--steel-soft); border-radius: 1px; }
+.push-bar::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: var(--clip-at); width: 1px; background: var(--vellum); }
+.push-fill { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); background: linear-gradient(90deg, #6f8193, var(--vellum-muted) var(--clip-at)); }
+.push-bar[data-kind="grid"] .push-fill { background: linear-gradient(90deg, #8a5226, var(--amber) var(--clip-at), #ffc58f var(--clip-at)); }
+.push-note { margin: 4px 0 0; color: var(--vellum-muted); }
+.push-state { color: var(--vellum); font-weight: 600; }
+.push-meter[data-state="clipping"] .push-state { color: var(--amber); }
+/* The pedal's frequency curve (ui/pedal-curve.js). */
+.pedal-curve { flex: 1 1 290px; max-width: 370px; font-size: 10.5px; }
+.pedal-curve svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.pedal-curve svg svg { overflow: hidden; }
+.curve-keys { display: flex; gap: 12px; color: var(--vellum-muted); }
+.curve-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.curve-key[hidden] { display: none; }
+.curve-key::before { content: ""; width: 12px; height: 2px; background: var(--vellum-muted); }
+.curve-key[data-kind="played"]::before { background: var(--amber); }
+.curve-value { color: var(--vellum); font-weight: 600; font-variant-numeric: tabular-nums; }
+.curve-grid { stroke: var(--steel-soft); stroke-width: 1; }
+.curve-zero { stroke: var(--steel); stroke-width: 1; }
+.curve-label { fill: var(--steel-text); font-family: var(--font-mono); font-size: 9px; }
+.curve-at { fill: var(--vellum); }
+.curve-hair { stroke: var(--vellum-muted); stroke-width: 1; }
+.curve-quiet, .curve-played { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.curve-quiet { stroke: var(--vellum-muted); stroke-width: 1.5; }
+.curve-played { stroke: var(--amber); }
 /* Switched off, its knobs can still be set. */
-.pedal-row[data-on="false"] .pedal-knobs, .pedal-row[data-on="false"] .pedal-about { opacity: 0.6; }
+.pedal-row[data-on="false"] :is(.pedal-knobs, .pedal-curve, .pedal-about) { opacity: 0.6; }
 
 /* A/B: set differently on the other side (blue, as the knobs and chips). */
 .amp-select[data-differs="true"] {
@@ -96,6 +139,8 @@
   body[data-nav-section="gain-control"] .site-header { position: static; }
   .area-schematic .front-panel { margin: 10px 10px 0; padding: 8px 10px; }
   .panel-tools { margin-left: 0; }
+  .push-meter { flex: 1 1 100%; }
+  .pedal-curve { flex: 1 1 100%; max-width: none; }
 }
 
 .lab-verify-list {

@@ -1,6 +1,6 @@
 /**
- * The readouts: what the stage gives, how hard its tubes are run against their ratings, and, for a stage
- * with no drawing yet (schematic.js), the operating point the drawing would show. Then what is run over.
+ * The readouts: what the stage gives, and how hard its tubes are run against their ratings. The operating point is on
+ * the drawing (schematic.js). Then what is run over.
  */
 
 import { LEVELS, ratingFlags, ratingLevel, worstLoad } from "../models/readouts.js";
@@ -37,21 +37,9 @@ export const feedbackText = ({ feedbackDb }) => (feedbackDb ? `${feedbackDb.toFi
 /** [label, value, detail] */
 function headline({ full, limit, fullW, classAW, allClassA, loop }) {
   return [
-    ["Full power", W(fullW), `${(100 * full.distortion).toFixed(1)} % distortion, ${limit === "grid" ? "grids at 0 V" : "its limit"}`],
+    ["Full power", W(fullW), `${(100 * full.distortion).toFixed(1)} % distortion, ${limit === "grid" ? (full.b ? "grids at 0 V" : "grid at 0 V") : "its limit"}`],
     ["Class A up to", W(classAW), allClassA ? "all of it" : `${share(classAW / fullW)} of full power`],
     ...(loop ? [["Damping factor", (loop.loadOhm / loop.outputOhm).toFixed(loop.loadOhm < loop.outputOhm ? 2 : 1), `${loop.loadOhm} Ω over ${loop.outputOhm.toFixed(1)} Ω, at 1 kHz`]] : []),
-  ];
-}
-
-function operatingPoint({ idle, full, loop }) {
-  const { a } = idle;
-  return [
-    ["Idle current", mA(a.plateA), `screen ${mA(a.screenA)}`],
-    ["Grid bias", `${idle.gridV.toFixed(1).replace("-", "−")} V`, idle.cathodeV ? `cathode ${idle.cathodeV.toFixed(1)} V` : "fixed"],
-    ["Drive for full power", `${full.amp.toFixed(1)} V`, "peak, each grid"],
-    ["B+", V(idle.supplyV), `${V(full.supplyV)} at full power`],
-    ["Screen node", V(idle.screenNodeV), `${V(full.screenNodeV)} at full power`],
-    ...(loop ? [["Feedback", feedbackText(loop), "at 1 kHz"]] : []),
   ];
 }
 
@@ -99,13 +87,8 @@ export function renderLoads({ limits, flags }, loads, stockLoads, note) {
   limits.replaceChildren(...bars(loads));
   const items = ratingFlags(loads).map((l) => el("li", { "data-level": ratingLevel(l.percent), "data-flag": `${l.what}-${l.at}` },
     sentence(l, stockLoads.some((o) => o.what === l.what && o.percent > 100 && o.percent >= l.percent))));
-  if (note) items.push(el("li", { "data-kind": "note" }, `Transformer DC ${mA(note.side)} a side: over the recommended ${mA(note.dcA)}`));
+  if (note) items.push(el("li", { "data-kind": "note" }, `Transformer DC ${mA(note.side)}${note.pair ? " a side" : ""}: over the recommended ${mA(note.dcA)}`));
   flags.replaceChildren(...items);
 }
 
-/** @param {boolean} drawn  the operating point is on the drawing */
-export function renderReadouts({ output, operating }, read, drawn) {
-  output.replaceChildren(...cells(headline(read)));
-  operating.hidden = drawn;
-  operating.replaceChildren(...(drawn ? [] : cells(operatingPoint(read))));
-}
+export function renderReadouts(output, read) { output.replaceChildren(...cells(headline(read))); }

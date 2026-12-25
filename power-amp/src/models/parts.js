@@ -1,48 +1,78 @@
 /**
  * The parts the schematic edits (ui/schematic.js): where each sits in a config, and what its editor offers.
  *
- * Part shape: { id, kind, name, path, values, limits }, in SI units, `kind` one of "R", "C", "V" (volts),
+ * Part shape: { id, kind, name, path, values, limits }, in SI units, `kind` one of "R", "C", "H", "V" (volts),
  * "mA", or "choice" with `options` [value, label]. A value of 0 is the part left out, where the limits allow it.
- * `values` and `limits` can go by the stock config: read them with `offered` and `limitsOf`.
+ * `values` and `limits` can go by the stock config: read them with `offered` and `limitsOf`. `one`: its name
+ * on a single tube (`nameOf`). Limits with `none` take a 0 as well, for a part left out.
  */
 
-import { windingFor } from "./circuit.js";
-import { TUBES } from "./tubes.js";
+import { biasLike, windingFor } from "./circuit.js";
+import { TUBE_ORDER } from "./tubes.js";
 
 const TAPS = [2, 4, 8, 16].map((v) => [v, `${v} Ω`]);
 const part = (id, kind, name, path, values, min, max, more) => Object.freeze({ id, kind, name, path: path.split("."), values, limits: { min, max }, ...more });
-const choice = (id, name, path, options) => Object.freeze({ id, kind: "choice", name, path: path.split("."), options });
+const choice = (id, name, path, options, more) => Object.freeze({ id, kind: "choice", name, path: path.split("."), options, ...more });
 
-const E6 = [1, 1.5, 2.2, 3.3, 4.7, 6.8];
-/** The E6 values from a quarter of `r` to five times it. */
-const around = (r) => [1, 2, 3, 4, 5, 6].flatMap((n) => E6.map((e) => Number(`${e}e${n}`))).filter((v) => v >= r / 4 && v <= 5 * r);
+const E6 = [1, 1.5, 2.2, 3.3, 4.7, 6.8], E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+const RAIL_CAPS = [8e-6, 16e-6, 22e-6, 32e-6, 50e-6, 100e-6, 220e-6];
+const single = ({ sides }) => sides === 1;
+/** The `series` values from `r` / `under` to `over` times it. */
+const around = (r, series, under, over) => [1, 2, 3, 4, 5, 6].flatMap((n) => series.map((e) => Number(`${e}e${n}`))).filter((v) => v >= r / under && v <= over * r);
+
+/**
+ * The other kind of bias, at the idle current there is. Straight back from one matched here and left alone, it is what that
+ * was matched to: a standard resistor is never quite the same current.
+ */
+function setBias(config, kind) {
+  const { bias } = config, [from, to] = kind === "cathode" ? ["idleMa", "rk"] : ["rk", "idleMa"];
+  if (bias.kind === kind) return;
+  const back = bias.matched?.[from] === bias[from], value = back ? bias[to] : biasLike(config, kind);
+  config.bias = { ...bias, kind, [to]: value, matched: back ? null : { [to]: value } };
+}
 
 export const PARTS = Object.freeze([
-  choice("TUBE", "Power tubes", "tube", ["6V6GT", "EL84", "5881", "6L6GC", "EL34"].filter((id) => TUBES[id]).map((id) => [id, id])),
+  choice("TUBE", "Power tubes", "tube", TUBE_ORDER.map((id) => [id, id]), { one: "Power tube" }),
   choice("COUNT", "Tubes per side", "perSide", [[1, "1"], [2, "2"]]),
-  part("IDLE", "mA", "Idle current", "bias.idleMa", [20, 25, 30, 35, 40, 45, 50, 60], 2, 150),
+  choice("BIAS", "Bias", "bias.kind", [["fixed", "Fixed"], ["cathode", "Cathode"]], { set: setBias }),
+  part("IDLE", "mA", "Idle current", "bias.idleMa", (stock) => (single(stock) ? [20, 30, 40, 50, 60, 70, 80, 100] : [20, 25, 30, 35, 40, 45, 50, 60]), 2, 150),
+  // 50 Ω under an AC30's four, 250 Ω under a 5E3's two.
+  part("RK", "R", "Cathode resistor", "bias.rk", (stock) => around(stock.bias.rk, E12, 2, 2), 0, 0, { limits: ({ bias: { rk } }) => ({ min: rk / 5, max: 10 * rk }) }),
+  part("CK", "C", "Cathode bypass cap", "drive.bypass", [10e-6, 25e-6, 50e-6, 100e-6, 250e-6, 470e-6], 1e-6, 1e-3),
   // The reservoir's idle volts with the parts as they are: what is set, and stays, is the winding.
-  part("BPLUS", "V", "B+ at idle", "winding", [300, 350, 400, 425, 450, 470, 500, 550], 100, 700, {
+  part("BPLUS", "V", "B+ at idle", "winding", (stock) => (single(stock) ? [200, 250, 300, 325, 350, 375, 400, 425, 450] : [300, 350, 400, 425, 450, 470, 500, 550]), 100, 700, {
     get: (c, { idle }) => idle.supplyV, set: (c, v) => { c.winding = windingFor(c, v); },
   }),
   part("RSG", "R", "Screen resistor", "screen.stopper", [0, 100, 470, 1e3, 1.5e3, 2.2e3, 4.7e3], 0, 10e3),
-  part("RAA", "R", "Output transformer primary", "primary", [1.7e3, 1.9e3, 2.2e3, 3.4e3, 4e3, 6.6e3, 8e3], 500, 15e3),
+  part("RAA", "R", "Output transformer primary", "primary", (stock) => (single(stock) ? [2.5e3, 3.5e3, 5e3, 7e3, 8e3, 10e3] : [1.7e3, 1.9e3, 2.2e3, 3.4e3, 4e3, 6.6e3, 8e3]), 500, 15e3),
   choice("TAP", "Secondary tap", "tap", TAPS),
   choice("LOAD", "Speaker load", "speaker", TAPS),
   choice("RECT", "Rectifier", "supply.rectifier", [["silicon", "Silicon"], ["gz34", "GZ34"], ["5y3", "5Y3"]]),
   part("CRES", "C", "Reservoir cap", "supply.c1", [16e-6, 22e-6, 32e-6, 50e-6, 100e-6, 220e-6], 4e-6, 500e-6),
-  part("LCH", "R", "Choke or resistor", "screen.feed", [80, 100, 250, 470, 1e3, 2.2e3, 4.7e3], 10, 20e3),
-  part("CPI", "C", "Coupling caps", "drive.grids.coupling", [2.2e-9, 4.7e-9, 10e-9, 22e-9, 47e-9, 100e-9, 220e-9], 1e-9, 1e-6),
-  part("RGL", "R", "Grid leaks", "drive.grids.leak", [68e3, 100e3, 150e3, 220e3, 330e3, 470e3], 47e3, 1e6),
-  part("RGS", "R", "Grid stoppers", "drive.grids.stopper", [1e3, 1.5e3, 2.2e3, 5.6e3, 10e3, 22e3, 47e3], 100, 100e3),
-  // From 820 Ω on a Twin to 100k on a Marshall: each amp's own range.
-  part("RFB", "R", "Feedback resistor", "drive.feedback.series", (stock) => around(stock.drive.feedback.series), 0, 0, {
-    limits: ({ drive: { feedback: { series } } }) => ({ min: series / 5, max: 10 * series }),
+  choice("FEED", "Choke or resistor", "screen.kind", [["choke", "Choke"], ["resistor", "Resistor"]]),
+  part("LCH", "H", "Choke", "screen.henries", [1.5, 3, 4, 5, 8, 10, 20, 30], 0.5, 50),
+  part("DCR", "R", "Choke's DC resistance", "screen.dcr", [40, 80, 100, 150, 220, 330, 500], 5, 2e3),
+  part("RSN", "R", "Screens' dropping resistor", "screen.ohms", (stock) => (single(stock) ? [470, 1e3, 2.2e3, 4.7e3, 10e3, 22e3] : [100, 250, 470, 1e3, 2.2e3, 4.7e3, 10e3]), 10, 0, {
+    one: "Screen's dropping resistor", limits: (stock) => ({ min: 10, max: single(stock) ? 47e3 : 20e3 }),
+  }),
+  part("CSN", "C", "Screens' filter cap", "drive.filter", RAIL_CAPS, 1e-6, 500e-6, { one: "Screen's filter cap" }),
+  // From 1k on a Twin to 47k on a 5F1 Heavyweight.
+  part("RPI", "R", "Phase inverter's dropping resistor", "drive.node.feed", (stock) => around(stock.drive.node.feed, E6, 5, 5), 100, 220e3, { one: "Preamp's dropping resistor" }),
+  part("CPN", "C", "Phase inverter's filter cap", "drive.node.filter", RAIL_CAPS, 1e-6, 500e-6, { one: "Preamp's filter cap" }),
+  part("CPI", "C", "Coupling caps", "drive.grids.coupling", [2.2e-9, 4.7e-9, 10e-9, 22e-9, 47e-9, 100e-9, 220e-9], 1e-9, 1e-6, { one: "Coupling cap" }),
+  part("RGL", "R", "Grid leaks", "drive.grids.leak", (stock) => (single(stock) ? [100e3, 220e3, 470e3, 1e6, 2.2e6] : [68e3, 100e3, 150e3, 220e3, 330e3, 470e3]), 47e3, 0, {
+    one: "Grid leak", limits: (stock) => ({ min: 47e3, max: single(stock) ? 4.7e6 : 1e6 }),
+  }),
+  part("RGS", "R", "Grid stoppers", "drive.grids.stopper", [1e3, 1.5e3, 2.2e3, 5.6e3, 10e3, 22e3, 47e3], 100, 100e3, { one: "Grid stopper" }),
+  // From 820 Ω on a Twin to 100k on a Marshall: each amp's own range. A single-ended one can do without.
+  part("RFB", "R", "Feedback resistor", "drive.feedback.series", (stock) => (single(stock) ? [0, 10e3, 15e3, 22e3, 33e3, 47e3, 100e3] : around(stock.drive.feedback.series, E6, 4, 5)), 0, 0, {
+    limits: (stock) => { const { series } = stock.drive.feedback; return single(stock) ? { min: 4.7e3, max: 470e3, none: true } : { min: series / 5, max: 10 * series }; },
   }),
 ]);
 
 const BY_ID = new Map(PARTS.map((p) => [p.id, p]));
 export const partOf = (id) => BY_ID.get(id);
+export const nameOf = (id, sides) => { const { one, name } = BY_ID.get(id); return sides === 1 ? one ?? name : name; };
 
 const at = (config, path) => path.reduce((o, key) => o[key], config);
 const put = (config, path, value) => { at(config, path.slice(0, -1))[path.at(-1)] = value; };
