@@ -69,7 +69,8 @@ function pentodeTables(t) {
 
 function triodeTables(t) {
   const T = new Tables();
-  const row = [...T.add((z) => softplus(z) ** t.ex, -30, 130, 4096), ...T.add((v) => (2 / t.kg1) * (Math.max(0, v) / t.kp) ** t.ex, 0, 2400, 3072), t.kp, 1 / t.mu, t.kvb];
+  // Fine enough for a quiet signal's gain at the inverter: it stays between a few points, on their slope.
+  const row = [...T.add((z) => softplus(z) ** t.ex, -30, 130, 8192), ...T.add((v) => (2 / t.kg1) * (Math.max(0, v) / t.kp) ** t.ex, 0, 2400, 3072), t.kp, 1 / t.mu, t.kvb];
   return { row, data: T.all() };
 }
 
