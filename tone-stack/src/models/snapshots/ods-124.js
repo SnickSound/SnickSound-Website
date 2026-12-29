@@ -273,7 +273,7 @@ export const ODS_124 = {
   // knobs (0–10), out of the circuit on CLEAN. The master is the same on every level (one knob on the amp).
   levels: [
     { id: "clean", label: "CLEAN", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.8, blocks: ODS_OD_BLOCKS },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.7, blocks: ODS_OD_BLOCKS },
   ],
   controls: [
     { id: "level", label: () => "LEVEL", hint: "Second OD stage drive, loudness matched", idleHint: "OD only", when: (lv) => lv.channel === "od", at: (lv) => lv.odLevel, set: (v) => ({ odLevel: v }) },

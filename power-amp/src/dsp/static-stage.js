@@ -18,7 +18,7 @@
  *   load       reflected to the whole primary, the secondary's resistance included (Ω)
  */
 
-import { pentode, limitPlate, limitScreen } from "./power-tubes.js";
+import { pentode, limitPlate, limitScreen } from "../../../src/lab/dsp/power-tubes.js";
 
 /** Points per half cycle, evenly spaced in time from the trough to the peak. */
 const POINTS = 48;

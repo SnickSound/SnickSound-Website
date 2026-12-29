@@ -10,7 +10,7 @@
  *
  * `TWIN_SUPPLY`: silicon into 35 µF, choke into 20 µF screens, 470 Ω screen resistors;
  * 4×6L6GC (460 V, 39 mA idle, 2k P-P) with `PUSH_PULL_ROUND`. Feedback: 820 Ω / 100 Ω
- * from 4 Ω tap (~6.6 dB, no presence). Estimates: `TWIN_ESTIMATES`.
+ * from 4 Ω tap (~5.7 dB, no presence). Estimates: `TWIN_ESTIMATES`.
  */
 
 import { TUBE_12AX7, TUBE_12AT7, TUBE_6L6GC, tubePoint } from "../../../../src/lab/dsp/tubes.js";
@@ -41,7 +41,7 @@ export const TWIN_PARTS = {
   bPlusPre: 410, bPlusPi: 450, inputStopper: 34e3,
   v4b: { rk: 2 * 820, ck: 25e-6 / 2 },
   // Power stage: 2 × 6L6GC per side, 460 V plates, 458 V screens, 2k P-P,
-  // 39 mA idle (60 % of 30 W, ≈ −50.9 V).
+  // 39 mA idle (60 % of 30 W, ≈ −49.6 V).
   power: { count: 2, bPlus: 460, screenV: 458, raa: 2e3, idleMa: 39 },
   // Feedback: 820 Ω from the 4 Ω tap into 100 Ω to ground (no presence).
   feedback: { rSeries: 820, rShunt: 100, tapOhm: 4 },

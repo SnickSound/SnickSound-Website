@@ -1,5 +1,5 @@
 /**
- * The lab's power tubes: plate and screen current with their slopes, for one tube, volts to the
+ * The labs' power tubes: plate and screen current with their slopes, for one tube, volts to the
  * cathode, in A. The laws are fitted to the datasheets' plate, screen and triode charts
  * (power-tube-data.js); the sheets' power, distortion and full-signal currents check them
  * (tests/power-amp/datasheets.test.js).
@@ -33,8 +33,8 @@ export const KNEE_HIGH = 0.35;
 /** The knee's scale takes the screen as √(Eg2² + this²): it levels off near nothing. */
 export const KNEE_FLOOR = 4;
 
-/** Slopes of the monotone cubic through ln G's knots, and ln G at `KNEE_HIGH`. */
-function prepare(law) {
+/** A law (power-tube-data.js) as `pentode` takes it: slopes of the monotone cubic through ln G's knots, and ln G at `KNEE_HIGH`. */
+export function prepareLaw(law) {
   const { u: X, lnG: Y } = law.table, n = X.length, slopes = new Float64Array(n);
   const secant = (i) => (Y[i + 1] - Y[i]) / (X[i + 1] - X[i]);
   slopes[0] = secant(0);
@@ -68,7 +68,7 @@ export function lnG({ u: X, lnG: Y, slopes: d }, u, o) {
   o[1] = ((6 * s2 - 6 * s) * (Y[k] - Y[k + 1])) / w + (3 * s2 - 4 * s + 1) * d[k] + (3 * s2 - 2 * s) * d[k + 1];
 }
 
-export const POWER_TUBES = Object.freeze(Object.fromEntries(Object.entries(LAWS).map(([id, law]) => [id, prepare(law)])));
+export const POWER_TUBES = Object.freeze(Object.fromEntries(Object.entries(LAWS).map(([id, law]) => [id, prepareLaw(law)])));
 
 /** The share the plate leaves at x, and its slope: o[0], o[1]. */
 export function knee(t, x, o) {

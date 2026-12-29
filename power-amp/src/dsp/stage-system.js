@@ -13,7 +13,7 @@
  *   probes: nodes read out
  */
 
-import { pentode } from "./power-tubes.js";
+import { pentode } from "../../../src/lab/dsp/power-tubes.js";
 import { GRID, PLATE, SCREEN, gridLaw, limitPort, triodeLaw } from "./port-laws.js";
 
 /** Conductance from every node to ground that keeps the matrix regular (S). */

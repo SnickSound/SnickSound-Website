@@ -7,7 +7,7 @@
  * the port currents (N).
  */
 
-import { KNEE_FLOOR, KNEE_HIGH, KNEE_LOW, knee, lnG } from "./power-tubes.js";
+import { KNEE_FLOOR, KNEE_HIGH, KNEE_LOW, knee, lnG } from "../../../src/lab/dsp/power-tubes.js";
 import { softplus } from "./port-laws.js";
 
 /** Numbers in a tube's row (kernel.ts, ROW); `FIRST` those that say where a table starts, by tube kind. */

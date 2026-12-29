@@ -66,13 +66,12 @@ const TWEED_SINGLE = Object.freeze({
  */
 export const PRESETS = Object.freeze({
   "5e3": fromSnapshot("5e3", "5E3 Deluxe", "6V6GT", { power: TWEED_5E3_PARTS.power, bPlus: TWEED_5E3_PARTS.b1, supply: TWEED_5E3_SUPPLY, primary: 8500, transformer: "pp12" }),
-  "5f6a": fromSnapshot("5f6a", "5F6-A Bassman", "5881", { power: BASSMAN_PARTS.power, supply: BASSMAN_SUPPLY, primary: 4000, transformer: "pp45", choke: 4 }),   // the snapshot still has 2k
+  "5f6a": fromSnapshot("5f6a", "5F6-A Bassman", "5881", { power: BASSMAN_PARTS.power, supply: BASSMAN_SUPPLY, transformer: "pp45", choke: 4 }),
   ab763: fromSnapshot("ab763", "AB763 Twin Reverb", "6L6GC", { power: TWIN_PARTS.power, supply: TWIN_SUPPLY, transformer: "pp100w", choke: 4 }),
   ac30tb: fromSnapshot("ac30tb", "AC30/6 Top Boost", "EL84", { power: AC30_PARTS.power, supply: AC30_SUPPLY, transformer: "pp30", choke: 5 }),
   1959: fromSnapshot("1959", "1959 Super Lead (Plexi)", "EL34", { power: PLEXI_PARTS.power, supply: PLEXI_SUPPLY, transformer: "pp100", choke: 3 }),
   jcm800: fromSnapshot("jcm800", "JCM800 2203", "EL34", { power: JCM800_PARTS.power, supply: PLEXI_SUPPLY, transformer: "pp100", choke: 5 }),
-  // 2.2k plate to plate here; the snapshot still has 1.9k.
-  slo100: fromSnapshot("slo100", "SLO-100", "6L6GC", { power: SLO_PARTS.power, supply: SLO_SUPPLY, primary: 2200, transformer: "pp100hifi", choke: 3 }),
+  slo100: fromSnapshot("slo100", "SLO-100", "6L6GC", { power: SLO_PARTS.power, supply: SLO_SUPPLY, transformer: "pp100hifi", choke: 3 }),
   // The Mark's own transformers are unknown: both are the SLO's, with its volts and its idle current (amps-mark.js).
   mark2cplus: fromSnapshot("mark2cplus", "Mark IIC+", "6L6GC", { power: SLO_PARTS.power, supply: MARK_SUPPLY, primary: MARK_PARTS.raa, transformer: "pp100hifi", choke: 3 }),
   ods124: fromSnapshot("ods124", "Overdrive Special #124", "6L6GC", { power: ODS_PARTS.power, supply: ODS_SUPPLY, perSide: 2, transformer: "pp100w", choke: 4 }),

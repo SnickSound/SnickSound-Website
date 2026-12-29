@@ -8,8 +8,8 @@
  *   Mixer → 220k → V4B (1.8k/1 µF, coupling-cap grid blocking) → V4A CF → STACK → Masters → PI → 4×5881.
  *
  * `SLO_SUPPLY`: silicon bridge into 110 µF, choke into 50 µF screens; 2×6L6GC/side
- * (497 V, 36 mA idle, 1.9k P-P) with `PUSH_PULL_ROUND`. Feedback: 39k / 4.7k from 4 Ω tap
- * (~8.1 dB) with 25k presence at 5 (+1.4 dB from ~100 Hz).
+ * (497 V, 36 mA idle, 2.2k P-P) with `PUSH_PULL_ROUND`. Feedback: 39k / 4.7k from 4 Ω tap
+ * (~7.4 dB) with 25k presence at 5 (+1.3 dB from ~100 Hz).
  * Bright toggle switches active channel's bright cap. Estimates: `SLO_ESTIMATES`.
  *
  * Gain Control Lab's SLO amp is the OD channel from V2A's grid on
@@ -55,8 +55,8 @@ export const SLO_PARTS = {
   // PI: 12AX7 long-tail pair, 82k / 100k plates, 470 Ω bias resistor, 10k tail, 1M grid leaks.
   pi: { tube: TUBE_12AX7, rl1: 82e3, rl2: 100e3, rk: 470, rTail: 10e3 },
   // Power stage: 2 × 6L6GC per side (5881s as 30 W 6L6GCs), 497 V plates,
-  // 495 V screens, 1.9k P-P, 36 mA idle (60 % of 30 W, ≈ −57.7 V).
-  power: { count: 2, bPlus: 497, screenV: 495, raa: 1.9e3, idleMa: 36 },
+  // 495 V screens, 2.2k P-P, 36 mA idle (60 % of 30 W, ≈ −56.2 V).
+  power: { count: 2, bPlus: 497, screenV: 495, raa: 2.2e3, idleMa: 36 },
   // Feedback: 39k from the 4 Ω tap into 4.7k to ground; presence (25k
   // linear rheostat in series with 0.1 µF) across the 4.7k, at 5 unless set.
   feedback: { rSeries: 39e3, rShunt: 4.7e3, tapOhm: 4 },
@@ -231,9 +231,9 @@ export const SLO_100 = {
   // channel: the path after V1B. mode: the Normal channel's Crunch switch.
   // vol: the Normal Volume, gain: the OD Volume (knob positions, audio taper).
   levels: [
-    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.7, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.5, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -14.9 },
+    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.9, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.8, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -15.2 },
   ],
   controls: [
     {

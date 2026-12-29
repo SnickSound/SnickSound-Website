@@ -1,6 +1,6 @@
 /** A solved stage as the plate plot draws it (lab/ui/plate-plot.js): one tube of side A. */
 
-import { pentode } from "../dsp/power-tubes.js";
+import { pentode } from "../../../src/lab/dsp/power-tubes.js";
 import { niceStep } from "../../../src/lab/ui/plate-plot.js";
 
 const POINTS = 160;

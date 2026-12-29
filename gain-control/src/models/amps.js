@@ -66,13 +66,13 @@ const AMPS = Object.freeze({
   slo100: Object.freeze({
     label: "Saturated lead (SLO)", blocks: Object.freeze(["V2A", "V2B", "V4B", "CF", "STACK", "PI", "POWER"]), miller: 110e-12,
     masterDb: Object.freeze([-9.6, -9.6, -4.2, -1.7, -0.6, 0, 0.7, 0.9, 0.9, 1.0, 1.0]),
-    masterDbOpen: Object.freeze([-7.5, -7.5, -3.0, -1.2, -0.4, 0, 0.7, 0.8, 0.9, 1.0, 1.0]),
+    masterDbOpen: Object.freeze([-6.9, -6.9, -2.6, -1.0, -0.3, 0, 0.6, 0.7, 0.8, 0.8, 0.9]),
     fromV2: () => sloFromV2a({ rSource: 0 }), stack: (s) => labStack(STACKS.slo100, s), power: (speaker, presenceAt, nfb) => sloPower(speaker, presenceAt, { nfb }),
     depth: Object.freeze({ series: 43.7e3, cap: 4.7e-9 }), cab: "v30-4x12", tubeData: "slo100", solves: Object.freeze(["V2A"]),
   }),
   peavey5150: Object.freeze({
     label: "Tight high gain (5150)", blocks: Object.freeze(["V1B", "V2A", "V2B", "V5B", "V5A", "STACK", "PI", "POWER"]), miller: 110e-12,
-    masterDb: Object.freeze([-12.6, -12.6, -6.8, -3.6, -1.5, 0, 2.7, 3.1, 3.2, 3.2, 3.2]),
+    masterDb: Object.freeze([-12.6, -12.6, -6.8, -3.6, -1.5, 0, 2.8, 3.2, 3.3, 3.3, 3.3]),
     fromV2: peavey5150FromV1b, stack: peavey5150Stack, afterStack: peavey5150Recovery,
     power: (speaker, presenceAt) => sloPower(speaker, presenceAt, { presence: PRESENCE_5150 }),
     depth: Object.freeze({ series: 43.7e3, cap: 6.8e-9 }), cab: "v30-4x12", tubeData: "slo100", solves: Object.freeze(["V1B", "V2A", "V2B", "V5B", "V5A"]),

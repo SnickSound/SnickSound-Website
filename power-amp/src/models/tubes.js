@@ -1,5 +1,5 @@
 /**
- * The power tubes: their law (dsp/power-tubes.js) and the maximum ratings of one tube, read from the
+ * The power tubes: their law (lab/dsp/power-tubes.js) and the maximum ratings of one tube, read from the
  * datasheets. `signal` holds the higher ones a sheet gives for full signal. The model never clamps to any of them: a stage past one
  * keeps running and says so (`ratingFlags` in readouts.js).
  *
@@ -8,7 +8,7 @@
  * `cin`, `cga`: the control grid's capacitance to everything but the plate, and to the plate (F), from the same sheets.
  */
 
-import { POWER_TUBES } from "../dsp/power-tubes.js";
+import { POWER_TUBES } from "../../../src/lab/dsp/power-tubes.js";
 
 const tube = (law, cin, cga, ratings) => Object.freeze({ law: POWER_TUBES[law], cin: cin * 1e-12, cga: cga * 1e-12, ratings: Object.freeze(ratings) });
 

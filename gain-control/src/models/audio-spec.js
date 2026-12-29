@@ -11,7 +11,7 @@ import { ampStages, ampCab, masterLoudness, playedSettings, settingsKey, v2Grid 
 import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
 
 /** Playback gain (dB) by amp: the default clip through the stock preset at Gain 5, near −20 dBFS after its cab (calcs/p5/levels.mjs), the Mark's at its own Volume 1. */
-const MAKEUP_DB = Object.freeze({ jcm800: -12.7, slo100: -15.5, peavey5150: -13.1, plexi: -15.4, mark2c: -16.5 });
+const MAKEUP_DB = Object.freeze({ jcm800: -12.3, slo100: -15.8, peavey5150: -13.4, plexi: -15.0, mark2c: -16.5 });
 /** The same with the feedback open, on the Dual Rectifier. */
 const OPEN_MAKEUP_DB = Object.freeze({ slo100: -16.8 });
 /** By circuit, with the amp bypassed. */

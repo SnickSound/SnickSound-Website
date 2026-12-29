@@ -5,12 +5,13 @@
  *   Brilliant input (R1 ∥ R2 68K) → V1 (220K) → C3 500pF → VR2 500K log, 100pF from its
  *   top lug to its wiper → the Top Boost stage (100K, 1.5K ∥ 25µF) → its cathode follower
  *   (56K) → STACK (to V2's grid, through R9) → the PI (V2: 100K / 100K, 1.2K, 47K to ground)
- *   → C6, C9 0.15µF / R20, R21 220K → the Cut (VR3 + C10 0.0047µF across the grid lines) →
+ *   → C6, C9 0.047µF / R20, R21 220K → the Cut (VR3 + C10 0.0047µF across the grid lines) →
  *   1.5K → 4 × EL84 (100Ω screen resistors, one 50Ω ∥ 250µF) → T1 4K → speaker.
  * No global feedback. The Normal and Vib-Trem volumes at 0: R7 joins the stack's `RL`, and
  * the PI's grid 2 sits at AC ground.
  *
- * From the sheets: every part above, and the plate volts each stage's B+ is solved for
+ * From the sheets: every part above but C6 and C9 (OS/065 has 0.15µF; 0.047µF, the Treble
+ * model's in OS/056, is our choice), and the plate volts each stage's B+ is solved for
  * (V1 170 V, the Top Boost stage 180 V, the PI 230 V). The follower's plate on the 290 V
  * node. Computed: the Top Boost grid's Miller capacitance; the stack's input impedance (the
  * follower's load) and its impedance at the PI's grid (planning/AC30 Top Boost/calcs/tb5/
@@ -48,7 +49,7 @@ export const AC30_PARTS = {
   c3: 500e-12,
   vr2: { track: 500e3, taper: "A30", bright: 100e-12 },
   mixer: 220e3,                        // R7, the Normal channel's mixing resistor (its volume at 0)
-  powerCoupling: 0.15e-6, biasFeed: 220e3, gridStopper: 1.5e3,
+  powerCoupling: 47e-9, biasFeed: 220e3, gridStopper: 1.5e3,
   cut: { least: 250e3, taper: "A", c: 4.7e-9 },    // VR3 250K log, a rheostat, and C10
   // 4 × EL84 on one 50Ω ∥ 250µF, T1 4K. The plates sit on the reservoir: the sheet's 320 V
   // (C40, after the choke) plus the choke's drop (150 Ω × the screens' ≈ 22 mA and the
@@ -159,8 +160,8 @@ export const AC30_TOP_BOOST = {
   // `npm run voicing`.
   levels: [
     { id: "clean", label: "CLEAN", volume: 0.33, cut: 124e3, makeupDb: -12.2 },
-    { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, default: true, makeupDb: -15.5 },
-    { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.3 },
+    { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, default: true, makeupDb: -15.4 },
+    { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.4 },
   ],
   // Cut: 0 is VR3's whole track (the least cut), 25K half way. The stack keeps the levels' `CM`.
   controls: [

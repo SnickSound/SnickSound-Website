@@ -9,7 +9,7 @@
 
 import { taper } from "../tapers.js";
 import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "../../dsp/tubes.js";
-import { supplySpec, screenRatio } from "../../dsp/supply.js";
+import { supplySpec } from "../../dsp/supply.js";
 
 
 /** Pickup volts per digital full scale (DIs sit at −26 dBFS gated RMS, ~63 mV RMS). */
@@ -403,19 +403,19 @@ export const PUSH_PULL_ROUND = 1;
 function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, cathode, mismatch, round, couplingHz, blocking, supply }) {
   if (cathode && !supply) throw new Error("a cathode-biased power stage needs its supply");
   // Rounded to 1 µV: the bias is part of the curve's key in the shipped tube
-  // data, and the solve's last bits differ between JS engines (the pentode
-  // model's Math.atan): unrounded, a browser missed the shipped power-stage
+  // data, and the solve's last bits differ between JS engines (the tube
+  // laws' Math.exp): unrounded, a browser missed the shipped power-stage
   // tables and solved them at startup. The plate and screen voltages below
   // follow from it by subtraction alone.
   const round6 = (v) => Math.round(v * 1e6) / 1e6;
   const vk = cathode
-    ? round6(pentodeCathodeBias(tube, { bPlus, screenV, rk: cathode.rk, tubes: 2 * count, screenRatio: screenRatio(tube) }))
+    ? round6(pentodeCathodeBias(tube, { bPlus, screenV, rk: cathode.rk, tubes: 2 * count }))
     : 0;
   const bias = cathode ? -vk : round6(pentodeBiasFor(tube, { bPlus, screenV }, idleMa * 1e-3));
   const side = {
     kind: "pentodeSide", tube, count, bPlus: bPlus - vk, screenV: screenV - vk, raa, bias,
     rSource: blocking.rSource + blocking.rStopper / count,
-    ...(supply && { rScreen: supply.rScreen, screenRatio: screenRatio(tube) }),
+    ...(supply && { rScreen: supply.rScreen }),
     ...(round && { round }),
   };
   const op = tubePoint(side);

@@ -1,11 +1,11 @@
 /**
  * The tubes as ports of the stage's circuit: every current with its slopes. Power tubes by
- * power-tubes.js; the inverter's triodes and every grid by the labs' fits (lab/dsp/tubes.js), the
+ * lab/dsp/power-tubes.js; the inverter's triodes and every grid by the labs' fits (lab/dsp/tubes.js), the
  * corner at 0 plate volts rounded as the power tubes' is.
  */
 
 import { TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "../../../src/lab/dsp/tubes.js";
-import { limitPlate, limitScreen } from "./power-tubes.js";
+import { limitPlate, limitScreen } from "../../../src/lab/dsp/power-tubes.js";
 
 /** Grid current's law, by power tube. */
 export const POWER_GRIDS = Object.freeze({ EL34: TUBE_EL34.grid, "6L6GC": TUBE_6L6GC.grid, 5881: TUBE_6L6GC.grid, EL84: TUBE_EL84.grid, "6V6GT": TUBE_6V6GT.grid, "6V6S": TUBE_6V6GT.grid });
