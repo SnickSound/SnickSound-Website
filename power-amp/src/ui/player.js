@@ -18,6 +18,7 @@ import { cabOf, frontOf } from "../models/front-ends.js";
 import { MAKEUP_DB } from "../models/loudness.js";
 import { levelGain, wiringOf } from "../models/masters.js";
 import { isAbrupt, stageSpec } from "../models/stage-spec.js";
+import { createToneKnob } from "./tone-knob.js";
 
 const $ = (id) => document.getElementById(id);
 /** The plate curves have no frequency axis for a spectrum or a tone's marker. */
@@ -32,10 +33,11 @@ const SILENT = "Sound needs a newer browser. The curves and readouts work withou
  * @param {Object} o.editor  lab/ui/chip-editor.js, for the pickup's question
  * @param {(trace: { rate: number, points: Float32Array, speaker: Float32Array, fed: Float32Array, of: string } | null) => void} o.onTrace  dsp/power-worklet.js's, `of` what is heard, null once it stops
  * @param {(tone: { key: string, hz: number } | null) => void} o.onInput  another input: which tone, if it is a steady one
+ * @param {(hz: number) => void} o.onTune  that tone's frequency turned
  * @param {() => void} o.onEntry  the sine goes in elsewhere (`direct`)
  * @param {() => void} o.onLoad  another cab, so another load on the stage
  */
-export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad }) {
+export function createPlayer({ toast, editor, onTrace, onInput, onTune, onEntry, onLoad }) {
   const runs = kernelRuns(), fronts = new Map();
   /** What the page shows, { config, controls, preamp, bench, fullV }, and what the worklet was last given. */
   let shown = null, sent = null, clip = DEFAULT_CLIP, entry = "jack";
@@ -70,6 +72,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
     select: $("clip-select"), fileInput: $("clip-file"), audio, plot: NO_PLOT, toast, clips: CLIPS, testSignals: TEST_SIGNALS, defaultClip: clip,
     onChoose: choose, onUpload: pickup.ask,
   });
+  const tone = createToneKnob({ block: $("tone-block"), audio, onTune });
   const showEntry = segmented($("entry-pick"), ENTRIES, (id) => id === entry, (id) => { entry = id; showEntry(); feed(); onEntry(); });
   showEntry();
 
@@ -77,6 +80,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onEntry, onLoad 
     const key = toneKey(TEST_SIGNALS.find((s) => s.id === id)?.gen);
     clip = id;
     pickup.show();
+    tone.show(key);
     onInput(key ? { key, hz: audio.toneHz(key) } : null);
     feed();
     onEntry();

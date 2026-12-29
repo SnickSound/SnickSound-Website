@@ -14,7 +14,7 @@
  * With `ks`, any tube's x takes i as G(u)·Eg2^ks: the knee follows the screen's volts by an exponent of its own.
  * With `gd` in `di`'s place, the dip fades with the grid's volts against the screen's, d0·e^(−G(u) / gd), and T is
  * a share of what reaches the plate, times 1 − W: as a share of all of i, the curves peak at their knee, and there
- * is a negative resistance the stage can jump across.
+ * is a negative resistance the stage can jump across. With `dk`, it grows with the screen's volts: times Eg2^dk.
  *
  *   Ip = i·(1 − W − T)
  *   Is = i·(r0·(i / 0.1 A)^ri·(2 / (1 + Ep / Eg2))^rb + rd·W + st·T)
@@ -45,7 +45,7 @@ function prepare(law) {
     const h0 = X[i] - X[i - 1], h1 = X[i + 1] - X[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
     slopes[i] = (w1 + w2) / (w1 / a + w2 / b);
   }
-  const tube = { ...law, ks: law.ks ?? law.ex, table: { ...law.table, slopes } };
+  const tube = { ...law, ks: law.ks ?? law.ex, dk: law.dk ?? 0, table: { ...law.table, slopes } };
   const o = [0, 0];
   lnG(tube.table, KNEE_HIGH, o);
   tube.kneeTop = o[0];
@@ -112,10 +112,10 @@ export function pentode(t, eg1, eg2, ep, o) {
   const W = w[0], dW = w[1];
 
   // The dip.
-  const byGrid = t.gd !== undefined, D = t.d0 * Math.exp(byGrid ? -G / t.gd : -i / t.di), rise = Math.exp(-((vp / t.p1) ** 2)), q = (vp / t.p2) ** t.pq;
+  const byGrid = t.gd !== undefined, D = t.d0 * vs ** t.dk * Math.exp(byGrid ? -G / t.gd : -i / t.di), rise = Math.exp(-((vp / t.p1) ** 2)), q = (vp / t.p2) ** t.pq;
   const bump = (1 - rise) / (1 + q), dBump = ((2 * vp * rise) / (t.p1 * t.p1) - (bump * t.pq * q) / vp) / (1 + q);
   const back = D * bump, reach = byGrid ? 1 - W : 1, T = back * reach, Tp = dvp * D * dBump * reach;
-  // Its slopes through D, along i or along u, and through W.
+  // Its slopes through D, along i or along u and the screen, and through W.
   const Ti = byGrid ? 0 : -T / t.di, Tu = byGrid ? (-T * dG) / (t.gd * vs) : 0, Tw = byGrid ? -back : 0;
 
   // The screen's own share.
@@ -129,7 +129,7 @@ export function pentode(t, eg1, eg2, ep, o) {
     o[at + 4] = di * screen + i * (t.rd * k + t.st * b);
   };
   put(1, ig, xg, Tu);
-  put(2, is, xs, -dvs * u * Tu);
+  put(2, is, xs, dvs * ((t.dk * T) / vs - u * Tu));
   put(3, ip, xp, Tp + (dvp * Tu) / t.mua);
   o[0] = i * plate;
   o[4] = own * share + i * (t.rd * W + t.st * T);

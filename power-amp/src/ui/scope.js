@@ -13,11 +13,16 @@ const RANGES = [0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500];
 const PATIENCE = 4;
 /** After a change to something else its volts take this long to be that alone (s): until then nothing is held. */
 const SETTLING = 0.1;
+/** A tone turned to another frequency is steady again, and alone in what is kept, after this long (s). */
+const RETUNED = 0.3;
 /** Its readings change this often (ms). */
 const READ_EVERY = 250;
 /** Cycles of a tone the screen has room for. */
 const CYCLES = 2;
 const INKS = { output: [COLORS.live, 1.6], input: [COLORS.line, 1.1] };
+
+/** The shortest span with a couple of a tone's cycles, or one that suits a guitar. */
+const spanFor = (hz) => (hz ? SPANS.find((ms) => (ms * hz) / 1e3 >= CYCLES - 1e-9) ?? SPANS.at(-1) : 20);
 
 const volts = (v) => (v < 1 ? `${(1e3 * v).toFixed(0)} mV` : `${v.toFixed(1)} V`);
 
@@ -29,6 +34,8 @@ export function createScope({ canvas, spans, input, readings }) {
   let span = 20, range = 50, fits = 0, frame = 0, live = false, readAt = 0, load = { amp: "", ohms: 8, resistive: false, into: "", direct: false };
   /** Whether the input shows, and the sine's frequency where it is one. */
   let both = false, sine = null;
+  /** The steady tone heard (Hz), and how long until its last turn is over. */
+  let toneHz = null, retuning = 0;
   /** What is heard, and how long until it is that alone. */
   let heard = "", settling = 0;
 
@@ -47,7 +54,7 @@ export function createScope({ canvas, spans, input, readings }) {
 
   function read() {
     const { ohms, resistive, into } = load, { rms, peak, inputPeak, filled } = sweep, two = both && filled > 0;
-    const distorted = (of) => { const d = sine && sweep.distortion(of, sine); return typeof d === "number" ? ` · ${(100 * d).toFixed(1)} % distortion` : ""; };
+    const distorted = (of) => { const d = sine && retuning <= 0 && sweep.distortion(of, sine); return typeof d === "number" ? ` · ${(100 * d).toFixed(1)} % distortion` : ""; };
     const says = {
       output: filled ? `${live ? "" : "Stopped · "}${two ? "Output " : ""}${peak.toFixed(1)} V peak · ${rms.toFixed(1)} V RMS · ${(rms ** 2 / ohms).toFixed(1)} W into ${resistive ? "" : "a nominal "}${ohms} Ω${distorted("volts")}` : "Press PLAY to see the speaker's voltage.",
       input: two ? `Input ${volts(inputPeak)} peak ${into}${distorted("input")}` : "",
@@ -163,6 +170,7 @@ export function createScope({ canvas, spans, input, readings }) {
       if (live) {
         const seconds = volts.length / rate;
         sweep.take(volts, rate, fed);
+        retuning -= seconds;
         if (of !== heard) { heard = of; settling = SETTLING; }
         if (settling > 0) {
           sweep.restart();
@@ -182,15 +190,27 @@ export function createScope({ canvas, spans, input, readings }) {
       read();
     },
     /**
-     * Another input, { key, hz } if it is a steady tone (lab/audio/generators.js, `toneKey`): the shortest span with a couple
-     * of its cycles, or one that suits a guitar. A sine shows with the power amp's input, and its distortion is read.
+     * Another input, { key, hz } if it is a steady tone (lab/audio/generators.js, `toneKey`), and the span that suits it. A
+     * sine shows with the power amp's input, and its distortion is read.
      */
     suit(tone) {
       sine = tone?.key === "sine" ? tone.hz : null;
+      toneHz = tone?.hz ?? null;
+      retuning = 0;
       wipe();
       showBoth(!!sine);
       setBoth(!!sine);
-      setSpan(tone ? SPANS.find((ms) => (ms * tone.hz) / 1e3 >= CYCLES - 1e-9) ?? SPANS.at(-1) : 20);
+      setSpan(spanFor(toneHz));
+    },
+    /** The tone turned to another frequency. The span goes with it, unless it was set to another by hand. */
+    tune(hz) {
+      const followed = span === spanFor(toneHz);
+      if (sine) sine = hz;
+      toneHz = hz;
+      retuning = RETUNED;
+      read();
+      wipe();
+      if (followed && span !== spanFor(hz)) setSpan(spanFor(hz));
     },
   };
 }

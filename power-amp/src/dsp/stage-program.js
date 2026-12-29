@@ -64,13 +64,14 @@ class Tables {
 function pentodeTables(t) {
   const T = new Tables(), o = [0, 0], G = (u) => { lnG(t.table, u, o); return o[0]; }, W = (x) => { knee(t, x, o); return o[0]; };
   // A beam tube's knee is one table, its corner tens of points wide, as far up as its slow part goes; the others' is two exponentials off one. The dip fades with the current or with u: the other is 1.
-  const beam = t.n !== undefined, byGrid = t.gd !== undefined;
+  // Its growth with the screen, Eg2^dk, is (i / G)^(dk / ex): a power of i in one, of G in the other. Too steep at nothing for a table, so both start from `few` A at 400 V: under 1 mA the dip is that screen's.
+  const beam = t.n !== undefined, byGrid = t.gd !== undefined, grow = t.dk / t.ex, few = 5e-4;
   const row = [
-    ...T.triple((u) => Math.exp(Math.max(-80, G(u))), (u) => Math.exp(-t.eq * Math.max(KNEE_LOW, G(u))), (u) => (byGrid ? Math.exp(-Math.exp(G(u)) / t.gd) : 1), t.table.u[0] - 0.1, KNEE_HIGH, 4096),
+    ...T.triple((u) => Math.exp(Math.max(-80, G(u))), (u) => Math.exp(-t.eq * Math.max(KNEE_LOW, G(u))), (u) => (byGrid ? Math.exp(-Math.exp(G(u)) / t.gd - grow * Math.log(Math.exp(G(u)) + few / 400 ** t.ex)) : 1), t.table.u[0] - 0.1, KNEE_HIGH, 4096),
     // Fine enough for a triode-connected screen near nothing.
     ...T.pair((v) => Math.max(0, v) ** t.ex, (v) => (10 * Math.sqrt(v * v + KNEE_FLOOR * KNEE_FLOOR) ** t.ks) ** -t.eq / t.ek, 0, 1600, 16384),
     ...(beam ? T.add(W, 0, Math.max(80, 13 * t.b), 16384) : T.add((x) => Math.exp(-x), 0, 20, 2048)),
-    ...T.pair((i) => t.r0 * 0.1 * (Math.max(0, i) / 0.1) ** (1 + t.ri), (i) => (byGrid ? t.d0 : t.d0 * Math.exp(-i / t.di)), 0, 2, 4096),
+    ...T.pair((i) => t.r0 * 0.1 * (Math.max(0, i) / 0.1) ** (1 + t.ri), (i) => (byGrid ? t.d0 * (i + few) ** grow : t.d0 * Math.exp(-i / t.di)), 0, 2, 4096),
     ...T.add((y) => (2 * Math.max(0, y)) ** t.rb, 0, 1, 1024),
     ...T.add((e) => (e >= 2000 ? 0 : -Math.expm1(-((e / t.p1) ** 2)) / (1 + (e / t.p2) ** t.pq)), 0, 2000, 8192, true),
     1 / t.mua, t.eref, t.rd, t.st, beam ? 1 : t.a, beam ? 1e9 : 1 / t.b, byGrid ? 1 : 0,

@@ -34,7 +34,7 @@ const panel = createFrontPanel({ host: $("front-knobs"), wiring: $("master-wirin
 const preampPanel = createPreampPanel({ button: $("amp-settings-btn"), dialog: $("amp-controls"), onInput: dial });
 const select = $("preset-select");
 const toast = createToast($("toast")), editor = createChipEditor($("chip-editor"));
-const player = createPlayer({ toast, editor, onTrace: listen, onInput: (tone) => scope.suit(tone), onEntry: across, onLoad: () => render() });
+const player = createPlayer({ toast, editor, onTrace: listen, onInput: (tone) => scope.suit(tone), onTune: (hz) => scope.tune(hz), onEntry: across, onLoad: () => render() });
 const schematic = createSchematic($("schematic-host"), { onChip: openEditor, label: "Schematic with editable component values" });
 
 function solve(config) {
