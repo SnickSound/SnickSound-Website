@@ -307,7 +307,6 @@ function draw(g, addChip, layout, values) {
   chip("CPI", X_CPI, 192, "COUPLING");
   if (wiring !== "dual") chip("RGL", cut ? X_CUT - 50 : X_LEAK - 52, 292, "GRID LEAK");
   chip("RGS", (X_STOP[0] + X_STOP[1]) / 2 - 2, 192, "STOPPER");
-  if (!cathode) chip("IDLE", cut ? X_CUT - 50 : X_LEAK - 52, cut ? 480 : 404, "IDLE, EACH");
   reading("drive", X_LEAK + 4, Y_B + 28);
   label(X_LEAK + 4, Y_B + 43, "for full power");
 

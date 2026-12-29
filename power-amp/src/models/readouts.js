@@ -29,6 +29,8 @@ function crossing(f, lo, hi, flo, fhi, tol) {
 
 const tubesOf = (r) => (r.b ? [r.a, r.b] : [r.a]);
 const most = (r, key) => Math.max(...tubesOf(r).map((t) => t[key]));
+/** The hotter side's plate dissipation at idle, a tube's (W), as the ratings take it. */
+export const idlePlateW = (idle) => most(idle, "plateW");
 
 /**
  * @param {import("../dsp/static-stage.js").StaticStage} stage

@@ -161,3 +161,11 @@
 .ot-taps .ot-field:not([data-used="true"]) { opacity: 0.6; }
 .ot-hint { min-height: 4.4em; }
 .ot-panel .editor-foot .btn { flex: none; }
+
+/* The bias's popover (ui/bias-panel.js). */
+.bias-panel, .bias-idle { display: grid; gap: 10px; }
+.bias-idle { gap: 6px; }
+.bias-panel [hidden] { display: none; }
+.bias-share { font-size: 18px; line-height: 1.2; color: var(--vellum); }
+.bias-result { font-size: 12px; color: var(--vellum); }
+.bias-panel .editor-foot .btn { flex: none; margin-left: auto; }

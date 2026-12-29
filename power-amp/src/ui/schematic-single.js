@@ -215,7 +215,6 @@ export function drawSingle(g, addChip, { cathode, stopper, choke, suppressor, re
     terminal(xLeak, 309, "steel");
     label(xLeak + 12, 322, "BIAS");
     reading("bias", xLeak + 46, 322);
-    chip("IDLE", X_LEAK + 58, 404, "IDLE");
   }
   reading("drive", X_LEAK + 26, 346);
   label(X_LEAK + 26, 361, "for full power");

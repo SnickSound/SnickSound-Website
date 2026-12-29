@@ -1,6 +1,8 @@
 /** What each schematic chip shows, and what its editor offers (`open` in lab/ui/chip-editor.js). */
 
-import { PARTS, isModified, limitsOf, nameOf, near, offered, partOf, partValue, setBy } from "../models/parts.js";
+import { idlePlateW } from "../models/readouts.js";
+import { TUBES } from "../models/tubes.js";
+import { PARTS, isEdited, limitsOf, nameOf, near, offered, partOf, partValue, setBy } from "../models/parts.js";
 import { formatCapacitance, formatResistance, parseValue } from "../../../src/lab/models/units.js";
 
 const FORMAT = { R: formatResistance, C: formatCapacitance, H: (v) => (v < 0.1 ? `${+(1e3 * v).toPrecision(3)}mH` : `${+v.toPrecision(3)}H`), wire: (v) => `${+v.toPrecision(3)} Ω`, V: (v) => `${+v.toFixed(0)}V`, mA: (v) => `${+v.toFixed(1)}mA` };
@@ -12,10 +14,15 @@ const NOTES = Object.freeze({
   TUBE: { fixed: "The idle current stays as set: the bias is found again for the new tube.", cathode: { all: "The cathode resistor stays, so the new tubes find their own idle current.", single: "The cathode resistor stays, so the new tube finds its own idle current." } },
   COUNT: { fixed: "In parallel on each side of the transformer.", cathode: "In parallel on each side of the transformer. They share one cathode resistor, so more tubes each idle colder." },
   BIAS: {
-    all: "Fixed comes from a supply of its own, and stays put. Cathode is the tubes' own current through a resistor, so it moves as they are driven. Switching keeps the idle current, as near as a standard resistor allows.",
-    single: "Fixed comes from a supply of its own, and stays put. Cathode is the tube's own current through a resistor, so it moves as it is driven. Switching keeps the idle current, as near as a standard resistor allows.",
+    fixed: {
+      all: "Fixed bias comes from its own supply and stays put as the tubes are driven. Pick how hard each tube works at idle: the current and the bias voltage follow.",
+      single: "Fixed bias comes from its own supply and stays put as the tube is driven. Pick how hard the tube works at idle: the current and the bias voltage follow.",
+    },
+    cathode: {
+      all: "Cathode bias is the tubes' own current through a resistor, so it moves as they are driven. Switching keeps the idle current, as near as a standard resistor allows.",
+      single: "Cathode bias is the tube's own current through a resistor, so it moves as it is driven. Switching keeps the idle current, as near as a standard resistor allows.",
+    },
   },
-  IDLE: { all: "Plate current of each tube at rest. The bias voltage follows it.", single: "The tube's plate current at rest. The bias voltage follows it." },
   RK: { all: "Every power tube's current goes through it, and its voltage is the bias. A smaller one idles them hotter.", single: "The tube's current goes through it, and its voltage is the bias. A smaller one idles it hotter." },
   CK: { all: "Holds the bias steady as the tubes are driven. A smaller one lets it move with the signal.", single: "Holds the bias steady as the tube is driven. A smaller one lets it move with the signal." },
   BPLUS: "The plates' supply with nothing playing. Sets the power transformer's winding, so other parts can still pull it down.",
@@ -77,16 +84,25 @@ export function entered(id, text, stock, shown = "") {
   const v = limits.none && /^\s*none\s*$/i.test(text) ? 0 : parseValue((UNIT[kind] ? text.replace(UNIT[kind], "") : text).trim() + bare);
   if (!(v >= 0) || !Number.isFinite(v)) return { error: `Not a value. Try ${EXAMPLES[kind]}` };
   const out = v < limits.min * (1 - 1e-9) || v > limits.max * (1 + 1e-9);
-  if (out && !(limits.none && v === 0)) return { error: `Must be between ${limits.min ? show(p, limits.min) : 0} and ${show(p, limits.max)}${limits.none ? ", or 0 for none" : ""}` };
+  if (out && !(limits.none && v === 0)) return { error: `${between(limits.min ? show(p, limits.min) : 0, show(p, limits.max))}${limits.none ? ", or 0 for none" : ""}` };
   return { value: v };
 }
 export const NO_POINT = "The stage has no steady operating point with that value.";
 
-/** Every chip's label; one not drawn is ignored. */
+/** The range a typed value has to be in, in words. */
+export const between = (low, high) => `Must be between ${low} and ${high}`;
+
+/** A tube's plate dissipation at idle: the hotter side's watts, the most it is rated for, and one over the other in whole percent. */
+export function idleLoad({ tube }, idle) {
+  const watts = idlePlateW(idle), max = TUBES[tube].ratings.plateW;
+  return { watts, max, percent: Math.round((100 * watts) / max) };
+}
+
+/** Every chip's label; one not drawn is ignored. The bias's has the idle dissipation too. */
 export const chipLabels = (config, read, stock) => Object.fromEntries(PARTS.filter((p) => p.path.reduce((o, key) => o?.[key], config) != null)
   .map((p) => {
-    const v = partValue(config, read, p.id), text = show(p, v);
-    return [p.id, { text: p.options || v === 0 ? text.toUpperCase() : text, modified: setBy(p.id).some((id) => isModified(config, stock, id)) }];   // not a value's: nF, mA
+    const v = partValue(config, read, p.id), text = p.id === "BIAS" ? `${show(p, v)} ${idleLoad(config, read.idle).percent}%` : show(p, v);
+    return [p.id, { text: p.options || v === 0 ? text.toUpperCase() : text, modified: isEdited(config, stock, p.id) }];   // not a value's: nF, mA
   }));
 
 /**
@@ -101,7 +117,7 @@ export function editorFor(id, now, onSet, onReset) {
   return {
     title: nameOf(id, config.sides).toUpperCase(), subtitle: noteOf(id, config),
     options: values.map((value) => ({ value, label: show(p, value), pressed: alike(value, current), stock: alike(value, was) })),
-    onPick: (value) => onSet(id, value), onReset: () => onReset(setBy(id)), getModified: () => setBy(id).some((part) => isModified(now().config, stock, part)),
+    onPick: (value) => onSet(id, value), onReset: () => onReset(setBy(id)), getModified: () => isEdited(now().config, stock, id),
     ...(id === "LOAD" && {
       taper: { name: "Type", value: config.load, options: partOf("LKIND").options.map(([kind, label]) => ({ id: kind, label })), onChange: (kind) => onSet("LKIND", kind) },
     }),

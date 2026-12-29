@@ -38,7 +38,8 @@ export const PARTS = Object.freeze([
   choice("TUBE", "Power tubes", "tube", TUBE_ORDER.map((id) => [id, id]), { one: "Power tube" }),
   choice("COUNT", "Tubes per side", "perSide", [[1, "1"], [2, "2"]]),
   choice("BIAS", "Bias", "bias.kind", [["fixed", "Fixed"], ["cathode", "Cathode"]], { set: setBias }),
-  part("IDLE", "mA", "Idle current", "bias.idleMa", (stock) => (single(stock) ? [20, 30, 40, 50, 60, 70, 80, 100] : [20, 25, 30, 35, 40, 45, 50, 60]), 2, 150),
+  // A fixed bias's: what is set and stays. The bias chip's editor picks it by the plate's dissipation (ui/bias-panel.js).
+  part("IDLE", "mA", "Idle current", "bias.idleMa", [], 2, 150),
   // 50 Ω under an AC30's four, 250 Ω under a 5E3's two.
   part("RK", "R", "Cathode resistor", "bias.rk", (stock) => around(stock.bias.rk, E12, 2, 2), 0, 0, { limits: ({ bias: { rk } }) => ({ min: rk / 5, max: 10 * rk }) }),
   part("CK", "C", "Cathode bypass cap", "drive.bypass", [10e-6, 25e-6, 50e-6, 100e-6, 250e-6, 470e-6], 1e-6, 1e-3),
@@ -97,7 +98,7 @@ export const TRANSFORMER = Object.freeze([
 
 const BY_ID = new Map([...PARTS, ...TRANSFORMER].map((p) => [p.id, p]));
 export const partOf = (id) => BY_ID.get(id);
-const WITH = Object.freeze({ RAA: TRANSFORMER.map((p) => p.id), LOAD: ["LOAD", "LKIND"] });
+const WITH = Object.freeze({ RAA: TRANSFORMER.map((p) => p.id), LOAD: ["LOAD", "LKIND"], BIAS: ["BIAS", "IDLE"] });
 /** All that a chip's editor sets, by id: its own part, and what goes with it. The chip is amber with any of them. */
 export const setBy = (id) => WITH[id] ?? [id];
 export const nameOf = (id, sides) => { const { one, name } = BY_ID.get(id); return sides === 1 ? one ?? name : name; };
@@ -114,4 +115,6 @@ export const partValue = (config, read, id) => { const p = partOf(id); return p.
 export const setPart = (config, id, value) => { const p = partOf(id); if (p.set) p.set(config, value); else put(config, p.path, value); };
 /** Against the stock config by what is set: a B+ that only follows another part isn't modified. */
 export const isModified = (config, stock, id) => { const { path } = partOf(id); return !near(at(config, path), at(stock, path)); };
+/** Whether anything a chip's editor sets isn't stock. The idle current only counts with a fixed bias: a cathode resistor finds its own. */
+export const isEdited = (config, stock, id) => setBy(id).some((part) => (part !== "IDLE" || config.bias.kind === "fixed") && isModified(config, stock, part));
 export const resetPart = (config, stock, id) => { const { path } = partOf(id); put(config, path, at(stock, path)); };

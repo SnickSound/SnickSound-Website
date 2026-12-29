@@ -15,6 +15,7 @@ import { PRESETS } from "./models/presets.js";
 import { coreNote, ratingLoads, readouts } from "./models/readouts.js";
 import { loopFigures } from "./models/stage-spec.js";
 import { TUBES } from "./models/tubes.js";
+import { createBiasPanel } from "./ui/bias-panel.js";
 import { createFrontPanel } from "./ui/front-panel.js";
 import { chipLabels, editorFor } from "./ui/part-editor.js";
 import { plateView } from "./ui/plate-view.js";
@@ -90,12 +91,13 @@ function edit(change) {
 function openEditor(id, anchor) {
   if (editor.openId === id) { editor.close(); return; }
   const now = () => ({ config, read: solved.read, stock, stockRead }), set = (part, value) => edit((c) => setPart(c, part, value)), reset = (parts) => edit((c) => { for (const part of parts) resetPart(c, stock, part); });
-  // The output transformer's chip opens all of it.
-  const panel = id === "RAA" ? createTransformerPanel({ now, onSet: set, onReset: reset }) : null;
+  // The output transformer's chip opens all of it, the bias's its idle point too.
+  const create = { RAA: createTransformerPanel, BIAS: createBiasPanel }[id], panel = create?.({ now, onSet: set, onReset: reset, onSized: () => editor.reanchor(schematic.chip(id)) });
   editor.open({
-    id, anchor, getAnchor: () => schematic.chip(id), onClose: () => { panel?.flush(); schematic.setExpanded(id, false); },
+    id, anchor, getAnchor: () => schematic.chip(id), onClose: () => { panel?.flush?.(); schematic.setExpanded(id, false); },
     ...(panel ? { title: nameOf(id, config.sides).toUpperCase(), body: panel.element, foot: false } : editorFor(id, now, set, reset)),
   });
+  panel?.focus?.();
   schematic.setExpanded(id, true);
 }
 

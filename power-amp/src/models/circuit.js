@@ -1,12 +1,13 @@
 /** A stage's parts (presets.js's shape, `winding` added) into the circuit `StaticStage` solves. */
 
-import { StaticStage } from "../dsp/static-stage.js";
+import { StaticStage, Unsettled } from "../dsp/static-stage.js";
 import { chargeTable, rectifierFor } from "../../../src/lab/dsp/supply.js";
 import { solveIncreasing } from "../../../src/lab/dsp/tubes.js";
 import { screenOhms } from "./circuit-parts.js";
 import { transformerOf } from "./output-transformers.js";
 import { drawsOf, driverLoad, inverterIdle } from "./preamp-node.js";
 import { PRESETS, RECTIFIERS } from "./presets.js";
+import { idlePlateW } from "./readouts.js";
 import { TUBES } from "./tubes.js";
 
 /** What the rectifier's table is drawn up to (A), a tube and for the preamp: more than any of them averages at full power. */
@@ -67,6 +68,24 @@ export function biasLike(config, kind) {
   // The cathodes' own volts come off the plates' and the screens', so the resistor is under what the bias alone would ask for.
   const most = -vg / (config.perSide * (a.plateA + a.screenA + (b ? b.plateA + b.screenA : 0)));
   return standard(solveIncreasing((rk) => a.plateA - new StaticStage(circuitOf({ ...config, bias: { kind, rk } })).idle.a.plateA, most / 3, most));
+}
+
+/** The stage at rest with a fixed bias, each tube at `mA`. */
+export const fixedIdle = (config, mA) => new StaticStage(circuitOf({ ...config, bias: { kind: "fixed", idleMa: mA } })).idle;
+
+/**
+ * The fixed idle current (mA, to the tenth the page shows) that has a tube's plate dissipate `watts`: null if that is outside `min` to `max`.
+ * The plate's volts only fall as the current rises, so each step from `min` lands short of the answer or on it: a point is only
+ * unsettled on the way up where there is no answer.
+ */
+export function idleFor(config, watts, { min, max }) {
+  for (let k = 0, mA = min; k < 200; k++) {
+    const next = (mA * watts) / idlePlateW(fixedIdle(config, mA));
+    if (next < min || next > max) return null;
+    if (next - mA < 1e-3) return Math.round(10 * next) / 10;
+    mA = next;
+  }
+  throw new Unsettled("no idle current for that dissipation");
 }
 
 /**
