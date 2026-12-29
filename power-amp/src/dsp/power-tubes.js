@@ -11,10 +11,10 @@
  *
  * A beam tube (a law with `n`) rises along one line at every grid volts, up to a corner:
  *   W  = 1 − a·x^n / (1 + x^(n·p))^(1 / p) − (1 − a)·(1 − e^(−x / b))
- * where x takes i as G(u)·Eg2^ks: the knee follows the screen's volts by an exponent of its own. Its T is a share
- * of what reaches the plate, times 1 − W: as a share of all of i, the curves peak at their corner, and there is a
- * negative resistance the stage can jump across. With `gd` in `di`'s place, the dip fades with the grid's volts
- * against the screen's: d0·e^(−G(u) / gd).
+ * With `ks`, any tube's x takes i as G(u)·Eg2^ks: the knee follows the screen's volts by an exponent of its own.
+ * With `gd` in `di`'s place, the dip fades with the grid's volts against the screen's, d0·e^(−G(u) / gd), and T is
+ * a share of what reaches the plate, times 1 − W: as a share of all of i, the curves peak at their knee, and there
+ * is a negative resistance the stage can jump across.
  *
  *   Ip = i·(1 − W − T)
  *   Is = i·(r0·(i / 0.1 A)^ri·(2 / (1 + Ep / Eg2))^rb + rd·W + st·T)
@@ -114,9 +114,9 @@ export function pentode(t, eg1, eg2, ep, o) {
   // The dip.
   const byGrid = t.gd !== undefined, D = t.d0 * Math.exp(byGrid ? -G / t.gd : -i / t.di), rise = Math.exp(-((vp / t.p1) ** 2)), q = (vp / t.p2) ** t.pq;
   const bump = (1 - rise) / (1 + q), dBump = ((2 * vp * rise) / (t.p1 * t.p1) - (bump * t.pq * q) / vp) / (1 + q);
-  const back = D * bump, beam = t.n !== undefined, reach = beam ? 1 - W : 1, T = back * reach, Tp = dvp * D * dBump * reach;
+  const back = D * bump, reach = byGrid ? 1 - W : 1, T = back * reach, Tp = dvp * D * dBump * reach;
   // Its slopes through D, along i or along u, and through W.
-  const Ti = byGrid ? 0 : -T / t.di, Tu = byGrid ? (-T * dG) / (t.gd * vs) : 0, Tw = beam ? -back : 0;
+  const Ti = byGrid ? 0 : -T / t.di, Tu = byGrid ? (-T * dG) / (t.gd * vs) : 0, Tw = byGrid ? -back : 0;
 
   // The screen's own share.
   const y = 1 / (1 + vp / vs), own = t.r0 * 0.1 * (i / 0.1) ** (1 + t.ri), share = (2 * y) ** t.rb;

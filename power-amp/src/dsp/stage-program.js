@@ -73,7 +73,7 @@ function pentodeTables(t) {
     ...T.pair((i) => t.r0 * 0.1 * (Math.max(0, i) / 0.1) ** (1 + t.ri), (i) => (byGrid ? t.d0 : t.d0 * Math.exp(-i / t.di)), 0, 2, 4096),
     ...T.add((y) => (2 * Math.max(0, y)) ** t.rb, 0, 1, 1024),
     ...T.add((e) => (e >= 2000 ? 0 : -Math.expm1(-((e / t.p1) ** 2)) / (1 + (e / t.p2) ** t.pq)), 0, 2000, 8192, true),
-    1 / t.mua, t.eref, t.rd, t.st, beam ? 1 : t.a, beam ? 1e9 : 1 / t.b, beam ? 1 : 0,
+    1 / t.mua, t.eref, t.rd, t.st, beam ? 1 : t.a, beam ? 1e9 : 1 / t.b, byGrid ? 1 : 0,
   ];
   return { row, data: T.all() };
 }
