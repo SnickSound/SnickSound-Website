@@ -7,11 +7,11 @@
  * the port currents (N).
  */
 
-import { KNEE_FLOOR, KNEE_HIGH, KNEE_LOW, lnG } from "./power-tubes.js";
+import { KNEE_FLOOR, KNEE_HIGH, KNEE_LOW, knee, lnG } from "./power-tubes.js";
 import { softplus } from "./port-laws.js";
 
 /** Numbers in a tube's row (kernel.ts, ROW); `FIRST` those that say where a table starts, by tube kind. */
-export const PARAMS = 36;
+export const PARAMS = 37;
 const FIRST = { triode: [6, 10], pentode: [6, 10, 14, 18, 22, 26] };
 const GRID_FIRST = 2;
 
@@ -44,6 +44,15 @@ class Tables {
     return this.keep(t, lo, h, n);
   }
 
+  /** Three side by side, as `pair` has two; the last two stay past the end. */
+  triple(f, g, q, lo, hi, n) {
+    const h = (hi - lo) / n, t = new Float64Array(8 * n + 8);
+    for (let i = 0; i <= n; i++) { const x = lo + i * h; t[8 * i] = f(x); t[8 * i + 2] = g(x); t[8 * i + 4] = q(x); }
+    for (let i = 0; i < n; i++) for (const k of [0, 2, 4]) t[8 * i + k + 1] = t[8 * i + k + 8] - t[8 * i + k];
+    t[8 * n + 1] = t[8 * n - 7];
+    return this.keep(t, lo, h, n);
+  }
+
   all() {
     const a = new Float64Array(this.size);
     let at = 0;
@@ -53,24 +62,26 @@ class Tables {
 }
 
 function pentodeTables(t) {
-  const T = new Tables(), o = [0, 0], G = (u) => { lnG(t.table, u, o); return o[0]; };
+  const T = new Tables(), o = [0, 0], G = (u) => { lnG(t.table, u, o); return o[0]; }, W = (x) => { knee(t, x, o); return o[0]; };
+  // A beam tube's knee is one table, its corner a hundred points wide; the others' is two exponentials off one. The dip fades with the current or with u: the other is 1.
+  const beam = t.n !== undefined, byGrid = t.gd !== undefined;
   const row = [
-    ...T.pair((u) => Math.exp(Math.max(-80, G(u))), (u) => Math.exp(-t.eq * Math.max(KNEE_LOW, G(u))), t.table.u[0] - 0.1, KNEE_HIGH, 4096),
+    ...T.triple((u) => Math.exp(Math.max(-80, G(u))), (u) => Math.exp(-t.eq * Math.max(KNEE_LOW, G(u))), (u) => (byGrid ? Math.exp(-Math.exp(G(u)) / t.gd) : 1), t.table.u[0] - 0.1, KNEE_HIGH, 4096),
     // Fine enough for a triode-connected screen near nothing.
-    ...T.pair((v) => Math.max(0, v) ** t.ex, (v) => (10 * Math.sqrt(v * v + KNEE_FLOOR * KNEE_FLOOR) ** t.ex) ** -t.eq / t.ek, 0, 1600, 16384),
-    ...T.add((x) => Math.exp(-x), 0, 20, 2048),
-    ...T.pair((i) => t.r0 * 0.1 * (Math.max(0, i) / 0.1) ** (1 + t.ri), (i) => t.d0 * Math.exp(-i / t.di), 0, 2, 4096),
+    ...T.pair((v) => Math.max(0, v) ** t.ex, (v) => (10 * Math.sqrt(v * v + KNEE_FLOOR * KNEE_FLOOR) ** t.ks) ** -t.eq / t.ek, 0, 1600, 16384),
+    ...(beam ? T.add(W, 0, 80, 16384) : T.add((x) => Math.exp(-x), 0, 20, 2048)),
+    ...T.pair((i) => t.r0 * 0.1 * (Math.max(0, i) / 0.1) ** (1 + t.ri), (i) => (byGrid ? t.d0 : t.d0 * Math.exp(-i / t.di)), 0, 2, 4096),
     ...T.add((y) => (2 * Math.max(0, y)) ** t.rb, 0, 1, 1024),
     ...T.add((e) => (e >= 2000 ? 0 : -Math.expm1(-((e / t.p1) ** 2)) / (1 + (e / t.p2) ** t.pq)), 0, 2000, 8192, true),
-    1 / t.mua, t.eref, t.rd, t.st, t.a, 1 / t.b,
+    1 / t.mua, t.eref, t.rd, t.st, beam ? 1 : t.a, beam ? 1e9 : 1 / t.b, beam ? 1 : 0,
   ];
   return { row, data: T.all() };
 }
 
 function triodeTables(t) {
   const T = new Tables();
-  // Fine enough for a quiet signal's gain at the inverter: it stays between a few points, on their slope.
-  const row = [...T.add((z) => softplus(z) ** t.ex, -30, 130, 8192), ...T.add((v) => (2 / t.kg1) * (Math.max(0, v) / t.kp) ** t.ex, 0, 2400, 3072), t.kp, 1 / t.mu, t.kvb];
+  // Fine enough for a quiet signal's gain: it stays between a few points, on their slope, and a single-ended amp's two triodes multiply what is off.
+  const row = [...T.add((z) => softplus(z) ** t.ex, -30, 130, 16384), ...T.add((v) => (2 / t.kg1) * (Math.max(0, v) / t.kp) ** t.ex, 0, 2400, 3072), t.kp, 1 / t.mu, t.kvb];
   return { row, data: T.all() };
 }
 
