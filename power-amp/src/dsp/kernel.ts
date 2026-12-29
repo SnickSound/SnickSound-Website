@@ -7,8 +7,8 @@
 //   guard   a sample that will not settle starts over from the last one's solution and walks to its input in eighths
 
 const EDGE: f64 = 0.25, EDGE2: f64 = 1, MAX_STEPS: i32 = 24, DONE: f64 = 0.02, PLATE: f64 = 0.05, NEAR: f64 = 0.5, KNEE: f64 = 15, CONDUCTS: f64 = -0.6;
-/** Bytes in a tube's row of parameters (36 numbers). */
-const ROW: usize = 288;
+/** Bytes in a tube's row of parameters (37 numbers). */
+const ROW: usize = 296;
 
 /** The first free byte: the stages go from here. */
 export function base(): usize { return (__heap_base + 15) & ~15; }
@@ -28,6 +28,12 @@ let at: usize = 0, part: f64 = 0;
 @inline function find4(tb: usize, t: usize, x: f64): void {
   const top = load<f64>(t, 24), k = <i32>min(x, top);
   at = tb + (<usize>(<i32>load<f64>(t)) << 3) + (<usize>k << 5); part = x - <f64>k;
+}
+
+/** Three functions side by side, a pair of zeros after them. */
+@inline function find8(tb: usize, t: usize, x: f64): void {
+  const top = load<f64>(t, 24), k = <i32>min(x, top);
+  at = tb + (<usize>(<i32>load<f64>(t)) << 3) + (<usize>k << 6); part = x - <f64>k;
 }
 
 @inline function limit(kind: i32, old: f64, x: f64): f64 {
@@ -145,17 +151,17 @@ export function run(s: usize, input: usize, output: usize, n: i32, scale: f64): 
         } else {
           let vs = F(v, a + 1); const vp = F(v, a + 2), hs = Math.sqrt(vs * vs + EDGE2); vs = vs > 0 ? 0.5 * (vs + hs) : (0.5 * EDGE2) / (hs - vs); const free = vs / hs;
           const h = Math.sqrt(vp * vp + EDGE), e = vp > 0 ? 0.5 * (vp + h) : (0.5 * EDGE) / (h - vp), on = e / h, iv = 1 / vs, ia = load<f64>(o, 240), u = (g + (e - load<f64>(o, 248)) * ia) * iv, rd = load<f64>(o, 256), st = load<f64>(o, 264);
-          const ku = load<f64>(o, 64); find4(tb, o + 48, max((u - load<f64>(o, 56)) * ku, 0)); let x = load<f64>(at, 8), q1 = load<f64>(at, 24); const G = load<f64>(at) + part * x, dG = x * ku, zG = load<f64>(at, 16) + part * q1, dzG = q1 * ku;
+          const ku = load<f64>(o, 64); find8(tb, o + 48, max((u - load<f64>(o, 56)) * ku, 0)); let x = load<f64>(at, 8), q1 = load<f64>(at, 24); const G = load<f64>(at) + part * x, dG = x * ku, zG = load<f64>(at, 16) + part * q1, dzG = q1 * ku; q1 = load<f64>(at, 40); const fade = load<f64>(at, 32) + part * q1, dfade = q1 * ku * iv;
           const kv = load<f64>(o, 96); find4(tb, o + 80, vs * kv); x = load<f64>(at, 8); q1 = load<f64>(at, 24); const Q = load<f64>(at) + part * x, dQ = x * kv, zS = load<f64>(at, 16) + part * q1, dzS = q1 * kv;
           const f = G * Q, fg = dG * Q * iv, fs = free * (G * dQ - fg * u), fp = on * ia * fg, Z = zG * zS, zg = dzG * zS * iv, X = e * Z, xg = e * zg, xs = free * e * (zG * dzS - zg * u), xp = on * (Z + e * ia * zg);
           // The knee: two exponentials off one table.
           const kE = load<f64>(o, 128), nE = load<f64>(o, 136), ka = load<f64>(o, 272), ib = load<f64>(o, 280); let W: f64 = 0, dW: f64 = 0;
           let b = X * kE; if (b < nE) { find(tb, o + 112, b); x = load<f64>(at, 8); W = ka * (load<f64>(at) + part * x); dW = ka * x * kE; }
           b = X * ib * kE; if (b < nE) { find(tb, o + 112, b); x = load<f64>(at, 8); const c = 1 - ka; W += c * (load<f64>(at) + part * x); dW += c * x * kE * ib; }
-          const kI = load<f64>(o, 160); find4(tb, o + 144, f * kI); x = load<f64>(at, 8); q1 = load<f64>(at, 24); const II = load<f64>(at) + part * x, dI = x * kI, dip = load<f64>(at, 16) + part * q1, ddip = q1 * kI, zz = 1 / (1 + e * iv);
+          const kI = load<f64>(o, 160); find4(tb, o + 144, f * kI); x = load<f64>(at, 8); q1 = load<f64>(at, 24); const II = load<f64>(at) + part * x, dI = x * kI, away = load<f64>(at, 16) + part * q1, dip = away * fade, ddip = q1 * kI * fade, zz = 1 / (1 + e * iv);
           const kR = load<f64>(o, 192); find(tb, o + 176, zz * kR); x = load<f64>(at, 8); const R = load<f64>(at) + part * x, yy = II * x * kR * zz * zz * iv;
-          const kB = load<f64>(o, 224); find(tb, o + 208, e * kB); x = load<f64>(at, 8); const bump = load<f64>(at) + part * x, tp = on * dip * x * kB, tf = ddip * bump, TT = dip * bump;
-          const kn = 1 - W - TT, sh = dI * R + rd * W + st * TT, wg = dW * xg, ws = dW * xs, wp = dW * xp, ug = tf * fg, us = tf * fs, up = tf * fp + tp;
+          const kB = load<f64>(o, 224); find(tb, o + 208, e * kB); x = load<f64>(at, 8); const bump = load<f64>(at) + part * x, tp = on * dip * x * kB, tf = ddip * bump, tu = away * dfade * bump, TT = dip * bump * (1 - load<f64>(o, 288) * W);
+          const wg = dW * xg, ws = dW * xs, wp = dW * xp, bm = load<f64>(o, 288), re = 1 - bm * W, bk = bm * (dip * bump), ug = (tf * fg + tu) * re - bk * wg, us = (tf * fs - free * u * tu) * re - bk * ws, up = (tf * fp + on * ia * tu + tp) * re - bk * wp, kn = 1 - W - TT, sh = dI * R + rd * W + st * TT;
           store<f64>(i, n1 * (II * R + f * (rd * W + st * TT)), 8); store<f64>(d, n1 * (fg * sh + f * (rd * wg + st * ug)), 24); store<f64>(d, n1 * (fs * sh + f * (rd * ws + st * us) + free * yy * e * iv), 32); store<f64>(d, n1 * (fp * sh + f * (rd * wp + st * up) - on * yy), 40);
           store<f64>(i, n1 * f * kn, 16); store<f64>(d, n1 * (fg * kn - f * (wg + ug)), 48); store<f64>(d, n1 * (fs * kn - f * (ws + us)), 56); store<f64>(d, n1 * (fp * kn - f * (wp + up)), 64);
           store<i32>(act + (<usize>m << 2), a + 1); store<i32>(act + (<usize>m << 2), a + 2, 4); m += 2; now |= 6 << a;

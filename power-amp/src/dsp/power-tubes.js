@@ -8,6 +8,14 @@
  *   W  = a·e^(−x) + (1 − a)·e^(−x / b),  x = Ep / (ek·(i / 0.1 A)^eq)     the share the plate leaves near its knee
  *   T  = d0·e^(−i / di)·(1 − e^(−(Ep / p1)²)) / (1 + (Ep / p2)^pq)     what the plate gives back to the
  *        screen at low current, some 10 to 120 V up: the dip in the sheets' curves
+ *
+ * A beam tube (a law with `n`) rises along one line at every grid volts, up to a corner:
+ *   W  = 1 − a·x^n / (1 + x^(n·p))^(1 / p) − (1 − a)·(1 − e^(−x / b))
+ * where x takes i as G(u)·Eg2^ks: the knee follows the screen's volts by an exponent of its own. Its T is a share
+ * of what reaches the plate, times 1 − W: as a share of all of i, the curves peak at their corner, and there is a
+ * negative resistance the stage can jump across. With `gd` in `di`'s place, the dip fades with the grid's volts
+ * against the screen's: d0·e^(−G(u) / gd).
+ *
  *   Ip = i·(1 − W − T)
  *   Is = i·(r0·(i / 0.1 A)^ri·(2 / (1 + Ep / Eg2))^rb + rd·W + st·T)
  *
@@ -37,7 +45,7 @@ function prepare(law) {
     const h0 = X[i] - X[i - 1], h1 = X[i + 1] - X[i], w1 = 2 * h1 + h0, w2 = h1 + 2 * h0;
     slopes[i] = (w1 + w2) / (w1 / a + w2 / b);
   }
-  const tube = { ...law, table: { ...law.table, slopes } };
+  const tube = { ...law, ks: law.ks ?? law.ex, table: { ...law.table, slopes } };
   const o = [0, 0];
   lnG(tube.table, KNEE_HIGH, o);
   tube.kneeTop = o[0];
@@ -62,7 +70,22 @@ export function lnG({ u: X, lnG: Y, slopes: d }, u, o) {
 
 export const POWER_TUBES = Object.freeze(Object.fromEntries(Object.entries(LAWS).map(([id, law]) => [id, prepare(law)])));
 
-const g = [0, 0];
+/** The share the plate leaves at x, and its slope: o[0], o[1]. */
+export function knee(t, x, o) {
+  const slow = (1 - t.a) * Math.exp(-x / t.b);
+  if (t.n === undefined) {
+    const fast = t.a * Math.exp(-x);
+    o[0] = fast + slow;
+    o[1] = -fast - slow / t.b;
+    return;
+  }
+  // From the side that stays small: x^(n·p) overflows far up the plateau.
+  const below = x < 1, y = (below ? x : 1 / x) ** (t.n * t.p), c = (1 + y) ** (-1 / t.p);
+  o[0] = t.a * (1 - (below ? x ** t.n : 1) * c) + slow;
+  o[1] = -(t.a * t.n * c * (below ? x ** (t.n - 1) : y / x)) / (1 + y) - slow / t.b;
+}
+
+const g = [0, 0], w = [0, 0];
 
 /**
  * @param {object} t  one of `POWER_TUBES`
@@ -82,15 +105,18 @@ export function pentode(t, eg1, eg2, ep, o) {
   // x = vp·z: how far up its knee the plate is.
   const held = g[0] < KNEE_LOW || g[0] > t.kneeTop;
   const level = Math.min(t.kneeTop, Math.max(KNEE_LOW, g[0])), vs2 = vs * vs + KNEE_FLOOR * KNEE_FLOOR;
-  const z = (Math.exp(-t.eq * level) * (10 * Math.sqrt(vs2) ** t.ex) ** -t.eq) / t.ek;
-  const zu = held ? 0 : -t.eq * g[1] * z, zg = zu / vs, zs = dvs * ((-t.eq * t.ex * z * vs) / vs2 - (zu * u) / vs);
+  const z = (Math.exp(-t.eq * level) * (10 * Math.sqrt(vs2) ** t.ks) ** -t.eq) / t.ek;
+  const zu = held ? 0 : -t.eq * g[1] * z, zg = zu / vs, zs = dvs * ((-t.eq * t.ks * z * vs) / vs2 - (zu * u) / vs);
   const x = vp * z, xg = vp * zg, xs = vp * zs, xp = dvp * (z + (vp * zg) / t.mua);
-  const fast = t.a * Math.exp(-x), slow = (1 - t.a) * Math.exp(-x / t.b), W = fast + slow, dW = -fast - slow / t.b;
+  knee(t, x, w);
+  const W = w[0], dW = w[1];
 
   // The dip.
-  const D = t.d0 * Math.exp(-i / t.di), rise = Math.exp(-((vp / t.p1) ** 2)), q = (vp / t.p2) ** t.pq;
+  const byGrid = t.gd !== undefined, D = t.d0 * Math.exp(byGrid ? -G / t.gd : -i / t.di), rise = Math.exp(-((vp / t.p1) ** 2)), q = (vp / t.p2) ** t.pq;
   const bump = (1 - rise) / (1 + q), dBump = ((2 * vp * rise) / (t.p1 * t.p1) - (bump * t.pq * q) / vp) / (1 + q);
-  const T = D * bump, Ti = -T / t.di, Tp = dvp * D * dBump;
+  const back = D * bump, beam = t.n !== undefined, reach = beam ? 1 - W : 1, T = back * reach, Tp = dvp * D * dBump * reach;
+  // Its slopes through D, along i or along u, and through W.
+  const Ti = byGrid ? 0 : -T / t.di, Tu = byGrid ? (-T * dG) / (t.gd * vs) : 0, Tw = beam ? -back : 0;
 
   // The screen's own share.
   const y = 1 / (1 + vp / vs), own = t.r0 * 0.1 * (i / 0.1) ** (1 + t.ri), share = (2 * y) ** t.rb;
@@ -98,13 +124,13 @@ export function pentode(t, eg1, eg2, ep, o) {
 
   const plate = 1 - W - T, screen = dOwn * share + t.rd * W + t.st * T;
   const put = (at, di, dx, dt) => {
-    const w = dW * dx, b = Ti * di + dt;
-    o[at] = di * plate - i * (w + b);
-    o[at + 4] = di * screen + i * (t.rd * w + t.st * b);
+    const k = dW * dx, b = Ti * di + dt + Tw * k;
+    o[at] = di * plate - i * (k + b);
+    o[at + 4] = di * screen + i * (t.rd * k + t.st * b);
   };
-  put(1, ig, xg, 0);
-  put(2, is, xs, 0);
-  put(3, ip, xp, Tp);
+  put(1, ig, xg, Tu);
+  put(2, is, xs, -dvs * u * Tu);
+  put(3, ip, xp, Tp + (dvp * Tu) / t.mua);
   o[0] = i * plate;
   o[4] = own * share + i * (t.rd * W + t.st * T);
   o[6] += (dvs * own * dShare * y * y * vp) / (vs * vs);
