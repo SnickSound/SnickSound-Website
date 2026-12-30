@@ -1,6 +1,6 @@
 /**
  * The engine's meter messages of the last 2 seconds, long enough to span a riff's gaps: what the pedal
- * panel's meter and curve are read from, over the same stretch.
+ * panel's meter is read from.
  */
 
 const HOLD_MS = 2000;

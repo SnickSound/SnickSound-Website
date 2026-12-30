@@ -119,11 +119,11 @@ const transport = createTransport({
     inValue: $("in-value"), inMeter: $("in-meter"),
     outBlock: $("out-block"), outKnob: $("out-knob-host"), outValue: $("out-value"), outMeter: $("out-meter"), outAuto: $("out-auto"),
   },
-  plot, toast, onState: (state) => { input.refresh(); for (const m of [push, pedalCurve]) m.setPlaying(state === "playing"); }, onDrive: (d) => strip.showDrive(d),
+  plot, toast, onState: (state) => { input.refresh(); push.setPlaying(state === "playing"); }, onDrive: (d) => strip.showDrive(d),
 });
 const audio = createLabAudio({
   ...transport.hooks,
-  onMeter: (m) => { transport.hooks.onMeter(m); push.meter(m); pedalCurve.meter(m); },
+  onMeter: (m) => { transport.hooks.onMeter(m); push.meter(m); },
   onError: (message) => toast(message),
   onClipReset: (id) => {
     pickup.dismiss();
@@ -285,9 +285,8 @@ function update({ knobsOnly = false } = {}) {
   strip.render({ differs: rig, otherName, cabOn: side().cab !== "off", modified: settingsModified(side()), matchingAmp: matchingAmp(c.preset) });
 
   const spec = sideSpec(side(), pickup.current);
-  const key = `${spec.snapshot.id}|${currentClip()}`;
-  push.render({ clip: v1ClipVolts(spec.snapshot), pedal: pedalOn, key });
-  pedalCurve.render({ id: pedal.id, knobs: pedalKnobs(side()), pickup: pickup.current ?? DEFAULT_PICKUP, on: pedalOn, key });
+  push.render({ clip: v1ClipVolts(spec.snapshot), pedal: pedalOn, key: `${spec.snapshot.id}|${currentClip()}` });
+  pedalCurve.render({ id: pedal.id, knobs: pedalKnobs(side()), pickup: pickup.current ?? DEFAULT_PICKUP });
   audio.setStack(spec);
   audio.setStandby(sideSpec(o, pickup.current), o.cab, o.mic);
 }

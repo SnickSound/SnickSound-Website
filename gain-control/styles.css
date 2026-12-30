@@ -101,20 +101,15 @@
 .pedal-curve { flex: 1 1 290px; max-width: 370px; font-size: 10.5px; }
 .pedal-curve svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
 .pedal-curve svg svg { overflow: hidden; }
-.curve-keys { display: flex; gap: 12px; color: var(--vellum-muted); }
-.curve-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-.curve-key[hidden] { display: none; }
-.curve-key::before { content: ""; width: 12px; height: 2px; background: var(--vellum-muted); }
-.curve-key[data-kind="played"]::before { background: var(--amber); }
 .curve-value { color: var(--vellum); font-weight: 600; font-variant-numeric: tabular-nums; }
 .curve-grid { stroke: var(--steel-soft); stroke-width: 1; }
 .curve-zero { stroke: var(--steel); stroke-width: 1; }
 .curve-label { fill: var(--steel-text); font-family: var(--font-mono); font-size: 9px; }
 .curve-at { fill: var(--vellum); }
 .curve-hair { stroke: var(--vellum-muted); stroke-width: 1; }
-.curve-quiet, .curve-played { fill: none; stroke-width: 2; stroke-linejoin: round; }
-.curve-quiet { stroke: var(--vellum-muted); stroke-width: 1.5; }
-.curve-played { stroke: var(--amber); }
+/* As the lab's plot draws its own. */
+.curve-glow, .curve-trace { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linejoin: round; }
+.curve-glow { stroke-width: 5; opacity: 0.28; }
 /* Switched off, its knobs can still be set. */
 .pedal-row[data-on="false"] :is(.pedal-knobs, .pedal-curve, .pedal-about) { opacity: 0.6; }
 
