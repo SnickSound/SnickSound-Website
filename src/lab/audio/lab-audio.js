@@ -19,8 +19,8 @@
  * plus at audio start the warm-up amps' (`warmupAmps`); a
  * spec only posts to the worklet once its tube data arrives, and the amp before
  * it keeps playing meanwhile. A cab's IR loads the same way, on first selection,
- * and goes in with the spec for its speaker load. The cuts stay at stock, whatever
- * they are set to, unless the user's own IR plays.
+ * and goes in with the spec for its speaker load. The cuts play as set with the user's
+ * own IR, at stock with the other cabs, and not at all with the cab off.
  */
 
 import { DEFAULT_MIC, USER_IR_ID, cabIrUrl } from "./assets.js";
@@ -117,7 +117,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   let level = 1;
   let lowHz = lowCutHz(LOW_CUT_STOCK);
   let cutHz = highCutHz(HIGH_CUT_STOCK);
-  let ownCuts = false;         // whether the cuts play as set: with the user's IR only
+  let cutsFor = lab.defaultCab;   // the cab path that plays, which decides what the cuts do
   const clipLevels = new Map();   // a DI clip's gain over the nominal level, for its pickup
 
   /** id → { label, url?, file?, gen?, buffer?, gain? } (DI clips and test signals) */
@@ -303,7 +303,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     // The cab paths meet here, before the two cuts and Output Level: the output
     // spectrum's analyser listens to what you hear, and turning OUT doesn't move it.
     const mix = new GainNode(ctx);
-    ownCuts = cabId === USER_IR_ID;
+    cutsFor = wantedPath();
     const cut = new BiquadFilterNode(ctx, { type: "lowpass", frequency: cutFrequency(), Q: HIGH_CUT_Q_DB });
     const lowCut = new BiquadFilterNode(ctx, { type: "highpass", frequency: lowCutFrequency(), Q: LOW_CUT_Q_DB });
     const lowIsOn = lowNow() > 0, lowOn = new GainNode(ctx, { gain: lowIsOn ? 1 : 0 }), lowOff = new GainNode(ctx, { gain: lowIsOn ? 0 : 1 });
@@ -474,9 +474,10 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     graph.output.port.postMessage({ type: "level", gain: level });
   }
 
-  /** The cuts' frequencies with the cab that plays. */
-  const lowNow = () => (ownCuts ? lowHz : lowCutHz(LOW_CUT_STOCK));
-  const highNow = () => (ownCuts ? cutHz : highCutHz(HIGH_CUT_STOCK));
+  /** A cut's frequency with the cab that plays: as `set` with the user's IR, `none` with the cab off. */
+  const cutNow = (set, stock, none) => (cutsFor === USER_IR_ID ? set : cutsFor === "off" ? none : stock);
+  const lowNow = () => cutNow(lowHz, lowCutHz(LOW_CUT_STOCK), 0);
+  const highNow = () => cutNow(cutHz, highCutHz(HIGH_CUT_STOCK), Infinity);
 
   /** Off goes around the filter: even at rest, its phase shift would raise the peaks the limiter sees. */
   const lowCutFrequency = () => Math.max(lowNow(), LOW_CUT_REST_HZ);
@@ -505,7 +506,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     if (!graph) return;
     // An IR that didn't load leaves the cab before it playing.
     if (!cabPath(key) && key.includes(" ")) return;
-    ownCuts = key === USER_IR_ID;
+    cutsFor = key;
     applyLowCut();
     applyHighCut();
     const t = ctx.currentTime;
