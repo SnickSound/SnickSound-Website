@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound</title>
-  <meta name="description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <meta name="description" content="Mod classic high-gain gain controls (JCM800, SLO-100, 5150, Dual Rec, Mark IIC+, Plexi): bright caps, peakers, pedals into V1, live Bode plot &amp; audio." />
   <link rel="canonical" href="https://www.snicksound.com/gain-control/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="SnickSound" />
   <meta property="og:title" content="Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound" />
-  <meta property="og:description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <meta property="og:description" content="Mod classic high-gain gain controls (JCM800, SLO-100, 5150, Dual Rec, Mark IIC+, Plexi): bright caps, peakers, pedals into V1, live Bode plot &amp; audio." />
   <meta property="og:url" content="https://www.snicksound.com/gain-control/" />
   <meta property="og:image" content="https://www.snicksound.com/assets/og-gain-control.png" />
   <meta property="og:image:type" content="image/png" />
@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Bright Cap &amp; Gain Control Calculator for Tube Amps | SnickSound" />
-  <meta name="twitter:description" content="Mod the first gain stage and gain control of classic high-gain tube amps: coupling cap, peaker, bright cap and grid stopper, with live frequency response and audio." />
+  <meta name="twitter:description" content="Mod classic high-gain gain controls (JCM800, SLO-100, 5150, Dual Rec, Mark IIC+, Plexi): bright caps, peakers, pedals into V1, live Bode plot &amp; audio." />
   <meta name="twitter:image" content="https://www.snicksound.com/assets/og-gain-control.png" />
   <meta name="twitter:image:alt" content="SnickSound Gain Control Lab showing the Soldano SLO-100 gain control schematic, Gain sweep Bode plot, listening amp strip, and SPICE-verified specs" />
   <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261229a" />
+  <link rel="stylesheet" href="../tone-stack/styles.css?v=20261230a" />
   <link rel="stylesheet" href="styles.css?v=20261225f" />
   <script type="application/ld+json">
   {
@@ -46,7 +46,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-25",
+        "dateModified": "2026-12-30",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -61,7 +61,7 @@
           "Mark IIC+ gain control in full: its tone stack and Volume 1, with the Bright, Treble Shift, and Bass Shift switches",
           "Live magnitude and phase Bode plots with Gain sweep curves at 2, 5, 8, and 10",
           "Editable plate, cathode, supply, coupling cap, bleed, treble peaker, pot taper, bright modes, shunt, dull cap, grid stopper, and Miller capacitance",
-          "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, Mark IIC+ graphic EQ, custom DI/IR support, and pickup level scaling",
+          "Real-time Web Audio / AudioWorklet listening amps with detailed amp controls, NFB switch, Mark IIC+ graphic EQ, 9 SM57 cab IRs (Dark, Medium, Bright mic positions), custom DI/IR loading with adjustable LO/HI cut, and pickup level scaling",
           "Boost and overdrive pedals in front of V1: Tube Screamer, SD-1, Klon Centaur, Micro Amp, and a Treble Booster with adjustable hi-pass",
           "Full A/B comparison with per-side makeup trim and shareable URL state; nothing is uploaded"
         ],
@@ -80,7 +80,7 @@
         "@id": "https://www.snicksound.com/gain-control/#faq",
         "url": "https://www.snicksound.com/gain-control/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-25",
+        "dateModified": "2026-12-30",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -106,7 +106,7 @@
             "name": "What do the boost and overdrive pedals do?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Click the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot."
+              "text": "Click the Pedal button on the front panel or the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot."
             }
           },
           {
@@ -273,6 +273,21 @@
           <div class="lab">
             <noscript><p class="noscript">The Gain Control Lab needs JavaScript enabled.</p></noscript>
 
+            <div class="lab-whats-new" role="note" aria-label="What's new in Gain Control Lab">
+              <span class="lab-whats-new-tag">New</span>
+              <div class="lab-whats-new-lines">
+                <p class="lab-whats-new-text">
+                  <strong>Mark IIC+</strong> added: its tone stack sits before the gain control, so Treble, Middle and Bass change how hard the lead stages are hit.
+                </p>
+                <p class="lab-whats-new-text">
+                  <strong>Boost pedals</strong> in front of V1: Tube Screamer, SD-1, Klon Centaur, Micro Amp and Treble Booster.
+                </p>
+                <p class="lab-whats-new-text">
+                  <strong>Upgraded cabs</strong>: our own SM57 IRs for all nine cabinets, with a choice of three mic positions.
+                </p>
+              </div>
+            </div>
+
             <div class="lab-hero-grid">
               <section class="panel area-schematic" aria-labelledby="schem-title">
                 <div class="panel-head">
@@ -368,7 +383,7 @@
                   <label class="hw-label" for="pickup-select">PICKUP</label>
                   <select class="hw-select" id="pickup-select"></select>
                 </div>
-                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage: 9 SM57 cabs with 3 mic positions, or load your own WAV, FLAC, or MP3 IR (unlocks LO/HI cut).">
                   <span class="led" aria-hidden="true"></span>
                   <label class="hw-label" for="cab-select">CAB</label>
                   <select class="hw-select" id="cab-select"></select>
@@ -623,7 +638,7 @@
                 <span class="accordion-icon" aria-hidden="true">+</span>
               </summary>
               <div class="accordion-body">
-                <p>Click the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot.</p>
+                <p>Click the Pedal button on the front panel or the pedal on the schematic to put one in front of V1, as many players do with high-gain amps, and choose which from the list under it (its knobs are in the Listening amp panel): Tube Screamer, SD-1 Super Overdrive, Klon Centaur, Micro Amp, or a Rangemaster-style Treble Booster with an adjustable hi-pass. Each is a lightweight model built from published part values, for how it pushes V1 rather than as a full pedal simulation. The Micro Amp and Klon have the output to drive V1 into clipping. The Tube Screamer and SD-1 mostly cut lows and push the mids, so the stages after V1 distort tighter. The Treble Booster's low input impedance loads the clip's pickup into a peak in the mids, which moves with the pickup type; the Tube Screamer and Micro Amp only shift the pickup's own resonance by a dB or so. The Into V1 meter beside the pedal's knobs compares the guitar's level with what reaches V1's grid, and marks where V1 starts to clip. The Response curve shows what the pedal does to the guitar's frequencies, for quiet notes and as played: the gap between the two is the pedal clipping. Pedals change the sound only, never the main plot.</p>
               </div>
             </details>
             <details class="accordion-item">

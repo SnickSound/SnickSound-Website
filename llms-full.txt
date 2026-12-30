@@ -1,7 +1,7 @@
 # SnickSound — Full Technical Reference (`llms-full.txt`)
 
 > **Website:** https://www.snicksound.com/  
-> **Updated:** 2026-12-25 (Gain Control Lab: Mesa/Boogie Mark IIC+; Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained; Amp Workbench `v1.2.2`)
+> **Updated:** 2026-12-30 (SM57 cab IRs & mic positions, custom-IR LO/HI cut; Gain Control Lab: boost/OD pedals & Mesa/Boogie Mark IIC+; Tone Stack Lab: Fender 5E3 Tweed Deluxe; Bench Notes: 5E3 Tweed Deluxe Preamp Explained; Amp Workbench `v1.2.2`)
 > **Ethos:** 100% free tools for DIY tube amplifier builders, modders, and guitarists. No accounts, no cookies, no ads, no DRM, and no tracking. Client-side audio (custom guitar DI clips and cabinet IRs) stays strictly inside the user's browser.  
 > **Disclaimer:** SnickSound is an independent project and is not affiliated with or endorsed by Fender, Marshall, Soldano, Dumble, Vox, or any other amplifier/speaker manufacturer. Classic amplifier names refer to well-known, publicly available circuit topologies.
 
@@ -34,8 +34,8 @@
   - Output loading (`RL` fixed load, or interactive `Volume`/`Master` pot `RV`, optional `Bright` cap `CB`, second parallel `Master` pot `RL2`, wiper load `RW`, and switchable next-stage Miller input capacitance `CM`).
 - **Audio & Comparison Features:**
   - Live magnitude and optional phase Bode plots (`20 Hz – 20 kHz`).
-  - Real-time `AudioWorklet` listening inside lightweight amp snapshots and speaker cabinet IRs (or `Amp bypass` to hear the tone stack + cab alone).
-  - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs; nothing is uploaded.
+  - Real-time `AudioWorklet` listening inside lightweight amp snapshots and 9 SM57 speaker cabinet IRs with `Dark`, `Medium`, and `Bright` mic positions (or `Amp bypass` to hear the tone stack + cab alone).
+  - Built-in or user-uploaded dry guitar DI (`.wav`, `.mp3`, `.flac`) and cabinet IRs (`75 Hz` / `10 kHz` cuts stock on built-in cabs, adjustable `LO CUT` / `HI CUT` knobs on custom IRs, off with `Cab off`); nothing is uploaded.
   - Full A/B comparison (independent presets, knobs, component mods, snapshots, cabs, plus `Sync knobs` and `Copy A→B`) and shareable `v=2` query-string URLs.
 
 ### Live Stock Presets (TMB, Skyliner, Top Boost & 5E3 Stock Values)
@@ -64,7 +64,7 @@
 - **URL:** https://www.snicksound.com/gain-control/
 - **Model Scope:** Exact MNA and trapezoidal state-space solver from the first 12AX7 stage (`μ` and `rp` derived from `B+`, `RP`, `RK`), coupling cap, bleed resistor, treble peaker network, gain pot and taper, bright branch, shunt/dull cap, grid stopper, and the next stage's input/Miller capacitance (`CM`), plus its grid current solved nonlinearly in audio. On the Mark IIC+, the whole tone stack takes the place of the coupling cap and peaker.
 - **Verification:** `514` independent `ngspice` AC sweeps match within `±0.0001 dB` magnitude and `±0.001°` phase; `35` nonlinear `ngspice` grid-current transients match within `0.1%` of peak swing at `1.5 MHz` and `1%` at `192 kHz`; `8` listening-amp tone stack sweeps (`5150` and `Dual Rectifier`) match within `±0.0001 dB` and `±0.001°`. The Mark IIC+ is checked against a separate nodal solution of its schematic instead: `5,600` points within `±0.0001 dB`.
-- **Plot & Audio Features:** Live magnitude and phase Bode plots with `0 dB` locked to each preset's unloaded stock V1 (cathode fully bypassed), toggleable Gain sweep curves at `2, 5, 8, 10`, real-time `AudioWorklet` listening amps (`Cold clipper / JCM800`, `Saturated lead / SLO` with NFB switch, `Tight high gain / 5150`, `Warm second stage / Plexi`, `Cascaded lead / Mark IIC+`, and `Bypass`), `Detailed amp control` modal (`Scoop`, `Presence`, `Depth`, level-matched `Master`; on the Mark IIC+, `Lead Drive`, `Lead Master`, `Master`, `Presence`, `Pull Bright`, `Pull Deep`, and a five-band graphic EQ), pickup level scaling for uploaded DIs, A/B comparison with per-side makeup trim, and `v=1` shareable query-string URLs.
+- **Plot & Audio Features:** Live magnitude and phase Bode plots with `0 dB` locked to each preset's unloaded stock V1 (cathode fully bypassed), toggleable Gain sweep curves at `2, 5, 8, 10`, 5 boost/overdrive pedals in front of V1 (`Tube Screamer`, `SD-1`, `Klon Centaur`, `Micro Amp`, and `Treble Booster` with adjustable hi-pass, pickup loading, *Into V1* meter, and *Response* curve), real-time `AudioWorklet` listening amps (`Cold clipper / JCM800`, `Saturated lead / SLO` with NFB switch, `Tight high gain / 5150`, `Warm second stage / Plexi`, `Cascaded lead / Mark IIC+`, and `Bypass`), `Detailed amp control` modal (`Scoop`, `Presence`, `Depth`, level-matched `Master`; on the Mark IIC+, `Lead Drive`, `Lead Master`, `Master`, `Presence`, `Pull Bright`, `Pull Deep`, and a five-band graphic EQ), 9 SM57 cab IRs (`Dark`, `Medium`, `Bright` mic positions; `75 Hz` / `10 kHz` cuts stock, adjustable `LO CUT` / `HI CUT` knobs on custom IRs, off with `Cab off`), pickup level scaling for uploaded DIs, A/B comparison with per-side makeup trim, and `v=1` shareable query-string URLs.
 
 ### 6 Classic & 2 Modded Presets (All Default to `10A` Gain Pot, Bright On)
 

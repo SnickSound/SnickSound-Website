@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="../src/styles/tokens.css?v=20261215a" />
   <link rel="stylesheet" href="../src/styles/chrome.css?v=20261220a" />
   <link rel="stylesheet" href="../src/styles/layout.css?v=20261218a" />
-  <link rel="stylesheet" href="styles.css?v=20261229a" />
+  <link rel="stylesheet" href="styles.css?v=20261230a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -45,7 +45,7 @@
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Guitar Amplifier Circuit Simulator",
         "operatingSystem": "Any (Web Browser)",
-        "dateModified": "2026-12-23",
+        "dateModified": "2026-12-30",
         "browserRequirements": "Requires JavaScript and Web Audio API (AudioWorklet)",
         "isAccessibleForFree": true,
         "offers": {
@@ -58,7 +58,7 @@
           "Exact nodal state-space tone stack solver verified against ngspice",
           "Classic Fender, Marshall, and Soldano TMB, D-style ODS #124 (Skyliner), Vox AC30/6 Top Boost, and Fender 5E3 Tweed Deluxe presets",
           "Live magnitude and phase Bode plots with true in-circuit insertion loss",
-          "Real-time Web Audio / AudioWorklet preview inside classic amp snapshots with custom guitar DI and cab IR support",
+          "Real-time Web Audio / AudioWorklet preview inside classic amp snapshots with 9 SM57 cab IRs (Dark, Medium, Bright mic positions), custom guitar DI/IR loading with adjustable LO/HI cut",
           "Editable component values, pot tapers, source impedance, volume/master loading, bright cap, and Miller capacitance",
           "Instant A/B comparison and shareable URL state; nothing is uploaded"
         ],
@@ -77,7 +77,7 @@
         "@id": "https://www.snicksound.com/tone-stack/#faq",
         "url": "https://www.snicksound.com/tone-stack/#faq-heading",
         "inLanguage": "en",
-        "dateModified": "2026-12-23",
+        "dateModified": "2026-12-30",
         "isPartOf": {
           "@id": "https://www.snicksound.com/#website"
         },
@@ -258,10 +258,10 @@
               <span class="lab-whats-new-tag">New</span>
               <div class="lab-whats-new-lines">
                 <p class="lab-whats-new-text">
-                  <strong>Fender 5E3 Tweed Deluxe</strong> added: three interactive knobs, both input triodes inside the network.
+                  <strong>Upgraded cabs</strong>: our own SM57 IRs for all nine cabinets, with a choice of three mic positions.
                 </p>
                 <p class="lab-whats-new-text">
-                  Previously: <strong>Vox AC30/6 Top Boost</strong> with the <strong>Alnico Blue 2×12</strong> cab; <strong>D-Style ODS #124</strong> and <strong>Makeup</strong> trim for A/B loudness matching.
+                  Previously: <strong>Fender 5E3 Tweed Deluxe</strong>, with three interactive knobs and both input triodes inside the network.
                 </p>
               </div>
             </div>
@@ -343,7 +343,7 @@
                   <label class="hw-label" for="pickup-select">PICKUP</label>
                   <select class="hw-select" id="pickup-select"></select>
                 </div>
-                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage. Load your own WAV, FLAC, or MP3 IR from the list.">
+                <div class="hw-block dock-cab" title="Speaker cabinet IR after the power stage: 9 SM57 cabs with 3 mic positions, or load your own WAV, FLAC, or MP3 IR (unlocks LO/HI cut).">
                   <span class="led" aria-hidden="true"></span>
                   <label class="hw-label" for="cab-select">CAB</label>
                   <select class="hw-select" id="cab-select"></select>
@@ -765,6 +765,6 @@
   <dialog class="amp-controls-dialog" id="amp-controls"></dialog>
   <div class="toast badge" id="toast" role="status" hidden></div>
 
-  <script type="module" src="src/main.js?v=20261223j"></script>
+  <script type="module" src="src/main.js?v=20261230a"></script>
 </body>
 </html>

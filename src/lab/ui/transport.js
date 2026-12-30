@@ -22,11 +22,9 @@ const dialOf = (db) => (Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) 
 const toDb = (gain) => (gain > 0 ? 20 * Math.log10(gain) : -Infinity);
 
 const lowCutText = (dial) => { const hz = lowCutHz(dial); return hz > 0 ? `${Math.round(hz)}Hz` : "OFF"; };
-const LOW_CUT_TITLE = "Low cut: a 12 dB per octave high-pass after the cab, on everything you hear. It takes off boom and mud. "
-  + "All the way down turns it off. Double-click for the default, 75 Hz.";
+const LOW_CUT_TITLE = "Low cut (custom IR): 12 dB/oct high-pass after your IR to trim boom and mud. All the way down turns it off; double-click for 75 Hz.";
 const highCutText = (dial) => { const hz = highCutHz(dial); return Number.isFinite(hz) ? `${(hz / 1000).toFixed(1)}kHz` : "OFF"; };
-const HIGH_CUT_TITLE = "High cut: a 12 dB per octave low-pass after the cab, on everything you hear. It takes off fizz. "
-  + "All the way up turns it off. Double-click for the default, 10 kHz.";
+const HIGH_CUT_TITLE = "High cut (custom IR): 12 dB/oct low-pass after your IR to trim fizz. All the way up turns it off; double-click for 10 kHz.";
 
 export const dbText = (db) => (Number.isFinite(db) ? `${db > 0 ? "+" : db < 0 ? "−" : ""}${Math.abs(db).toFixed(1)}dB` : "−∞");
 
