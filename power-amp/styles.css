@@ -43,6 +43,10 @@
 @media (min-width: 1001px) and (max-width: 1120px) {
   .dock-tone:not([hidden]) + .dock-entry { margin-right: auto; }   /* the cab is on the second line, and PLAY stays on the left */
 }
+@media (min-width: 641px) and (max-width: 870px) {
+  /* The cab, the cuts and the meters share the second line. */
+  .lab-dock .hw-block.dock-cut, .lab-dock .dock-meters .hw-block:not(.hw-play) { padding-inline: 2px; gap: 5px; }
+}
 @media (max-width: 870px) {
   /* A sine's frequency and where it goes in share a line, which has no room for their labels. */
   .dock-tone[data-tone="sine"]:has(+ .dock-entry:not([hidden])) .hw-label, .dock-tone:not([hidden]) + .dock-entry .hw-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

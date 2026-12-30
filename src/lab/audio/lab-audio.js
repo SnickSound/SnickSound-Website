@@ -7,7 +7,8 @@
  *         output 0, the amp:
  *     → cab paths: ConvolverNode (normalize = false) → IR gain → fader
  *                  or the dry "Cab off" fader
- *     → mix → high cut (BiquadFilterNode, models/high-cut.js)
+ *     → mix → low cut (or straight past it when off) → high cut
+ *       (BiquadFilterNodes, models/low-cut.js and high-cut.js)
  *     │ ──→ AnalyserNode: the output spectrum (ui/spectrum.js), what you
  *     │     hear before Output Level
  *     → "output-stage" worklet (Output Level + safety limiter) → destination
@@ -18,7 +19,8 @@
  * plus at audio start the warm-up amps' (`warmupAmps`); a
  * spec only posts to the worklet once its tube data arrives, and the amp before
  * it keeps playing meanwhile. A cab's IR loads the same way, on first selection,
- * and goes in with the spec for its speaker load.
+ * and goes in with the spec for its speaker load. The cuts stay at stock, whatever
+ * they are set to, unless the user's own IR plays.
  */
 
 import { DEFAULT_MIC, USER_IR_ID, cabIrUrl } from "./assets.js";
@@ -26,6 +28,7 @@ import { createSignalSource, signalBuffer } from "./generator-nodes.js";
 import { TONE_DEFAULT_HZ, toneKey, sweepFrequencyAt } from "./generators.js";
 import { downmix, clipGain, irGain, prepareIr } from "./calibration.js";
 import { HIGH_CUT_Q_DB, HIGH_CUT_STOCK, highCutHz } from "../models/high-cut.js";
+import { LOW_CUT_Q_DB, LOW_CUT_REST_HZ, LOW_CUT_STOCK, lowCutHz } from "../models/low-cut.js";
 import { analyserSize } from "../ui/spectrum.js";
 
 /**
@@ -50,7 +53,8 @@ import { analyserSize } from "../ui/spectrum.js";
 
 const FADE_S = 0.03;
 const CAB_FADE_S = 0.04;
-const CUT_GLIDE_S = 0.015;    // the high cut's time constant to a new frequency
+const CUT_GLIDE_S = 0.015;    // the low and high cuts' time constant to a new frequency
+const LOW_CUT_FADE_S = 0.04;  // into and out of the low cut
 const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save power)
 
 /**
@@ -66,6 +70,7 @@ const SUSPEND_AFTER_MS = 400; // stop → suspend the context (tails, then save 
  *        decode and was dropped; `clipId` is the clip now selected
  * @param {(cabId: string) => void} [hooks.onCabReset]  a user IR upload failed
  *        to decode or was silent and was dropped; `cabId` is the cab now selected
+ * @param {(cabId: string) => void} [hooks.onCab]  the cab selected, each time it is set
  * @param {(busy: boolean) => void} [hooks.onBusy]  while running, the selected
  *        amp waits for its tube data or the selected clip loads (what plays
  *        before carries on meanwhile)
@@ -87,7 +92,7 @@ export function withOpening(specs, first) {
 }
 
 /** @param {AudioLab} lab  @param {Object} hooks  as listed above */
-export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onBusy, onMessage }) {
+export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCabReset, onCab, onBusy, onMessage }) {
   let ctx = null;
   let graph = null;
   let building = null;
@@ -110,7 +115,9 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
   let mic = DEFAULT_MIC;       // where the mic sits, on the cabs that have a choice
   let clipId = lab.defaultClip;
   let level = 1;
+  let lowHz = lowCutHz(LOW_CUT_STOCK);
   let cutHz = highCutHz(HIGH_CUT_STOCK);
+  let ownCuts = false;         // whether the cuts play as set: with the user's IR only
   const clipLevels = new Map();   // a DI clip's gain over the nominal level, for its pickup
 
   /** id → { label, url?, file?, gen?, buffer?, gain? } (DI clips and test signals) */
@@ -293,11 +300,16 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     };
     output.connect(ctx.destination);
 
-    // The cab paths meet here, before the high cut and Output Level: the output
+    // The cab paths meet here, before the two cuts and Output Level: the output
     // spectrum's analyser listens to what you hear, and turning OUT doesn't move it.
     const mix = new GainNode(ctx);
+    ownCuts = cabId === USER_IR_ID;
     const cut = new BiquadFilterNode(ctx, { type: "lowpass", frequency: cutFrequency(), Q: HIGH_CUT_Q_DB });
-    mix.connect(cut).connect(output);
+    const lowCut = new BiquadFilterNode(ctx, { type: "highpass", frequency: lowCutFrequency(), Q: LOW_CUT_Q_DB });
+    const lowIsOn = lowNow() > 0, lowOn = new GainNode(ctx, { gain: lowIsOn ? 1 : 0 }), lowOff = new GainNode(ctx, { gain: lowIsOn ? 0 : 1 });
+    mix.connect(lowCut).connect(lowOn).connect(cut);
+    mix.connect(lowOff).connect(cut);
+    cut.connect(output);
     const analyser = new AnalyserNode(ctx, {
       fftSize: analyserSize(ctx.sampleRate), smoothingTimeConstant: 0.8, minDecibels: -200, maxDecibels: 0,
     });
@@ -323,6 +335,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
           cabs.delete(USER_IR_ID);
           userIrPending = null;
           if (cabId === USER_IR_ID) cabId = cabs.has(fallbackCabId) ? fallbackCabId : lab.defaultCab;
+          onCab?.(cabId);
           onCabReset?.(cabId);
           onError(`Could not decode IR "${pendingFile.name}". Try WAV, FLAC or MP3.`);
         }
@@ -335,12 +348,11 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       await loadIr(cabId, mic);
     }
 
-    graph = { stack, output, mix, cut, analyser, paths: new Map() };
+    graph = { stack, output, mix, lowCut, lowOn, lowOff, lowIsOn, cut, analyser, paths: new Map() };
     const changed = postSpec(false);   // only if the spec changed while the IRs loaded
     postExtra();
     applyKnobs(changed);
     applyLevel();
-    applyHighCut();
     cabHeld = false;
     irWait = null;
     switchCab(wantedPath(), true);
@@ -462,8 +474,27 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     graph.output.port.postMessage({ type: "level", gain: level });
   }
 
+  /** The cuts' frequencies with the cab that plays. */
+  const lowNow = () => (ownCuts ? lowHz : lowCutHz(LOW_CUT_STOCK));
+  const highNow = () => (ownCuts ? cutHz : highCutHz(HIGH_CUT_STOCK));
+
+  /** Off goes around the filter: even at rest, its phase shift would raise the peaks the limiter sees. */
+  const lowCutFrequency = () => Math.max(lowNow(), LOW_CUT_REST_HZ);
+
+  function applyLowCut() {
+    if (!graph) return;
+    const t = ctx.currentTime, on = lowNow() > 0;
+    graph.lowCut.frequency.setTargetAtTime(lowCutFrequency(), t, CUT_GLIDE_S);
+    if (on === graph.lowIsOn) return;
+    graph.lowIsOn = on;
+    for (const [node, gain] of [[graph.lowOn, on ? 1 : 0], [graph.lowOff, on ? 0 : 1]]) {
+      holdParam(node.gain, t);
+      node.gain.linearRampToValueAtTime(gain, t + LOW_CUT_FADE_S);
+    }
+  }
+
   /** Off is the filter at half the sample rate, where it passes everything. */
-  const cutFrequency = () => Math.min(cutHz, ctx.sampleRate / 2);
+  const cutFrequency = () => Math.min(highNow(), ctx.sampleRate / 2);
 
   function applyHighCut() {
     if (!graph) return;
@@ -474,6 +505,9 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
     if (!graph) return;
     // An IR that didn't load leaves the cab before it playing.
     if (!cabPath(key) && key.includes(" ")) return;
+    ownCuts = key === USER_IR_ID;
+    applyLowCut();
+    applyHighCut();
     const t = ctx.currentTime;
     for (const [pid, p] of graph.paths) {
       const on = pid === key;
@@ -629,7 +663,13 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       applyLevel();
     },
 
-    /** The high cut after the cab, Hz (Infinity = off). */
+    /** The low cut after the cab, Hz (0 = off), with the user's IR. */
+    setLowCut(hz) {
+      lowHz = hz;
+      applyLowCut();
+    },
+
+    /** The high cut after the cab, Hz (Infinity = off), with the user's IR. */
     setHighCut(hz) {
       cutHz = hz;
       applyHighCut();
@@ -640,6 +680,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       if (!cabs.has(id)) return;
       cabId = id;
       mic = at;
+      onCab?.(id);
       if (id !== USER_IR_ID) fallbackCabId = id;
       if (!graph) return;
       // The spec for the new cab's speaker load follows in the same task: the
@@ -662,6 +703,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
       if (cabId !== USER_IR_ID) fallbackCabId = cabId;
       cabs.set(USER_IR_ID, { id: USER_IR_ID, label: file.name, file });
       cabId = USER_IR_ID;
+      onCab?.(cabId);
       irWait = null;
       updateBusy();
       userIrPending = file;
@@ -680,6 +722,7 @@ export function createAudio(lab, { onState, onMeter, onError, onClipReset, onCab
         if (loadedUserIr) cabs.set(USER_IR_ID, { id: USER_IR_ID, ...loadedUserIr });
         else cabs.delete(USER_IR_ID);
         cabId = prevCabId;
+        onCab?.(cabId);
         holdCab();   // its own IR may not have come in yet
         if (specWait === 0) releaseCab();
         onCabReset?.(cabId);

@@ -1,5 +1,5 @@
 /**
- * A lab's audio dock: PLAY, the IN and OUT meters, the high cut after the cab (its block is made here),
+ * A lab's audio dock: PLAY, the IN and OUT meters, the low and high cuts after the cab (their block is made here, and shows with the user's own IR only),
  * Output Level with its automatic cut and its warning, the loading note, and the output spectrum on the plot.
  * Give `hooks` to the lab's audio, then `attach` it.
  */
@@ -8,6 +8,8 @@ import { createKnob } from "./knobs.js";
 import { binLevelsDb } from "./spectrum.js";
 import { createLoadingNote } from "./loading-note.js";
 import { HIGH_CUT_STOCK, highCutHz } from "../models/high-cut.js";
+import { USER_IR_ID } from "../models/cabs.js";
+import { LOW_CUT_STOCK, lowCutHz } from "../models/low-cut.js";
 
 const OUT_STOCK = 8;             // 0 dB
 const METER_FLOOR_DB = -60;
@@ -19,9 +21,12 @@ const levelDb = (v) => (v <= 0 ? -Infinity : -48 + 6 * v);
 const dialOf = (db) => (Number.isFinite(db) ? Math.max(0, Math.floor(((db + 48) / 6) * 100) / 100) : 0);
 const toDb = (gain) => (gain > 0 ? 20 * Math.log10(gain) : -Infinity);
 
-const cutText = (dial) => { const hz = highCutHz(dial); return Number.isFinite(hz) ? `${(hz / 1000).toFixed(1)}kHz` : "OFF"; };
-const CUT_TITLE = "High cut: a 12 dB per octave low-pass after the cab, on everything you hear. It takes off fizz, most of all with CAB off. "
-  + "All the way up turns it off. Double-click for the default, 8 kHz.";
+const lowCutText = (dial) => { const hz = lowCutHz(dial); return hz > 0 ? `${Math.round(hz)}Hz` : "OFF"; };
+const LOW_CUT_TITLE = "Low cut: a 12 dB per octave high-pass after the cab, on everything you hear. It takes off boom and mud. "
+  + "All the way down turns it off. Double-click for the default, 75 Hz.";
+const highCutText = (dial) => { const hz = highCutHz(dial); return Number.isFinite(hz) ? `${(hz / 1000).toFixed(1)}kHz` : "OFF"; };
+const HIGH_CUT_TITLE = "High cut: a 12 dB per octave low-pass after the cab, on everything you hear. It takes off fizz. "
+  + "All the way up turns it off. Double-click for the default, 10 kHz.";
 
 export const dbText = (db) => (Number.isFinite(db) ? `${db > 0 ? "+" : db < 0 ? "−" : ""}${Math.abs(db).toFixed(1)}dB` : "−∞");
 
@@ -84,23 +89,43 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
     lastCut = now;
   }
 
-  // --- High cut ---
-  function createCutBlock() {
-    const block = document.createElement("div"), label = document.createElement("span"), value = document.createElement("span");
-    const show = (dial) => { value.textContent = cutText(dial); };
+  // --- Low and high cuts ---
+  /** One cut: its knob, with its reading under its label. */
+  function createCut({ name, text, title, stock, format, onInput }) {
+    const [cut, side, label, value] = ["div", "span", "span", "span"].map((tag) => document.createElement(tag));
+    const show = (dial) => { value.textContent = format(dial); };
     const knob = createKnob({
-      label: "HIGH CUT", value: HIGH_CUT_STOCK, className: "knob-mini", format: cutText, getStock: () => HIGH_CUT_STOCK,
-      onInput: (dial) => { show(dial); audio.setHighCut(highCutHz(dial)); },
+      label: name, value: stock, className: "knob-mini", format, getStock: () => stock,
+      onInput: (dial) => { show(dial); onInput(dial); },
     });
-    block.className = "hw-block dock-cut";
-    block.title = CUT_TITLE;
+    cut.className = "cut";
+    cut.title = title;
+    side.className = "cut-text";
     label.className = "hw-label";
-    label.textContent = "HI CUT";
+    label.textContent = text;
     value.className = "hw-value";
-    show(HIGH_CUT_STOCK);
-    block.append(knob.element, label, value);
+    show(stock);
+    side.append(label, value);
+    cut.append(knob.element, side);
+    return cut;
+  }
+  function createCutBlock() {
+    const block = document.createElement("div");
+    block.className = "hw-block dock-cut";
+    block.hidden = true;
+    block.append(
+      createCut({
+        name: "LOW CUT", text: "LO CUT", title: LOW_CUT_TITLE, stock: LOW_CUT_STOCK, format: lowCutText,
+        onInput: (dial) => audio.setLowCut(lowCutHz(dial)),
+      }),
+      createCut({
+        name: "HIGH CUT", text: "HI CUT", title: HIGH_CUT_TITLE, stock: HIGH_CUT_STOCK, format: highCutText,
+        onInput: (dial) => audio.setHighCut(highCutHz(dial)),
+      }),
+    );
     return block;
   }
+  const cutBlock = createCutBlock();
 
   // --- Meters ---
   const meters = { in: { peak: 0, shown: -Infinity, fill: el.inMeter }, out: { peak: 0, shown: -Infinity, fill: el.outMeter } };
@@ -167,6 +192,7 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
       if (m.autoReduced) showAutoReduction(m.level);
       scheduleMeters();
     },
+    onCab: (id) => { cutBlock.hidden = id !== USER_IR_ID; },
     onBusy: (now) => { busy = now; syncLoading(); },
   };
 
@@ -175,7 +201,7 @@ export function createTransport({ el, plot, toast, onState, onDrive }) {
     attach(a) {
       audio = a;
       const dock = el.play.closest(".lab-dock");
-      dock.querySelector(".dock-meters").before(createCutBlock());
+      dock.querySelector(".dock-meters").before(cutBlock);
       new ResizeObserver(() => document.documentElement.style.setProperty("--dock-height", `${dock.offsetHeight}px`)).observe(dock);
       el.play.addEventListener("click", () => { if (audio.state === "stopped") audio.play(); else audio.stop(); });
     },

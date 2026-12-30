@@ -325,6 +325,11 @@
 #out-block[data-limiting="true"] .hw-value { color: var(--amber); }
 #out-block[data-limiting="true"] .meter { border-color: var(--amber); }
 
+.cut { display: inline-flex; align-items: center; gap: 6px; }
+.cut-text { display: grid; gap: 1px; line-height: 1.2; }
+.cut-text .hw-label { letter-spacing: 0.1em; }
+.cut-text .hw-value { min-width: 46px; }   /* "20.0kHz": the dock doesn't move with the reading */
+
 .knob-mini { gap: 0; }
 .knob-mini .knob-label, .knob-mini .knob-value {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
@@ -1286,6 +1291,10 @@
 @media (min-width: 1001px) {
   .lab-dock .lab-transport { justify-content: flex-end; }
   .dock-cab { margin-right: auto; }
+}
+/* Tighter, to stay on one line. */
+@media (min-width: 1001px) and (max-width: 1360px) {
+  .dock-cab, .dock-cut, .dock-meters .hw-block { padding-inline: 8px; }
 }
 @media (max-width: 1000px) {
   .dock-meters { margin-left: 0; }

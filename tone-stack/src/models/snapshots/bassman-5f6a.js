@@ -106,7 +106,7 @@ export const BASSMAN_5F6A = {
   bright: { stock: false, title: (lv, on) => (on ? "Plugged into the Bright channel: 100 pF across its Volume pot." : "Plugged into the Normal channel.") },
   // vol: the playing channel's volume, its wiper position (share of the track).
   levels: [
-    { id: "clean", label: "CLEAN", vol: 0.033, makeupDb: -6.6 },
+    { id: "clean", label: "CLEAN", vol: 0.033, makeupDb: -7.1 },
     { id: "crunch", label: "CRUNCH", vol: 0.29, default: true, makeupDb: -12.1 },
     { id: "cranked", label: "CRANKED", vol: 0.82, makeupDb: -14.4 },
   ],
