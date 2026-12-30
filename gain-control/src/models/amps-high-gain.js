@@ -12,10 +12,10 @@
  */
 
 import { TUBE_12AX7, triodeSmallSignal } from "../../../src/lab/dsp/tubes.js";
-import { Circuit } from "../../../src/lab/dsp/mna.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { tubeTriode, tubeFollower, plateImpedance, attenuate, par, decimatorGuard, GRID_R_12AX7 } from "../../../src/lab/models/snapshots/stages.js";
 import { Z, rcLadder } from "../../../src/lab/models/snapshots/rc-networks.js";
+import { rcCircuit } from "./rc-circuit.js";
 
 const GUARD_HZ = 14000;
 const highPass = (c, r) => ({ type: "hp", hz: 1 / (2 * Math.PI * c * r) });
@@ -85,7 +85,7 @@ const STACK_5150 = Object.freeze({
 
 /**
  * The 5150's stack and Ultra Post, Treble and Bass at 5, fed from V5A through 470k.
- * @returns {Circuit}
+ * @returns {import('../../../src/lab/dsp/mna.js').Circuit}
  */
 export function peavey5150Stack({ scoop, master }) {
   const S = STACK_5150, end = 1, at = (pot, dial) => taper(pot.taper, dial / 10) * pot.value;
@@ -98,13 +98,9 @@ export function peavey5150Stack({ scoop, master }) {
     ["RO", "out", "0", S.otherMaster], ["RVu", "out", "vol", S.master.value - vol + end], ["RVl", "vol", "0", vol + end], ["RW", "vol", "0", S.wiperLoad],
   ];
   const c = [["CX", "in", "x", S.shelf.c], ["CT", "in", "t", S.trebleCap], ["CB", "s", "b", S.bassCap], ["CM", "s", "mw", S.midCap]];
-  const ids = (list) => list.map(([id, a, b]) => ({ id, a, b }));
-  const circuit = new Circuit({ nodes: ["in", "x", "s", "t", "out", "b", "m", "mw", "vol"], resistors: ids(r), capacitors: ids(c), input: "in", output: "vol" });
-  r.forEach(([, , , v], i) => { circuit.resistance[i] = v; });
-  c.forEach(([, , , v], i) => { circuit.capacitance[i] = v; });
-  circuit.sourceResistance = P5150.stackFeed + v5aLoop(zV5b).zOut;
-  circuit.validate();
-  return circuit;
+  return rcCircuit({
+    nodes: ["in", "x", "s", "t", "out", "b", "m", "mw", "vol"], r, c, input: "in", output: "vol", source: P5150.stackFeed + v5aLoop(zV5b).zOut,
+  });
 }
 
 /** After the Post: V3's follower and recovery stage, into the inverter's grid through its 100k. */

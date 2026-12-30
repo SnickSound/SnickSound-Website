@@ -10,7 +10,7 @@
  *
  * `TWIN_SUPPLY`: silicon into 35 µF, choke into 20 µF screens, 470 Ω screen resistors;
  * 4×6L6GC (460 V, 39 mA idle, 2k P-P) with `PUSH_PULL_ROUND`. Feedback: 820 Ω / 100 Ω
- * from 4 Ω tap (~6.6 dB, no presence). Estimates: `TWIN_ESTIMATES`.
+ * from 4 Ω tap (~5.7 dB, no presence). Estimates: `TWIN_ESTIMATES`.
  */
 
 import { TUBE_12AX7, TUBE_12AT7, TUBE_6L6GC, tubePoint } from "../../../../src/lab/dsp/tubes.js";
@@ -21,11 +21,11 @@ import { DI_VOLTS_PER_FS, tubeTriode, plateImpedance, ltpCurve, ltpInputImpedanc
 // into the 20 µF screen node, 470 Ω screen resistors, 120 V centre-tapped
 // HT winding (≈ 25 Ω a side, ≈ 1 Ω primary), ≈ 10 mA preamp/reverb/PI draw.
 // HT volts solved for 460 V plates at idle (≈ 353 V AC).
-const TWIN_SUPPLY = {
+export const TWIN_SUPPLY = {
   rectifier: RECT_SILICON, bridge: false, mainsV: 120, mainsHz: 60, rSec: 25, rPri: 1,
   c1: 35e-6, rChoke: 100, c2: 20e-6, rScreen: 470, iPre: 10e-3,
 };
-const TWIN_PARTS = {
+export const TWIN_PARTS = {
   rPlate: 100e3,
   v1a: { rk: 1.5e3, ck: 25e-6 },
   v1b: { rk: 820, ck: 25e-6 },            // V1B, V2B and V4B alike
@@ -41,7 +41,7 @@ const TWIN_PARTS = {
   bPlusPre: 410, bPlusPi: 450, inputStopper: 34e3,
   v4b: { rk: 2 * 820, ck: 25e-6 / 2 },
   // Power stage: 2 × 6L6GC per side, 460 V plates, 458 V screens, 2k P-P,
-  // 39 mA idle (60 % of 30 W, ≈ −50.9 V).
+  // 39 mA idle (60 % of 30 W, ≈ −49.6 V).
   power: { count: 2, bPlus: 460, screenV: 458, raa: 2e3, idleMa: 39 },
   // Feedback: 820 Ω from the 4 Ω tap into 100 Ω to ground (no presence).
   feedback: { rSeries: 820, rShunt: 100, tapOhm: 4 },
@@ -91,16 +91,34 @@ function vibratoDivider({ rs, coupling, rShunt, rSeries, rLeg, bleed, miller }) 
   ];
 }
 
+/** The PI as a channel's mixer drives it, from `rSource`. */
+const twinPi = (rSource) => ({ ...TWIN_PARTS.pi, bPlus: TWIN_PARTS.bPlusPi, rSource });
+
+/** The PI and power stage, driven from the mixer's resistance `rSource`. */
+export function twinPower(speaker, rSource) {
+  const P = TWIN_PARTS;
+  return powerSection({
+    pi: twinPi(rSource), piLpHz: 10000, otLpHz: 9000,
+    load: { ...TWIN_LOAD, speaker },
+    couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed),
+    supply: TWIN_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: P.feedback,
+  });
+}
+
 export const TWIN_AB763 = {
   blocks: ["V1A", "STACK", "V1B", "PI", "POWER"],
   caption: "Stack early, driven from V1A's plate; the volume drives V1B, then the 220k mixer feeds the phase inverter",
-  bypassMakeupDb: 27.6,
+  bypassMakeupDb: 26.6,
   // input: the guitar's level at V1A's grid. channel: the path after the volume.
   levels: [
-    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -9.3 },
-    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -11.2 },
+    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -10.4 },
+    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -12.1 },
     {
-      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -14.6,
+      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -14.7,
       blocks: ["V2A", "STACK", "V2B", "V4B", "PI", "POWER"],
     },
   ],
@@ -117,8 +135,8 @@ export const TWIN_AB763 = {
     // The PI: its grid sits on the mixer node, the two channels' 220k each
     // back to their plates (only its grid current sees it).
     const [rsOn, rsOff] = vib ? [rsV4b, rsV1b] : [rsV1b, rsV4b];
-    const pi = { ...P.pi, bPlus: P.bPlusPi, rSource: par(rsOn + P.mixer.rMix, P.mixer.rMix + rsOff) };
-    const tail = wholeTail(pi, P.feedback);
+    const rSource = par(rsOn + P.mixer.rMix, P.mixer.rMix + rsOff);
+    const tail = wholeTail(twinPi(rSource), P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });
     const mixLoad = (rsOther) => P.mixer.rMix + par(P.mixer.rMix + rsOther, zin);
@@ -142,16 +160,7 @@ export const TWIN_AB763 = {
             ...mixer(rsV4b, V.v4bCoupling, rsV1b),
           ]
           : mixer(rsV1b, P.normalCoupling, rsV4b)),
-        ...powerSection({
-          pi, piLpHz: 10000, otLpHz: 9000,
-          load: { ...TWIN_LOAD, speaker },
-          couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed),
-          supply: TWIN_SUPPLY,
-          adaa: true,
-          blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-          tubes: { tube: TUBE_6L6GC, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-          feedback: P.feedback,
-        }),
+        ...twinPower(speaker, rSource),
       ],
     };
   },

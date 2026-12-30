@@ -5,10 +5,11 @@
 
 import { NetworkCircuit, topologyRegistry, POT_END_RESISTANCE } from "../../../src/lab/models/network-circuit.js";
 import { GAIN } from "./topology-gain.js";
+import { STACK } from "./topology-stack.js";
 
 export { POT_END_RESISTANCE };
 
-const TOPOLOGIES = topologyRegistry({ gain: GAIN });
+const TOPOLOGIES = topologyRegistry({ gain: GAIN, stack: STACK });
 
 /** Component values a circuit may read, over every topology (the engine's smoothed values). */
 export const GAIN_VALUE_IDS = TOPOLOGIES.values;
@@ -30,7 +31,7 @@ export function requiredValues(topology, options) {
 /** A compiled gain control. */
 export class GainCircuit extends NetworkCircuit {
   /**
-   * @param {"gain"} topology
+   * @param {"gain"|"stack"} topology
    * @param {Object & { potEndResistance?: number }} [options]  the topology's options
    */
   constructor(topology, options) {

@@ -8,8 +8,8 @@
  * Exact interstage networks via `rcDivider`; ADAA on V2A, PI, and power stage plus
  * `decimatorGuard` (100 ms engine lead-in settles V1B's 7 Hz coupling-cap DC shift).
  * Supply: `PLEXI_SUPPLY` (470 V plates, 35 mA idle) with `PUSH_PULL_ROUND`.
- * PI: 12AX7 (82k/100k, 470 Ω, 10k tail via 4.7k ∥ 100k); feedback ~4.9 dB from 4 Ω
- * tap with 22k presence at 5 (+1.15 dB from ~110 Hz).
+ * PI: 12AX7 (82k/100k, 470 Ω, 10k tail via 4.7k ∥ 100k); feedback ~4.5 dB from 4 Ω
+ * tap with 22k presence at 5 (+1.1 dB from ~100 Hz).
  * Bright toggle switches the 1 nF gain-pot bright cap. Estimates: `JCM800_ESTIMATES`.
  *
  * Gain Control Lab's cold clipper amp is the same amp from V1B's grid on
@@ -120,11 +120,11 @@ export const JCM800_2203 = {
   // input: the jack. gain: the GAIN knob's position (0–10, audio taper).
   levels: [
     {
-      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -6.0,
+      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -7.3,
       blocks: ["GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
     },
-    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -13.1 },
-    { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, default: true, makeupDb: -14.8 },
+    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -12.6 },
+    { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, default: true, makeupDb: -14.4 },
   ],
   controls: [
     { id: "gain", label: () => "GAIN", hint: "Preamp gain, loudness matched", at: (lv) => lv.gain, set: (v) => ({ gain: v }) },

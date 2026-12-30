@@ -1,17 +1,23 @@
 /**
  * Lab configuration: the complete state of one gain control (preset, part
- * values, branches, peaker and bright modes, V1's supply, knobs), and its
+ * values, branches, peaker and bright modes, switches, V1's supply, knobs), and its
  * resolution into circuit parameters for the engine.
  */
 
 import { PRESETS, DEFAULT_PRESET, SPARE_PARTS } from "./presets.js";
-import { BRANCHES } from "./topology-gain.js";
+import { BRANCHES as GAIN_BRANCHES } from "./topology-gain.js";
+import { STACK_BRANCHES } from "./topology-stack.js";
 import { topologyKey, requiredValues } from "./topologies.js";
 import { taper } from "../../../src/lab/models/tapers.js";
 import { TUBE_12AX7, triodeSmallSignal } from "../../../src/lab/dsp/tubes.js";
 
-/** Each knob's pot and its pot-fraction key in the topology. */
-export const KNOB_POTS = Object.freeze({ gain: Object.freeze({ part: "RGP", fraction: "gain" }) });
+/** The on/off branches of every topology: each option and the part it puts in. */
+export const BRANCHES = Object.freeze({ ...GAIN_BRANCHES, ...STACK_BRANCHES });
+
+const pot = (part, fraction) => Object.freeze({ part, fraction });
+/** Each knob's pot and its pot-fraction key in the topology. A circuit has those in its preset's `knobs`. */
+export const KNOB_POTS = Object.freeze({ gain: pot("RGP", "gain"), treble: pot("R1", "t"), mid: pot("R3", "m"), bass: pot("R2", "l") });
+const potsOf = ({ knobs }) => Object.entries(KNOB_POTS).filter(([knob]) => Object.hasOwn(knobs, knob));
 
 /**
  * @typedef {Object} GainConfig
@@ -22,7 +28,8 @@ export const KNOB_POTS = Object.freeze({ gain: Object.freeze({ part: "RGP", frac
  * @property {"rc"|"r"|"c"|"off"} peaker
  * @property {"off"|"cap"|"series"|"parallel"|"resistor"} bright  what the bright branch is made of
  * @property {boolean} brightOn  the front panel's Bright switch, on the cap: a resistor across it stays in (`brightMode`)
- * @property {Object<string, number>} knobs  0..10
+ * @property {Object<string, boolean>} switches  the circuit's others, by id, closed or not
+ * @property {Object<string, number>} knobs  0..10: `gain`, and the tone stack's where it is one
  * @property {{CM: number}} defaults  parts whose default isn't always the preset's: CM goes with the listening amp (sides.js)
  */
 
@@ -40,6 +47,7 @@ export function configFromPreset(id = DEFAULT_PRESET) {
     peaker: p.peaker,
     bright: p.bright,
     brightOn: p.brightOn,
+    switches: { ...p.switches },
     knobs: { ...p.knobs },
     defaults: { CM: p.parts.CM },
   };
@@ -47,7 +55,7 @@ export function configFromPreset(id = DEFAULT_PRESET) {
 
 /** @param {GainConfig} c */
 export function cloneConfig(c) {
-  return { ...c, parts: copyParts(c.parts), branches: { ...c.branches }, knobs: { ...c.knobs }, defaults: { ...c.defaults } };
+  return { ...c, parts: copyParts(c.parts), branches: { ...c.branches }, switches: { ...c.switches }, knobs: { ...c.knobs }, defaults: { ...c.defaults } };
 }
 
 export function topologyOf(config) {
@@ -60,8 +68,11 @@ export function brightMode({ bright, brightOn }) {
   return bright === "parallel" ? "resistor" : "off";
 }
 
+/** Each topology takes the ones it has. */
 export function topologyOptions(config) {
-  return { ...config.branches, peaker: config.peaker, bright: brightMode(config) };
+  const bright = brightMode(config);
+  if (topologyOf(config) === "stack") return { ...config.branches, ...config.switches, bright: bright !== "off" };
+  return { ...config.branches, peaker: config.peaker, bright };
 }
 
 export function topologyKeyFor(config) {
@@ -82,17 +93,16 @@ export function resolveValues(config) {
 
 /** Each pot's taper by its fraction key. */
 export function resolveTapers(config) {
-  return Object.fromEntries(Object.values(KNOB_POTS).map(({ part, fraction }) => [fraction, config.parts[part].taper]));
+  return Object.fromEntries(potsOf(config).map(([, { part, fraction }]) => [fraction, config.parts[part].taper]));
+}
+
+/** Where each pot's wiper is, by its fraction key: 0 at its lower end. */
+export function potFractions(config) {
+  return Object.fromEntries(potsOf(config).map(([knob, { part, fraction }]) => [fraction, taper(config.parts[part].taper, config.knobs[knob] / 10)]));
 }
 
 /** Values and pot fractions, as the topology's `apply` takes them. */
-export function resolveParams(config) {
-  const params = resolveValues(config);
-  for (const [knob, { part, fraction }] of Object.entries(KNOB_POTS)) {
-    params[fraction] = taper(config.parts[part].taper, config.knobs[knob] / 10);
-  }
-  return params;
-}
+export const resolveParams = (config) => ({ ...resolveValues(config), ...potFractions(config) });
 
 /**
  * The network's part of the audio spec: structured-cloneable; `values` smooth,

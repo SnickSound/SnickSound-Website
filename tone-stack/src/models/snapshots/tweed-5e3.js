@@ -23,8 +23,8 @@
  * transformer low-pass, `PENTODE_Z_OPEN`.
  */
 
-import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, pentodeCurrent, solveIncreasing, tubePoint } from "../../../../src/lab/dsp/tubes.js";
-import { RECT_5Y3, screenRatio } from "../../../../src/lab/dsp/supply.js";
+import { TUBE_12AX7, TUBE_12AY7, TUBE_6V6GT, triodeBias, triodeSmallSignal, cathodyneBias, pentodeCathodeBias, screenCurrent, solveIncreasing, tubePoint } from "../../../../src/lab/dsp/tubes.js";
+import { RECT_5Y3 } from "../../../../src/lab/dsp/supply.js";
 import {
   DI_VOLTS_PER_FS, attenuate, tubeTriode, plateImpedance, powerSection, triodeFamily, cathodyneCurve, cathodyneOutputImpedance,
   GRID_R_12AX7, par, PENTODE_Z_OPEN, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND,
@@ -72,6 +72,7 @@ const PARTS = {
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 1.5e3,
   power: { count: 1, raa: 8e3, cathode: { rk: 250, ck: 25e-6 } },
 };
+export { PARTS as TWEED_5E3_PARTS };
 
 /**
  * From the stack at the stock knobs (planning/5E3 Tweed Deluxe/calcs/td8/chain-points.mjs), held
@@ -105,10 +106,10 @@ const mV = (v) => Math.round(v * 1e3) / 1e3;
  * the cathode they bias) and the preamp's.
  */
 export function tweed5e3ScreenVolts() {
-  const { b1, power } = PARTS, s = TWEED_5E3_SUPPLY, t = TUBE_6V6GT, r = screenRatio(t);
+  const { b1, power } = PARTS, s = TWEED_5E3_SUPPLY, t = TUBE_6V6GT;
   const screens = (v) => {
-    const vk = pentodeCathodeBias(t, { bPlus: b1, screenV: v, rk: power.cathode.rk, tubes: 2, screenRatio: r });
-    return 2 * r * pentodeCurrent(t, -vk, v - vk, b1 - vk);
+    const vk = pentodeCathodeBias(t, { bPlus: b1, screenV: v, rk: power.cathode.rk, tubes: 2 });
+    return 2 * screenCurrent(t, -vk, v - vk, b1 - vk);
   };
   return mV(solveIncreasing((v) => v + s.rChoke * (screens(v) + s.iPre) - b1, 0, b1));
 }
@@ -194,7 +195,7 @@ export const TWEED_5E3 = {
   // (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt; unchanged by TN-3 and TJ-3).
   bypassMakeupDb: 8.8,
   levels: [
-    { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -16.1 },
+    { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -15.5 },
   ],
   build: (lv, speaker) => ({ pre: tweed5e3Pre(), post: tweed5e3Post(speaker) }),
 };

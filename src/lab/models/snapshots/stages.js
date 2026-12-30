@@ -9,7 +9,8 @@
 
 import { taper } from "../tapers.js";
 import { tubePoint, triodeBias, triodeSmallSignal, pentodeBiasFor, pentodeCathodeBias, sideCurrent, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "../../dsp/tubes.js";
-import { supplySpec, screenRatio } from "../../dsp/supply.js";
+import { supplySpec } from "../../dsp/supply.js";
+import { multiply, rootsOf } from "../../dsp/polynomial.js";
 
 
 /** Pickup volts per digital full scale (DIs sit at −26 dBFS gated RMS, ~63 mV RMS). */
@@ -403,19 +404,19 @@ export const PUSH_PULL_ROUND = 1;
 function tubePushPull({ tube, count, bPlus, screenV, raa, idleMa, cathode, mismatch, round, couplingHz, blocking, supply }) {
   if (cathode && !supply) throw new Error("a cathode-biased power stage needs its supply");
   // Rounded to 1 µV: the bias is part of the curve's key in the shipped tube
-  // data, and the solve's last bits differ between JS engines (the pentode
-  // model's Math.atan): unrounded, a browser missed the shipped power-stage
+  // data, and the solve's last bits differ between JS engines (the tube
+  // laws' Math.exp): unrounded, a browser missed the shipped power-stage
   // tables and solved them at startup. The plate and screen voltages below
   // follow from it by subtraction alone.
   const round6 = (v) => Math.round(v * 1e6) / 1e6;
   const vk = cathode
-    ? round6(pentodeCathodeBias(tube, { bPlus, screenV, rk: cathode.rk, tubes: 2 * count, screenRatio: screenRatio(tube) }))
+    ? round6(pentodeCathodeBias(tube, { bPlus, screenV, rk: cathode.rk, tubes: 2 * count }))
     : 0;
   const bias = cathode ? -vk : round6(pentodeBiasFor(tube, { bPlus, screenV }, idleMa * 1e-3));
   const side = {
     kind: "pentodeSide", tube, count, bPlus: bPlus - vk, screenV: screenV - vk, raa, bias,
     rSource: blocking.rSource + blocking.rStopper / count,
-    ...(supply && { rScreen: supply.rScreen, screenRatio: screenRatio(tube) }),
+    ...(supply && { rScreen: supply.rScreen }),
     ...(round && { round }),
   };
   const op = tubePoint(side);
@@ -470,23 +471,42 @@ function plateKnee(side, { speaker, zOpen, loopGain }) {
 }
 
 /**
- * Speaker-load interaction from closed-loop Zout = Zo / (1 + βA) against Re:
- *   Zmot = Rm / (1 + jQms(f/f0 − f0/f)), Rm = Re·Qms/Qes:
- *          qn = Qms·Re/(Re + Rm), qd = Qms·(Re + Zout)/(Re + Zout + Rm)
- *   ZL   = jωLe ∥ Rl:
- *          ωz = Re·Rl / (Le·(Re + Rl)), ωp = (Re + Zout)·Rl / (Le·(Re + Zout + Rl))
- * Unity at Re; sits between grid clipping and `plateKnee`.
+ * Speaker-load interaction from closed-loop Zout = Zo / (1 + βA) against Re, exactly:
+ *   H(s) = Zspk / (Zspk + Zout) · (Re + Zout) / Re,
+ * a second-order stage for each resonance and a first-order one for each coil section (models/speakers.js).
+ * 1 at DC; sits between grid clipping and `plateKnee`.
  */
 export function speakerLoad({ speaker, zOpen, loopGain }) {
-  const { reOhm: re, fHz, qms, qes, leH, rlOhm: rl } = speaker;
-  const zout = outputImpedance({ speaker, zOpen, loopGain });
-  const rm = (re * qms) / qes;
-  const wz = (re * rl) / (leH * (re + rl));
-  const wp = ((re + zout) * rl) / (leH * (re + zout + rl));
+  const zeros = loadSections(speaker, 0), poles = loadSections(speaker, outputImpedance({ speaker, zOpen, loopGain }));
   return [
-    { type: "resonance", hz: fHz, qn: (qms * re) / (re + rm), qd: (qms * (re + zout)) / (re + zout + rm) },
-    { type: "tilt", zeroHz: wz / (2 * Math.PI), poleHz: wp / (2 * Math.PI) },
+    ...poles.cones.map(({ hz, q }, i) => ({ type: "resonance", hz, zeroHz: zeros.cones[i].hz, qn: zeros.cones[i].q, qd: q })),
+    ...poles.coils.map((poleHz, i) => ({ type: "tilt", zeroHz: zeros.coils[i], poleHz })),
   ];
+}
+
+/**
+ * Where Zspk + `ohms` is zero: `cones`, a frequency and a Q for each resonance, and `coils`, a
+ * frequency for each coil section, both rising. The coils' are the highest real roots.
+ */
+function loadSections({ reOhm, coils, resonances }, ohms) {
+  // In units of 1 kHz, to keep the coefficients near each other. Each section over its own denominator.
+  const w0 = 2 * Math.PI * 1000;
+  const parts = [
+    ...coils.map(({ l, r }) => ({ over: [1, r / (l * w0)], top: [r, 0] })),
+    ...resonances.map(({ r, l, c }) => ({ over: [1, 1 / (r * c * w0), 1 / (l * c * w0 * w0)], top: [1 / (c * w0), 0] })),
+  ];
+  const product = (skip) => parts.reduce((p, { over }, i) => (i === skip ? p : multiply(p, over)), [1]);
+  const sum = product(-1).map((v) => (reOhm + ohms) * v);
+  parts.forEach(({ top }, i) => { const p = multiply(product(i), top); p.forEach((v, j) => { sum[sum.length - p.length + j] += v; }); });
+  const roots = rootsOf(sum.map((v) => v / sum[0])), flat = ([x, y]) => Math.abs(y) < 1e-9 * Math.hypot(x, y);
+  const real = roots.filter(flat).map(([x]) => -x).sort((p, q) => p - q), coil = real.splice(real.length - coils.length);
+  const cones = roots.filter((z) => !flat(z) && z[1] > 0).map(([x, y]) => [-2 * x, x * x + y * y]);
+  for (let i = 0; i < real.length; i += 2) cones.push([real[i] + real[i + 1], real[i] * real[i + 1]]);
+  if (coil.length !== coils.length || cones.length !== resonances.length) throw new Error("a speaker's impedance has no such sections");
+  return {
+    coils: coil.map((x) => 1000 * x),
+    cones: cones.map(([s, p]) => ({ hz: 1000 * Math.sqrt(p), q: Math.sqrt(p) / s })).sort((p, q) => p.hz - q.hz),
+  };
 }
 
 function outputImpedance({ speaker, zOpen, loopGain }) {

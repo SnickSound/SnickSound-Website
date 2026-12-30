@@ -118,12 +118,12 @@ export function v1bGridLoad(channel = "clean") {
 // series (150 µF) for the plates, a choke into the 20 µF screen node, 470 Ω
 // screen resistors; then 2.2k / 22k / 2.2k into 20 µF for the PI, the OD
 // stages and V1 (their ≈ 6 mA as the preamp draw). HT solved for 440 V.
-const ODS_SUPPLY = {
+export const ODS_SUPPLY = {
   rectifier: RECT_SILICON, bridge: false, mainsV: 120, mainsHz: 60, rSec: 25, rPri: 1,
   c1: 150e-6, rChoke: 100, c2: 20e-6, rScreen: 470, iPre: 6e-3,
 };
 
-const ODS_PARTS = {
+export const ODS_PARTS = {
   inputStopper: 33e3,
   v1bCoupling: 0.05e-6,
   // Audio pots: 15A (not marked on the sheet).
@@ -137,9 +137,9 @@ const ODS_PARTS = {
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 5.1e3,
   // 4 × 6L6GC at 440 V (≈ 437 V screens), the Twin's transformer (2k plate to
   // plate), 41 mA idle: 60 % of 30 W. `perSide` is the 50/100 switch.
-  // Every cab is taken as matched to its tap (the EVM12L 1x12, one 8 Ω driver,
-  // as on an 8 Ω tap: on the sheet's 4 Ω jack it would be a 2:1 mismatch), the
-  // feedback still from the 4 Ω tap: the plate load and the loop are the sheet's.
+  // Every cab is taken as matched to its tap (the EVM12L 2x12 is 4 Ω, on the
+  // sheet's 4 Ω jack), the feedback from the 4 Ω tap: the plate load and the
+  // loop are the sheet's.
   power: { bPlus: 440, screenV: 437, raa: 2e3, idleMa: 40.9 },
   // Feedback: 4.7k from the 4 Ω tap into 390 Ω; presence, a 2k pot (taper
   // unmarked: linear) in series with 1 µF across the 390 Ω.
@@ -246,16 +246,34 @@ function piBPlus() {
   return solveIncreasing((b) => ltpBias({ ...tail, bPlus: b }).vpa0 - ODS_PARTS.piPlateV, ODS_PARTS.piPlateV, 1000);
 }
 
+/** The PI, driven from `rSource`. */
+const odsPi = (rSource) => ({ ...ODS_PARTS.pi, bPlus: mV(piBPlus()), rSource });
+
+/** The PI and power stage: driven from `rSource`, its presence knob at `presence` (0–10), `perSide` 6L6s a side. */
+export function odsPower(speaker, { rSource, presence, perSide }) {
+  const P = ODS_PARTS, r = (1 - taper(P.presence.taper, presence / 10)) * P.presence.track;
+  return powerSection({
+    pi: odsPi(rSource),
+    couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
+    load: { zOpen: PENTODE_Z_OPEN, speaker },
+    supply: ODS_SUPPLY,
+    adaa: true,
+    blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
+    tubes: { tube: TUBE_6L6GC, count: perSide, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
+    feedback: { ...P.feedback, presence: { r, c: P.presence.cap } },
+  });
+}
+
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
   caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
-  bypassMakeupDb: 23.8,
+  bypassMakeupDb: 22.6,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
   // knobs (0–10), out of the circuit on CLEAN. The master is the same on every level (one knob on the amp).
   levels: [
     { id: "clean", label: "CLEAN", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.8, blocks: ODS_OD_BLOCKS },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.1, blocks: ODS_OD_BLOCKS },
   ],
   controls: [
     { id: "level", label: () => "LEVEL", hint: "Second OD stage drive, loudness matched", idleHint: "OD only", when: (lv) => lv.channel === "od", at: (lv) => lv.odLevel, set: (v) => ({ odLevel: v }) },
@@ -287,8 +305,7 @@ export const ODS_124 = {
     // bootstrapped by the tail. Its curve keeps the source impedance of the levels' Master and
     // Ratio (only its grid current sees it): each of their steps would solve the feedback's anew.
     const rSource = wiperAt(masterAt(ODS_MASTER), od ? odChannel({ ...lv, ratio: ODS_RATIO }, rsV1b) : null);
-    const pi = { ...P.pi, bPlus: mV(piBPlus()), rSource };
-    const tail = wholeTail(pi, P.feedback);
+    const tail = wholeTail(odsPi(rSource), P.feedback);
     const { mu, rp } = tubePoint(ltpCurve(tail, P.biasFeed));
     const zin = ltpInputImpedance({ mu, rp, ...P.pi, rTail: tail.rTail });
     const masterLoad = par(Math.max(lower, 1), zin);
@@ -302,7 +319,6 @@ export const ODS_124 = {
           { r: masterLoad, c: E.millerPi },
         ]),
       ];
-    const presence = (1 - taper(P.presence.taper, lv.presence / 10)) * P.presence.track;
     return {
       pre: [
         { type: "gain", g: DI_VOLTS_PER_FS },
@@ -312,16 +328,7 @@ export const ODS_124 = {
         ...tubeTriode({ ...v1b, lpHz: 16000 }),
         ...toPi,
         hp(P.piCoupling, rWiper + zin),
-        ...powerSection({
-          pi,
-          couplingHz: 1 / (2 * Math.PI * P.powerCoupling * P.biasFeed), otLpHz: 9000,
-          load: { zOpen: PENTODE_Z_OPEN, speaker },
-          supply: ODS_SUPPLY,
-          adaa: true,
-          blocking: { rLeak: P.biasFeed, rStopper: P.gridStopper },
-          tubes: { tube: TUBE_6L6GC, count: lv.perSide, ...P.power, mismatch: PUSH_PULL_MISMATCH, round: PUSH_PULL_ROUND },
-          feedback: { ...P.feedback, presence: { r: presence, c: P.presence.cap } },
-        }),
+        ...odsPower(speaker, { rSource, presence: lv.presence, perSide: lv.perSide }),
       ],
     };
   },

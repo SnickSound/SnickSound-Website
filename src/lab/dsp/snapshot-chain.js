@@ -216,16 +216,17 @@ const tilt = (zeroHz, poleHz, fs) => {
  * Second-order resonance from
  *   H(s) = (s² + s·ω0/qn + ω0²) / (s² + s·ω0/qd + ω0²),
  * unity far from ω0 and qd/qn at it (a boost when qd > qn). Bilinear,
- * prewarped at ω0 (transposed direct form II).
+ * prewarped at ω0 (transposed direct form II). `zeroHz` puts the numerator at
+ * another frequency than `hz`, still unity at DC.
  */
 class Resonance {
-  constructor(hz, qn, qd, fs) {
-    const w0 = 2 * Math.PI * Math.min(hz, fs / 4);
-    const K = w0 / Math.tan(w0 / (2 * fs)), K2 = K * K, w2 = w0 * w0;
+  constructor(hz, qn, qd, fs, zeroHz = hz) {
+    const w0 = 2 * Math.PI * Math.min(hz, fs / 4), wn = 2 * Math.PI * Math.min(zeroHz, fs / 4);
+    const K = w0 / Math.tan(w0 / (2 * fs)), K2 = K * K, w2 = w0 * w0, n2 = wn * wn, g = w2 / n2;
     const a0 = K2 + (K * w0) / qd + w2;
-    this.b0 = (K2 + (K * w0) / qn + w2) / a0;
-    this.b1 = (2 * (w2 - K2)) / a0;
-    this.b2 = (K2 - (K * w0) / qn + w2) / a0;
+    this.b0 = (g * (K2 + (K * wn) / qn + n2)) / a0;
+    this.b1 = (g * (2 * (n2 - K2))) / a0;
+    this.b2 = (g * (K2 - (K * wn) / qn + n2)) / a0;
     this.a1 = (2 * (w2 - K2)) / a0;
     this.a2 = (K2 - (K * w0) / qd + w2) / a0;
     this.s1 = 0; this.s2 = 0;
@@ -587,8 +588,8 @@ const SUPPLY_MASK = SUPPLY_CHUNK - 1;
 /**
  * Each sample, a side's screen moves this share of the way to where its
  * current puts it (≈ 3 kHz). Its current takes it `SUPPLY_CHUNK` samples
- * late: through the knee's diversion that loop's gain is up to ≈ 1.2 on
- * the EL34 amps (≈ 0.5 typical); this keeps it stable up to ≈ 1.7.
+ * late: through what it gains at the plates' knee that loop's gain is up to
+ * ≈ 0.85 on the EL34 amps (≈ 0.25 typical); this keeps it stable up to ≈ 1.7.
  */
 const SCREEN_RELAX = 0.1;
 /** A screen's floor, as a share of its idle voltage. */
@@ -600,7 +601,7 @@ const SCREEN_FLOOR = 0.2;
  * (side B at its own rates with `block.b`, as a cathodyne's plate side):
  *   uA = x − vA, uB = −x − vB, y = fA(uA) − (1 − mismatch)·fB(uB).
  * With `supply` (`supplySpec`), tracks reservoir C1, screen node C2, and screen
- * resistor drops (`screenRatio` + knee diversion), scaling pentode current as
+ * resistor drops (`screenRatio` + what they gain at the plates' knee), scaling pentode current as
  * I(eg1) at s·Eg2 = s^ex·I(eg1 / s) delayed by `SUPPLY_CHUNK` (`processSupply`),
  * and exporting normalized reservoir `sp` for a trailing plate-knee stage.
  *
@@ -671,8 +672,9 @@ class PushPull extends AdaaShaper {
     this.ich = Float64Array.from(s.ich.table);
     this.vLo = s.ich.vLo;
     this.invDv = (s.ich.table.length - 1) / (s.ich.vHi - s.ich.vLo);
-    this.kneeT = Float64Array.from(s.knee.table);
-    this.kneeScale = (s.knee.table.length - 1) / s.knee.wMax;
+    // Pairs: what a side's plates leave, and what its screens gain.
+    this.kneeT = Float64Array.from({ length: 2 * s.knee.lost.length }, (_, k) => (k & 1 ? s.knee.gained : s.knee.lost)[k >> 1]);
+    this.kneeScale = (s.knee.lost.length - 1) / s.knee.wMax;
     this.sp = new Float64Array(0); this.fA = this.sp; this.fB = this.sp;
     for (const k of ["hiA", "hiB", "hpA", "hpB"]) this[k] = new Float64Array(SUPPLY_CHUNK);
   }
@@ -735,11 +737,11 @@ class PushPull extends AdaaShaper {
     if (this.sp.length < n) this.alloc(n);
     const pos = this.pos, charge = this.charge, release = this.release, chargeB = this.chargeB, releaseB = this.releaseB;
     const kB = this.kB, sa = this.sa, sb = this.sb;
-    const e1 = this.e1, e2 = this.e2, e3 = this.e3, bias = this.biasV, i0q = this.i0q, invQ = this.invQ;
+    const e1 = this.e1, e2 = this.e2, e3 = this.e3, bias = this.biasV, i0q = this.i0q, invQ = this.invQ, q = 1 / invQ, iOff = i0q * (1 - kB);
     const ratio = this.ratio, rg2 = this.rg2, invVg2 = this.invVg2, g2Off = this.g2Off, k1 = this.k1, k2 = this.k2, gCh = this.gCh;
     const iPre = this.iPre, v1Idle = this.v1Idle, invB = this.invB, iMax = this.iMax, vMin = 0.1 * v1Idle;
     const ich = this.ich, nI = ich.length, vLo = this.vLo, invDv = this.invDv;
-    const kneeT = this.kneeT, nK = kneeT.length, kneeScale = this.kneeScale, sp = this.sp, fA = this.fA, fB = this.fB;
+    const kneeT = this.kneeT, nK = kneeT.length >> 1, kneeScale = this.kneeScale, sp = this.sp, fA = this.fA, fB = this.fB;
     const hiA = this.hiA, hiB = this.hiB, hpA = this.hpA, hpB = this.hpB;
     const cath = this.cath, cathodic = cath !== null, vk0 = cathodic ? cath.v0 : 0, kRatio = 1 + ratio;
     const ky = cathodic ? cath.ky : null, km = cathodic ? cath.km : null, curA = cathodic ? cath.curA : null, curB = cathodic ? cath.curB : null;
@@ -787,14 +789,14 @@ class PushPull extends AdaaShaper {
       const kneeK = ((v1Idle - vk0) / (v1 - vk0 - vk)) * kneeScale;
       // The screens' and the plates' offsets from the cathode's rise.
       const g2c = g2Off - vk, spOff = vk0 + vk;
+      let returned = 0;   // the cathodes' current lost with the plates in their knee, over the chunk
       for (let i = i0; i < end; i++, t = (t + 1) & SUPPLY_MASK) {
         // Each side's plate current with its plate at B+ (A), and its
-        // screen current; the side swinging its plate down gives its
-        // screen what the plate cannot take near the knee (sooner as the
-        // reservoir sags).
-        const y = buf[i];
-        let cA, cB;
-        if (cathodic) { cA = curA[i]; cB = curB[i]; }
+        // screen current; the side swinging its plate down loses what the
+        // plate cannot take near the knee (sooner as the reservoir sags),
+        // and its screen gains part of it.
+        let y = buf[i], cA, cB;
+        if (cathodic) { cA = curA[i]; cB = curB[i]; y = q * (cA - kB * cB) - iOff; }   // the swing without the rounding, as the currents
         else {
           cA = (fA[i] + i0q) * invQ; cB = (fB[i] + i0q) * invQ;
           cA = cA > iMax ? iMax : cA > 0 ? cA : 0;
@@ -802,10 +804,13 @@ class PushPull extends AdaaShaper {
         }
         const w = (y < 0 ? -y : y) * kneeK;
         const kw = w < nK - 1 ? w | 0 : nK - 1;
-        const div = kw < nK - 1 ? kneeT[kw] + (w - kw) * (kneeT[kw + 1] - kneeT[kw]) : kneeT[nK - 1];
-        const dA = y > 0 ? div * cA : 0, dB = y > 0 ? 0 : div * cB;
+        const kk = 2 * kw, wf = w - kw, last = kw >= nK - 1;
+        const lost = last ? kneeT[kk] : kneeT[kk] + wf * (kneeT[kk + 2] - kneeT[kk]);
+        const gained = last ? kneeT[kk + 1] : kneeT[kk + 1] + wf * (kneeT[kk + 3] - kneeT[kk + 1]);
+        const down = y > 0 ? cA : cB, left = lost * down, extra = gained * down;
+        const dA = y > 0 ? extra : 0, dB = y > 0 ? 0 : extra;
         // The screens, as a share of their idle voltage (to the cathode): the
-        // node's sag, the cathode's rise, the diverted current's drop in their resistors.
+        // node's sag, the cathode's rise, the gained current's drop in their resistors.
         gA += SCREEN_RELAX * ((v2 + g2c - rg2 * dA) * invVg2 - gA);
         gB += SCREEN_RELAX * ((v2 + g2c - rg2 * dB) * invVg2 - gB);
         const sA = gA > SCREEN_FLOOR ? gA : SCREEN_FLOOR, sB = gB > SCREEN_FLOOR ? gB : SCREEN_FLOOR;
@@ -814,8 +819,9 @@ class PushPull extends AdaaShaper {
         hiB[t] = 1 / sB; hpB[t] = sB * (1 + tb * (e1 + tb * (e2 + tb * e3)));
         // The reservoir and the screen node.
         const iChoke = (v1 - v2) * gCh;
-        v1 += k1 * (iCharge - (cA - dA) - (cB - dB) - iChoke);
-        v2 += k2 * (iChoke - ratio * (cA + cB) - dA - dB - iPre);
+        v1 += k1 * (iCharge - (cA + cB - left) - iChoke);
+        v2 += k2 * (iChoke - ratio * (cA + cB) - extra - iPre);
+        returned += left - extra;
         if (v1 < vMin) v1 = vMin;
         if (v2 < vMin) v2 = vMin;
         // The plates' headroom to the cathode, against idle.
@@ -827,7 +833,7 @@ class PushPull extends AdaaShaper {
         let sum = 0;
         for (let i = i0; i < end; i++) sum += curA[i] + curB[i];
         const len = end - i0, a = len === SUPPLY_CHUNK ? cath.coef : 1 - Math.exp(-len / cath.tau);
-        vk += a * (cath.rk * ((kRatio * sum) / len - cath.ik0) - vk);
+        vk += a * (cath.rk * ((kRatio * sum - returned) / len - cath.ik0) - vk);
       }
     }
     this.va = va < 1e-30 ? 0 : va;
@@ -1164,7 +1170,7 @@ function buildStage(def, fs, supplier) {
     case "lp": return lowPass(def.hz, fs);
     case "shelf": return lowShelf(def.hz, def.dcDb, fs);
     case "tilt": return tilt(def.zeroHz, def.poleHz, fs);
-    case "resonance": return new Resonance(def.hz, def.qn, def.qd, fs);
+    case "resonance": return new Resonance(def.hz, def.qn, def.qd, fs, def.zeroHz);
     case "shape":
       if (def.family) {
         if (def.adaa || def.supply || def.curve || !def.family.cathodes) throw new Error("a curve family is a plain shape with its drift");

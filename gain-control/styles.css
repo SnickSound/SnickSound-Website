@@ -1,6 +1,6 @@
 /* Gain Control Lab: what it adds to the labs' shared styles (tone-stack/styles.css). */
 
-/* The front panel's two controls, under the schematic so they stay in view while it scrolls sideways. */
+/* The front panel's controls, under the schematic so they stay in view while it scrolls sideways. */
 .front-panel {
   display: flex;
   align-items: center;
@@ -13,7 +13,12 @@
   border: 1px solid var(--steel-soft);
   border-radius: var(--radius-sm);
 }
-.front-panel-controls { display: flex; align-items: center; gap: 22px; }
+.front-panel-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; }
+.front-panel-switches { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.front-panel-switches .btn[hidden] { display: none; }
+/* The Mark's four knobs and four switches. */
+.front-panel[data-circuit="stack"] .front-panel-controls { gap: 10px 18px; }
+.front-panel[data-circuit="stack"] .front-panel-switches { display: grid; grid-template-columns: auto auto; gap: 8px; }
 .front-panel-controls .knob-dial { width: 52px; height: 52px; }
 .front-panel-controls .knob-label { font-size: 10.5px; letter-spacing: 0.12em; }
 .front-panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -32,6 +37,83 @@
 
 /* A reading on the schematic, worked out from the parts. */
 .schematic .lbl-reading { fill: var(--signal-blue); }
+
+/* The pedal in front of V1: on the drawing, and its row in the listening amp's panel. */
+.schematic .pedal { cursor: pointer; }
+.schematic .pedal:focus { outline: none; }
+.schematic .pedal-hit { fill: transparent; }
+.schematic .pedal-box { fill: transparent; stroke: var(--steel); stroke-width: 2; stroke-dasharray: 3 3; }
+.schematic .pedal-light, .schematic .pedal-switch { fill: var(--navy-sunken); stroke: var(--steel); stroke-width: 1.6; }
+.schematic .pedal[aria-disabled="false"]:hover :is(.pedal-box, .pedal-switch) { stroke: var(--vellum-muted); }
+.schematic .pedal[aria-pressed="true"] .pedal-box { fill: var(--navy-sunken); stroke: var(--amber); stroke-dasharray: none; }
+.schematic .pedal[aria-pressed="true"] .pedal-light { fill: var(--amber); stroke: var(--amber); }
+.schematic .pedal[aria-pressed="true"] .pedal-switch { stroke: var(--vellum-muted); }
+.schematic .pedal[aria-pressed="true"]:hover .pedal-box { fill: var(--slate); }
+.schematic .pedal:focus-visible .pedal-hit { stroke: var(--amber); stroke-width: 1.5; }
+/* Bypassed with the amp. */
+.schematic :is(.pedal, .chip)[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+.pedal-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel-soft);
+  border-radius: var(--radius-sm);
+}
+.pedal-pick { display: flex; align-items: center; gap: 8px; }
+.pedal-knobs { display: flex; align-items: flex-start; gap: 14px; }
+.pedal-knobs .knob { min-width: 78px; }
+.pedal-knobs .knob-dial { width: 44px; height: 44px; }
+/* Room for three, so that what follows stays in place from one pedal to another. */
+@media (min-width: 1121px) { .pedal-knobs { min-width: 262px; } }
+/* A reading under the knob, which the labs' knobs otherwise keep for screen readers. */
+.pedal-knobs .knob-sub {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+  color: var(--signal-blue);
+  font-size: 10px;
+}
+.pedal-knobs .knob[data-disabled="true"] { opacity: 0.45; }
+.pedal-knobs .knob[data-disabled="true"] .knob-dial { cursor: default; }
+.pedal-about { flex: 1 1 240px; margin: 0; max-width: 125ch; color: var(--vellum-muted); font-size: 11.5px; line-height: 1.5; }
+/* How hard V1 is hit (ui/push-meter.js). Its bars run from 24 dB under V1's clipping point to 8 dB over it. */
+.push-meter { --clip-at: 75%; flex: 0 0 262px; font-size: 10.5px; }
+.push-meter[hidden] { display: none; }
+.push-head { display: flex; justify-content: space-between; align-items: baseline; min-height: 16px; margin-bottom: 5px; }
+.push-gain { color: var(--amber); font-weight: 600; letter-spacing: 0.06em; }
+.push-line { display: grid; grid-template-columns: 54px minmax(0, 1fr) 34px; align-items: center; gap: 8px; min-height: 15px; }
+.push-name { color: var(--vellum-muted); letter-spacing: 0.06em; }
+.push-volts { color: var(--vellum); text-align: right; font-variant-numeric: tabular-nums; }
+.push-bar { position: relative; height: 9px; background: var(--bg-deep); border: 1px solid var(--steel-soft); border-radius: 1px; }
+.push-bar::after { content: ""; position: absolute; top: -3px; bottom: -3px; left: var(--clip-at); width: 1px; background: var(--vellum); }
+.push-fill { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); background: linear-gradient(90deg, #6f8193, var(--vellum-muted) var(--clip-at)); }
+.push-bar[data-kind="grid"] .push-fill { background: linear-gradient(90deg, #8a5226, var(--amber) var(--clip-at), #ffc58f var(--clip-at)); }
+.push-note { margin: 4px 0 0; color: var(--vellum-muted); }
+.push-state { color: var(--vellum); font-weight: 600; }
+.push-meter[data-state="clipping"] .push-state { color: var(--amber); }
+/* The pedal's frequency curve (ui/pedal-curve.js). */
+.pedal-curve { flex: 1 1 290px; max-width: 370px; font-size: 10.5px; }
+.pedal-curve svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.pedal-curve svg svg { overflow: hidden; }
+.curve-value { color: var(--vellum); font-weight: 600; font-variant-numeric: tabular-nums; }
+.curve-grid { stroke: var(--steel-soft); stroke-width: 1; }
+.curve-zero { stroke: var(--steel); stroke-width: 1; }
+.curve-label { fill: var(--steel-text); font-family: var(--font-mono); font-size: 9px; }
+.curve-at { fill: var(--vellum); }
+.curve-hair { stroke: var(--vellum-muted); stroke-width: 1; }
+/* As the lab's plot draws its own. */
+.curve-glow, .curve-trace { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linejoin: round; }
+.curve-glow { stroke-width: 5; opacity: 0.28; }
+/* Switched off, its knobs can still be set. */
+.pedal-row[data-on="false"] :is(.pedal-knobs, .pedal-curve, .pedal-about) { opacity: 0.6; }
+
+.amp-controls-switch .btn { flex: none; white-space: nowrap; }
 
 /* A/B: set differently on the other side (blue, as the knobs and chips). */
 .amp-select[data-differs="true"] {
@@ -59,6 +141,8 @@
   body[data-nav-section="gain-control"] .site-header { position: static; }
   .area-schematic .front-panel { margin: 10px 10px 0; padding: 8px 10px; }
   .panel-tools { margin-left: 0; }
+  .push-meter { flex: 1 1 100%; }
+  .pedal-curve { flex: 1 1 100%; max-width: none; }
 }
 
 .lab-verify-list {

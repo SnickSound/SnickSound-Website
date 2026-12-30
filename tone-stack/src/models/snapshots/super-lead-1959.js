@@ -7,8 +7,8 @@
  * 100k plates, 1M vols, 470k mixers, 22 nF / 220k PI coupling.
  *
  * `PLEXI_SUPPLY`: silicon bridge into 50 µF, choke into 50 µF screens, 1k screen
- * resistors. PI: 12AX7 (82k/100k, 470 Ω, 10k tail via 5k ∥ 100k); feedback ~5.1 dB
- * from 4 Ω tap with presence at 5 (+2.1 dB from ~650–830 Hz).
+ * resistors. PI: 12AX7 (82k/100k, 470 Ω, 10k tail via 5k ∥ 100k); feedback ~4.7 dB
+ * from 4 Ω tap with presence at 5 (+2.0 dB from ~650–820 Hz).
  * Estimates: `PLEXI_ESTIMATES` (120 pF V2A Miller, 50k stackOut). Pre-stack ends on
  * `decimatorGuard`; power curves use `PUSH_PULL_ROUND`. Not modelled: wiper Z in mixer.
  *
@@ -20,7 +20,7 @@ import { TUBE_12AX7, TUBE_EL34 } from "../../../../src/lab/dsp/tubes.js";
 import { RECT_SILICON } from "../../../../src/lab/dsp/supply.js";
 import { DI_VOLTS_PER_FS, tubeTriode, tubeFollower, plateImpedance, attenuate, par, volumePot, mixingNetwork, powerSection, PUSH_PULL_MISMATCH, PUSH_PULL_ROUND, PENTODE_Z_OPEN, decimatorGuard, potMixerBlock, offStops } from "../../../../src/lab/models/snapshots/stages.js";
 
-const PLEXI_PARTS = {
+export const PLEXI_PARTS = {
   rPlate: 100e3, volTrack: 1e6, volTaper: "A", rMix: 470e3,
   normal: { rk: 820, ck: 330e-6 },
   lead: { rk: 2.7e3, ck: 0.68e-6, bright: 500e-12, mixCap: 500e-12 },
@@ -118,9 +118,9 @@ export const SUPER_LEAD_1959 = {
   // vol: both volume pots' wiper position (share of the track).
   // lead: the Lead channel's share of the mix (0.5 = as wired).
   levels: [
-    { id: "clean", label: "CLEAN", vol: 0.015, lead: 0.2, makeupDb: -9.3 },
-    { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, default: true, makeupDb: -13.4 },
-    { id: "cranked", label: "CRANKED", vol: 0.35, lead: 0.5, makeupDb: -15.4 },
+    { id: "clean", label: "CLEAN", vol: 0.015, lead: 0.2, makeupDb: -9.1 },
+    { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, default: true, makeupDb: -13.0 },
+    { id: "cranked", label: "CRANKED", vol: 0.35, lead: 0.5, makeupDb: -15.1 },
   ],
   controls: [
     {

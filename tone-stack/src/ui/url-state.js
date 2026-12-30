@@ -3,7 +3,7 @@
  *
  * v=2 (`encodeLab`/`decodeLab`): writes Side A with v=1 keys plus `d` (drive),
  * `bright` (the amp's Bright switch, 0 or 1, away from its default), the amp's own knobs moved from the drive
- * level (`AMP_KNOB_KEYS`), `cab` (if non-default built-in), `mk`
+ * level (`AMP_KNOB_KEYS`), `cab` (if non-default built-in), `mic` (its mic position, away from Medium), `mk`
  * (makeup trim in dB, when not 0); Side B with `b.` prefix when A/B is engaged
  * and B differs; `ab=b`, `bp=1` (bypass) and `clip` (a built-in clip or test signal other than the
  * default). A link without `clip` means the Strat neck DI, even if the default changes. A user's own
@@ -25,7 +25,7 @@ import {
 import { DEFAULT_PRESET } from "../models/presets.js";
 import { parseValue, encodeValue, clampValue } from "../../../src/lab/models/units.js";
 import { AMP_KNOB_STEP, SNAPSHOTS, ampBrightStock, ampControls } from "../models/snapshots.js";
-import { CABS, USER_IR_ID } from "../../../src/lab/models/cabs.js";
+import { DEFAULT_MIC, USER_IR_ID, hasMics, linkedCab, linkedMic } from "../../../src/lab/models/cabs.js";
 import { CLIPS, TEST_SIGNALS } from "../../../src/lab/models/clips.js";
 import {
   newSide, cloneSide, sameSide, levelOfSide, presetCab, ampBrightOf, setAmpBright, setAmpSetting, setMakeupTrim,
@@ -144,6 +144,7 @@ function appendSide(q, prefix, side) {
   if (ampBrightOf(side) !== ampBrightStock(side.config.preset)) q.append(`${prefix}bright`, ampBrightOf(side) ? "1" : "0");
   for (const [id, key] of Object.entries(AMP_KNOB_KEYS)) if (side.settings[id] !== undefined) q.append(prefix + key, String(side.settings[id]));
   if (side.cab !== presetCab(side.config.preset) && side.cab !== USER_IR_ID) q.append(`${prefix}cab`, side.cab);
+  if (side.mic !== DEFAULT_MIC && hasMics(side.cab)) q.append(`${prefix}mic`, side.mic);
   if (side.makeupTrimDb) q.append(`${prefix}mk`, String(side.makeupTrimDb));
 }
 
@@ -179,8 +180,8 @@ function decodeSide(q, prefix, fallbackPreset) {
     const raw = sub.get(AMP_KNOB_KEYS[id]), v = Number(raw);
     if (raw !== null && raw.trim() !== "" && Number.isFinite(v)) setAmpSetting(side, id, Math.round(Math.min(10, Math.max(0, v)) / AMP_KNOB_STEP) * AMP_KNOB_STEP);
   }
-  const cab = sub.get("cab");
-  if (cab !== null && cab !== USER_IR_ID && CABS.some((c) => c.id === cab)) side.cab = cab;
+  side.cab = linkedCab(sub.get("cab")) ?? side.cab;
+  side.mic = linkedMic(sub.get("mic"));
   const mk = sub.get("mk");
   if (mk !== null && mk.trim() !== "") setMakeupTrim(side, Number(mk));
   return side;

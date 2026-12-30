@@ -8,8 +8,8 @@
  *   Mixer → 220k → V4B (1.8k/1 µF, coupling-cap grid blocking) → V4A CF → STACK → Masters → PI → 4×5881.
  *
  * `SLO_SUPPLY`: silicon bridge into 110 µF, choke into 50 µF screens; 2×6L6GC/side
- * (497 V, 36 mA idle, 1.9k P-P) with `PUSH_PULL_ROUND`. Feedback: 39k / 4.7k from 4 Ω tap
- * (~8.1 dB) with 25k presence at 5 (+1.4 dB from ~100 Hz).
+ * (497 V, 36 mA idle, 2.2k P-P) with `PUSH_PULL_ROUND`. Feedback: 39k / 4.7k from 4 Ω tap
+ * (~7.4 dB) with 25k presence at 5 (+1.3 dB from ~100 Hz).
  * Bright toggle switches active channel's bright cap. Estimates: `SLO_ESTIMATES`.
  *
  * Gain Control Lab's SLO amp is the OD channel from V2A's grid on
@@ -27,7 +27,7 @@ import { Z, zAtDc, rcLadder } from "../../../../src/lab/models/snapshots/rc-netw
 // into 50 µF screen node, 470 Ω screen resistors, 120 V HT winding (≈ 20 Ω,
 // ≈ 1.5 Ω primary), ≈ 8 mA preamp/PI draw. HT volts solved for 497 V plates
 // at idle (≈ 378 V AC).
-const SLO_SUPPLY = {
+export const SLO_SUPPLY = {
   rectifier: RECT_SILICON, bridge: true, mainsV: 120, mainsHz: 60, rSec: 20, rPri: 1.5,
   c1: 110e-6, rChoke: 80, c2: 50e-6, rScreen: 470, iPre: 8e-3,
 };
@@ -47,7 +47,7 @@ export const SLO_PARTS = {
   mixShunt: 330e3, v4bStopper: 220e3,
   v4b: { rl: 220e3, rk: 1.8e3, ck: 1e-6 },
   piCoupling: 47e-9, gridLeak: 220e3,
-  gridStopper: 1.5e3,
+  gridStopper: 2.2e3,
   // Supply nodes: V1 (V1B, V1A) 359 V, V2 (V2A, V2B) 350 V, V4 (V4B and
   // V4A follower) 378 V, shared with PI; 100k follower cathode, ≈ 65k stack load.
   bPlusV1: 359, bPlusV2: 350, bPlusV4: 378, bPlusPi: 378,
@@ -55,8 +55,8 @@ export const SLO_PARTS = {
   // PI: 12AX7 long-tail pair, 82k / 100k plates, 470 Ω bias resistor, 10k tail, 1M grid leaks.
   pi: { tube: TUBE_12AX7, rl1: 82e3, rl2: 100e3, rk: 470, rTail: 10e3 },
   // Power stage: 2 × 6L6GC per side (5881s as 30 W 6L6GCs), 497 V plates,
-  // 495 V screens, 1.9k P-P, 36 mA idle (60 % of 30 W, ≈ −57.7 V).
-  power: { count: 2, bPlus: 497, screenV: 495, raa: 1.9e3, idleMa: 36 },
+  // 495 V screens, 2.2k P-P, 36 mA idle (60 % of 30 W, ≈ −56.2 V).
+  power: { count: 2, bPlus: 497, screenV: 495, raa: 2.2e3, idleMa: 36 },
   // Feedback: 39k from the 4 Ω tap into 4.7k to ground; presence (25k
   // linear rheostat in series with 0.1 µF) across the 4.7k, at 5 unless set.
   feedback: { rSeries: 39e3, rShunt: 4.7e3, tapOhm: 4 },
@@ -222,7 +222,7 @@ const SLO_NORMAL_MASTER = "NORMAL MASTER";
 export const SLO_100 = {
   blocks: ["V1B", "GAIN", "V2A", "V2B", "V4B", "CF", "STACK", "PI", "POWER"],
   caption: "Normal or overdrive channel into V4B and its cathode follower; the stack feeds the masters and the phase inverter",
-  bypassMakeupDb: 24.9,
+  bypassMakeupDb: 24.6,
   bright: {
     title: (lv) => (lv.channel === "od"
       ? "1 nF bright cap on the OD Gain pot: more treble into the overdrive."
@@ -231,9 +231,9 @@ export const SLO_100 = {
   // channel: the path after V1B. mode: the Normal channel's Crunch switch.
   // vol: the Normal Volume, gain: the OD Volume (knob positions, audio taper).
   levels: [
-    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.7, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.5, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -14.9 },
+    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -7.6, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -14.0, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -15.4 },
   ],
   controls: [
     {

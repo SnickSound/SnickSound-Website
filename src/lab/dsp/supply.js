@@ -12,7 +12,7 @@
  * `rChoke`, `c2`, `rScreen`, `iPre`.
  */
 
-import { pentodeKnee, solveIncreasing, TUBE_EL34, TUBE_6L6GC, TUBE_EL84, TUBE_6V6GT } from "./tubes.js";
+import { fullPower, pentodeCurrent, plateLoss, screenCurrent, solveIncreasing } from "./tubes.js";
 
 export const RECT_SILICON = Object.freeze({ kind: "silicon", vf: 0.8 });
 
@@ -29,26 +29,6 @@ export const RECT_GZ34 = Object.freeze({ kind: "vacuum", k: 0.25 / 17 ** 1.5 });
  * ≈ 20 % less current (57 V at 125 mA).
  */
 export const RECT_5Y3 = Object.freeze({ kind: "vacuum", k: 0.125 / 50 ** 1.5 });
-
-/**
- * Screen current against plate current with the plate well above the
- * knee, from the datasheets: EL34 14.9 mA against 100 mA (Philips, class
- * A at 250 V); 6L6GC (and the 5881) ≈ 5 % (RCA, push-pull class AB1 at
- * zero signal); EL84 0.11 (Philips: 5.5 mA against 48 mA in class A, and
- * 0.10–0.11 along its transfer curves at 250 V); 6V6GT 0.07 (GE: 0.057–0.071
- * in its class AB1 pairs' idle, as its 250 V screen transfer curve reads at
- * that bias; 0.10 in class A. With it, the pairs' screens through the plate
- * knee: 5.0 mA idle and 13.7 mA at 14 W, against the sheet's 4 and 13.5 at
- * 285 V). As the plate nears its knee, what the plate cannot take goes to the
- * screen (`PushPull`).
- */
-const SCREEN_RATIO = new Map([[TUBE_EL34, 0.15], [TUBE_6L6GC, 0.05], [TUBE_EL84, 0.11], [TUBE_6V6GT, 0.07]]);
-
-export function screenRatio(tube) {
-  const r = SCREEN_RATIO.get(tube);
-  if (r === undefined) throw new Error("no screen-current ratio for this tube");
-  return r;
-}
 
 /** Integration steps per mains half-cycle. */
 const STEPS = 64;
@@ -94,7 +74,7 @@ export function meanVoltage(r, iLoad, v0 = r.vPk - (r.vf ?? 0)) {
 }
 
 /** The rectifier's parameters for `meanVoltage`, set so that C1 sits at `bPlus` with `iIdle` drawn. */
-function rectifierFor(s, iIdle, bPlus) {
+export function rectifierFor(s, iIdle, bPlus) {
   const rs = (vAc) => s.rSec + s.rPri * (vAc / s.mainsV) ** 2;
   const at = (vAc) => ({ vPk: vAc * Math.SQRT2, rs: rs(vAc), mainsHz: s.mainsHz, c1: s.c1 });
   if (s.rectifier.kind === "vacuum") {
@@ -117,7 +97,7 @@ const LOADS = 24;
  * the last at vHi, where no current flows). The loads run up to `iMax`,
  * denser near none.
  */
-function chargeTable(rect, iMax) {
+export function chargeTable(rect, iMax) {
   const I = [], V = [];
   let v = rect.vPk - rect.vf;
   for (let k = 0; k <= LOADS; k++) {
@@ -142,20 +122,17 @@ const KNEE_POINTS = 65;
 const KNEE_SPAN = 4;
 
 /**
- * What the plate cannot take as it nears its knee (on the rated load, as
- * `pentodePlate`'s: g = P(Ep) / P(B+)), as a share of
- * its current: 1 − g at the plate swing V where V = u·g(B+ − V), against
- * the unclipped swing u in units of the full-power swing vFull. In the
- * tube, that current goes to the screen. { wMax, table }.
+ * What the plates leave as they near their knee, and what their screens then gain (`plateLoss`, on the
+ * rated load), as shares of the side's plate current at B+, against the unclipped swing in units of the
+ * full-power swing vFull: { wMax, lost, gained }.
  */
-function diversionTable(side, vFull) {
-  const { ratio } = pentodeKnee(side), wMax = (KNEE_SPAN * pentodeKnee(side).uFull) / vFull, table = [];
-  for (let n = 0; n < KNEE_POINTS; n++) {
-    const u = (wMax * vFull * n) / (KNEE_POINTS - 1);
-    const v = solveIncreasing((x) => x - u * ratio(x), 0, side.bPlus * (1 - 1e-9));
-    table.push(1 - ratio(v));
+function kneeTables(side, vFull) {
+  const wMax = (KNEE_SPAN * fullPower(side).uFull) / vFull, lost = [0], gained = [0];
+  for (let n = 1; n < KNEE_POINTS; n++) {
+    const p = plateLoss(side, (wMax * vFull * n) / (KNEE_POINTS - 1));
+    lost.push(p.lost); gained.push(p.gained);
   }
-  return { wMax, table };
+  return { wMax, lost, gained };
 }
 
 const SPECS = new Map();
@@ -174,7 +151,8 @@ export function supplySpec(parts, side, op, cathodeV = 0) {
   const key = JSON.stringify([parts, side, op.idle, op.full, op.vFull, cathodeV]);
   let spec = SPECS.get(key);
   if (spec) return spec;
-  const r = screenRatio(side.tube);
+  const { tube, bias, screenV, bPlus } = side;
+  const r = screenCurrent(tube, bias, screenV, bPlus) / pentodeCurrent(tube, bias, screenV, bPlus);   // the screens' share, at idle
   const i0 = op.idle;   // a side's idle plate current (all its tubes)
   const iIdle = 2 * i0 * (1 + r) + parts.iPre;
   const v1 = side.bPlus + cathodeV;
@@ -184,11 +162,13 @@ export function supplySpec(parts, side, op, cathodeV = 0) {
   const v2 = v1 - parts.rChoke * (2 * r * i0 + parts.iPre);
   spec = {
     c1: parts.c1, c2: parts.c2, rChoke: parts.rChoke, rScreen: parts.rScreen, iPre: parts.iPre,
-    screenRatio: r, count: side.count, ex: side.tube.ex, bias: side.bias,
+    screenRatio: r, count: side.count, ex: tube.ex,
+    // The law's current goes by the grid and the plate's field together: the bias with B+'s share in it.
+    bias: bias + (bPlus - tube.eref) / tube.mua,
     v1, v2, vg2: side.screenV,
     i0, q: side.raa / 4 / op.vFull,
     iMax: 1.5 * op.full,   // a side's current past this is far into grid conduction (bad input): held here
-    ich, knee: diversionTable(side, op.vFull),
+    ich, knee: kneeTables(side, op.vFull),
     rect: { vPk: rect.vPk, rs: rect.rs, ...(rect.k ? { k: rect.k } : { vf: rect.vf }) },
   };
   SPECS.set(key, spec);

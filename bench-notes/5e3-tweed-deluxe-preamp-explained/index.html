@@ -199,7 +199,7 @@
           <h1>How the 5E3 Tweed Deluxe Preamp Controls Interact</h1>
 
           <p class="article-lead">
-            Two volumes and one tone looks dead simple on the faceplate. On the schematic, both channels and the Tone pot dump straight onto V2A's grid with no mixing resistors, so every knob changes what the others do. Here's what happens across all three inputs, with a live plot to poke at.
+            Two volumes and one tone, doesn't get any simpler. But when both channels and the Tone pot dump straight onto V2A's grid with no mixing resistors, every knob changes what the others do. Here's what happens across all three inputs, with a live plot to poke at, and live audio preview.
           </p>
 
           <div class="article-byline">
@@ -222,7 +222,7 @@
               <li><a href="#unused-volume-jumped">Unused channel loading and Jumpered mode</a></li>
               <li><a href="#tone-knob">How Tone flips past 7 on Normal (and flattens at Bright 10)</a></li>
               <li><a href="#shared-cathode">The shared cathode: grounded-grid coupling</a></li>
-              <li><a href="#mid-scoop-preview">Bonus: the hidden Blackface-like mid scoop</a></li>
+              <li><a href="#mid-scoop-preview">Bonus: the hidden Blackface-like mid scoop mod</a></li>
               <li><a href="#load-lines-distortion">Moving load lines: why the knobs change V1's breakup too</a></li>
               <li><a href="#mods">Mods to hear and compare</a></li>
               <li><a href="#faq">Quick FAQ</a></li>
@@ -231,13 +231,13 @@
 
           <!-- 0. Intro & Scope -->
           <p>
-            Over the years, players have uncovered all kinds of 5E3 tricks by ear: why the Tone knob reacts differently on Bright versus Normal (and with Volume wide open), or how the unused channel's volume reshapes the one you're playing. As a builder, I like going past tone myths and buzzwords to see what the circuit is actually doing. Below, I'll trace those interactions with an interactive graph computed straight from <a href="/tone-stack/">Tone Stack Lab</a>'s solver (checked against <code>ngspice</code> to ±0.0001&nbsp;dB and ±0.001°).
+            Over the years, players have uncovered all kinds of 5E3 tricks by ear: how the Tone knob reacts differently on Bright versus Normal (and how Volume changes how it works), or how the unused channel's volume reshapes the one you're playing. As a builder, I like going past tone myths and buzzwords to see what the circuit is actually doing. Below, I'll trace those interactions with an interactive graph computed straight from <a href="/tone-stack/">Tone Stack Lab</a>'s solver (checked against <code>ngspice</code> to ±0.0001&nbsp;dB and ±0.001°).
           </p>
 
           <div class="article-note">
             <span class="article-note-label">Scope</span>
             <p>
-              All plots use the stock 1957 5E3 drawing values (<code>0.1 µF</code>, <code>500 pF</code>, <code>5 nF</code>, <code>1M 30A<a href="#taper-note" aria-label="Pot taper note">*</a></code> pots, shared <code>820 Ω ∥ 25 µF</code> cathode, <code>B+3 = 250 V</code>) across three modes: <strong>Bright Hi</strong>, <strong>Normal Hi</strong>, and <strong>Jumpered</strong> (Bright Hi, jumper Bright Lo → Normal Hi).
+              All plots use the factory 1957 5E3 drawing values for the preamp (<code>0.1 µF</code>, <code>500 pF</code>, <code>5 nF</code>, <code>1M 30A<a href="#taper-note" aria-label="Pot taper note">*</a></code> pots, shared <code>820 Ω ∥ 25 µF</code> cathode, <code>B+3 = 250 V</code>) across three modes: <strong>Bright Hi</strong>, <strong>Normal Hi</strong>, and <strong>Jumpered</strong> (Bright Hi, jumper Bright Lo → Normal Hi).
             </p>
           </div>
 
@@ -559,14 +559,14 @@
           </figure>
 
           <p>
-            In many dual-channel tube amps, each volume pot feeds a mixing resistor before reaching the next tube's grid. On the 5E3 schematic, both channels and the Tone control meet directly on V2A's grid:
+            In most other amps where two inputs feed a triode pair with shared cathode, each volume pot feeds a mixing resistor before reaching the next tube's grid (e.g. 5F6-A Bassman). On the 5E3 schematic, both channels and the Tone control meet directly on V2A's grid:
           </p>
 
           <ul>
-            <li><strong>Wiper-fed volumes, no mixing resistors:</strong> Each <code>0.1 µF</code> coupling cap feeds its <code>1M</code> volume pot <em>on the wiper</em>, with one outer lug to ground and the other directly to V2A's grid. There are no mixing resistors between the two channels.</li>
-            <li><strong>Constant DC grid return:</strong> Both <code>1M</code> pots sit from V2A's grid to ground in parallel, so V2A sees a <code>500k</code> DC grid return regardless of where the knobs sit.</li>
+            <li><strong>Wiper-fed volumes, no mixing resistors:</strong> Each <code>0.1 µF</code> coupling cap feeds its <code>1M</code> volume pot <em>on the wiper</em>, with one outer lug to ground and the other directly to V2A's grid. There are no mixing resistors between the two channels. This means the volumes dynamically alter the load on both triodes (yes, even the one you're not plugged into). The potentiometers themselves become the "mixing resistors", which is why things can get crazy as you crank them up.</li>
+            <li><strong>Constant DC grid return:</strong> Both <code>1M</code> pots sit from V2A's grid to ground in parallel, so V2A sees a <code>500k</code> DC grid return regardless of where the knobs sit. (NB: There is no DC voltage there, but if you placed a multimeter's probe there it would read 500k resistance to ground since DC is stopped by the capacitors and thus not impacted by the tone control or the plate resistors. That's what I mean by "DC grid return", how much DC resistance between the grid and ground.)</li>
             <li><strong>An asymmetrical Tone pot:</strong> The Tone pot puts its wiper directly on V2A's grid, with <code>5 nF</code> (<code>CT</code>) from one end to ground and <code>500 pF</code> (<code>CB</code>) from the other end to the <em>Bright</em> volume's wiper. Because only Bright has that connection, the two channels don't behave symmetrically.</li>
-            <li><strong>The unused channel stays in the circuit:</strong> With a channel's jacks empty, its grid goes to AC ground through <code>34k</code> (two <code>68k</code> input resistors in parallel), and it still shares the <code>820 Ω ∥ 25 µF</code> cathode with the played channel.</li>
+            <li><strong>The unused channel stays in the circuit:</strong> With nothing plugged into an input, its grid goes to AC ground through <code>34k</code> (two <code>68k</code> input resistors in parallel), and it still shares the <code>820 Ω ∥ 25 µF</code> cathode with the played channel.</li>
           </ul>
 
           <!-- Interactive guided tour (left: short steps, right: sticky live explorer) -->
@@ -621,18 +621,18 @@
               <section class="article-tour-step" id="shared-cathode">
                 <h2>5. The shared cathode: grounded-grid coupling</h2>
                 <p>
-                  In single-channel modes, driving the active grid pulls the shared <code>820 Ω ∥ 25 µF</code> cathode up in phase. With the unused channel's grid grounded through <code>34k</code>, that moving cathode drives the idle triode like a <strong>grounded-grid stage</strong>, sending an <em>opposite-phase</em> low-end signal out of its plate and back onto V2A's grid whenever the unused volume is up.
+                  In single-channel modes, driving the active grid pulls the shared <code>820 Ω ∥ 25 µF</code> cathode up in phase. With the unused channel's grid grounded through <code>34k</code>, that moving cathode drives the idle triode like a <strong>grounded-grid stage</strong>, sending an <em>opposite-phase</em> low-end signal out of its plate and back onto V2A's grid whenever the unused volume is up. Think of it like how a long tail phase inverter sends an inverted signal into the 2nd triode's cathode through the shared cathode resistor (here a bypass capacitor explains why only very low frequencies are passed over).
                 </p>
                 <p>
-                  Toggle <strong>Split ref: ON</strong> to compare against dashed split-cathode curves: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
+                  Toggle <strong>Split ref: ON</strong> to overlay a dashed split-cathode comparison curve on each channel's response: at <code>5/5/5</code> they practically overlap; at <code>5/10</code> the low end <strong>cancels</strong>; and down at <strong><code>1/10</code></strong> the idle triode's grounded-grid feed <em>dominates</em> and lifts the low end well above the split curve. (In <strong>Jumpered</strong>, both halves move together so that cancellation disappears.)
                 </p>
                 <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="cathode110"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="cathode110">Graph: B1 / N10 + Split ref &rarr;</button></span>
               </section>
 
               <section class="article-tour-step" id="mid-scoop-preview">
-                <h2>Bonus: the hidden Blackface-like mid scoop</h2>
+                <h2>Bonus: the hidden Blackface-like mid scoop mod</h2>
                 <p>
-                  You can turn that shared-cathode bleed into a useful mod. Plug into <strong>Bright only</strong>, drop <code>CCB</code> to <strong><code>2.2 nF</code></strong> so Bright rolls off bass early, and run <strong>Normal up to <code>10</code></strong>. V1A's grounded-grid low end still passes through <code>CCN</code> (<code>0.1 µF</code>), bringing <code>60-80 Hz</code> back while scooping the lower mids, and the level drop trims drive into V2A for a clean, Blackface-style voice.
+                  You can turn that shared-cathode bleed into a useful mod. Plug into <strong>Bright only</strong>, replace <code>CCB</code> with a <strong><code>2.2 nF</code></strong> so Bright rolls off bass early, and run <strong>Normal up to <code>10</code></strong>. V1A's grounded-grid low end still passes through <code>CCN</code> (<code>0.1 µF</code>), bringing <code>60-80 Hz</code> back while scooping the lower mids, and the level drop trims drive into V2A for a clean, Blackface-style voice.
                 </p>
                 <span class="preset-pair"><button type="button" class="listen-btn" data-listen-preset="midscoop"><span class="player-icon" aria-hidden="true"></span><span data-text>Listen</span></button><button type="button" class="article-load-btn" data-load-preset="midscoop">Graph: CCB 2.2n mid scoop &rarr;</button></span>
               </section>
@@ -811,7 +811,7 @@
 
           <ul>
             <li><strong>Vintage <code>500 pF</code> / <code>5 nF</code> vs. modern <code>470 pF</code> / <code>4.7 nF</code>:</strong> The difference sits well inside normal component tolerances, so modern values work fine unless you're matching an original drawing for its own sake. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;cb=470p&amp;ct=4.7n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Modern cap values" data-listen-slots='[["470 pF / 4.7 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
-            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the bass roll-off below the guitar's range. Drop <code>CCB</code> or <code>CCN</code> to <code>22 nF</code> to tighten up the low end at lower volumes. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Smaller coupling cap (CCB)" data-listen-slots='[["22 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
+            <li><strong>Smaller coupling caps (<code>0.1 µF</code> → <code>22 nF</code>):</strong> Stock <code>0.1 µF</code> keeps the bass roll-off below the guitar's range. Drop <code>CCB</code> or <code>CCN</code> to <code>22 nF</code> to tighten up the low end. Remains subtle, if you're on a phone you might not hear anything different. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=1&amp;vn=5&amp;tn=5&amp;ccb=22n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=1&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Smaller coupling cap (CCB)" data-listen-slots='[["22 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
             <li><strong>Mid-scoop trick (small <code>CCB</code> + Normal volume):</strong> Plug into <strong>Bright only</strong>, drop <code>CCB</code> to <code>2.2 nF</code> or <code>4.7 nF</code>, and run <strong>Normal near <code>10</code></strong>. V1A's low end comes back through <code>CCN</code>, restoring the bass while scooping the lower mids. The level drop from maxing Normal trims drive into V2A, giving a cleaner, Blackface-style voice. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=2&amp;vn=10&amp;tn=5&amp;ccb=2.2n&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=2&amp;b.vn=10&amp;b.tn=5&amp;b.d=12ay7" data-listen="Mid-scoop trick" data-listen-slots='[["CCB 2.2 nF", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
             <li><strong>Pot tapers (<code>30A</code> vs. <code>10A</code> / <code>15A</code>):</strong> Doesn't change what the circuit can do, just where each transition lands on the dial. <code>10A</code> gives finer control in the clean range on the volumes, while a <code>10A</code> Tone pot keeps things darker across most of the sweep. <a hidden href="/tone-stack/?v=2&amp;p=5e3&amp;vb=5&amp;vn=5&amp;tn=5&amp;rvbt=A&amp;rvnt=A&amp;rtnt=A&amp;d=12ay7&amp;b.p=5e3&amp;b.vb=5&amp;b.vn=5&amp;b.tn=5&amp;b.d=12ay7" data-listen="Pot tapers" data-listen-slots='[["10A", ""], ["Stock", "ab=b"]]'>A/B vs. stock →</a></li>
           </ul>

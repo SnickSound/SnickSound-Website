@@ -1,0 +1,175 @@
+/* Power Amp Lab: what it adds to the labs' shared styles (tone-stack/styles.css). */
+
+#plate-canvas { height: 420px; }
+#scope-canvas { height: 390px; }   /* its foot is the taller one: the panel keeps its size from tab to tab */
+#plate-canvas { cursor: crosshair; }
+
+.bench-grid { grid-template-areas: "drawing" "front" "plate" "readouts"; }
+.area-drawing { grid-area: drawing; }
+.area-front { grid-area: front; }
+.area-plate { grid-area: plate; }
+.area-readouts { grid-area: readouts; }
+#reset-btn { flex: none; white-space: nowrap; }
+/* Room for the reset button beside the preset. */
+.lab-preset-field { flex-basis: 420px; max-width: 520px; }
+@media (min-width: 1121px) {
+  .bench-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "drawing drawing" "front front" "plate readouts"; }
+}
+@media (max-width: 640px) {
+  #plate-canvas, #scope-canvas { height: 320px; }
+  .front-knobs .front-wiring { flex-basis: 130px; }
+  .lab-preset-field { flex-wrap: wrap; }
+  .dock-entry { order: 4; flex: 1 1 100%; }   /* between INPUT and CAB */
+  .dock-entry .segmented { flex: 1; }
+  .dock-entry .segmented button { flex: 1; }
+  .dock-tone { order: 4; min-height: 30px; padding: 0; gap: 6px; }
+  .dock-entry .segmented button { padding-inline: 4px; letter-spacing: 0.04em; white-space: nowrap; }
+  .dock-tone:not([hidden]) + .dock-entry { flex: 1 1 0; }
+  .tube-limits li { grid-template-columns: 112px minmax(0, 1fr) 44px; }
+}
+
+.plate-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0 0 0 48px; color: var(--vellum-muted); font-size: 11.5px; }
+.plate-legend li { display: flex; align-items: center; gap: 7px; }
+/* The knob of a steady test signal. Its reading keeps its width, so the dock doesn't move with it. */
+.dock-tone > span:first-child { display: contents; }
+.dock-tone .hw-value { min-width: 8ch; white-space: nowrap; }
+.dock-tone[data-tone="harmonic"] .hw-value { min-width: 13ch; }
+.dock-tone[data-tone="twoTone"] .hw-value { min-width: 9ch; }
+@media (min-width: 1001px) {
+  /* The dock may take a second line with it: what goes there stays together, on the right. */
+  .dock-tone:not([hidden]) ~ .dock-cut { margin-left: auto; }
+  .dock-tone:not([hidden]) ~ .dock-meters { margin-left: 0; }
+}
+@media (min-width: 1001px) and (max-width: 1120px) {
+  .dock-tone:not([hidden]) + .dock-entry { margin-right: auto; }   /* the cab is on the second line, and PLAY stays on the left */
+}
+@media (min-width: 641px) and (max-width: 870px) {
+  /* The cab, the cuts and the meters share the second line. */
+  .lab-dock .hw-block.dock-cut, .lab-dock .dock-meters .hw-block:not(.hw-play) { padding-inline: 2px; gap: 5px; }
+}
+@media (max-width: 870px) {
+  /* A sine's frequency and where it goes in share a line, which has no room for their labels. */
+  .dock-tone[data-tone="sine"]:has(+ .dock-entry:not([hidden])) .hw-label, .dock-tone:not([hidden]) + .dock-entry .hw-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+.scope-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; margin: 8px 0 0; padding: 0 14px 0 48px; }
+.scope-readings { flex: 1 1 100%; display: grid; gap: 3px; color: var(--vellum-muted); font-size: 11.5px; }
+.scope-readings p { display: flex; align-items: baseline; gap: 7px; margin: 0; }
+.scope-readings p[hidden], .scope-readings svg[hidden] { display: none; }
+.scope-readings svg { flex: none; }
+.scope-tools { flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; }
+
+.front-wiring select {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font: inherit;
+  font-size: 13px;
+}
+
+.front-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
+.front-knobs .knob-dial { width: 52px; height: 52px; }
+.front-wiring { display: grid; gap: 4px; flex: 0 1 190px; min-width: 130px; }
+.front-wiring[hidden] { display: none; }
+.front-wiring [data-modified="true"] { border-color: var(--amber); }
+.front-feedback { display: grid; justify-items: start; gap: 5px; min-width: 200px; }   /* its note's longest, so the knobs after it stay put */
+.front-feedback .btn { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.front-feedback small { color: var(--vellum-muted); font-size: 11.5px; }
+.front-feedback small[data-modified="true"] { color: var(--amber); }
+.front-knobs .knob[data-disabled="true"] { opacity: 0.45; }
+.front-knobs .knob[data-disabled="true"] .knob-dial { cursor: default; }
+
+/* The preamp's channel, in the detailed amp control (src/lab/ui/amp-controls.js). */
+.amp-controls-choice { display: grid; justify-items: start; gap: 6px; }
+.amp-controls-choice[hidden] { display: none; }
+.amp-controls-choice p { margin: 0; color: var(--vellum-muted); font-size: 11.5px; }
+.amp-controls-switch .btn { flex: none; min-width: 132px; white-space: nowrap; }
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px 18px;
+  margin: 0;
+}
+.readouts dt { color: var(--vellum-muted); font-size: 11px; letter-spacing: 0.04em; }
+.readouts dd { margin: 2px 0 0; color: var(--vellum); font-size: 19px; line-height: 1.25; }
+.readouts dd small { display: block; color: var(--vellum-muted); font-size: 11.5px; }
+
+.readout-groups { display: grid; gap: 18px; align-content: start; }
+
+/* Percent of a tube's rating. Yellow and orange are common on stock amps; red is well past that. */
+[data-level="ok"] { --load: var(--signal-blue); }
+[data-level="yellow"] { --load: #e8cf4f; }
+[data-level="orange"] { --load: #f5822a; }
+[data-level="red"] { --load: #ec4a3b; }
+
+.tube-limits { max-width: 720px; }
+.tube-limits h3 { margin: 0 0 8px; font-weight: inherit; }
+.tube-limits ul { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.tube-limits li { display: grid; grid-template-columns: 136px minmax(0, 1fr) 48px; gap: 2px 10px; align-items: center; font-size: 12px; color: var(--vellum); }
+.tube-limits small { grid-column: 2 / -1; color: var(--vellum-muted); font-size: 11px; }
+.load-bar { position: relative; height: 10px; background: var(--navy-sunken); border: 1px solid var(--steel-soft); border-radius: 2px; }
+.load-fill { position: absolute; inset: 0 auto 0 0; background: var(--load); border-radius: 1px; }
+.load-fill[data-kind="top"] { opacity: 0.45; }
+.load-bar i { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--steel); }
+.load-bar i:first-of-type { width: 2px; background: var(--vellum-muted); }
+.load-value { text-align: right; font-size: 13px; }
+
+.rating-flags { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
+.rating-flags:empty { display: none; }
+.rating-flags li {
+  padding: 6px 10px;
+  background: var(--navy-sunken);
+  border-left: 3px solid var(--load, var(--steel));
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font-size: 12.5px;
+}
+
+.schematic .lbl-reading { fill: var(--signal-blue); }
+.electrode-glow { fill: none; stroke: var(--load); stroke-width: 11; stroke-linecap: round; opacity: 0; }
+.electrode[data-level]:not([data-level="ok"]) .electrode-glow { opacity: 0.42; }
+.electrode[data-level]:not([data-level="ok"]) .part { stroke: var(--load); stroke-width: 3.5; }
+.load-badge rect { fill: var(--load); }
+.load-badge text { fill: var(--navy); font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+
+.sound-note { margin: 0; color: var(--vellum-muted); font-size: 13px; }
+
+/* The output transformer's popover (ui/transformer-panel.js). */
+/* Tall enough to reach the site's header in a short window: over it, so its own close button stays in reach. */
+#chip-editor { z-index: 110; max-height: calc(100dvh - 16px); overflow-y: auto; }
+.ot-panel, .ot-group { display: grid; gap: 6px; }
+.ot-panel { gap: 12px; }
+.ot-field { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--vellum); }
+.ot-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  background: var(--navy-sunken);
+  border: 1px solid var(--steel);
+  border-radius: var(--radius-sm);
+  color: var(--vellum);
+  font: inherit;
+  text-align: right;
+}
+.ot-field[data-modified="true"], .ot-field[data-modified="true"] input { color: var(--amber); }
+.ot-field[data-modified="true"] input { border-color: var(--amber); }
+.ot-field input[aria-invalid="true"] { border-color: #e0604a; }
+.ot-taps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ot-taps .ot-field { grid-template-columns: minmax(0, 1fr); gap: 2px; text-align: center; }
+.ot-taps .ot-field input { padding: 4px 2px; text-align: center; }
+/* The tap the speaker is on: only its winding is in the circuit. */
+.ot-taps .ot-field:not([data-used="true"]) { opacity: 0.6; }
+.ot-hint { min-height: 4.4em; }
+.ot-panel .editor-foot .btn { flex: none; }
+
+/* The bias's popover (ui/bias-panel.js). */
+.bias-panel, .bias-idle { display: grid; gap: 10px; }
+.bias-idle { gap: 6px; }
+.bias-panel [hidden] { display: none; }
+.bias-share { font-size: 18px; line-height: 1.2; color: var(--vellum); }
+.bias-result { font-size: 12px; color: var(--vellum); }
+.bias-panel .editor-foot .btn { flex: none; margin-left: auto; }

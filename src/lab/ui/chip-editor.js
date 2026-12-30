@@ -70,24 +70,26 @@ export function createChipEditor(root) {
    * @param {() => Element} [o.getAnchor] re-resolve the anchor (after a rebuild)
    * @param {string} o.title
    * @param {string} [o.subtitle]
-   * @param {{label:string, value:any, pressed:boolean, stock:boolean}[]} o.options
+   * @param {{label:string, value:any, pressed:boolean, stock:boolean}[]} [o.options]
    * @param {(value:any) => void} o.onPick
    * @param {{placeholder:string, onSubmit:(text:string)=>string|null}} [o.custom]
    *        onSubmit returns an error message, or null on success
-   * @param {{value:string, options:{id:string,label:string,title?:string}[], onChange:(id:string)=>void}} [o.taper]
+   * @param {{value:string, options:{id:string,label:string,title?:string}[], onChange:(id:string)=>void, name?:string}} [o.taper]
+   *        `name` for a switch of another kind, picked with the popover open too
    * @param {() => void} [o.onReset]
    * @param {boolean} [o.isModified]      initial "differs from stock" state
    * @param {() => boolean} [o.getModified] live check, used after in-place edits
    * @param {() => void} [o.onClose]
    * @param {number} [o.columns]  of the options grid, for longer labels (four otherwise)
    * @param {boolean} [o.foot]    false: no default-value legend or reset, for a plain question
+   * @param {HTMLElement} [o.body]  the caller's own, in place of the options: what it edits, it edits with the popover open
    */
   function open(o) {
     if (state) close({ restoreFocus: false });
     state = { id: o.id, anchor: o.anchor, getAnchor: o.getAnchor, onClose: o.onClose };
     root.setAttribute("aria-label", o.title);
 
-    const grid = h("div", { class: "value-grid", role: "group", "aria-label": "Values" },
+    const grid = o.body ?? h("div", { class: "value-grid", role: "group", "aria-label": "Values" },
       ...o.options.map((opt) => h("button", {
         type: "button",
         "aria-pressed": String(opt.pressed),
@@ -140,7 +142,7 @@ export function createChipEditor(root) {
     let taperBlock = null;
     if (o.taper) {
       const taperOpts = o.taper.options;
-      const seg = h("div", { class: "segmented", role: "radiogroup", "aria-label": "Taper" });
+      const { name = "Taper" } = o.taper, seg = h("div", { class: "segmented", role: "radiogroup", "aria-label": name });
       const btns = taperOpts.map((t, idx) => {
         const on = t.id === o.taper.value;
         const pick = () => {
@@ -174,7 +176,7 @@ export function createChipEditor(root) {
         seg.append(btn);
         return btn;
       });
-      taperBlock = h("div", { class: "control-row" }, h("span", { class: "field-label" }, "Taper"), seg);
+      taperBlock = h("div", { class: "control-row" }, h("span", { class: "field-label" }, name), seg);
     }
 
     const foot = o.foot === false ? null : h("div", { class: "editor-foot" },
