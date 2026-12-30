@@ -137,9 +137,9 @@ export const ODS_PARTS = {
   powerCoupling: 0.1e-6, biasFeed: 220e3, gridStopper: 5.1e3,
   // 4 × 6L6GC at 440 V (≈ 437 V screens), the Twin's transformer (2k plate to
   // plate), 41 mA idle: 60 % of 30 W. `perSide` is the 50/100 switch.
-  // Every cab is taken as matched to its tap (the EVM12L 1x12, one 8 Ω driver,
-  // as on an 8 Ω tap: on the sheet's 4 Ω jack it would be a 2:1 mismatch), the
-  // feedback still from the 4 Ω tap: the plate load and the loop are the sheet's.
+  // Every cab is taken as matched to its tap (the EVM12L 2x12 is 4 Ω, on the
+  // sheet's 4 Ω jack), the feedback from the 4 Ω tap: the plate load and the
+  // loop are the sheet's.
   power: { bPlus: 440, screenV: 437, raa: 2e3, idleMa: 40.9 },
   // Feedback: 4.7k from the 4 Ω tap into 390 Ω; presence, a 2k pot (taper
   // unmarked: linear) in series with 1 µF across the 390 Ω.
@@ -267,13 +267,13 @@ export function odsPower(speaker, { rSource, presence, perSide }) {
 export const ODS_124 = {
   blocks: ["V1A", "STACK", "V1B", "MASTER", "PI", "POWER"],
   caption: "Stack early, from V1A's plate to V1B's grid (volume, stopper, V1B's own feedback); V1B drives the master, or the two OD stages, into the phase inverter",
-  bypassMakeupDb: 23.8,
+  bypassMakeupDb: 22.6,
   // master, presence: knob positions (0–10); perSide: 6L6s a side (2 = 100 W).
   // channel "od": the OD relay energized; odLevel, ratio: the Level and Ratio
   // knobs (0–10), out of the circuit on CLEAN. The master is the same on every level (one knob on the amp).
   levels: [
     { id: "clean", label: "CLEAN", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, default: true, makeupDb: -10.1 },
-    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.7, blocks: ODS_OD_BLOCKS },
+    { id: "od", label: "OD", channel: "od", odLevel: 2, ratio: ODS_RATIO, master: ODS_MASTER, presence: 4, perSide: 2, makeupDb: -7.1, blocks: ODS_OD_BLOCKS },
   ],
   controls: [
     { id: "level", label: () => "LEVEL", hint: "Second OD stage drive, loudness matched", idleHint: "OD only", when: (lv) => lv.channel === "od", at: (lv) => lv.odLevel, set: (v) => ({ odLevel: v }) },

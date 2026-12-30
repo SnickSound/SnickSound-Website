@@ -149,7 +149,7 @@ export const PRESETS = Object.freeze({
     maker: "Marshall",
     year: "1981–89",
     family: "british-crunch",
-    cab: "greenback-4x12",
+    cab: "g12t75-4x12",
     topology: "tmb",
     midWiring: "pot",
     source: "cf",
@@ -181,7 +181,7 @@ export const PRESETS = Object.freeze({
     maker: "Soldano",
     year: "1987+",
     family: "cascaded",
-    cab: "v30-4x12",
+    cab: "g12t75-4x12",
     topology: "tmb",
     midWiring: "pot",
     source: "cf",
@@ -216,7 +216,7 @@ export const PRESETS = Object.freeze({
     topology: "skyliner",
     source: "plate",
     rs: 34e3,
-    cab: "evm12l-1x12",
+    cab: "evm12l-2x12",
     output: { kind: "volume", label: "VOLUME", bright: true, brightOn: true, miller: true, millerOn: true },
     parts: {
       R1: { value: 250e3, taper: "A30" },
@@ -303,7 +303,7 @@ export const PRESETS = Object.freeze({
     year: "1957",
     family: "tweed-deluxe",
     topology: "tweed5e3",
-    cab: "deluxe-1x12",                // the lab's P12N 1×12 open back, for now (it shipped with a Jensen P12R)
+    cab: "deluxe-1x12",                // its own: a Jensen P12R
     output: { miller: true, millerOn: true },
     // The played input: off, the Bright channel's Hi input; on, the Normal channel's (topology-5e3.js
     // `drive`). The jumper: a cable from the played channel's Lo jack to the other channel's Hi.

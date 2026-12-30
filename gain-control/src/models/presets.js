@@ -6,6 +6,7 @@
  *  source: the label shown on the page
  *  topology: "gain", or "stack" for a gain control that is a tone stack and its volume (topologies.js)
  *  amp: its matching listening amp (amps.js)
+ *  cab: its cab, where it isn't that amp's
  *  bPlus: V1's supply (V), from which its μ and rp are solved
  *  loadShare: V1's AC plate load at 1 kHz, RP included, as a share of RP (v1.js): at Gain 5, or in
  *    the middle of its range over the knob where Gain moves it more
@@ -127,6 +128,7 @@ export const PRESETS = Object.freeze({
     source: "Based on the Mesa/Boogie Dual Rectifier",
     topology: "gain",
     amp: "slo100",
+    cab: "v30-4x12",
     nfb: false,
     bPlus: 402,
     loadShare: 0.55,
@@ -153,6 +155,7 @@ export const PRESETS = Object.freeze({
     source: "Modded Mesa/Boogie Dual Rectifier, voiced for a tighter low end",
     topology: "gain",
     amp: "slo100",
+    cab: "v30-4x12",
     nfb: false,
     bPlus: 402,
     loadShare: 0.77,

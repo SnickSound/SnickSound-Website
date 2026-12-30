@@ -6,10 +6,11 @@
 import { CABS, CLIPS, DEFAULT_CLIP, TEST_SIGNALS } from "../../../src/lab/audio/assets.js";
 import { toneKey } from "../../../src/lab/audio/generators.js";
 import { oversamplingFactor } from "../../../src/lab/dsp/snapshot-chain.js";
-import { CAB_SPECS } from "../../../src/lab/models/cabs.js";
+import { CAB_SPECS, DEFAULT_MIC } from "../../../src/lab/models/cabs.js";
 import { createCabSelect } from "../../../src/lab/ui/cab-select.js";
 import { segmented } from "../../../src/lab/ui/controls.js";
 import { createInputSelect } from "../../../src/lab/ui/input-select.js";
+import { createMicSelect } from "../../../src/lab/ui/mic-select.js";
 import { createPickupSelect } from "../../../src/lab/ui/pickup-select.js";
 import { createTransport } from "../../../src/lab/ui/transport.js";
 import { createLabAudio } from "../audio/lab-audio.js";
@@ -45,6 +46,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onTune, onEntry,
   const learnt = new Set();
   /** The cab the stage is loaded by: with the cab off, the last one. */
   let loadedBy = cabOf("jcm800");
+  let mic = DEFAULT_MIC;
 
   const transport = createTransport({
     el: {
@@ -58,12 +60,14 @@ export function createPlayer({ toast, editor, onTrace, onInput, onTune, onEntry,
     ...transport.hooks,
     onError: (message) => toast(message),
     onClipReset: (id) => { pickup.dismiss(); input.syncClipSelect(id); choose(id); },
-    onCabReset: (id) => { cabs.reset(id); load(id); },
+    onCabReset: (id) => { cabs.reset(id); picked(id); },
     onMessage: (message) => { if (message.type === "trace" && audio.state === "playing") onTrace({ ...message, of: `${audio.playingId} ${message.changes}` }); },
   });
   transport.attach(audio);
 
-  const cabs = createCabSelect({ select: $("cab-select"), fileInput: $("cab-file"), audio, cabs: CABS, toast, onPick: load });
+  const cabs = createCabSelect({ select: $("cab-select"), fileInput: $("cab-file"), audio, cabs: CABS, toast, mic: () => mic, onPick: picked });
+  const micSelect = createMicSelect({ select: $("mic-select"), onPick: (at) => { mic = at; audio.setCab(audio.cabId, mic); } });
+  micSelect.show({ cab: loadedBy, mic });
   const pickup = createPickupSelect({
     block: $("pickup-block"), select: $("pickup-select"), clipSelect: $("clip-select"), editor, audio, clips: CLIPS, currentClip: () => clip,
     effect: "It sets how hard the clip drives V1.",
@@ -94,6 +98,11 @@ export function createPlayer({ toast, editor, onTrace, onInput, onTune, onEntry,
   function feed() {
     $("entry-block").hidden = !hasEntries();
     if (shown) audio.setStack(frontFor(shown), stageAt.bind(null));
+  }
+
+  function picked(id) {
+    micSelect.show({ cab: id, mic });
+    load(id);
   }
 
   function load(id) {
@@ -143,6 +152,7 @@ export function createPlayer({ toast, editor, onTrace, onInput, onTune, onEntry,
     useCabOf(id) {
       loadedBy = cabOf(id);
       cabs.set(loadedBy);
+      micSelect.show({ cab: loadedBy, mic });
     },
     /** Plays the stage on the page: { config, controls, preamp, bench, fullV }, `preamp` a state of models/preamps.js, `fullV` as `stageSpec`'s. */
     show(next) {

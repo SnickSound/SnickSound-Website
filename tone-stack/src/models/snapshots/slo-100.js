@@ -47,7 +47,7 @@ export const SLO_PARTS = {
   mixShunt: 330e3, v4bStopper: 220e3,
   v4b: { rl: 220e3, rk: 1.8e3, ck: 1e-6 },
   piCoupling: 47e-9, gridLeak: 220e3,
-  gridStopper: 1.5e3,
+  gridStopper: 2.2e3,
   // Supply nodes: V1 (V1B, V1A) 359 V, V2 (V2A, V2B) 350 V, V4 (V4B and
   // V4A follower) 378 V, shared with PI; 100k follower cathode, ≈ 65k stack load.
   bPlusV1: 359, bPlusV2: 350, bPlusV4: 378, bPlusPi: 378,
@@ -222,7 +222,7 @@ const SLO_NORMAL_MASTER = "NORMAL MASTER";
 export const SLO_100 = {
   blocks: ["V1B", "GAIN", "V2A", "V2B", "V4B", "CF", "STACK", "PI", "POWER"],
   caption: "Normal or overdrive channel into V4B and its cathode follower; the stack feeds the masters and the phase inverter",
-  bypassMakeupDb: 24.9,
+  bypassMakeupDb: 24.6,
   bright: {
     title: (lv) => (lv.channel === "od"
       ? "1 nF bright cap on the OD Gain pot: more treble into the overdrive."
@@ -231,9 +231,9 @@ export const SLO_100 = {
   // channel: the path after V1B. mode: the Normal channel's Crunch switch.
   // vol: the Normal Volume, gain: the OD Volume (knob positions, audio taper).
   levels: [
-    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -5.9, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -13.8, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
-    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -15.2 },
+    { id: "clean", label: "CLEAN", channel: "normal", mode: "clean", vol: 6.5, makeupDb: -7.6, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "crunch", label: "CRUNCH", channel: "normal", mode: "crunch", vol: 6.5, makeupDb: -14.0, blocks: SLO_NORMAL_BLOCKS, masterLabel: SLO_NORMAL_MASTER },
+    { id: "od", label: "OD", channel: "od", gain: 5, default: true, makeupDb: -15.4 },
   ],
   controls: [
     {

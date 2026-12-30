@@ -8,9 +8,11 @@ import { complexSolveInPlace } from "../../../src/lab/dsp/linalg.js";
 /** The speaker's own impedance at `hz` (Ω), as `load` in models/stage-circuit.js has it. */
 export function speakerZ(s, hz) {
   if (s.ohms) return [s.ohms, 0];
-  const w = 2 * Math.PI * hz, rm = (s.reOhm * s.qms) / s.qes, x = w / (2 * Math.PI * s.fHz) - (2 * Math.PI * s.fHz) / w;
-  const coil = div([0, w * s.leH * s.rlOhm], [s.rlOhm, w * s.leH]), cone = div([rm, 0], [1, s.qms * x]);
-  return [s.reOhm + coil[0] + cone[0], coil[1] + cone[1]];
+  const w = 2 * Math.PI * hz;
+  return [...s.coils, ...s.resonances].reduce(([a, b], { r, l, c = 0 }) => {
+    const [x, y] = div([1, 0], [1 / r, w * c - 1 / (w * l)]);
+    return [a + x, b + y];
+  }, [s.reOhm, 0]);
 }
 
 const div = ([a, b], [c, d]) => { const m = c * c + d * d; return [(a * c + b * d) / m, (b * c - a * d) / m]; };

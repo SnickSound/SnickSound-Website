@@ -139,10 +139,10 @@ export const DRIVES = Object.freeze({
     feedback: loop(JCM800_PARTS.feedback, { presence: rheostat(JCM800_PARTS.presence, 5) }),
     source: JCM800_ESTIMATES.stackOut, master: { pot: JCM800_ESTIMATES.masterTrack, taper: JCM800_ESTIMATES.masterTaper, at: 3 },
   }),
-  // The revised 1996 drawing: 2.2k stoppers, taken as one a tube like its 475 Ω screen resistors (the snapshot has 1.5k).
+  // The revised 1996 drawing: 2.2k stoppers, taken as one a tube like its 475 Ω screen resistors.
   slo100: drive({
     inverter: ltp(SLO_PARTS.pi, { into: 20e-9, second: 0.1e-6, across: 47e-12 }), node: { volts: SLO_PARTS.bPlusPi, feed: 10e3, filter: 40e-6 },
-    coupling: SLO_PARTS.piCoupling, leak: SLO_PARTS.gridLeak, stopper: 2.2e3, filter: 50e-6,
+    coupling: SLO_PARTS.piCoupling, leak: SLO_PARTS.gridLeak, stopper: SLO_PARTS.gridStopper, filter: 50e-6,
     feedback: loop(SLO_PARTS.feedback, { presence: rheostat(SLO_PARTS.presence, 5), depth: Object.freeze({ pot: 1e6, taper: "A", cap: SLO_PARTS.depth.cap, at: 0 }) }),
     source: SLO_ESTIMATES.stackOut, master: { pot: SLO_ESTIMATES.masterTrack, taper: SLO_ESTIMATES.masterTaper, at: 5 },
   }),

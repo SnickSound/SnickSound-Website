@@ -16,6 +16,8 @@
  * `eqStages` gives H exactly, as first- and second-order stages (snapshot-chain.js).
  */
 
+import { multiply, rootsOf } from "../../../src/lab/dsp/polynomial.js";
+
 const FEED = 3.32e3, TRACK = 50e3;
 
 /** In signal order: the panel's name and the parts, from which each band's true centre follows (88, 372, 723, 1576 and 4823 Hz). */
@@ -41,40 +43,17 @@ function sliderAt({ r }, db) {
 
 /** Frequencies in units of 1 kHz keep the polynomials' coefficients near each other. */
 const W0 = 2 * Math.PI * 1000;
-const mul = (a, b) => { const out = new Array(a.length + b.length - 1).fill(0); a.forEach((x, i) => b.forEach((y, j) => { out[i + j] += x * y; })); return out; };
 
 /** 1 + RF·Σ share·Y over the bands' common denominator, highest power first, its first coefficient 1. */
 function polynomial(bands, share) {
   const own = bands.map(({ z, l, c }) => [1, (z * c) / (l * c * W0), 1 / (l * c * W0 * W0)]);
-  const product = (skip) => own.reduce((p, q, i) => (i === skip ? p : mul(p, q)), [1]);
+  const product = (skip) => own.reduce((p, q, i) => (i === skip ? p : multiply(p, q)), [1]);
   const sum = product(-1);
   bands.forEach((band, i) => {
     // s·C / (LC) over the band's own quadratic.
     product(i).forEach((v, j) => { sum[j + 1] += ((FEED * share(band.x)) / (band.l * W0)) * v; });
   });
   return sum;
-}
-
-/** The complex roots of a polynomial, highest power first with a first coefficient of 1 (Aberth's iteration). */
-function rootsOf(p) {
-  const n = p.length - 1;
-  let z = Array.from({ length: n }, (_, k) => { const r = 0.05 * 200 ** (k / (n - 1)), a = 1.9 + 0.01 * k; return [r * Math.cos(a * (k % 2 ? -1 : 1)), r * Math.sin(a * (k % 2 ? -1 : 1))]; });
-  for (let it = 0; it < 200; it++) {
-    let step = 0;
-    z = z.map(([x, y], k) => {
-      let f = [1, 0], d = [0, 0];
-      for (let i = 1; i <= n; i++) { d = [d[0] * x - d[1] * y + f[0], d[0] * y + d[1] * x + f[1]]; f = [f[0] * x - f[1] * y + p[i], f[0] * y + f[1] * x]; }
-      const m = d[0] ** 2 + d[1] ** 2, q = m ? [(f[0] * d[0] + f[1] * d[1]) / m, (f[1] * d[0] - f[0] * d[1]) / m] : [0, 0];
-      let s = [0, 0];
-      z.forEach(([u, v], j) => { if (j !== k) { const a = x - u, b = y - v, h = a * a + b * b; s = [s[0] + a / h, s[1] - b / h]; } });
-      const e = [1 - (q[0] * s[0] - q[1] * s[1]), -(q[0] * s[1] + q[1] * s[0])], h = e[0] ** 2 + e[1] ** 2;
-      const w = [(q[0] * e[0] + q[1] * e[1]) / h, (q[1] * e[0] - q[0] * e[1]) / h];
-      step = Math.max(step, Math.hypot(...w) / Math.hypot(x, y));
-      return [x - w[0], y - w[1]];
-    });
-    if (step < 1e-14) break;
-  }
-  return z;
 }
 
 /** A polynomial as quadratics s² + s·ω/q + ω², by rising ω: conjugate roots together, real ones two by two. @returns {{ hz: number, q: number }[]} */

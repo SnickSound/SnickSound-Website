@@ -1,4 +1,4 @@
-/** Dependency-free seeded PRNG and in-place radix-2 FFT (for cab-ir.js and test generators). */
+/** Dependency-free seeded PRNG and in-place radix-2 FFT (for the test signals' generators). */
 
 export function mulberry32(seed) {
   let a = seed >>> 0;

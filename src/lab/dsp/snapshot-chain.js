@@ -216,16 +216,17 @@ const tilt = (zeroHz, poleHz, fs) => {
  * Second-order resonance from
  *   H(s) = (s² + s·ω0/qn + ω0²) / (s² + s·ω0/qd + ω0²),
  * unity far from ω0 and qd/qn at it (a boost when qd > qn). Bilinear,
- * prewarped at ω0 (transposed direct form II).
+ * prewarped at ω0 (transposed direct form II). `zeroHz` puts the numerator at
+ * another frequency than `hz`, still unity at DC.
  */
 class Resonance {
-  constructor(hz, qn, qd, fs) {
-    const w0 = 2 * Math.PI * Math.min(hz, fs / 4);
-    const K = w0 / Math.tan(w0 / (2 * fs)), K2 = K * K, w2 = w0 * w0;
+  constructor(hz, qn, qd, fs, zeroHz = hz) {
+    const w0 = 2 * Math.PI * Math.min(hz, fs / 4), wn = 2 * Math.PI * Math.min(zeroHz, fs / 4);
+    const K = w0 / Math.tan(w0 / (2 * fs)), K2 = K * K, w2 = w0 * w0, n2 = wn * wn, g = w2 / n2;
     const a0 = K2 + (K * w0) / qd + w2;
-    this.b0 = (K2 + (K * w0) / qn + w2) / a0;
-    this.b1 = (2 * (w2 - K2)) / a0;
-    this.b2 = (K2 - (K * w0) / qn + w2) / a0;
+    this.b0 = (g * (K2 + (K * wn) / qn + n2)) / a0;
+    this.b1 = (g * (2 * (n2 - K2))) / a0;
+    this.b2 = (g * (K2 - (K * wn) / qn + n2)) / a0;
     this.a1 = (2 * (w2 - K2)) / a0;
     this.a2 = (K2 - (K * w0) / qd + w2) / a0;
     this.s1 = 0; this.s2 = 0;
@@ -1169,7 +1170,7 @@ function buildStage(def, fs, supplier) {
     case "lp": return lowPass(def.hz, fs);
     case "shelf": return lowShelf(def.hz, def.dcDb, fs);
     case "tilt": return tilt(def.zeroHz, def.poleHz, fs);
-    case "resonance": return new Resonance(def.hz, def.qn, def.qd, fs);
+    case "resonance": return new Resonance(def.hz, def.qn, def.qd, fs, def.zeroHz);
     case "shape":
       if (def.family) {
         if (def.adaa || def.supply || def.curve || !def.family.cathodes) throw new Error("a curve family is a plain shape with its drift");

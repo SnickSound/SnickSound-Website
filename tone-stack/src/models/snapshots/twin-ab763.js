@@ -112,13 +112,13 @@ export function twinPower(speaker, rSource) {
 export const TWIN_AB763 = {
   blocks: ["V1A", "STACK", "V1B", "PI", "POWER"],
   caption: "Stack early, driven from V1A's plate; the volume drives V1B, then the 220k mixer feeds the phase inverter",
-  bypassMakeupDb: 27.6,
+  bypassMakeupDb: 26.6,
   // input: the guitar's level at V1A's grid. channel: the path after the volume.
   levels: [
-    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -9.3 },
-    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -11.2 },
+    { id: "lo", label: "LO INPUT", input: TWIN_PARTS.loInput, channel: "normal", makeupDb: -10.4 },
+    { id: "hi", label: "HI INPUT", input: 1, channel: "normal", default: true, makeupDb: -12.1 },
     {
-      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -14.6,
+      id: "vibrato", label: "VIBRATO", input: 1, channel: "vibrato", makeupDb: -14.7,
       blocks: ["V2A", "STACK", "V2B", "V4B", "PI", "POWER"],
     },
   ],

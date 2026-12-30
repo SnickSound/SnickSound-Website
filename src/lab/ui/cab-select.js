@@ -10,10 +10,11 @@ const UPLOAD = "__upload_cab__";
  * @param {HTMLInputElement} o.fileInput
  * @param {Object} o.audio
  * @param {readonly {id: string, label: string}[]} o.cabs
+ * @param {() => string} o.mic  where the mic sits, for the cabs that have a choice
  * @param {(id: string) => void} o.onPick  a cab picked in the menu, or loaded; before the audio switches
  * @param {(text: string) => void} o.toast
  */
-export function createCabSelect({ select, fileInput, audio, cabs, onPick, toast }) {
+export function createCabSelect({ select, fileInput, audio, cabs, mic, onPick, toast }) {
   for (const c of cabs) select.append(new Option(c.label, c.id));
   select.append(new Option("+ Load custom IR…", UPLOAD));
   const option = (id) => [...select.options].find((o) => o.value === id);
@@ -38,7 +39,7 @@ export function createCabSelect({ select, fileInput, audio, cabs, onPick, toast 
       return;
     }
     show(id);
-    audio.setCab(id);
+    audio.setCab(id, mic());
     onPick(id);
   });
   fileInput.addEventListener("change", () => {
@@ -55,7 +56,7 @@ export function createCabSelect({ select, fileInput, audio, cabs, onPick, toast 
   return {
     has: (id) => !!option(id) && id !== UPLOAD,
     /** Shows and plays a cab without calling `onPick`. */
-    set(id) { show(id); audio.setCab(id); },
+    set(id) { show(id); audio.setCab(id, mic()); },
     /** The user's IR couldn't be used: `id` plays instead. The slot goes, or keeps the IR before it. */
     reset(id) {
       const label = audio.cabLabel(USER_IR_ID);

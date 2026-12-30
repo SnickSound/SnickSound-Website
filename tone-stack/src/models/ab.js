@@ -2,7 +2,7 @@
  * A/B comparison: two sides (A and B), where the active side is heard/edited
  * and the other is plotted/marked on the schematic. Until engaged (selected or
  * copied), B follows A. Each side stores config, per-family drive, per-preset
- * amp Bright state, the amp's own knobs, cab id, and makeup trim; INPUT, Output Level, phase view,
+ * amp Bright state, the amp's own knobs, cab id, mic position, and makeup trim; INPUT, Output Level, phase view,
  * and Amp bypass are shared.
  */
 
@@ -13,7 +13,7 @@ import {
 import { FAMILIES, fullName } from "./presets.js";
 import { MAKEUP_TRIM, clampTrim } from "../../../src/lab/models/makeup.js";
 import { ampBrightStock, ampSettings, defaultLevel, hasAmpBright } from "./snapshots.js";
-import { DEFAULT_CAB } from "../../../src/lab/models/cabs.js";
+import { DEFAULT_CAB, DEFAULT_MIC, micsDiffer } from "../../../src/lab/models/cabs.js";
 
 export const SIDES = Object.freeze(["a", "b"]);
 
@@ -24,6 +24,7 @@ export const SIDES = Object.freeze(["a", "b"]);
  * @property {Object<string, boolean>} ampBright  the amp's Bright switch by preset id (absent: its default)
  * @property {Object<string, number>} settings  the amp's own knobs (`ampControls`) moved from the drive level's positions
  * @property {string} cab
+ * @property {string} mic  where the cab's mic sits (`MICS`): kept from one cab, or preset, to another
  * @property {number} makeupTrimDb  playback gain over the calibrated makeup (dB, `MAKEUP_TRIM`)
  */
 
@@ -49,13 +50,13 @@ export function presetCab(presetId) {
 export { MAKEUP_TRIM, clampTrim };
 
 export function newSide(config = configFromPreset(), cab = presetCab(config.preset)) {
-  return { config, drive: defaultDrives(), ampBright: {}, settings: {}, cab, makeupTrimDb: 0 };
+  return { config, drive: defaultDrives(), ampBright: {}, settings: {}, cab, mic: DEFAULT_MIC, makeupTrimDb: 0 };
 }
 
 export function cloneSide(side) {
   return {
     config: cloneConfig(side.config), drive: { ...side.drive }, ampBright: { ...side.ampBright },
-    settings: { ...side.settings }, cab: side.cab, makeupTrimDb: side.makeupTrimDb,
+    settings: { ...side.settings }, cab: side.cab, mic: side.mic, makeupTrimDb: side.makeupTrimDb,
   };
 }
 
@@ -176,7 +177,7 @@ export function sameStack(a, b) {
 
 export function sameSide(a, b) {
   return sameStack(a.config, b.config) && levelOfSide(a) === levelOfSide(b)
-    && !ampSettingsDiffer(a, b) && a.cab === b.cab && a.makeupTrimDb === b.makeupTrimDb;
+    && !ampSettingsDiffer(a, b) && a.cab === b.cab && !micsDiffer(a, b) && a.makeupTrimDb === b.makeupTrimDb;
 }
 
 /**
@@ -205,12 +206,13 @@ export function differences(cfg, other) {
 }
 
 /**
- * What differs around the stack: "cab", and "level", the drive level, compared only on the same amp.
+ * What differs around the stack: "cab", its "mic", and "level", the drive level, compared only on the same amp.
  * @returns {Set<string>}
  */
 export function rigDifferences(a, b) {
   const out = new Set();
   if (a.cab !== b.cab) out.add("cab");
+  if (micsDiffer(a, b)) out.add("mic");
   if (a.config.preset === b.config.preset && levelOfSide(a) !== levelOfSide(b)) out.add("level");
   return out;
 }

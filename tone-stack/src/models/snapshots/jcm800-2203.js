@@ -120,10 +120,10 @@ export const JCM800_2203 = {
   // input: the jack. gain: the GAIN knob's position (0–10, audio taper).
   levels: [
     {
-      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -5.7,
+      id: "lo", label: "LO", input: "lo", gain: 8, makeupDb: -7.3,
       blocks: ["GAIN", "V1B", "V2A", "CF", "STACK", "PI", "POWER"],
     },
-    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -12.7 },
+    { id: "hi-low", label: "HI LOW", input: "hi", gain: 4.5, makeupDb: -12.6 },
     { id: "hi-high", label: "HI HIGH", input: "hi", gain: 7.5, default: true, makeupDb: -14.4 },
   ],
   controls: [

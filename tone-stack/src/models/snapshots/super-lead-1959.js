@@ -118,7 +118,7 @@ export const SUPER_LEAD_1959 = {
   // vol: both volume pots' wiper position (share of the track).
   // lead: the Lead channel's share of the mix (0.5 = as wired).
   levels: [
-    { id: "clean", label: "CLEAN", vol: 0.015, lead: 0.2, makeupDb: -9.0 },
+    { id: "clean", label: "CLEAN", vol: 0.015, lead: 0.2, makeupDb: -9.1 },
     { id: "crunch", label: "CRUNCH", vol: 0.05, lead: 0.35, default: true, makeupDb: -13.0 },
     { id: "cranked", label: "CRANKED", vol: 0.35, lead: 0.5, makeupDb: -15.1 },
   ],

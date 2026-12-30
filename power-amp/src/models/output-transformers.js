@@ -31,15 +31,15 @@ export const OUTPUT_TRANSFORMERS = Object.freeze({
     sides: 2, dcA: 0.08, secondary: { 8: 0.55 },
     primaries: { 8500: { winding: [182, 238], lm: 75, ll: 32.5e-3, cp: 280e-12 } },
   }),
-  // The AC30's: estimates on a paper-wound 30 W unit's winding resistances.
+  // The AC30's: Hammond 1750V, its secondaries' resistances estimates. `cp`: from its phase, −14° at 30 kHz on the 8 Ω tap.
   pp30: unit({
     sides: 2, dcA: 0.15, secondary: { 8: 0.18, 16: 0.26 },
-    primaries: { 4000: { winding: [70.3, 70.37], lm: 22, ll: 5.14e-3, cp: 1.2e-9 } },
+    primaries: { 4000: { winding: [70.3, 70.37], lm: 22, ll: 5.14e-3, cp: 0.3e-9 } },
   }),
-  // The 5F6-A's: estimates.
+  // The 5F6-A's: Hammond 1750K's leakage, and the capacitance its phase gives (−8° at 30 kHz); the rest estimates.
   pp45: unit({
     sides: 2, dcA: 0.14, secondary: { 2: 0.12, 4: 0.18, 8: 0.27 },
-    primaries: { 4000: { winding: [51.5, 53.5], lm: 28, ll: 14e-3, cp: 1.8e-9 } },
+    primaries: { 4000: { winding: [51.5, 53.5], lm: 28, ll: 3.34e-3, cp: 0.15e-9 } },
   }),
   // The 100 W Marshalls': a Hammond 1750U-class unit.
   pp100: unit({

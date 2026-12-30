@@ -22,6 +22,7 @@
  *   lb, de, eq    its Lead Bright, Deep and EQ switches, 0 or 1
  *   nf            its NFB switch, 0 or 1, on the amps that have one
  *   cab           cab, when not the preset's
+ *   mic           its mic position, when not Medium
  *   mk            makeup trim (dB)
  *   pd            the pedal in front of V1
  *   ps            its switch, 0 when it is off
@@ -43,7 +44,8 @@ import { AMP_IDS } from "../models/amps.js";
 import { EQ_BANDS, EQ_RANGE_DB } from "../models/graphic-eq.js";
 import { DEFAULT_PEDAL, PEDAL_IDS, PEDAL_STEP, stockKnobs } from "../models/pedals.js";
 import { BYPASS, cloneSide, defaultCab, matchingAmp, newLab, newSide, nfbApplies, pedalKnobs, sameSide, setAmp, setPedal, setTrim, settingsOf, stockSettings } from "../models/sides.js";
-import { CABS, CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../../src/lab/audio/assets.js";
+import { CLIPS, TEST_SIGNALS, USER_IR_ID } from "../../../src/lab/audio/assets.js";
+import { DEFAULT_MIC, hasMics, linkedCab, linkedMic } from "../../../src/lab/models/cabs.js";
 import { TAPERS } from "../../../src/lab/models/tapers.js";
 import { parseValue, encodeValue } from "../../../src/lab/models/units.js";
 
@@ -89,6 +91,7 @@ function writeSide(q, prefix, side) {
   for (const s of settingsOf(side)) if (side.settings[s] !== stockAmp[s]) set(SETTING_KEYS[s], Number(side.settings[s]));
   if (side.settings.nfb !== stockAmp.nfb) set(NFB_KEY, side.settings.nfb ? 1 : 0);
   if (side.cab !== defaultCab(side) && side.cab !== USER_IR_ID) set("cab", side.cab);
+  if (side.mic !== DEFAULT_MIC && hasMics(side.cab)) set("mic", side.mic);
   if (side.makeupTrimDb) set("mk", side.makeupTrimDb);
   const { on, id } = side.pedal, stock = stockKnobs(id), turned = Object.entries(pedalKnobs(side)).filter(([k, v]) => v !== stock[k]);
   if (on || id !== DEFAULT_PEDAL || turned.length) {
@@ -134,8 +137,8 @@ function readSide(q, prefix, fallbackPreset) {
     side.settings[s] = typeof now === "boolean" ? switchIn(text) ?? now : Math.round(numberIn(text, min, max) ?? now);
   }
   if (nfbApplies(side)) side.settings.nfb = switchIn(get(NFB_KEY)) ?? side.settings.nfb;
-  const cab = get("cab");
-  side.cab = cab !== USER_IR_ID && CABS.some((c) => c.id === cab) ? cab : defaultCab(side);
+  side.cab = linkedCab(get("cab")) ?? defaultCab(side);
+  side.mic = linkedMic(get("mic"));
   setTrim(side, numberIn(get("mk"), -Infinity, Infinity) ?? 0);
   if (PEDAL_IDS.includes(get(PEDAL_KEY))) {
     setPedal(side, get(PEDAL_KEY));

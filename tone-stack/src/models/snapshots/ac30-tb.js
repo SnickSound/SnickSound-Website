@@ -148,7 +148,7 @@ export function ac30Power(speaker, cut) {
 export const AC30_TOP_BOOST = {
   blocks: ["V1", "VOL", "TB", "CF", "STACK", "PI", "POWER"],
   caption: "Top Boost: a gain stage and a cathode follower drive the stack, which feeds the phase inverter; no global feedback",
-  bypassMakeupDb: 24.2,
+  bypassMakeupDb: 24.3,
   // volume: VR2's knob (0–10, 30A); cut: VR3's resistance (250K at its least cut). Volume and
   // Cut set by ear, VR3 at 124K on all three (about half its resistance, near the least cut;
   // the stack's CM is computed there). On Strat peaks, dB past each stage's knee
@@ -159,9 +159,9 @@ export const AC30_TOP_BOOST = {
   // No feedback: the plates pass their knee on the speaker's resonance first. Makeups from
   // `npm run voicing`.
   levels: [
-    { id: "clean", label: "CLEAN", volume: 0.33, cut: 124e3, makeupDb: -12.2 },
+    { id: "clean", label: "CLEAN", volume: 0.33, cut: 124e3, makeupDb: -11.3 },
     { id: "chime", label: "CHIME", volume: 0.8, cut: 124e3, default: true, makeupDb: -15.4 },
-    { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.4 },
+    { id: "cranked", label: "CRANKED", volume: 4, cut: 124e3, makeupDb: -18.5 },
   ],
   // Cut: 0 is VR3's whole track (the least cut), 25K half way. The stack keeps the levels' `CM`.
   controls: [

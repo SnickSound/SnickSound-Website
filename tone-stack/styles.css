@@ -283,6 +283,7 @@
   cursor: pointer;
 }
 .hw-select:hover { border-color: var(--vellum-muted); }
+.hw-select:disabled { opacity: 0.45; cursor: default; border-color: var(--steel); }
 
 .meter {
   position: relative;
@@ -1274,6 +1275,8 @@
   .wide-only { display: none; }
 }
 
+/* Where the cab's mic sits. */
+.dock-mic { flex: none; }
 /* The cab's lock: a light and its word, a padlock alone on a phone. */
 .dock-lock { flex: none; }
 .dock-lock svg { display: none; width: 15px; height: 15px; }
@@ -1329,9 +1332,9 @@
     max-width: none;
   }
   .lab .dock-lock { justify-content: center; width: 30px; min-height: 27px; padding: 0; }
-  /* INPUT gives the lock half its room, so both menus stay the same width. PICKUP takes the cab's place beside it. */
-  .dock-input, .dock-pickup { flex-basis: calc(50% - 22px); }
-  .dock-cab { flex-basis: calc(50% + 14px); }
+  /* INPUT, and PICKUP beside it when it is there; the cab, its mic and its lock on a line of their own. */
+  .dock-cab { order: 4; flex-basis: 100%; }
+  .dock-cab .dock-mic { flex: none; }
   .dock-lock svg { display: block; }
   .dock-lock .led, .dock-lock-text { display: none; }
   /* Its own line, under PLAY and the meters. */
@@ -1345,7 +1348,8 @@
 /* The listening amp's settings (src/lab/ui/amp-controls.js), in any lab. */
 .lab .btn[data-differs="true"],
 .segmented[data-differs="true"],
-.hw-block[data-differs="true"] .hw-select { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
+.hw-block[data-differs="true"] .hw-select:not(.dock-mic),
+.dock-mic[data-differs="true"] { border-color: var(--signal-blue); box-shadow: 0 0 0 1px var(--signal-blue); }
 .lab .btn[data-modified="true"] { color: var(--amber); }
 @media (hover: hover) {
   .lab .btn[data-modified="true"]:hover:not(:disabled) { color: var(--navy); }

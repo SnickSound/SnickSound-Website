@@ -48,8 +48,8 @@ const PLEXI_CHANNELS = Object.freeze(["normal", "lead"]);
 
 export const FRONT_ENDS = Object.freeze(Object.keys(REPLACED));
 
-/** The cab each single-ended amp plays through: the lab has no 1×8 for the 5F1 and the 5F2-A. */
-const SINGLE_CABS = Object.freeze({ "5f1": "deluxe-1x12", "5f2a": "deluxe-1x12", "5f1hw": "deluxe-1x12", axp1: "deluxe-1x12" });
+/** The cab each single-ended amp plays through. */
+const SINGLE_CABS = Object.freeze({ "5f1": "champ-1x8", "5f2a": "champ-1x8", "5f1hw": "deluxe-1x12", axp1: "deluxe-1x12" });
 
 /** The cab each amp is voiced with. */
 export const cabOf = (id) => SINGLE_CABS[id] ?? (isGainControl(id) ? ampCab(GAIN_CONTROL_AMPS[id]) : PRESETS[id].cab);

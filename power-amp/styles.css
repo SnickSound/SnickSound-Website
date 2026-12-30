@@ -19,7 +19,7 @@
   #plate-canvas, #scope-canvas { height: 320px; }
   .front-knobs .front-wiring { flex-basis: 130px; }
   .lab-preset-field { flex-wrap: wrap; }
-  .dock-entry { order: 4; flex: 1 1 100%; }   /* under INPUT and CAB, which stay side by side */
+  .dock-entry { order: 4; flex: 1 1 100%; }   /* between INPUT and CAB */
   .dock-entry .segmented { flex: 1; }
   .dock-entry .segmented button { flex: 1; }
   .dock-tone { order: 4; min-height: 30px; padding: 0; gap: 6px; }

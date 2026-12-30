@@ -7,10 +7,11 @@
 
 import { cloneConfig, configFromPreset } from "./config.js";
 import { PRESETS } from "./presets.js";
-import { STOCK_SETTINGS, ampCab, ampMiller, ampSettings, hasNfbSwitch } from "./amps.js";
-import { audioSpec } from "./audio-spec.js";
+import { STOCK_SETTINGS, ampMiller, ampSettings, hasNfbSwitch } from "./amps.js";
+import { audioSpec, ownCab } from "./audio-spec.js";
 import { DEFAULT_PEDAL, PEDAL_IDS, stockKnobs } from "./pedals.js";
 import { differences, modCount, resetPart, sameNetwork } from "./parts.js";
+import { DEFAULT_MIC, micsDiffer } from "../../../src/lab/models/cabs.js";
 import { clampTrim } from "../../../src/lab/models/makeup.js";
 import { DEFAULT_PICKUP } from "../../../src/lab/models/pickups.js";
 
@@ -34,6 +35,7 @@ export const BYPASS = "bypass";
  * @property {string} amp  a listening amp (amps.js), or `BYPASS`
  * @property {typeof STOCK_SETTINGS & { nfb: boolean }} settings  every amp's own. `nfb`: the feedback closed, on the amps with a switch for it
  * @property {string} cab
+ * @property {string} mic  where the cab's mic sits (`MICS`): kept from one cab, or preset, to another
  * @property {number} makeupTrimDb
  * @property {Pedal} pedal  a new preset keeps it, as a guitarist's own
  */
@@ -51,8 +53,8 @@ export const BYPASS = "bypass";
 
 export const matchingAmp = (preset) => PRESETS[preset].amp;
 
-/** The cab goes with the preset: its own amp's, whatever amp plays. */
-export const defaultCab = ({ config }) => ampCab(matchingAmp(config.preset));
+/** The cab goes with the preset: its own, whatever amp plays. */
+export const defaultCab = ({ config }) => ownCab(config.preset, matchingAmp(config.preset));
 
 /** How the preset's own amp plays: its feedback closed, but for the Dual Rectifiers. */
 export const stockSettings = (preset) => ({ ...STOCK_SETTINGS, nfb: PRESETS[preset].nfb ?? true });
@@ -70,7 +72,7 @@ const clonePedal = ({ on, id, knobs }) => ({ on, id, knobs: Object.fromEntries(O
 
 export function newSide(preset) {
   const config = configFromPreset(preset), amp = matchingAmp(config.preset);
-  return { config, amp, settings: stockSettings(config.preset), cab: ampCab(amp), makeupTrimDb: 0, pedal: newPedal() };
+  return { config, amp, settings: stockSettings(config.preset), cab: ownCab(config.preset, amp), mic: DEFAULT_MIC, makeupTrimDb: 0, pedal: newPedal() };
 }
 
 export function cloneSide(side) {
@@ -167,13 +169,14 @@ export function settingsModified(side) {
   return [...settingsOf(side), "nfb"].some((k) => settings[k] !== stock[k]);
 }
 
-/** The controls outside the circuit that differ: "amp", "settings", "trim", "cab", "pedal". @returns {Set<string>} */
+/** The controls outside the circuit that differ: "amp", "settings", "trim", "cab", "mic", "pedal". @returns {Set<string>} */
 export function rigDifferences(a, b) {
   const out = new Set();
   if (a.amp !== b.amp) out.add("amp");
   if (settingsOf(a).some((k) => a.settings[k] !== b.settings[k]) || (nfbApplies(a) && nfbApplies(b) && a.settings.nfb !== b.settings.nfb)) out.add("settings");
   if (a.makeupTrimDb !== b.makeupTrimDb) out.add("trim");
   if (a.cab !== b.cab) out.add("cab");
+  if (micsDiffer(a, b)) out.add("mic");
   const p = a.pedal, q = b.pedal, knobs = pedalKnobs(b);
   if (p.on !== q.on || p.id !== q.id || Object.entries(pedalKnobs(a)).some(([k, v]) => knobs[k] !== v)) out.add("pedal");
   return out;

@@ -26,6 +26,7 @@ import { createCabSelect } from "../../src/lab/ui/cab-select.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createToast, segmented, toggleButton } from "../../src/lab/ui/controls.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
+import { createMicSelect } from "../../src/lab/ui/mic-select.js";
 import { createKnob } from "../../src/lab/ui/knobs.js";
 import { createPickupSelect } from "../../src/lab/ui/pickup-select.js";
 import { createShareLink } from "../../src/lab/ui/share-link.js";
@@ -139,8 +140,10 @@ transport.attach(audio);
 
 const cabSelect = createCabSelect({
   select: $("cab-select"), fileInput: $("cab-file"), audio, cabs: CABS, toast,
+  mic: () => side().mic,
   onPick: (id) => { side().cab = id; update(); },
 });
+const micSelect = createMicSelect({ select: $("mic-select"), onPick: (mic) => { side().mic = mic; audio.setCab(side().cab, mic); update(); } });
 toggleButton($("cab-lock-btn"), lab.cabLock, (on) => { lab.cabLock = on; });
 
 const strip = createAmpStrip({ strip: $("chain-strip"), settingsButton: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: update });
@@ -277,6 +280,8 @@ function update({ knobsOnly = false } = {}) {
   cab.closest(".hw-block").dataset.differs = String(rig.has("cab"));
   if (rig.has("cab")) cab.setAttribute("aria-description", `differs from ${otherName}`);
   else cab.removeAttribute("aria-description");
+  micSelect.show(side());
+  micSelect.setDiffers(rig.has("mic") && otherName);
   strip.render({ differs: rig, otherName, cabOn: side().cab !== "off", modified: settingsModified(side()), matchingAmp: matchingAmp(c.preset) });
 
   const spec = sideSpec(side(), pickup.current);
@@ -284,7 +289,7 @@ function update({ knobsOnly = false } = {}) {
   push.render({ clip: v1ClipVolts(spec.snapshot), pedal: pedalOn, key });
   pedalCurve.render({ id: pedal.id, knobs: pedalKnobs(side()), pickup: pickup.current ?? DEFAULT_PICKUP, on: pedalOn, key });
   audio.setStack(spec);
-  audio.setStandby(sideSpec(o, pickup.current), o.cab);
+  audio.setStandby(sideSpec(o, pickup.current), o.cab, o.mic);
 }
 
 initSiteShell({ activeSection: "gain-control" });

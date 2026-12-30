@@ -33,6 +33,7 @@ import { createAmpSettings } from "./ui/amp-settings.js";
 import { createChipEditor } from "../../src/lab/ui/chip-editor.js";
 import { createLabAudio } from "./audio/lab-audio.js";
 import { CABS, DEFAULT_CAB, USER_IR_ID, CLIPS, TEST_SIGNALS, DEFAULT_CLIP } from "../../src/lab/audio/assets.js";
+import { createMicSelect } from "../../src/lab/ui/mic-select.js";
 import { createInputSelect } from "../../src/lab/ui/input-select.js";
 import { createPickupSelect } from "../../src/lab/ui/pickup-select.js";
 import { pinTopBar } from "../../src/lab/ui/sticky-bar.js";
@@ -264,6 +265,10 @@ const input = createInputSelect({
 });
 audio.setClip(currentClip());
 
+const micSelect = createMicSelect({
+  select: $("mic-select"),
+  onPick: (mic) => { side().mic = mic; audio.setCab(side().cab, mic); renderChain(); writeUrl(lab); },
+});
 const UPLOAD_CAB_OPT = "__upload_cab__";
 const cabSelect = $("cab-select");
 for (const c of CABS) cabSelect.append(new Option(c.label, c.id));
@@ -275,8 +280,9 @@ function setCabControl(id) {
   lastCabId = id;
   side().cab = id;
   cabSelect.value = id;
-  audio.setCab(id);
+  audio.setCab(id, side().mic);
   syncCabLed();
+  micSelect.show(side());
 }
 function selectCab(id) {
   setCabControl(id);
@@ -304,14 +310,16 @@ function syncCabSelect(id) {
   side().cab = id;
   cabSelect.value = id;
   syncCabLed();
+  micSelect.show(side());
   renderChain();
   pushAudioSpec();
   writeUrl(lab);
 }
 const initialCab = lastCabId;
 cabSelect.value = initialCab;
-audio.setCab(initialCab);
+audio.setCab(initialCab, side().mic);
 syncCabLed();
+micSelect.show(side());
 cabSelect.addEventListener("change", () => {
   if (cabSelect.value === UPLOAD_CAB_OPT) {
     cabSelect.value = lastCabId;
@@ -339,6 +347,7 @@ $("cab-file").addEventListener("change", () => {
   side().cab = USER_IR_ID;
   cabSelect.value = USER_IR_ID;
   syncCabLed();
+  micSelect.show(side());
   renderChain();
   pushAudioSpec();   // a user IR names no speaker: back to the amp's own
   audio.setUserIr(file);
@@ -383,7 +392,7 @@ function schematicMasterLabel() {
 
 const ampSettings = createAmpSettings({ button: $("amp-settings-btn"), dialog: $("amp-controls"), side, onChange: () => update() });
 
-/** A/B: the snapshot and cab outlined when the other side's differ. */
+/** A/B: the snapshot, cab and mic outlined when the other side's differ. */
 function markRig() {
   const differs = rigDifferences(side(), otherSide()), other = otherOf(lab.active).toUpperCase();
   for (const [what, box, control] of [["level", $("drive-toggle"), $("drive-toggle")], ["cab", cabSelect.closest(".hw-block"), cabSelect]]) {
@@ -391,6 +400,7 @@ function markRig() {
     if (differs.has(what)) control.setAttribute("aria-description", `differs from ${other}`);
     else control.removeAttribute("aria-description");
   }
+  micSelect.setDiffers(differs.has("mic") && other);
 }
 
 function renderChain() {
@@ -745,7 +755,7 @@ function pushAudioSpec() {
   const opts = (s) => ({ bypass: lab.bypass, ampBright: ampBrightOf(s), ampSettings: s.settings, makeupTrimDb: s.makeupTrimDb });
   audio.setStack(audioSpec(config, levelOfSide(side()), side().cab, opts(side())));
   const o = otherSide();
-  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)), o.cab);
+  audio.setStandby(audioSpec(o.config, levelOfSide(o), o.cab, opts(o)), o.cab, o.mic);
 }
 
 initSiteShell({ activeSection: "tone-stack" });

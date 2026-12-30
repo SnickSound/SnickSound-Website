@@ -195,7 +195,7 @@ export const TWEED_5E3 = {
   // (planning/5E3 Tweed Deluxe/calcs/td8/out-voicing.txt; unchanged by TN-3 and TJ-3).
   bypassMakeupDb: 8.8,
   levels: [
-    { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -16.3 },
+    { id: "12ay7", label: "12AY7 V1", default: true, makeupDb: -15.5 },
   ],
   build: (lv, speaker) => ({ pre: tweed5e3Pre(), post: tweed5e3Post(speaker) }),
 };

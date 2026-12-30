@@ -16,13 +16,18 @@ export const pot = (top, wiper, bottom, { pot: track, taper: law }, turned) => {
   return [[top, wiper, track - lower], [wiper, bottom, lower]];
 };
 
-/** The speaker's impedance (lab/models/cabs.js) from `m` to ground, `q` times: coil, then the cone's resonance. A plain `ohms` for a resistor. */
+/** The speaker's impedance (lab/models/speakers.js) from `m` to ground, `q` times: the coil's sections, then the cones' resonances. A plain `ohms` for a resistor. */
 function load(c, speaker, q) {
   if (speaker.ohms) { c.r.push(["m", "0", speaker.ohms * q]); return; }
-  const { reOhm, leH, rlOhm, fHz, qms, qes } = speaker, w = 2 * Math.PI * fHz, rm = (reOhm * qms) / qes;
-  c.r.push(["m", "coil", reOhm * q], ["coil", "cone", rlOhm * q], ["cone", "0", rm * q]);
-  c.l.push(["coil", "cone", leH * q], ["cone", "0", (rm / (w * qms)) * q]);
-  c.c.push(["cone", "0", qms / (w * rm) / q]);
+  const { reOhm, coils, resonances } = speaker, named = (list, name) => list.map((_, k) => (k ? `${name}${k + 1}` : name));
+  const nodes = [...named(coils, "coil"), ...named(resonances, "cone"), "0"];
+  c.r.push(["m", nodes[0], reOhm * q]);
+  [...coils, ...resonances].forEach((part, k) => {
+    const ends = nodes.slice(k, k + 2);
+    c.r.push([...ends, part.r * q]);
+    c.l.push([...ends, part.l * q]);
+    if (part.c) c.c.push([...ends, part.c / q]);
+  });
 }
 
 /** From the plates' node to the screens' (Ω): a choke's wire, or a resistor. */

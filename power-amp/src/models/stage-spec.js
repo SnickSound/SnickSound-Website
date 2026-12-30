@@ -1,5 +1,6 @@
 /** A stage's config, solved for the bench, as what the sound engine plays (dsp/power-engine.js). */
 
+import { rewound } from "../../../src/lab/models/speakers.js";
 import { StageResponse, magnitude } from "../dsp/stage-response.js";
 import { StageSystem } from "../dsp/stage-system.js";
 import { stageProgram } from "../dsp/stage-program.js";
@@ -20,11 +21,10 @@ export function speakerFor({ speaker: ohms, load }, speaker) {
     if (!resistors.has(ohms)) resistors.set(ohms, Object.freeze({ ohms }));
     return resistors.get(ohms);
   }
-  const k = ohms / (speaker.nominalOhm ?? ohms);
-  if (k === 1) return speaker;
+  if (speaker.nominalOhm === ohms) return speaker;
   if (!wound.has(speaker)) wound.set(speaker, new Map());
   const all = wound.get(speaker);
-  if (!all.has(ohms)) all.set(ohms, Object.freeze({ ...speaker, nominalOhm: ohms, reOhm: k * speaker.reOhm, leH: k * speaker.leH, rlOhm: k * speaker.rlOhm }));
+  if (!all.has(ohms)) all.set(ohms, rewound(speaker, ohms));
   return all.get(ohms);
 }
 
